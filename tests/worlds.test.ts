@@ -16,6 +16,14 @@ describe('world structure', () => {
     expect(new Set(objects).size).toBe(objects.length);
   });
 
+  it('places every world on the star map without overlapping another', () => {
+    for (const w of WORLDS) expect(Number.isFinite(w.map?.x) && Number.isFinite(w.map?.y), w.id).toBe(true);
+    // World boxes are about 0.8 map units wide and 0.9 tall.
+    for (const a of WORLDS)
+      for (const b of WORLDS)
+        if (a.id < b.id) expect(Math.abs(a.map.x - b.map.x) >= 0.85 || Math.abs(a.map.y - b.map.y) >= 0.95, `${a.id} / ${b.id}`).toBe(true);
+  });
+
   it('only lets worlds with several parents go without a new piece', () => {
     for (const w of WORLDS.filter((w) => !w.object)) expect(w.parents.length, w.id).toBeGreaterThanOrEqual(2);
   });

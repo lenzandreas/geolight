@@ -1,5 +1,5 @@
 /**
- * The constellation map: worlds as constellations on a tree, and each world as a
+ * The constellation map: worlds as constellations spread over a 2D sky joined by trails, and each world as a
  * sky of level stars. Plain DOM + SVG, so it is accessible and costs nothing at rest.
  */
 import { NIGHT } from '../render/theme';
@@ -7,8 +7,8 @@ import type { Campaign } from '../game/campaign';
 import type { Progress } from '../game/progress';
 import { loc, t } from '../i18n';
 import type { LevelDef } from '../level/schema';
-import { depths, featuredPieces, type WorldDef } from '../level/worlds';
-import { constellation, skyLayout } from './constellation';
+import { featuredPieces, type WorldDef } from '../level/worlds';
+import { constellation, skyLayout, type Point } from './constellation';
 import { h, icon, iconButton } from './dom';
 import { PAGES, type NotebookPage } from '../notebook/pages';
 import { pieceIcon } from './pieceIcon';
@@ -19,58 +19,6 @@ function svg<K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string,
   const el = document.createElementNS(SVG, tag);
   for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
   return el;
-}
-
-/**
- * Tidy tree layout: leaves get their own column, parents sit centred above their
- * children. Worlds with several parents (joins) are laid out afterwards, centred
- * under all their parents, one row below the deepest one.
- */
-function treeLayout(worlds: WorldDef[]): { pos: Map<string, { col: number; row: number }>; cols: number; rows: number } {
-  const depth = depths(worlds);
-  const isJoin = (w: WorldDef) => w.parents.length > 1;
-  const children = new Map<string, WorldDef[]>();
-  for (const w of worlds) if (w.parents.length && !isJoin(w)) children.set(w.parents[0], [...(children.get(w.parents[0]) ?? []), w]);
-  const pos = new Map<string, { col: number; row: number }>();
-  const place = (w: WorldDef, start: number): number => {
-    const kids = children.get(w.id) ?? [];
-    if (!kids.length) {
-      pos.set(w.id, { col: start, row: depth.get(w.id)! });
-      return 1;
-    }
-    let width = 0;
-    for (const k of kids) width += place(k, start + width);
-    pos.set(w.id, { col: start + (width - 1) / 2, row: depth.get(w.id)! });
-    return width;
-  };
-  let cols = 0;
-  for (const root of worlds.filter((w) => !w.parents.length)) cols += place(root, cols);
-  // Joins, in tree order so a join below another join finds its parents placed.
-  for (const w of worlds.filter(isJoin)) {
-    const cs = w.parents.map((p) => pos.get(p)!.col);
-    const col = cs.reduce((a, b) => a + b, 0) / cs.length;
-    const width = place(w, 0);
-    // Shift the join's subtree so the join itself lands at `col`.
-    const shift = col - pos.get(w.id)!.col;
-    const moved = new Set<string>();
-    const move = (id: string) => {
-      if (moved.has(id)) return;
-      moved.add(id);
-      pos.get(id)!.col += shift;
-      for (const k of children.get(id) ?? []) move(k.id);
-    };
-    move(w.id);
-    cols = Math.max(cols, Math.ceil(col + width / 2));
-  }
-  // Joins with overlapping parents can land on top of each other: keep worlds in a row a column apart.
-  const rows = new Map<number, { col: number; row: number }[]>();
-  for (const p of pos.values()) rows.set(p.row, [...(rows.get(p.row) ?? []), p]);
-  for (const row of rows.values()) {
-    row.sort((a, b) => a.col - b.col);
-    for (let i = 1; i < row.length; i++) row[i].col = Math.max(row[i].col, row[i - 1].col + 1);
-    cols = Math.max(cols, Math.ceil(row[row.length - 1].col + 1));
-  }
-  return { pos, cols, rows: Math.max(...depth.values()) + 1 };
 }
 
 /** Small constellation drawing for a world on the map. */
@@ -93,9 +41,6 @@ function miniSky(world: WorldDef, solved: (id: string) => boolean): SVGSVGElemen
   return el;
 }
 
-/** Narrowest column (px) before the map scrolls sideways instead of squeezing the boxes further. */
-const MIN_COLUMN = 64;
-
 export interface MapScreenOptions {
   campaign: Campaign;
   progress: Progress;
@@ -105,37 +50,102 @@ export interface MapScreenOptions {
   onNotebook(): void;
   /** A notebook page is waiting to be read. */
   notebookNew: boolean;
+  /** World to centre the view on (the one last visited); defaults to the furthest open, unfinished world. */
+  focus?: string;
+}
+
+/**
+ * A winding trail from `a` to `b`: a gentle S that bows to one side and back, so trails read as
+ * paths across the sky rather than straight wires. `bend` (±1) picks the side; it comes from the
+ * world ids so the shape never changes between visits.
+ */
+function trail(a: Point, b: Point, bend: number): string {
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const len = Math.hypot(dx, dy) || 1;
+  const nx = (-dy / len) * len * 0.22 * bend;
+  const ny = (dx / len) * len * 0.22 * bend;
+  const c1 = { x: a.x + dx * 0.3 + nx, y: a.y + dy * 0.3 + ny };
+  const c2 = { x: a.x + dx * 0.7 - nx, y: a.y + dy * 0.7 - ny };
+  return `M${a.x},${a.y} C${c1.x},${c1.y} ${c2.x},${c2.y} ${b.x},${b.y}`;
+}
+
+function bendOf(a: string, b: string): number {
+  let h = 0;
+  for (const c of a + b) h = (h * 31 + c.charCodeAt(0)) | 0;
+  return h & 1 ? 1 : -1;
+}
+
+/**
+ * Lets a mouse drag the sky around (touch already pans natively). A drag that moved
+ * more than a few pixels swallows the click that ends it, so panning never opens a world.
+ */
+function dragToPan(scroller: HTMLElement): void {
+  let start: { x: number; y: number; left: number; top: number } | null = null;
+  let moved = false;
+  scroller.addEventListener('pointerdown', (e) => {
+    if (e.pointerType !== 'mouse' || e.button !== 0) return;
+    start = { x: e.clientX, y: e.clientY, left: scroller.scrollLeft, top: scroller.scrollTop };
+    moved = false;
+  });
+  scroller.addEventListener('pointermove', (e) => {
+    if (!start) return;
+    const dx = e.clientX - start.x;
+    const dy = e.clientY - start.y;
+    if (!moved && Math.hypot(dx, dy) < 6) return;
+    if (!moved) {
+      moved = true;
+      scroller.setPointerCapture(e.pointerId);
+      scroller.classList.add('dragging');
+    }
+    scroller.scrollLeft = start.left - dx;
+    scroller.scrollTop = start.top - dy;
+  });
+  const end = () => {
+    start = null;
+    scroller.classList.remove('dragging');
+  };
+  scroller.addEventListener('pointerup', end);
+  scroller.addEventListener('pointercancel', end);
+  scroller.addEventListener(
+    'click',
+    (e) => {
+      if (!moved) return;
+      moved = false;
+      e.stopPropagation();
+      e.preventDefault();
+    },
+    true,
+  );
 }
 
 export function mapScreen(o: MapScreenOptions): HTMLElement {
   const { campaign } = o;
   const solved = (id: string) => !!o.progress.level(id);
-  const { pos, cols, rows } = treeLayout(campaign.worlds);
-  // Lay out in real pixels for the space available: on narrow screens the boxes get compact,
-  // and only if even compact boxes don't fit does the map scroll sideways.
-  const avail = Math.min(760, window.innerWidth - 24);
-  const compact = avail / cols < 110;
-  const colW = Math.max(MIN_COLUMN, avail / cols);
-  const width = colW * cols;
-  const nodeW = Math.min(128, colW - (compact ? 4 : 6));
+  // A 2D sky: worlds sit where worlds.json puts them, and the view pans in both directions.
+  const compact = window.innerWidth < 640;
+  const unit = compact ? { x: 118, y: 112 } : { x: 168, y: 132 };
+  const nodeW = compact ? 92 : 128;
   const nodeH = compact ? 96 : 118;
-  const ROW = nodeH + (compact ? 44 : 50);
-  const sky = h('div', { class: `sky-map ${compact ? 'compact' : ''}`, style: `width:${width}px;height:${rows * ROW}px` });
-  const lines = svg('svg', { class: 'sky-lines', viewBox: `0 0 ${width} ${rows * ROW}`, 'aria-hidden': 'true' });
+  const margin = compact ? 24 : 48;
+  const xs = campaign.worlds.map((w) => w.map.x);
+  const ys = campaign.worlds.map((w) => w.map.y);
+  const [x0, y0] = [Math.min(...xs), Math.min(...ys)];
+  const centre = (w: WorldDef): Point => ({ x: margin + nodeW / 2 + (w.map.x - x0) * unit.x, y: margin + nodeH / 2 + (w.map.y - y0) * unit.y });
+  const width = margin * 2 + nodeW + (Math.max(...xs) - x0) * unit.x;
+  const height = margin * 2 + nodeH + (Math.max(...ys) - y0) * unit.y;
+  const sky = h('div', { class: `sky-map ${compact ? 'compact' : ''}`, style: `width:${width}px;height:${height}px` });
+  const lines = svg('svg', { class: 'sky-lines', viewBox: `0 0 ${width} ${height}`, 'aria-hidden': 'true' });
   sky.append(lines);
-  const x = (id: string) => (pos.get(id)!.col + 0.5) * colW;
-  const top = (id: string) => pos.get(id)!.row * ROW;
   for (const w of campaign.worlds) {
     for (const parent of w.parents) {
-      // A soft S-curve from the bottom of the parent's box to the top of the child's.
-      const a = { x: x(parent), y: top(parent) + nodeH };
-      const b = { x: x(w.id), y: top(w.id) };
-      const mid = (a.y + b.y) / 2;
-      lines.append(svg('path', { d: `M${a.x},${a.y} C${a.x},${mid} ${b.x},${mid} ${b.x},${b.y}`, class: campaign.worldOpen(w) ? 'open' : '' }));
+      const p = campaign.world(parent)!;
+      const cls = campaign.solvedCount(w) > 0 ? 'lit' : campaign.worldOpen(w) ? 'open' : '';
+      lines.append(svg('path', { d: trail(centre(p), centre(w), bendOf(p.id, w.id)), class: `trail ${cls}` }));
     }
   }
   for (const w of campaign.worlds) {
-    const p = pos.get(w.id)!;
+    const c = centre(w);
     const open = campaign.worldOpen(w);
     const done = campaign.solvedCount(w);
     const status = open ? `${done}/${w.levels.length}` : t('locked');
@@ -146,9 +156,10 @@ export function mapScreen(o: MapScreenOptions): HTMLElement {
       {
         class: `world-node ${open ? 'open' : 'locked'} ${done === w.levels.length ? 'complete' : ''}`,
         type: 'button',
-        style: `left:${(p.col + 0.5) * colW}px;top:${p.row * ROW}px;width:${nodeW}px;height:${nodeH}px`,
+        style: `left:${c.x}px;top:${c.y - nodeH / 2}px;width:${nodeW}px;height:${nodeH}px`,
         'aria-label': label,
         title: label,
+        'data-world': w.id,
       },
       miniSky(w, solved),
       h('span', { class: 'world-name' }, loc(w.name)),
@@ -158,6 +169,18 @@ export function mapScreen(o: MapScreenOptions): HTMLElement {
     else node.setAttribute('aria-disabled', 'true');
     sky.append(node);
   }
+  const scroller = h('div', { class: 'sky-scroll' }, sky);
+  dragToPan(scroller);
+  // Start centred on where the player is: the world they came from, else the furthest open world with work left.
+  const focus =
+    campaign.world(o.focus ?? '') ??
+    [...campaign.worlds].reverse().find((w) => campaign.worldOpen(w) && campaign.solvedCount(w) < w.levels.length) ??
+    campaign.worlds[0];
+  const target = centre(focus);
+  requestAnimationFrame(() => {
+    scroller.scrollLeft = target.x - scroller.clientWidth / 2;
+    scroller.scrollTop = target.y - scroller.clientHeight / 2;
+  });
   return h(
     'section',
     { class: 'screen map-screen' },
@@ -171,7 +194,7 @@ export function mapScreen(o: MapScreenOptions): HTMLElement {
       iconButton('book', o.notebookNew ? `${t('notebook')} (${t('notebookNew')})` : t('notebook'), o.onNotebook, o.notebookNew ? 'has-new' : ''),
       iconButton('settings', t('settings'), o.onSettings),
     ),
-    h('div', { class: 'sky-scroll' }, sky),
+    scroller,
   );
 }
 

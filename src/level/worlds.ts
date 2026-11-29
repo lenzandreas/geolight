@@ -14,6 +14,12 @@ export interface WorldDef {
   /** The one new piece this world introduces; absent for a world that combines its parents' pieces. */
   object?: PieceKind;
   parents: string[];
+  /**
+   * Where the world sits on the star map, in map units (about one world box apart; x grows to
+   * the right, y downwards). The map is a 2D sky the player pans around, so place children
+   * near their parents and keep trails from crossing.
+   */
+  map: { x: number; y: number };
   /** Level ids in play order. */
   levels: string[];
   /**
@@ -59,13 +65,6 @@ export function topoOrder(worlds: WorldDef[]): WorldDef[] {
     done.add(next.id);
   }
   return out;
-}
-
-/** Depth of each world in the tree (root = 0), for map layout. */
-export function depths(worlds: WorldDef[]): Map<string, number> {
-  const d = new Map<string, number>();
-  for (const w of topoOrder(worlds)) d.set(w.id, w.parents.length ? Math.max(...w.parents.map((p) => d.get(p)!)) + 1 : 0);
-  return d;
 }
 
 /** All worlds a world builds on (its ancestors), excluding itself. */

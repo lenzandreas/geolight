@@ -3,12 +3,13 @@
 Levels live in one folder per world, `src/levels/<world>/<id>.json`. Their order and the world tree are defined in `src/levels/worlds.json`:
 
 ```json
-{ "id": "splitter", "name": { "en": "Forks", "de": "Gabelungen" }, "object": "splitter", "parents": ["mirror"], "levels": ["half-and-half", "fork", "…"] }
+{ "id": "splitter", "name": { "en": "Forks", "de": "Gabelungen" }, "object": "splitter", "parents": ["mirror"], "map": { "x": 1.1, "y": 2.5 }, "levels": ["half-and-half", "fork", "…"] }
 ```
 
 The rules, all enforced by `npm test`:
 
 - **One new piece per world.** `object` is the piece the world introduces (`mirror`, `splitter`, `lens`, `divergingLens`, `curvedMirror`, `block`, `filter`, `prism`, `polarizer`, `blackHole`, `grating`, `heater`). A world may have several `parents`; it opens when each of them has 4 solved levels and can use all of their pieces. Every level in the world uses it, and may otherwise only use pieces introduced by the world's ancestors. Sources, targets, sensors, walls, slits, photocells and gates are level features and can be used anywhere.
+- **Map position.** `map` places the world on the star map, in units of about one world box (x to the right, y down). Put it near its parents so the trails stay short and don't cross.
 - **Combining worlds.** A world with two or more `parents` may leave out `object`. It introduces nothing and combines its parents' pieces instead: every level uses each parent's piece (in the tray or pre-placed), and may use anything from the ancestors. *Kaleidoscope* (polarizer + grating) is one. Keep these worlds hard; they are for players who know both pieces well.
 - **At least 6 levels per world**, ordered from easy to hard.
 - **One shadow level per world**, named in the world's `"shadow"` field and stored in the world's folder. It is judged by `screen` entities and has no rings. It may use the pieces the world knows plus the shade (`blocker`), and has to use the world's own piece. It opens after 4 regular levels, gives a moon instead of stars and counts for nothing else.
