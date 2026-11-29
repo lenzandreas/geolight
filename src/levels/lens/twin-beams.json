@@ -12,8 +12,8 @@
   "grid": {"w": 11, "h": 8},
   "entities": [
     {"type": "bulb", "x": 1, "y": 3},
-    {"type": "sink", "x": 9, "y": 3, "params": {"required": 0.045, "radius": 0.15}},
-    {"type": "sink", "x": 5, "y": 7, "params": {"required": 0.045, "radius": 0.15}},
+    {"type": "sink", "x": 9, "y": 3, "params": {"required": 0.075, "radius": 0.15}},
+    {"type": "sink", "x": 5, "y": 7, "params": {"required": 0.05, "radius": 0.15}},
     {"type": "wall", "x": 0, "y": 5, "params": {"w": 3, "h": 3}},
     {"type": "wall", "x": 7, "y": 5, "params": {"w": 4, "h": 3}}
   ],
