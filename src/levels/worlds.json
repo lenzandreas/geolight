@@ -5,7 +5,7 @@
     "name": {"en": "Reflections", "de": "Spiegelungen"},
     "object": "mirror",
     "parents": [],
-    "levels": ["first-light", "around-the-corner", "turnstiles", "slanted", "dont-wake-the-guard", "teamwork", "lock-and-key"],
+    "levels": ["first-light", "around-the-corner", "turnstiles", "slanted", "dont-wake-the-guard", "teamwork", "lock-and-key", "crossover"],
     "shadow": "shadow-mirror"
   },
   {
