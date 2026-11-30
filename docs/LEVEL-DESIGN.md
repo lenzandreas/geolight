@@ -42,6 +42,7 @@ A level is hard when the first idea a player has almost works and the real solut
 10. **Narrow approaches.** Rings and solar cells in niches between walls, so that only one beam direction reaches them. This removes more solutions than walls in open space.
 11. **Little room.** Walls or other beams occupy the cells where the obvious piece would go, so it must go somewhere less obvious.
 12. **An unusual use of a piece.** A grating turned steeply loses one rainbow; a single-colour laser turns a prism into an odd-angle mirror; a black hole swings a beam right round.
+13. **Slanted solutions.** A solution whose beams run off the grid lines (15°, 30°, 60°, 75° …) is harder than one made of right angles. Players think in quarter turns and cannot tell by eye which cell a slanted beam reaches, so they rarely try a mirror at 30° or 60°, a hot plate's 15° bend, a tilted laser or a prism's fan. Make at least one beam of a hard level's solution slanted, and let the 90° version of the idea almost work. Check with `show` where the slanted beam really lands; never guess.
 
 Use two to four of these in one level. More than that and the level is confusing instead of hard.
 

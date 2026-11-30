@@ -1,0 +1,101 @@
+{
+  "schema": 1,
+  "id": "slow-burn",
+  "name": {
+    "en": "Slow Burn",
+    "de": "Langsame Glut"
+  },
+  "intro": {
+    "en": "The ring only counts light turned by a full quarter, and it wants more than one halfway step leaves. Both plates face the wrong way.",
+    "de": "Der Ring zählt nur Licht, das um eine volle Vierteldrehung gedreht ist, und er will mehr, als ein einziger halber Schritt übrig lässt. Beide Platten zeigen in die falsche Richtung."
+  },
+  "grid": {
+    "w": 11,
+    "h": 7
+  },
+  "par": 3,
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 1,
+      "angle": 0,
+      "params": {
+        "pol": 0
+      }
+    },
+    {
+      "id": "h1",
+      "type": "heater",
+      "x": 2,
+      "y": 0,
+      "angle": 270,
+      "lock": "rotate"
+    },
+    {
+      "id": "h2",
+      "type": "heater",
+      "x": 4,
+      "y": 1,
+      "angle": 0,
+      "lock": "rotate"
+    },
+    {
+      "type": "sensor",
+      "x": 10,
+      "y": 3
+    },
+    {
+      "type": "sink",
+      "x": 10,
+      "y": 5,
+      "params": {
+        "pol": 90,
+        "strict": true,
+        "required": 0.4
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "polarizer",
+      "count": 3
+    },
+    {
+      "type": "mirror",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "id": "h1",
+      "x": 2,
+      "y": 0,
+      "angle": 90
+    },
+    {
+      "id": "h2",
+      "x": 4,
+      "y": 1,
+      "angle": 90
+    },
+    {
+      "type": "polarizer",
+      "x": 6,
+      "y": 3,
+      "angle": 30
+    },
+    {
+      "type": "polarizer",
+      "x": 7,
+      "y": 3,
+      "angle": 60
+    },
+    {
+      "type": "polarizer",
+      "x": 8,
+      "y": 4,
+      "angle": 90
+    }
+  ]
+}

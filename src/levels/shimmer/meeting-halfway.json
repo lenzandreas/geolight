@@ -1,0 +1,195 @@
+{
+  "schema": 1,
+  "id": "meeting-halfway",
+  "name": {
+    "en": "Meeting Halfway",
+    "de": "Auf halbem Weg"
+  },
+  "intro": {
+    "en": "Each ring wants its laser's light turned by a full quarter, one one way and one the other, and the discs in front of them start the wrong way round. The tray holds only one more disc.",
+    "de": "Jeder Ring will das Licht seines Lasers um eine volle Vierteldrehung gedreht, der eine in die eine Richtung, der andere in die andere, und die Scheiben vor ihnen stehen anfangs vertauscht. Im Vorrat liegt nur noch eine Scheibe."
+  },
+  "grid": {
+    "w": 11,
+    "h": 7
+  },
+  "par": 1,
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 1,
+      "angle": 0,
+      "params": {
+        "pol": 0
+      }
+    },
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 5,
+      "angle": 0,
+      "params": {
+        "pol": 90
+      }
+    },
+    {
+      "id": "h1",
+      "type": "heater",
+      "x": 2,
+      "y": 0,
+      "angle": 270,
+      "lock": "rotate"
+    },
+    {
+      "id": "h2",
+      "type": "heater",
+      "x": 4,
+      "y": 1,
+      "angle": 0,
+      "lock": "rotate"
+    },
+    {
+      "id": "h3",
+      "type": "heater",
+      "x": 2,
+      "y": 6,
+      "angle": 270
+    },
+    {
+      "id": "h4",
+      "type": "heater",
+      "x": 4,
+      "y": 5,
+      "angle": 270
+    },
+    {
+      "id": "p",
+      "type": "polarizer",
+      "x": 8,
+      "y": 2,
+      "angle": 90,
+      "lock": "rotate"
+    },
+    {
+      "id": "q",
+      "type": "polarizer",
+      "x": 8,
+      "y": 4,
+      "angle": 0,
+      "lock": "rotate"
+    },
+    {
+      "type": "sensor",
+      "x": 10,
+      "y": 3
+    },
+    {
+      "type": "sink",
+      "x": 10,
+      "y": 5,
+      "params": {
+        "pol": 90,
+        "strict": true,
+        "required": 0.24
+      }
+    },
+    {
+      "type": "sink",
+      "x": 10,
+      "y": 1,
+      "params": {
+        "pol": 0,
+        "strict": true,
+        "required": 0.24
+      }
+    },
+    {
+      "type": "wall",
+      "x": 0,
+      "y": 2,
+      "params": {
+        "w": 4,
+        "h": 3
+      }
+    },
+    {
+      "type": "wall",
+      "x": 3,
+      "y": 0,
+      "params": {
+        "w": 8,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 3,
+      "y": 6,
+      "params": {
+        "w": 8,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 0,
+      "y": 0,
+      "params": {
+        "w": 2,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 0,
+      "y": 6,
+      "params": {
+        "w": 2,
+        "h": 1
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "polarizer",
+      "count": 1
+    },
+    {
+      "type": "mirror",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "id": "h1",
+      "x": 2,
+      "y": 0,
+      "angle": 90
+    },
+    {
+      "id": "h2",
+      "x": 4,
+      "y": 1,
+      "angle": 90
+    },
+    {
+      "id": "p",
+      "x": 8,
+      "y": 2,
+      "angle": 0
+    },
+    {
+      "id": "q",
+      "x": 8,
+      "y": 4,
+      "angle": 90
+    },
+    {
+      "type": "polarizer",
+      "x": 6,
+      "y": 3,
+      "angle": 45
+    }
+  ]
+}
