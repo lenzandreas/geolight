@@ -55,7 +55,7 @@
   },
   {
     "id": "mirage",
-    "map": {"x": 4.4, "y": 3.2},
+    "map": {"x": 5.0, "y": 2.6},
     "name": {"en": "Mirage", "de": "Fata Morgana"},
     "object": "heater",
     "parents": ["glass"],
@@ -106,6 +106,14 @@
     "parents": ["prism"],
     "levels": ["fine-lines", "upside-down-rainbow", "white-stays-white", "colour-keys", "no-green", "colour-bridge", "double-take", "prism-or-grating", "rainbow-gate"],
     "shadow": "shadow-grating"
+  },
+  {
+    "id": "stained",
+    "map": {"x": 4.4, "y": 3.6},
+    "name": {"en": "Stained Glass", "de": "Buntglas"},
+    "parents": ["glass", "filter"],
+    "levels": ["crossroads", "glass-lock", "night-watch", "green-from-gold", "two-for-one", "eclipse", "ghost-pass", "rose-window"],
+    "shadow": "shadow-stained"
   },
   {
     "id": "kaleidoscope",

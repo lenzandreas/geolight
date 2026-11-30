@@ -528,9 +528,12 @@ export function check(raw: unknown, opts: CheckOptions = {}): CheckResult {
   const shortcut = errors.length > 0;
   let par1 = shortcut ? { solutions: [], nodes: 0, exhausted: true, nearMisses: 0, traps: new Map<string, number>() } : solve(level, { maxPieces: par, maxSolutions: 40, maxNodes: Infinity, maxMs: ms });
   let counted = par1.exhausted ? 'exact' : 'partial';
-  if (!par1.exhausted && par1.solutions.length < 40) {
+  // The exact search stops early when it runs out of time or when it reaches 40 solutions. The cap is
+  // often reached by one layout alone (a filter wins at almost every angle), so try the hunt, which
+  // keeps one of the placements that leave the same light, and use it when it covers its whole space.
+  if (!par1.exhausted) {
     const hunted = solve(level, { maxPieces: par, maxSolutions: 40, maxNodes: Infinity, maxMs: ms, hunt: true });
-    if (hunted.solutions.length >= par1.solutions.length) {
+    if (hunted.exhausted || hunted.solutions.length >= par1.solutions.length) {
       par1 = hunted;
       counted = hunted.exhausted ? 'hunt' : 'partial';
     }
