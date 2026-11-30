@@ -12,6 +12,8 @@ import { constellation, skyLayout, type Point } from './constellation';
 import { h, icon, iconButton } from './dom';
 import { PAGES, type NotebookPage } from '../notebook/pages';
 import { pieceIcon } from './pieceIcon';
+import { mapGeometry, trailPath } from './skyGeometry';
+import { skyBackground } from './skyBackground';
 
 const SVG = 'http://www.w3.org/2000/svg';
 
@@ -52,28 +54,6 @@ export interface MapScreenOptions {
   notebookNew: boolean;
   /** World to centre the view on (the one last visited); defaults to the furthest open, unfinished world. */
   focus?: string;
-}
-
-/**
- * A winding trail from `a` to `b`: a gentle S that bows to one side and back, so trails read as
- * paths across the sky rather than straight wires. `bend` (±1) picks the side; it comes from the
- * world ids so the shape never changes between visits.
- */
-function trail(a: Point, b: Point, bend: number): string {
-  const dx = b.x - a.x;
-  const dy = b.y - a.y;
-  const len = Math.hypot(dx, dy) || 1;
-  const nx = (-dy / len) * len * 0.22 * bend;
-  const ny = (dx / len) * len * 0.22 * bend;
-  const c1 = { x: a.x + dx * 0.3 + nx, y: a.y + dy * 0.3 + ny };
-  const c2 = { x: a.x + dx * 0.7 - nx, y: a.y + dy * 0.7 - ny };
-  return `M${a.x},${a.y} C${c1.x},${c1.y} ${c2.x},${c2.y} ${b.x},${b.y}`;
-}
-
-function bendOf(a: string, b: string): number {
-  let h = 0;
-  for (const c of a + b) h = (h * 31 + c.charCodeAt(0)) | 0;
-  return h & 1 ? 1 : -1;
 }
 
 /**
@@ -124,25 +104,16 @@ export function mapScreen(o: MapScreenOptions): HTMLElement {
   const solved = (id: string) => !!o.progress.level(id);
   // A 2D sky: worlds sit where worlds.json puts them, and the view pans in both directions.
   const compact = window.innerWidth < 640;
-  const unit = compact ? { x: 118, y: 112 } : { x: 168, y: 132 };
-  const nodeW = compact ? 92 : 128;
-  const nodeH = compact ? 96 : 118;
-  const margin = compact ? 24 : 48;
-  const xs = campaign.worlds.map((w) => w.map.x);
-  const ys = campaign.worlds.map((w) => w.map.y);
-  const [x0, y0] = [Math.min(...xs), Math.min(...ys)];
-  const centre = (w: WorldDef): Point => ({ x: margin + nodeW / 2 + (w.map.x - x0) * unit.x, y: margin + nodeH / 2 + (w.map.y - y0) * unit.y });
-  const width = margin * 2 + nodeW + (Math.max(...xs) - x0) * unit.x;
-  const height = margin * 2 + nodeH + (Math.max(...ys) - y0) * unit.y;
+  const geo = mapGeometry(campaign.worlds, compact);
+  const { width, height, nodeW, nodeH } = geo;
+  const centre = (w: WorldDef): Point => geo.centres.get(w.id)!;
   const sky = h('div', { class: `sky-map ${compact ? 'compact' : ''}`, style: `width:${width}px;height:${height}px` });
   const lines = svg('svg', { class: 'sky-lines', viewBox: `0 0 ${width} ${height}`, 'aria-hidden': 'true' });
-  sky.append(lines);
-  for (const w of campaign.worlds) {
-    for (const parent of w.parents) {
-      const p = campaign.world(parent)!;
-      const cls = campaign.solvedCount(w) > 0 ? 'lit' : campaign.worldOpen(w) ? 'open' : '';
-      lines.append(svg('path', { d: trail(centre(p), centre(w), bendOf(p.id, w.id)), class: `trail ${cls}` }));
-    }
+  sky.append(skyBackground(width, height), lines);
+  for (const trail of geo.trails) {
+    const w = campaign.world(trail.to)!;
+    const cls = campaign.solvedCount(w) > 0 ? 'lit' : campaign.worldOpen(w) ? 'open' : '';
+    lines.append(svg('path', { d: trailPath(trail), class: `trail ${cls}` }));
   }
   for (const w of campaign.worlds) {
     const c = centre(w);
