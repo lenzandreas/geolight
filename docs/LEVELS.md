@@ -92,7 +92,7 @@ Colours can be names (`white`, `red`, `green`, `blue`, `yellow`, `cyan`, `magent
 
 ## The solver, the hunt and the level report
 
-The solver (`src/level/solver.ts`) is exhaustive: it tries tray pieces wherever the light goes, turns `rotate` pieces once light reaches them and moves `free` pieces. It visits each set of placements once and drops placements the light doesn't touch. The cost still grows about 300-fold per tray piece, so it proves things for up to about 3 tray pieces within a minute. Pieces that can only be turned are cheap.
+The solver (`src/level/solver.ts`) is exhaustive: it tries tray pieces wherever the light goes, turns `rotate` pieces once light reaches them and moves `free` pieces. It visits each set of placements once and drops placements the light doesn't touch. For the last piece it also skips cells that cannot win: a piece only changes light that crosses its cell, so it is not tried where too little light enters to fill the rings, or where the light that trips a sensor or spoils a ring never passed. The cost still grows about 300-fold per tray piece, so it proves things for up to about 3 tray pieces within a minute. Pieces that can only be turned are cheap.
 
 For bigger trays there is the **hunt** (`solve(level, { hunt: true })`). Of the placements of one piece that leave the same light on the board (a filter at another angle, a polarizer one cell further along its beam) it follows only the first, and it tries the placements that fill the rings most first. Every solution it reports is real. It can miss a solution in which such a piece has to stand in one particular cell because another beam crosses the alternatives, so "none found" is strong evidence and not proof.
 
