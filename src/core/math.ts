@@ -7,7 +7,6 @@ export interface Vec {
 
 export const DEG = Math.PI / 180;
 
-export const vec = (x: number, y: number): Vec => ({ x, y });
 export const add = (a: Vec, b: Vec): Vec => ({ x: a.x + b.x, y: a.y + b.y });
 export const sub = (a: Vec, b: Vec): Vec => ({ x: a.x - b.x, y: a.y - b.y });
 export const scale = (a: Vec, s: number): Vec => ({ x: a.x * s, y: a.y * s });
@@ -15,7 +14,6 @@ export const addScaled = (a: Vec, b: Vec, s: number): Vec => ({ x: a.x + b.x * s
 export const dot = (a: Vec, b: Vec): number => a.x * b.x + a.y * b.y;
 export const cross = (a: Vec, b: Vec): number => a.x * b.y - a.y * b.x;
 export const length = (a: Vec): number => Math.hypot(a.x, a.y);
-export const dist = (a: Vec, b: Vec): number => Math.hypot(a.x - b.x, a.y - b.y);
 /** Perpendicular, rotated +90° (clockwise on screen because y points down). */
 export const perp = (a: Vec): Vec => ({ x: -a.y, y: a.x });
 
@@ -56,4 +54,3 @@ export function angleDelta(a: number, b: number): number {
 }
 
 export const clamp = (v: number, lo: number, hi: number): number => (v < lo ? lo : v > hi ? hi : v);
-export const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;

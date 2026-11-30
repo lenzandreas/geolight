@@ -4,7 +4,7 @@ This is a procedure for writing a new, hard level without being able to see the 
 
 Read `docs/LEVELS.md` first for the file format (entity types, parameters, lock modes).
 
-## The three commands
+## The commands
 
 ```bash
 npm run level -- list

@@ -20,7 +20,6 @@ export const en = {
   settings: 'Settings',
   back: 'Back',
   close: 'Close',
-  levelN: 'Level {n}',
   locked: 'Locked',
   undo: 'Undo',
   redo: 'Redo',
@@ -39,7 +38,6 @@ export const en = {
   parMissedOne: 'It can be done with a single piece. Can you find how?',
   next: 'Next level',
   replay: 'Play again',
-  allDone: 'You lit every level. More light coming soon!',
   sensorTripped: 'A sensor sees light!',
   wrongColor: 'Wrong colour in a ring',
   language: 'Language',
@@ -53,7 +51,6 @@ export const en = {
   off: 'Off',
   resetProgress: 'Reset progress',
   resetConfirm: 'Really erase all progress?',
-  progressGoal: '{value}% of the goal',
   piece_mirror: 'Mirror',
   piece_splitter: 'Beam splitter',
   piece_filter: 'Colour filter',
@@ -83,7 +80,6 @@ export const en = {
   notebookNext: 'Next page',
   notebookRead: 'Read about it in the notebook',
   keyboardHelp: 'Keys: arrows move · Q/E rotate · Del returns · Tab selects · Ctrl+Z undo',
-  installed: 'Ready to play offline',
 };
 
 export type Strings = typeof en;

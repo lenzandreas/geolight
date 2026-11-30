@@ -117,10 +117,4 @@ A pixel is 0.4 cells wide, centred in its cell, so a shade (0.56) or a mirror at
 
 ## Making levels challenging
 
-A level gets harder when the first idea a player has almost works, not when the board gets bigger. [LEVEL-DESIGN.md](LEVEL-DESIGN.md) has the full list of what makes a level hard and a procedure for building one. Some techniques that work with the existing pieces:
-
-- **Decoys and a tight par.** Put pieces in the tray that the 3-star solution doesn't use, and set `par`. The obvious route then wins with 2 stars, and the win card tells players that fewer pieces are enough (`colour-keys`, `purple-rain`).
-- **A piece used in an unexpected way.** A grating turned steeply loses one rainbow, and that light goes into the straight beam (`white-stays-white`). Light can go back through a prism a second time (`purple-rain`). Other examples: a single-colour laser through a prism or grating as a mirror at an odd angle, or a black hole that swings a beam right round.
-- **Exact amounts.** Choose `required` so that only one way of splitting the light reaches it (½, ¼, ⅑, cos²), and use `each` and `strict` so that nearly right fails.
-- **Pre-placed pieces as misdirection.** Use `rotate` pieces that start at a tempting angle, and `free` pieces that have to be moved.
-- **Narrow approaches.** Put photocells and rings in niches between walls, so that only one beam direction reaches them. This cuts the number of solutions more than extra walls in open space.
+A level gets harder when the first idea a player has almost works, not when the board gets bigger. [LEVEL-DESIGN.md](LEVEL-DESIGN.md) has the full list of what makes a level hard and a procedure for building one. Levels to look at for examples: `colour-keys` and `purple-rain` (decoys and a tight par; the win card tells players that fewer pieces are enough), `white-stays-white` (a grating turned steeply loses one rainbow into the straight beam) and `purple-rain` again (light going back through a prism a second time).

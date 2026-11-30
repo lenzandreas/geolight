@@ -17,10 +17,6 @@ export function hasType(id: string): boolean {
   return types.has(id);
 }
 
-export function allTypes(): EntityType[] {
-  return [...types.values()];
-}
-
 /** Grid cells an entity occupies. */
 /** The rotation step of a piece of this type in a level whose own step is `levelStep`. */
 export function turnStep(type: string, levelStep: number): number {
