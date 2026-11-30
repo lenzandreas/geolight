@@ -3,7 +3,7 @@ import { rayCircle, raySegment, rayShape } from './geometry';
 import { addScaled, type Vec } from './math';
 import { getType } from './registry';
 import { absorb } from './interactions';
-import { param, type Entity, type Field, type Hit, type Ray, type Surface, type TraceContext, type WarmField } from './types';
+import { param, type Entity, type Field, type Ray, type Surface, type TraceContext, type WarmField } from './types';
 
 export interface BeamSegment {
   a: Vec;
@@ -53,6 +53,9 @@ export interface TraceOptions {
 }
 
 const NUDGE = 1e-5;
+/** A hit this close to the end of a face counts as hitting the corner. */
+const CORNER_EPS = 1e-7;
+const near = (p: Vec, q: Vec): boolean => Math.abs(p.x - q.x) < CORNER_EPS && Math.abs(p.y - q.y) < CORNER_EPS;
 /** Inside a gravity field light moves in short straight steps: this share of the distance to the centre. */
 const FIELD_STEP = 0.1;
 const FIELD_STEP_MIN = 0.02;
@@ -298,10 +301,25 @@ function traceOnce(entities: Entity[], opts: TraceOptions, open: Set<string>): T
     const point = addScaled(ray.o, ray.d, bestT);
     segments.push({ a: ray.o, b: point, c: ray.c, root: ray.root ?? 0, pol: ray.pol ?? null, hit: best.entity?.id, parent: ray.from });
     currentSegment = segments.length - 1;
-    const hit: Hit = { point, t: bestT, surface: best };
-    lastSurface = best;
     if (best.entity) touched.add(best.entity.id);
-    best.interact(ray, hit, ctx);
+    // A ray that meets a corner of a body (two of its faces at once) stands for a beam
+    // that is split by the corner: each face gets an equal share, as if it were hit just beside the corner.
+    const corner: Surface[] = [best];
+    if (best.entity && best.shape.kind === 'segment') {
+      const { a, b } = best.shape;
+      const end = near(point, a) ? a : near(point, b) ? b : null;
+      if (end) {
+        for (const s of surfaces) {
+          if (s === best || s === skip || s.entity !== best.entity || s.shape.kind !== 'segment') continue;
+          if (near(s.shape.a, end) || near(s.shape.b, end)) corner.push(s);
+        }
+      }
+    }
+    const share = corner.length > 1 ? { ...ray, c: ray.c.map((v) => v / corner.length) as RGB } : ray;
+    for (const s of corner) {
+      lastSurface = s;
+      s.interact(share, { point, t: bestT, surface: s }, ctx);
+    }
     lastSurface = null;
   }
 

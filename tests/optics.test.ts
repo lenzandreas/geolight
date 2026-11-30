@@ -74,6 +74,18 @@ describe('tracer', () => {
     expect(exits.map((s) => s.c.findIndex((v) => v > 0)).sort()).toEqual([0, 1, 2]);
   });
 
+  it('a beam straight into a prism corner splits evenly to both sides', () => {
+    // Enters one face head-on through its middle and runs into the opposite apex.
+    const r = trace([ent('laser', 1, 3, 0), ent('prism', 4, 3, 0)], opts);
+    const exits = r.segments.filter((s) => s.b.x >= 11.99 || s.b.y >= 7.99 || s.b.y <= 0.01);
+    const deg = (s: (typeof exits)[number]) => Math.round((Math.atan2(s.b.y - s.a.y, s.b.x - s.a.x) * 180) / Math.PI);
+    const power = (a: number) => exits.filter((s) => deg(s) === a).reduce((p, s) => p + s.c[0] + s.c[1] + s.c[2], 0);
+    // Total internal reflection at either face, then out head-on through the other: ±60°, white, half each.
+    expect(new Set(exits.map(deg))).toEqual(new Set([60, -60]));
+    expect(power(60)).toBeCloseTo(0.5);
+    expect(power(-60)).toBeCloseTo(0.5);
+  });
+
   it('a bulb emits its full power and walls absorb it', () => {
     const r = trace([ent('bulb', 5, 3)], opts);
     expect(r.emitted).toBeCloseTo(1);

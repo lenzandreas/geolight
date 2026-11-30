@@ -12,7 +12,7 @@ import type { Entity } from '../core/types';
 import type { Progress } from '../game/progress';
 import { Session, starsFor, type Piece } from '../game/session';
 import { loc, t } from '../i18n';
-import type { LevelDef } from '../level/schema';
+import type { LevelDef, SolutionStep } from '../level/schema';
 import { Renderer } from '../render/renderer';
 import { NIGHT } from '../render/theme';
 import { h, icon, iconButton } from './dom';
@@ -79,6 +79,8 @@ export class GameScreen {
   private selectedId: string | null = null;
   private hoverId: string | null = null;
   private hint: Entity | null = null;
+  /** The solution step the hint ghost shows. */
+  private hintStep: SolutionStep | null = null;
   /** The level's text tip has been shown (it is the first, free hint). */
   private tipShown = false;
   private hintUntil = 0;
@@ -307,8 +309,8 @@ export class GameScreen {
     this.updateButtons();
     this.refreshTray();
     if (this.selectedId && !this.session.get(this.selectedId)) this.select(null);
-    if (this.hint && this.session.nextHint() === null) this.hint = null;
-    else if (this.hint) this.updateHintGhost();
+    // A hint shows one piece: once that step is done the ghost goes, until the bulb is pressed again.
+    if (this.hint && this.session.nextHint() !== this.hintStep) this.clearHint();
 
     const { evaluation } = this.session.result();
     let i = 0;
@@ -329,7 +331,7 @@ export class GameScreen {
   private win(): void {
     this.wonAt = performance.now();
     this.select(null);
-    this.hint = null;
+    this.clearHint();
     const stars = starsFor(this.session);
     this.opts.progress.complete(this.session.level.id, stars, this.session.placedCount);
     setTimeout(() => sound.play('win'), 250);
@@ -442,20 +444,21 @@ export class GameScreen {
       return;
     }
     this.session.hintsUsed++;
-    this.updateHintGhost();
+    this.showHintGhost(step);
     this.hintUntil = performance.now() + 4000;
     this.showToast(t('hintShown'), 3000);
     this.touch();
   }
 
-  private updateHintGhost(): void {
-    const step = this.session.nextHint();
-    if (!step) {
-      this.hint = null;
-      return;
-    }
+  private showHintGhost(step: SolutionStep): void {
+    this.hintStep = step;
     const base = step.id ? this.session.get(step.id) : null;
     this.hint = { id: '__hint', type: base?.type ?? step.type!, x: step.x, y: step.y, angle: step.angle, params: base?.params ?? step.params ?? {} };
+  }
+
+  private clearHint(): void {
+    this.hint = null;
+    this.hintStep = null;
   }
 
   /* ---------- Actions ---------- */
