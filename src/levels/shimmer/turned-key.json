@@ -1,0 +1,151 @@
+{
+  "schema": 1,
+  "id": "turned-key",
+  "name": {
+    "en": "Turned Key",
+    "de": "Gedrehter Schlüssel"
+  },
+  "intro": {
+    "en": "The gate opens only for light that gets through the crossed disc in front of its cell. The ring behind the gate wants the laser's light unturned.",
+    "de": "Das Tor öffnet sich nur für Licht, das durch die gekreuzte Scheibe vor seiner Zelle kommt. Der Ring hinter dem Tor will das Licht des Lasers ungedreht."
+  },
+  "grid": {
+    "w": 11,
+    "h": 8
+  },
+  "par": 2,
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 7,
+      "angle": 0,
+      "params": {
+        "pol": 0
+      }
+    },
+    {
+      "id": "h1",
+      "type": "heater",
+      "x": 2,
+      "y": 4,
+      "angle": 180,
+      "lock": "rotate"
+    },
+    {
+      "id": "h2",
+      "type": "heater",
+      "x": 6,
+      "y": 6,
+      "angle": 90,
+      "lock": "rotate"
+    },
+    {
+      "type": "sensor",
+      "x": 3,
+      "y": 0
+    },
+    {
+      "type": "wall",
+      "x": 5,
+      "y": 0,
+      "params": {
+        "w": 1,
+        "h": 2
+      }
+    },
+    {
+      "type": "wall",
+      "x": 2,
+      "y": 3
+    },
+    {
+      "type": "wall",
+      "x": 3,
+      "y": 1
+    },
+    {
+      "type": "wall",
+      "x": 4,
+      "y": 4,
+      "params": {
+        "w": 1,
+        "h": 2
+      }
+    },
+    {
+      "type": "polarizer",
+      "x": 4,
+      "y": 1,
+      "angle": 90
+    },
+    {
+      "id": "p",
+      "type": "photocell",
+      "x": 4,
+      "y": 0,
+      "params": {
+        "required": 0.1
+      }
+    },
+    {
+      "type": "gate",
+      "x": 7,
+      "y": 0,
+      "params": {
+        "h": 8,
+        "by": "p"
+      }
+    },
+    {
+      "type": "sink",
+      "x": 10,
+      "y": 7,
+      "params": {
+        "pol": 0,
+        "strict": true,
+        "required": 0.45
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "splitter",
+      "count": 1
+    },
+    {
+      "type": "polarizer",
+      "count": 1
+    },
+    {
+      "type": "mirror",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "id": "h1",
+      "x": 2,
+      "y": 4,
+      "angle": 0
+    },
+    {
+      "id": "h2",
+      "x": 6,
+      "y": 6,
+      "angle": 270
+    },
+    {
+      "type": "splitter",
+      "x": 3,
+      "y": 7,
+      "angle": 45
+    },
+    {
+      "type": "polarizer",
+      "x": 3,
+      "y": 6,
+      "angle": 45
+    }
+  ]
+}

@@ -130,5 +130,13 @@
     "parents": ["mirage", "gravity"],
     "levels": ["close-company", "green-thread", "fork-in-space", "pry-apart", "two-of-three", "odd-angle", "spectral-lines", "photon-sphere"],
     "shadow": "shadow-curved"
+  },
+  {
+    "id": "shimmer",
+    "map": {"x": 6.9, "y": 0.5},
+    "name": {"en": "Shimmer", "de": "Flimmern"},
+    "parents": ["mirage", "polarizer"],
+    "levels": ["crossing-point", "slow-burn", "guard-beam", "sixty-degrees", "turned-key", "side-step", "meeting-halfway"],
+    "shadow": "shadow-shimmer"
   }
 ]

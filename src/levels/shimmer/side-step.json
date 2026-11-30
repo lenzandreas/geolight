@@ -1,0 +1,175 @@
+{
+  "schema": 1,
+  "id": "side-step",
+  "name": {
+    "en": "Side Step",
+    "de": "Seitenschritt"
+  },
+  "intro": {
+    "en": "The keyhole out of the chamber sits one row up and off-centre, and the ring behind it wants more than a single halfway turn lets through. Two mirrors can shift a beam by a row, but only onto the middle of it.",
+    "de": "Das Schlüsselloch aus der Kammer liegt eine Reihe höher und nicht mittig, und der Ring dahinter will mehr, als eine einzige halbe Drehung durchlässt. Zwei Spiegel können einen Strahl um eine Reihe versetzen, aber nur auf deren Mitte."
+  },
+  "grid": {
+    "w": 12,
+    "h": 7
+  },
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 3,
+      "angle": 0
+    },
+    {
+      "type": "polarizer",
+      "x": 1,
+      "y": 3,
+      "angle": 0
+    },
+    {
+      "type": "wall",
+      "x": 1,
+      "y": 0,
+      "params": {
+        "w": 3,
+        "h": 3
+      }
+    },
+    {
+      "type": "wall",
+      "x": 1,
+      "y": 4,
+      "params": {
+        "w": 3,
+        "h": 3
+      }
+    },
+    {
+      "type": "slit",
+      "x": 2,
+      "y": 3,
+      "angle": 0,
+      "params": {
+        "gap": 0.2
+      }
+    },
+    {
+      "type": "slit",
+      "x": 3,
+      "y": 3,
+      "angle": 0,
+      "params": {
+        "gap": 0.2
+      }
+    },
+    {
+      "id": "h1",
+      "type": "heater",
+      "x": 5,
+      "y": 4,
+      "angle": 90,
+      "lock": "rotate"
+    },
+    {
+      "id": "h3",
+      "type": "heater",
+      "x": 4,
+      "y": 4,
+      "angle": 270,
+      "lock": "rotate"
+    },
+    {
+      "id": "h2",
+      "type": "heater",
+      "x": 8,
+      "y": 1,
+      "angle": 270,
+      "lock": "rotate"
+    },
+    {
+      "type": "wall",
+      "x": 9,
+      "y": 0,
+      "params": {
+        "w": 3,
+        "h": 2
+      }
+    },
+    {
+      "type": "wall",
+      "x": 9,
+      "y": 3,
+      "params": {
+        "w": 3,
+        "h": 4
+      }
+    },
+    {
+      "type": "slit",
+      "x": 9,
+      "y": 2,
+      "angle": 0,
+      "params": {
+        "gap": 0.2,
+        "offset": 0.15
+      }
+    },
+    {
+      "type": "polarizer",
+      "x": 10,
+      "y": 2,
+      "angle": 90
+    },
+    {
+      "type": "sink",
+      "x": 11,
+      "y": 2,
+      "params": {
+        "required": 0.2
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "polarizer",
+      "count": 2
+    },
+    {
+      "type": "mirror",
+      "count": 2
+    }
+  ],
+  "solution": [
+    {
+      "id": "h1",
+      "x": 5,
+      "y": 4,
+      "angle": 270
+    },
+    {
+      "id": "h2",
+      "x": 8,
+      "y": 1,
+      "angle": 90
+    },
+    {
+      "id": "h3",
+      "x": 4,
+      "y": 4,
+      "angle": 90
+    },
+    {
+      "type": "polarizer",
+      "x": 6,
+      "y": 3,
+      "angle": 30
+    },
+    {
+      "type": "polarizer",
+      "x": 8,
+      "y": 2,
+      "angle": 60
+    }
+  ],
+  "par": 2
+}

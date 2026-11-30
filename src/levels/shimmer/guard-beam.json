@@ -1,0 +1,150 @@
+{
+  "schema": 1,
+  "id": "guard-beam",
+  "name": {
+    "en": "Guard Beam",
+    "de": "Wächterstrahl"
+  },
+  "intro": {
+    "en": "Freeing the way for one laser frees the guard's beam as well. The two beams are turned a quarter apart, and a disc can tell them apart.",
+    "de": "Wer den Weg für den einen Laser freimacht, befreit auch den Strahl des Wächters. Die beiden Strahlen sind eine Vierteldrehung gegeneinander gedreht, und eine Scheibe kann sie unterscheiden."
+  },
+  "grid": {
+    "w": 11,
+    "h": 7
+  },
+  "par": 1,
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 1,
+      "angle": 0
+    },
+    {
+      "type": "laser",
+      "x": 5,
+      "y": 0,
+      "angle": 90,
+      "params": {
+        "pol": 90
+      }
+    },
+    {
+      "id": "h1",
+      "type": "heater",
+      "x": 2,
+      "y": 0,
+      "angle": 270,
+      "lock": "rotate"
+    },
+    {
+      "id": "h2",
+      "type": "heater",
+      "x": 4,
+      "y": 1,
+      "angle": 0,
+      "lock": "rotate"
+    },
+    {
+      "id": "h3",
+      "type": "heater",
+      "x": 8,
+      "y": 5,
+      "angle": 270,
+      "lock": "rotate"
+    },
+    {
+      "type": "slit",
+      "x": 5,
+      "y": 1,
+      "angle": 90,
+      "params": {
+        "gap": 0.2
+      }
+    },
+    {
+      "type": "slit",
+      "x": 5,
+      "y": 3,
+      "angle": 90,
+      "params": {
+        "gap": 0.2
+      }
+    },
+    {
+      "type": "slit",
+      "x": 5,
+      "y": 4,
+      "angle": 90,
+      "params": {
+        "gap": 0.2
+      }
+    },
+    {
+      "type": "slit",
+      "x": 5,
+      "y": 5,
+      "angle": 90,
+      "params": {
+        "gap": 0.2
+      }
+    },
+    {
+      "type": "sensor",
+      "x": 5,
+      "y": 6
+    },
+    {
+      "type": "sensor",
+      "x": 6,
+      "y": 5
+    },
+    {
+      "type": "sink",
+      "x": 10,
+      "y": 5,
+      "params": {
+        "pol": 0,
+        "strict": true,
+        "required": 0.45
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "polarizer",
+      "count": 1
+    },
+    {
+      "type": "mirror",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "id": "h1",
+      "x": 2,
+      "y": 0,
+      "angle": 90
+    },
+    {
+      "id": "h2",
+      "x": 4,
+      "y": 1,
+      "angle": 90
+    },
+    {
+      "id": "h3",
+      "x": 8,
+      "y": 5,
+      "angle": 90
+    },
+    {
+      "type": "polarizer",
+      "x": 5,
+      "y": 2,
+      "angle": 0
+    }
+  ]
+}

@@ -1,0 +1,132 @@
+{
+  "schema": 1,
+  "id": "sixty-degrees",
+  "name": {
+    "en": "Sixty Degrees",
+    "de": "Sechzig Grad"
+  },
+  "intro": {
+    "en": "The ring hides in a niche that opens upwards, yet light standing straight up never gets there with what you have. Not every mirror stands at 45°.",
+    "de": "Der Ring versteckt sich in einer Nische, die nach oben offen ist, doch senkrechtes Licht kommt mit dem, was du hast, nie dorthin. Nicht jeder Spiegel steht auf 45°."
+  },
+  "grid": {
+    "w": 9,
+    "h": 8
+  },
+  "par": 1,
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 7,
+      "angle": 0
+    },
+    {
+      "type": "slit",
+      "x": 1,
+      "y": 7,
+      "angle": 0,
+      "params": {
+        "gap": 0.2
+      }
+    },
+    {
+      "type": "slit",
+      "x": 2,
+      "y": 7,
+      "angle": 0,
+      "params": {
+        "gap": 0.2
+      }
+    },
+    {
+      "type": "wall",
+      "x": 4,
+      "y": 7,
+      "params": {
+        "w": 5,
+        "h": 1
+      }
+    },
+    {
+      "id": "m",
+      "type": "mirror",
+      "x": 3,
+      "y": 7,
+      "angle": 45,
+      "lock": "rotate"
+    },
+    {
+      "id": "h1",
+      "type": "heater",
+      "x": 5,
+      "y": 6,
+      "angle": 0,
+      "lock": "rotate"
+    },
+    {
+      "id": "h2",
+      "type": "heater",
+      "x": 4,
+      "y": 2,
+      "angle": 0,
+      "lock": "rotate"
+    },
+    {
+      "type": "wall",
+      "x": 5,
+      "y": 0
+    },
+    {
+      "type": "wall",
+      "x": 7,
+      "y": 0
+    },
+    {
+      "type": "sink",
+      "x": 6,
+      "y": 0,
+      "params": {
+        "pol": 60,
+        "strict": true,
+        "required": 0.45
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "mirror",
+      "count": 2
+    },
+    {
+      "type": "polarizer",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "id": "h1",
+      "x": 5,
+      "y": 6,
+      "angle": 180
+    },
+    {
+      "id": "h2",
+      "x": 4,
+      "y": 2,
+      "angle": 180
+    },
+    {
+      "id": "m",
+      "x": 3,
+      "y": 7,
+      "angle": 60
+    },
+    {
+      "type": "polarizer",
+      "x": 5,
+      "y": 3,
+      "angle": 60
+    }
+  ]
+}
