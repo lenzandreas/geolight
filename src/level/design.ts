@@ -619,35 +619,34 @@ export function check(raw: unknown, opts: CheckOptions = {}): CheckResult {
   }
   point(blind >= 1, `steps that neither fill a ring nor bring light nearer to one when made (${blind} of ${solution.length})`, 'Make one step pay off only later: send the light away from the rings first, or put a piece where its light is still blocked until another piece is placed.');
 
-  // The hasty player, five times with ties broken differently; the middle result counts.
-  const runs = [0, 1, 2, 3, 4].map((seed) => greedyWidth(level, par, [1, 3, 10, 30], ms / 5, seed));
+  // The hasty player, up to five times with ties broken differently; the middle result counts.
+  const runs: (number | null | undefined)[] = [];
+  const rank = (r: number | null | undefined) => (r === null ? Infinity : r!);
+  for (let seed = 0; seed < 5; seed++) {
+    runs.push(greedyWidth(level, par, [1, 3, 10, 30], ms, seed));
+    const fin = runs.filter((r) => r !== undefined).map(rank);
+    // Stop as soon as three tries agree on which side of the middle they are.
+    if (fin.length >= 3 && fin.filter((r) => r === fin[0]).length >= 3) break;
+  }
   const timedOut = runs.filter((r) => r === undefined).length;
-  const finished = runs.filter((r) => r !== undefined).map((r) => r ?? Infinity).sort((a, b) => a - b);
+  const finished = runs.filter((r) => r !== undefined).map(rank).sort((a, b) => a - b);
   const mid = finished.length >= 3 ? finished[Math.floor(finished.length / 2)] : undefined;
   const width = mid === Infinity ? null : mid;
-  if (width === undefined) out.push(`  [?] chasing fuller rings and nearer light: the search ran out of time in ${timedOut} of 5 tries, so this is not counted (--deep gives it longer)`);
+  if (width === undefined) out.push(`  [?] chasing fuller rings and nearer light: the search ran out of time in ${timedOut} of ${runs.length} tries, so this is not counted (--deep gives it longer)`);
   else point(width !== 1 && width !== 3, width === null
     ? 'chasing fuller rings and nearer light does not find the solution, even when the 30 best-looking boards are kept at every step'
     : `chasing fuller rings and nearer light ${width === 1 ? 'finds the solution directly' : `finds the solution only when the ${width} best-looking boards are kept at every step`}`,
     'A player who always makes the move that fills the rings most solves it. Add a tempting route that almost works: a ring that the direct beam reaches with too little light, or a sensor on the direct route, so that the best-looking move is wrong.', width === null ? 2 : 1);
 
-  // A strict ring only makes the amounts exact if wrong light actually spoils it on a board that looks nearly solved.
   const exact = solved.ev.targets.some((t) => {
     const e = solved.entities.find((x) => x.id === t.id)!;
     // A screen with a pixel that must stay dark, or must show one colour only, is spoiled by stray light like a strict ring.
     if (t.pixels) return t.pixels.some((p) => p.want.some((v) => v === 0));
-    if (t.kind !== 'sink' || t.threshold >= 0.85) return false;
-    return (e.params.strict === true && par1.traps.has(t.id)) || e.params.each === true || (e.params.pol !== undefined && e.params.pol !== null) || t.value < 1.15 * t.threshold;
+    return t.kind === 'sink' && (e.params.strict === true || e.params.each === true || (e.params.pol !== undefined && e.params.pol !== null) || t.value < 1.15 * t.threshold) && t.threshold < 0.85;
   });
-  point(exact, 'exact amounts or colours (a ring that needs nearly all the light the solution brings, a mixed or polarized ring, or a strict ring that wrong light spoils on a nearly solved board)', 'Set a ring\'s "required" just below what the solution delivers (see `show --solve`), or make it "strict" and let a tempting route bring it a wrong colour.');
+  point(exact, 'exact amounts or colours (a ring that is strict, mixed, polarized, or needs nearly all the light the solution brings)', 'Set a ring\'s "required" just below what the solution delivers (see `show --solve`), or make it "strict" so that extra colours spoil it.');
   const sensorTraps = solved.entities.filter((e) => e.type === 'sensor').reduce((n, e) => n + (par1.traps.get(e.id) ?? 0), 0);
   point(sensorTraps > 0, `a sensor that trips on boards that look almost solved (${sensorTraps} found)`, 'Put a sensor where the obvious route sends light (for example straight behind the first turn), so that a nearly solved board trips it.');
-  // Diffuse light comes at every angle anyway; only steered beams count.
-  const slanted = !diffuse && usefulSegments(solved.t, solved.entities).some((sg) => {
-    const a = (((Math.atan2(sg.b.y - sg.a.y, sg.b.x - sg.a.x) * 180) / Math.PI) % 45 + 45) % 45;
-    return Math.hypot(sg.b.x - sg.a.x, sg.b.y - sg.a.y) > 0.5 && a > 1 && a < 44;
-  });
-  point(slanted, 'light on the way to a ring travels at a slant that is not a multiple of 45° (hard to judge by eye)', 'Use an angle between the main directions on the solution path (a mirror at 30° or 60°, a lens or prism that bends the beam), so the player cannot line pieces up by eye.');
 
   let forgiving = 0;
   for (const step of solution) {
