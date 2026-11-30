@@ -1,0 +1,140 @@
+{
+  "schema": 1,
+  "id": "encore",
+  "name": {
+    "en": "Encore",
+    "de": "Zugabe"
+  },
+  "intro": {
+    "en": "The lock wants more light than any one laser has. Build the white beam first, then share it.",
+    "de": "Das Schloss will mehr Licht, als ein einzelner Laser hat. Bau erst den weißen Strahl, dann teile ihn."
+  },
+  "grid": {
+    "w": 12,
+    "h": 8
+  },
+  "entities": [
+    {
+      "type": "laser",
+      "x": 2,
+      "y": 7,
+      "angle": 270,
+      "params": {
+        "color": "green",
+        "power": 0.5
+      }
+    },
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 0,
+      "angle": 30,
+      "params": {
+        "color": "red",
+        "power": 0.5
+      }
+    },
+    {
+      "type": "laser",
+      "x": 4,
+      "y": 6,
+      "angle": 300,
+      "params": {
+        "color": "blue",
+        "power": 0.5
+      }
+    },
+    {
+      "type": "mirror",
+      "x": 2,
+      "y": 4,
+      "angle": 45
+    },
+    {
+      "id": "p",
+      "type": "photocell",
+      "x": 7,
+      "y": 2,
+      "params": {
+        "required": 0.7
+      }
+    },
+    {
+      "type": "gate",
+      "x": 9,
+      "y": 0,
+      "params": {
+        "w": 1,
+        "h": 8,
+        "by": "p"
+      }
+    },
+    {
+      "type": "sink",
+      "x": 11,
+      "y": 4,
+      "params": {
+        "color": "white",
+        "each": true,
+        "required": 0.72
+      }
+    },
+    {
+      "type": "sensor",
+      "x": 8,
+      "y": 2
+    },
+    {
+      "type": "wall",
+      "x": 8,
+      "y": 5
+    }
+  ],
+  "inventory": [
+    {
+      "type": "dichroic",
+      "count": 1,
+      "params": {
+        "color": "red"
+      }
+    },
+    {
+      "type": "dichroic",
+      "count": 1,
+      "params": {
+        "color": "blue"
+      }
+    },
+    {
+      "type": "splitter",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "dichroic",
+      "params": {
+        "color": "blue"
+      },
+      "x": 5,
+      "y": 4,
+      "angle": 60
+    },
+    {
+      "type": "dichroic",
+      "params": {
+        "color": "red"
+      },
+      "x": 7,
+      "y": 4,
+      "angle": 105
+    },
+    {
+      "type": "splitter",
+      "x": 8,
+      "y": 4,
+      "angle": 30
+    }
+  ],
+  "par": 3
+}

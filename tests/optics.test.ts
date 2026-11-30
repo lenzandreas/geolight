@@ -50,6 +50,27 @@ describe('tracer', () => {
     expect(evaluate([sink], r).won).toBe(true);
   });
 
+  it('a colour mirror reflects its colour and passes the rest, losing nothing', () => {
+    const passed = ent('sink', 9, 3);
+    const turned = ent('sink', 5, 7);
+    const r = trace([ent('laser', 1, 3, 0), ent('dichroic', 5, 3, 135, { color: 'red' }), passed, turned], opts);
+    const p = r.received.get(passed.id)!;
+    const t = r.received.get(turned.id)!;
+    expect(t[0]).toBeCloseTo(1 / 3);
+    expect(t[1] + t[2]).toBe(0);
+    expect(p[0]).toBe(0);
+    expect(p[1] + p[2]).toBeCloseTo(2 / 3);
+  });
+
+  it('a colour mirror run backwards merges two beams into one white beam', () => {
+    const sink = ent('sink', 9, 3, 0, { each: true, required: 0.95 });
+    // Cyan passes along the row; red comes down from above and is turned onto the same line.
+    const r = trace([ent('laser', 1, 3, 0, { color: 'cyan', power: 2 / 3 }), ent('laser', 5, 0, 90, { color: 'red', power: 1 / 3 }), ent('dichroic', 5, 3, 135, { color: 'red' }), sink], opts);
+    const c = r.received.get(sink.id)!;
+    for (const v of c) expect(v).toBeCloseTo(1 / 3);
+    expect(evaluate([sink], r).won).toBe(true);
+  });
+
   it('a convex lens focuses parallel sunlight to a point at distance f', () => {
     const sun = ent('sun', 1, 3, 0, { width: 0.8, rays: 21 });
     const lens = ent('lens', 4, 3, 0, { f: 3 });

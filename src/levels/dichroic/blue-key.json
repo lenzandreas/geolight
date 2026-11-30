@@ -1,0 +1,120 @@
+{
+  "schema": 1,
+  "id": "blue-key",
+  "name": {
+    "en": "Blue Key",
+    "de": "Blauer Schlüssel"
+  },
+  "intro": {
+    "en": "Red and green are wanted behind the gate. The key is whatever is left over.",
+    "de": "Hinter dem Tor werden Rot und Grün gebraucht. Der Schlüssel ist, was übrig bleibt."
+  },
+  "grid": {
+    "w": 11,
+    "h": 8
+  },
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 5,
+      "angle": 0
+    },
+    {
+      "id": "p",
+      "type": "photocell",
+      "x": 5,
+      "y": 1,
+      "params": {
+        "required": 0.3
+      }
+    },
+    {
+      "type": "wall",
+      "x": 5,
+      "y": 3
+    },
+    {
+      "type": "gate",
+      "x": 6,
+      "y": 3,
+      "params": {
+        "w": 1,
+        "h": 5,
+        "by": "p"
+      }
+    },
+    {
+      "type": "sink",
+      "x": 10,
+      "y": 5,
+      "params": {
+        "color": "green",
+        "strict": true,
+        "required": 0.3
+      }
+    },
+    {
+      "type": "sink",
+      "x": 10,
+      "y": 0,
+      "params": {
+        "color": "red",
+        "strict": true,
+        "required": 0.3
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "dichroic",
+      "count": 1,
+      "params": {
+        "color": "red"
+      }
+    },
+    {
+      "type": "dichroic",
+      "count": 1,
+      "params": {
+        "color": "green"
+      }
+    },
+    {
+      "type": "dichroic",
+      "count": 1,
+      "params": {
+        "color": "blue"
+      }
+    },
+    {
+      "type": "mirror",
+      "count": 1
+    },
+    {
+      "type": "splitter",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "dichroic",
+      "params": {
+        "color": "blue"
+      },
+      "x": 3,
+      "y": 5,
+      "angle": 60
+    },
+    {
+      "type": "dichroic",
+      "params": {
+        "color": "red"
+      },
+      "x": 7,
+      "y": 5,
+      "angle": 60
+    }
+  ],
+  "par": 2
+}

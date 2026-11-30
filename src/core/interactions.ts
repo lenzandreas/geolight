@@ -40,6 +40,18 @@ export function filter(mask: RGB): Interaction {
 }
 
 /**
+ * Dichroic mirror: reflects the channels in `mask` and lets the rest pass straight through.
+ * Nothing is absorbed, so the reflected and the passing beam add up to the incoming light.
+ */
+export function dichroic(mask: RGB): Interaction {
+  return (ray, hit, ctx) => {
+    const n = surfaceNormal(hit.surface);
+    ctx.emit(ray, hit.point, normalize(reflect(ray.d, n)), mulRGB(ray.c, mask));
+    ctx.emit(ray, hit.point, ray.d, mulRGB(ray.c, [1 - mask[0], 1 - mask[1], 1 - mask[2]]));
+  };
+}
+
+/**
  * Ideal thin optic on a segment: rays crossing at offset h from the centre change
  * slope by −h/f (paraxial lens equation), so parallel light meets at distance f.
  * `reflective` turns it into an ideal curved mirror (concave for f > 0).

@@ -54,6 +54,7 @@ export const en = {
   piece_mirror: 'Mirror',
   piece_splitter: 'Beam splitter',
   piece_filter: 'Colour filter',
+  piece_dichroic: 'Colour mirror',
   piece_lens: 'Lens',
   piece_lensConcave: 'Diverging lens',
   piece_curvedMirror: 'Concave mirror',

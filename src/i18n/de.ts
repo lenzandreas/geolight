@@ -56,6 +56,7 @@ export const de: Strings = {
   piece_mirror: 'Spiegel',
   piece_splitter: 'Strahlteiler',
   piece_filter: 'Farbfilter',
+  piece_dichroic: 'Farbspiegel',
   piece_lens: 'Sammellinse',
   piece_lensConcave: 'Zerstreuungslinse',
   piece_curvedMirror: 'Hohlspiegel',

@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "colour-sort",
+  "name": { "en": "Colour Sort", "de": "Farben sortieren" },
+  "intro": {
+    "en": "A colour mirror reflects its own colour and lets every other colour pass. Nothing is lost.",
+    "de": "Ein Farbspiegel spiegelt seine eigene Farbe und lässt alle anderen Farben durch. Nichts geht verloren."
+  },
+  "grid": { "w": 8, "h": 6 },
+  "entities": [
+    { "type": "laser", "x": 0, "y": 4, "angle": 0 },
+    { "type": "sink", "x": 4, "y": 0, "params": { "color": "red", "strict": true, "required": 0.3 } },
+    { "type": "sink", "x": 7, "y": 4, "params": { "color": "cyan", "strict": true, "required": 0.6 } }
+  ],
+  "inventory": [{ "type": "dichroic", "count": 1, "params": { "color": "red" } }],
+  "solution": [{ "type": "dichroic", "params": { "color": "red" }, "x": 4, "y": 4, "angle": 45 }]
+}
