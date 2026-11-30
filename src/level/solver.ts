@@ -21,7 +21,7 @@
 import { evaluate, type Evaluation } from '../core/rules';
 import { footprint, getType, turnStep } from '../core/registry';
 import { trace, type TraceResult } from '../core/tracer';
-import type { Entity } from '../core/types';
+import type { Entity, Surface } from '../core/types';
 import { Session, slotKey } from '../game/session';
 import type { LevelDef, SolutionStep } from './schema';
 
@@ -43,6 +43,8 @@ export interface SolveOptions {
    * so "none found" is evidence and not proof.
    */
   hunt?: boolean;
+  /** Turn off the last-piece bound (only for testing that it changes nothing). */
+  noBound?: boolean;
 }
 
 export interface SolveResult {
@@ -52,6 +54,8 @@ export interface SolveResult {
   exhausted: boolean;
   /** Dead ends that look almost solved: every ring at least three quarters full, yet no win. */
   nearMisses: number;
+  /** Per target id: in how many of those near misses it was the trap (a tripped sensor, a ring spoiled by wrong light). */
+  traps: Map<string, number>;
 }
 
 /** How close a state is to a win: mean ring progress, minus one for every tripped sensor or spoiled ring. */
@@ -105,6 +109,87 @@ function grow(cells: Set<number>, r: number, w: number, h: number): Set<number> 
   return out;
 }
 
+/** Every cell a segment passes through, corners included (a grid walk, not samples). */
+function cellsCrossed(a: { x: number; y: number }, b: { x: number; y: number }, w: number, h: number, out: Set<number>): void {
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  let x = Math.floor(a.x);
+  let y = Math.floor(a.y);
+  const sx = Math.sign(dx);
+  const sy = Math.sign(dy);
+  const tdx = sx ? Math.abs(1 / dx) : Infinity;
+  const tdy = sy ? Math.abs(1 / dy) : Infinity;
+  let tx = sx > 0 ? (x + 1 - a.x) * tdx : sx < 0 ? (a.x - x) * tdx : Infinity;
+  let ty = sy > 0 ? (y + 1 - a.y) * tdy : sy < 0 ? (a.y - y) * tdy : Infinity;
+  const add = (cx: number, cy: number) => {
+    if (cx >= 0 && cy >= 0 && cx < w && cy < h) out.add(cy * w + cx);
+  };
+  add(x, y);
+  // tx and ty run from 0 at a to 1 at b.
+  while (Math.min(tx, ty) < 1) {
+    if (Math.abs(tx - ty) < 1e-9) {
+      // Through a corner: count the cells on both sides of it too, to stay on the safe side.
+      add(x + sx, y);
+      add(x, y + sy);
+      x += sx;
+      y += sy;
+      tx += tdx;
+      ty += tdy;
+    } else if (tx < ty) {
+      x += sx;
+      tx += tdx;
+    } else {
+      y += sy;
+      ty += tdy;
+    }
+    add(x, y);
+  }
+}
+
+/**
+ * The cells where the last piece can still win, or null if any cell might.
+ * A piece changes only the light that enters its cell and what comes of it, so:
+ * a tripped sensor or spoiled ring whose light never crossed the cell stays bad, and
+ * the rings' total shortfall can't be more than the power entering the cell.
+ */
+function lastPieceCells(t: TraceResult, ev: Evaluation, w: number, h: number): Set<number> | null {
+  if (t.truncated) return null;
+  const powerIn = new Map<number, number>();
+  const own: Set<number>[] = [];
+  t.segments.forEach((s, i) => {
+    const cells = new Set<number>();
+    cellsCrossed(s.a, s.b, w, h, cells);
+    own[i] = cells;
+    // Summed over segments, this overestimates what a piece there can redirect, which is safe.
+    const p = s.c[0] + s.c[1] + s.c[2];
+    for (const c of cells) powerIn.set(c, (powerIn.get(c) ?? 0) + p);
+  });
+  /** The cells the light of segment i crossed on its way, from the source on. */
+  const history = (i: number): Set<number> => {
+    const out = new Set<number>();
+    for (let j: number | undefined = i; j !== undefined; j = t.segments[j].parent) for (const c of own[j]) out.add(c);
+    return out;
+  };
+  let shortfall = 0;
+  let allowed = null as Set<number> | null;
+  for (const x of ev.targets) {
+    if (x.pixels || x.kind === 'photocell' || x.ok) continue;
+    if (x.kind === 'sink' && !x.contaminated) {
+      shortfall += x.threshold - x.value;
+      continue;
+    }
+    const passed = new Set<number>();
+    t.segments.forEach((s, i) => {
+      if (s.hit === x.id) for (const c of history(i)) passed.add(c);
+    });
+    const prev: Set<number> | null = allowed;
+    allowed = prev ? new Set([...passed].filter((c) => prev.has(c))) : passed;
+  }
+  const out = new Set<number>();
+  for (const [c, p] of powerIn) if ((!allowed || allowed.has(c)) && p + 1e-6 >= shortfall) out.add(c);
+  return out;
+}
+
 export function anglesFor(type: string, step: number): number[] {
   const sym = getType(type).symmetry ?? 360;
   // A symmetry of 360 marks pieces that can't be turned (e.g. black holes): only one angle matters.
@@ -123,6 +208,8 @@ interface TrayPiece {
   angles: number[];
   /** Set for a picked-up `free` piece: its entity id. It doesn't count towards par. */
   freeId?: string;
+  /** The piece stays inside its own cell at every angle, so the last-piece bound applies to it. */
+  inCell: boolean;
 }
 
 export function solve(level: LevelDef, opts: SolveOptions = {}): SolveResult {
@@ -134,12 +221,24 @@ export function solve(level: LevelDef, opts: SolveOptions = {}): SolveResult {
   const initial = new Session(level).pieces as Entity[];
   const lockOf = (i: number) => level.entities[i].lock;
   const free = initial.filter((_, i) => lockOf(i) === 'free');
+  // A gate can let through light that never crossed the new piece, so the last-piece bound is off.
+  const gated = initial.some((e) => getType(e.type).isOpen);
 
   const reachOf = (type: string, params: Record<string, unknown>) => {
     const field = getType(type).field;
     return field ? Math.ceil(field({ id: '', type, x: 0, y: 0, angle: 0, params }).reach) : 0;
   };
+  const inCell = (type: string, params: Record<string, unknown>) =>
+    anglesFor(type, step).every((angle) => {
+      const out: Surface[] = [];
+      getType(type).surfaces({ id: 'probe', type, x: 2, y: 2, angle, params }, out);
+      return out.every((sf) => {
+        const box = sf.shape.kind === 'segment' ? [sf.shape.a, sf.shape.b] : [{ x: sf.shape.c.x - sf.shape.r, y: sf.shape.c.y - sf.shape.r }, { x: sf.shape.c.x + sf.shape.r, y: sf.shape.c.y + sf.shape.r }];
+        return box.every((q) => q.x >= 2 - 1e-9 && q.x <= 3 + 1e-9 && q.y >= 2 - 1e-9 && q.y <= 3 + 1e-9);
+      });
+    });
   const trayPiece = (type: string, params: Record<string, unknown>, freeId?: string): TrayPiece => ({
+    inCell: inCell(type, params),
     key: freeId ? `#${freeId}` : slotKey(type, params),
     type,
     params,
@@ -167,6 +266,7 @@ export function solve(level: LevelDef, opts: SolveOptions = {}): SolveResult {
   };
   const wins = (entities: Entity[], t: TraceResult) => evaluate(entities, t, level.goal).won;
   let nearMisses = 0;
+  const traps = new Map<string, number>();
 
   // One search per choice of which `free` pieces are picked up.
   for (let mask = 0; mask < 1 << free.length && !done(); mask++) {
@@ -234,7 +334,10 @@ export function solve(level: LevelDef, opts: SolveOptions = {}): SolveResult {
         record(entities, t);
         return;
       }
-      if (ev.targets.every((x) => (x.kind === 'sink' ? x.progress >= 0.75 : true)) && ev.targets.some((x) => x.kind === 'sink')) nearMisses++;
+      if (ev.targets.every((x) => (x.kind === 'sink' ? x.progress >= 0.75 : true)) && ev.targets.some((x) => x.kind === 'sink')) {
+        nearMisses++;
+        for (const x of ev.targets) if ((x.kind === 'sensor' && !x.ok) || x.contaminated) traps.set(x.id, (traps.get(x.id) ?? 0) + 1);
+      }
       const lit = litCells(t, w, h);
 
       // A turnable piece the light has reached: settle its angle now, before anything else.
@@ -257,6 +360,9 @@ export function solve(level: LevelDef, opts: SolveOptions = {}): SolveResult {
       const explored: string[] = [];
       const triedKeys = new Set<string>();
       const near = new Map<number, Set<number>>();
+      // Placing the last counted piece, with no picked-up piece left to put down after it:
+      // skip the cells where it cannot bring enough light or reach the light that spoils a target.
+      const last = !opts.noBound && !gated && count === maxPieces - 1 && tray.every((p, i) => used[i] || !p.freeId) ? lastPieceCells(t, ev, w, h) : null;
       for (let i = 0; i < tray.length && !done(); i++) {
         const piece = tray[i];
         if (used[i] || triedKeys.has(piece.key)) continue;
@@ -268,6 +374,7 @@ export function solve(level: LevelDef, opts: SolveOptions = {}): SolveResult {
         const queue: { e: Entity; t: TraceResult; ban: string; score: number }[] = [];
         for (const cell of near.get(piece.reach)!) {
           if (occ.has(cell)) continue;
+          if (last && !piece.freeId && !piece.reach && piece.inCell && !last.has(cell)) continue;
           for (const angle of piece.angles) {
             if (done()) break;
             const ban = `${piece.key}@${cell},${angle}`;
@@ -309,5 +416,5 @@ export function solve(level: LevelDef, opts: SolveOptions = {}): SolveResult {
     const start = [...base];
     search(start, run(start), 0);
   }
-  return { solutions, nodes, exhausted: nodes < maxNodes && !timedOut && solutions.length < maxSolutions, nearMisses };
+  return { solutions, nodes, exhausted: nodes < maxNodes && !timedOut && solutions.length < maxSolutions, nearMisses, traps };
 }

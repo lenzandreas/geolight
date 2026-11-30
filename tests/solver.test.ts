@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import '../src/levels';
+import { LEVELS } from '../src/levels';
 import { check, describe as describeLevel, ideaKey } from '../src/level/design';
 import type { LevelDef } from '../src/level/schema';
 import { solve } from '../src/level/solver';
@@ -122,6 +122,21 @@ describe('solver', () => {
     for (const s of hunt.solutions) expect(winsWith(level, s)).toBe(true);
     // All of them are the same idea: a red filter somewhere in the beam.
     expect(new Set(exact.solutions.map((s) => ideaKey(level, s))).size).toBe(1);
+  });
+
+  it('skips last placements that cannot win, without losing a solution', () => {
+    const key = (sols: NonNullable<LevelDef['solution']>[]) => sols.map((s) => s.map((x) => `${x.id ?? x.type}@${x.x},${x.y},${x.angle}`).sort().join('|')).sort();
+    // A spoiled two-colour ring, a ring short of light, and a sensor in the way.
+    for (const id of ['teamwork', 'rainbow', 'dont-wake-the-guard', 'white-again']) {
+      const level = LEVELS.find((l) => l.id === id)!;
+      const opts = { maxPieces: new Session(level).par - 1, maxSolutions: 500, maxNodes: 200000 };
+      const bounded = solve(level, opts);
+      const full = solve(level, { ...opts, noBound: true });
+      expect(full.exhausted).toBe(true);
+      expect(bounded.exhausted).toBe(true);
+      expect(key(bounded.solutions)).toEqual(key(full.solutions));
+      expect(bounded.nodes).toBeLessThanOrEqual(full.nodes);
+    }
   });
 
   it('stops at its time limit', () => {
