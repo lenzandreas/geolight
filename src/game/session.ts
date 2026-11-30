@@ -131,10 +131,18 @@ export class Session {
     const slot = this.slots.find((s) => s.key === key);
     if (!slot || this.remaining(key) <= 0 || !this.canPlaceAt(x, y)) return null;
     this.checkpoint();
-    const p: Piece = { id: `p${this.nextId++}`, type: slot.type, x, y, angle: wrapAngle(angle), params: { ...slot.params }, lock: 'tray', slot: key };
+    const p: Piece = { id: this.freshId(), type: slot.type, x, y, angle: wrapAngle(angle), params: { ...slot.params }, lock: 'tray', slot: key };
     this.pieces.push(p);
     this.changed();
     return p;
+  }
+
+  /** An id no piece on the board has: levels may name their own pieces `p1`, `p2`, …, too. */
+  private freshId(): string {
+    let id: string;
+    do id = `p${this.nextId++}`;
+    while (this.pieces.some((q) => q.id === id));
+    return id;
   }
 
   move(id: string, x: number, y: number): boolean {

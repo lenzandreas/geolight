@@ -14,6 +14,17 @@ describe('session', () => {
     expect(s.place(key, 4, 3)).toBeNull();
   });
 
+  it('gives a placed piece its own id even when the level names pieces p1, p2, …', () => {
+    const lvl = LEVELS.find((l) => l.id === 'shadow-polarizer')!;
+    const s = new Session(lvl);
+    const placed = s.place(s.slots[0].key, 1, 0)!;
+    expect(s.pieces.filter((p) => p.id === placed.id)).toHaveLength(1);
+    const before = s.get('p1')!.angle;
+    s.setAngle(placed.id, 45);
+    expect(s.get(placed.id)!.angle).toBe(45);
+    expect(s.get('p1')!.angle).toBe(before);
+  });
+
   it('refuses occupied and out-of-grid cells', () => {
     const s = new Session(level);
     const key = s.slots[0].key;
