@@ -248,13 +248,23 @@ export function looksGood(entities: Entity[], t: TraceResult, ev: Evaluation, w:
   return (n ? sum / n : 0) - bad;
 }
 
+/** A number from a board and a seed, to break ties between boards that look equally good. */
+function tieBreak(key: string, seed: number): number {
+  let x = (seed + 1) * 0x9e3779b1;
+  for (let i = 0; i < key.length; i++) x = Math.imul(x ^ key.charCodeAt(i), 0x01000193);
+  return (x >>> 0) / 4294967296;
+}
+
 /**
  * Plays the level the way a hasty player does: make the move that fills the rings most,
  * keeping the `width` best boards after every move. Returns the smallest of the given
  * widths that reaches a win within par, or null if none does. Width 1 means the level
  * solves itself; null means the best-looking moves lead away from the solution.
+ * Undefined means it ran out of time before it could tell.
+ * Boards that look equally good are ordered by `seed`, not by where on the board the
+ * move was made: otherwise a solution in the top-left corner would look easier to find.
  */
-export function greedyWidth(level: LevelDef, par: number, widths: number[], ms = 15000): number | null {
+export function greedyWidth(level: LevelDef, par: number, widths: number[], ms = 15000, seed = 0): number | null | undefined {
   const { w, h } = level.grid;
   const step = level.rotationStep ?? 15;
   const board = { width: w, height: h };
@@ -262,12 +272,12 @@ export function greedyWidth(level: LevelDef, par: number, widths: number[], ms =
   const turnable = new Set(start.filter((_, i) => level.entities[i].lock === 'rotate' || level.entities[i].lock === 'free').filter((e) => getType(e.type).symmetry !== 360).map((e) => e.id));
   const slots = level.inventory.map((i) => ({ key: slotKey(i.type, i.params), type: i.type, params: i.params ?? {}, count: i.count }));
   const deadline = Date.now() + ms;
-  interface State { entities: Entity[]; used: number[]; turned: Set<string>; score: number; t: TraceResult }
+  interface State { entities: Entity[]; used: number[]; turned: Set<string>; score: number; tie: number; t: TraceResult }
   const keyOf = (es: Entity[]) => es.map((e) => `${e.type}${JSON.stringify(e.params)}@${e.x},${e.y},${e.angle}`).sort().join('|');
   for (const width of widths) {
     const first = trace(start, board);
     let won = false;
-    let frontier: State[] = [{ entities: start, used: slots.map(() => 0), turned: new Set(), score: 0, t: first }];
+    let frontier: State[] = [{ entities: start, used: slots.map(() => 0), turned: new Set(), score: 0, tie: 0, t: first }];
     const seen = new Set<string>();
     for (let depth = 0; depth < par + turnable.size && frontier.length; depth++) {
       const next: State[] = [];
@@ -284,7 +294,7 @@ export function greedyWidth(level: LevelDef, par: number, widths: number[], ms =
           if (!t.touched.has(id) && !turned.has(id)) return false;
           const ev = evaluate(entities, t, level.goal);
           if (ev.won) return true;
-          next.push({ entities, used, turned, score: looksGood(entities, t, ev, w, h), t });
+          next.push({ entities, used, turned, score: looksGood(entities, t, ev, w, h), tie: tieBreak(k, seed), t });
           return false;
         };
         for (const e of st.entities) {
@@ -315,10 +325,10 @@ export function greedyWidth(level: LevelDef, par: number, widths: number[], ms =
         });
         if (won) return width;
       }
-      next.sort((a, b) => b.score - a.score);
+      next.sort((a, b) => b.score - a.score || a.tie - b.tie);
       frontier = next.slice(0, width);
     }
-    if (Date.now() > deadline) return null;
+    if (Date.now() > deadline) return undefined;
   }
   return null;
 }
@@ -351,6 +361,17 @@ function applySteps(level: LevelDef, steps: SolutionStep[]): { entities: Entity[
   return { entities: s.pieces, t: r.trace, ev: r.evaluation };
 }
 
+/** The light that ends up in a ring, a screen or a solar cell, and the beams it came along; stray beams are left out. */
+function usefulSegments(t: TraceResult, entities: Entity[]): TraceResult['segments'] {
+  const useful = new Array<boolean>(t.segments.length).fill(false);
+  const goals = new Set(entities.filter((e) => e.type === 'sink' || e.type === 'screen' || e.type === 'photocell').map((e) => e.id));
+  t.segments.forEach((s, i) => {
+    if (!s.hit || !goals.has(s.hit)) return;
+    for (let j: number | undefined = i; j !== undefined && !useful[j]; j = t.segments[j].parent) useful[j] = true;
+  });
+  return t.segments.filter((_, i) => useful[i]);
+}
+
 /**
  * The idea behind a solution: which lines the light travels along, in which colour and
  * polarization. Sliding a filter along its beam or turning it a little gives the same key;
@@ -359,16 +380,8 @@ function applySteps(level: LevelDef, steps: SolutionStep[]): { entities: Entity[
 export function ideaKey(level: LevelDef, steps: SolutionStep[]): string {
   const { t, entities } = applySteps(level, steps);
   const q = (v: number, m: number) => Math.round(v * m);
-  // Only light that ends up in a ring or a solar cell is part of the idea; stray beams are not.
-  const useful = new Array<boolean>(t.segments.length).fill(false);
-  const goals = new Set(entities.filter((e) => e.type === 'sink' || e.type === 'screen' || e.type === 'photocell').map((e) => e.id));
-  t.segments.forEach((s, i) => {
-    if (!s.hit || !goals.has(s.hit)) return;
-    for (let j: number | undefined = i; j !== undefined && !useful[j]; j = t.segments[j].parent) useful[j] = true;
-  });
   const lines = new Set<string>();
-  t.segments.forEach((s, i) => {
-    if (!useful[i]) return;
+  usefulSegments(t, entities).forEach((s) => {
     const dx = s.b.x - s.a.x;
     const dy = s.b.y - s.a.y;
     const len = Math.hypot(dx, dy);
@@ -513,7 +526,7 @@ export function check(raw: unknown, opts: CheckOptions = {}): CheckResult {
 
   /* 4. How many different par solutions? (Not worth counting while a shortcut is open.) */
   const shortcut = errors.length > 0;
-  let par1 = shortcut ? { solutions: [], nodes: 0, exhausted: true, nearMisses: 0 } : solve(level, { maxPieces: par, maxSolutions: 40, maxNodes: Infinity, maxMs: ms });
+  let par1 = shortcut ? { solutions: [], nodes: 0, exhausted: true, nearMisses: 0, traps: new Map<string, number>() } : solve(level, { maxPieces: par, maxSolutions: 40, maxNodes: Infinity, maxMs: ms });
   let counted = par1.exhausted ? 'exact' : 'partial';
   if (!par1.exhausted && par1.solutions.length < 40) {
     const hunted = solve(level, { maxPieces: par, maxSolutions: 40, maxNodes: Infinity, maxMs: ms, hunt: true });
@@ -606,8 +619,21 @@ export function check(raw: unknown, opts: CheckOptions = {}): CheckResult {
   }
   point(blind >= 1, `steps that neither fill a ring nor bring light nearer to one when made (${blind} of ${solution.length})`, 'Make one step pay off only later: send the light away from the rings first, or put a piece where its light is still blocked until another piece is placed.');
 
-  const width = greedyWidth(level, par, [1, 3, 10, 30], ms);
-  point(width !== 1 && width !== 3, width === null
+  // The hasty player, up to five times with ties broken differently; the middle result counts.
+  const runs: (number | null | undefined)[] = [];
+  const rank = (r: number | null | undefined) => (r === null ? Infinity : r!);
+  for (let seed = 0; seed < 5; seed++) {
+    runs.push(greedyWidth(level, par, [1, 3, 10, 30], ms, seed));
+    const fin = runs.filter((r) => r !== undefined).map(rank);
+    // Stop as soon as three tries agree on which side of the middle they are.
+    if (fin.length >= 3 && fin.filter((r) => r === fin[0]).length >= 3) break;
+  }
+  const timedOut = runs.filter((r) => r === undefined).length;
+  const finished = runs.filter((r) => r !== undefined).map(rank).sort((a, b) => a - b);
+  const mid = finished.length >= 3 ? finished[Math.floor(finished.length / 2)] : undefined;
+  const width = mid === Infinity ? null : mid;
+  if (width === undefined) out.push(`  [?] chasing fuller rings and nearer light: the search ran out of time in ${timedOut} of ${runs.length} tries, so this is not counted (--deep gives it longer)`);
+  else point(width !== 1 && width !== 3, width === null
     ? 'chasing fuller rings and nearer light does not find the solution, even when the 30 best-looking boards are kept at every step'
     : `chasing fuller rings and nearer light ${width === 1 ? 'finds the solution directly' : `finds the solution only when the ${width} best-looking boards are kept at every step`}`,
     'A player who always makes the move that fills the rings most solves it. Add a tempting route that almost works: a ring that the direct beam reaches with too little light, or a sensor on the direct route, so that the best-looking move is wrong.', width === null ? 2 : 1);
@@ -619,7 +645,8 @@ export function check(raw: unknown, opts: CheckOptions = {}): CheckResult {
     return t.kind === 'sink' && (e.params.strict === true || e.params.each === true || (e.params.pol !== undefined && e.params.pol !== null) || t.value < 1.15 * t.threshold) && t.threshold < 0.85;
   });
   point(exact, 'exact amounts or colours (a ring that is strict, mixed, polarized, or needs nearly all the light the solution brings)', 'Set a ring\'s "required" just below what the solution delivers (see `show --solve`), or make it "strict" so that extra colours spoil it.');
-  point(solved.ev.targets.some((t) => t.kind === 'sensor') && par1.nearMisses > 0, `a sensor to avoid, and boards that look almost solved but are not (${par1.nearMisses} found)`, 'Put a sensor where the obvious route sends light (for example straight behind the first turn).');
+  const sensorTraps = solved.entities.filter((e) => e.type === 'sensor').reduce((n, e) => n + (par1.traps.get(e.id) ?? 0), 0);
+  point(sensorTraps > 0, `a sensor that trips on boards that look almost solved (${sensorTraps} found)`, 'Put a sensor where the obvious route sends light (for example straight behind the first turn), so that a nearly solved board trips it.');
 
   let forgiving = 0;
   for (const step of solution) {
