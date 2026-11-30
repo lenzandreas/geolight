@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "id": "fork-in-space",
+  "name": {
+    "en": "Fork in Space",
+    "de": "Gabelung im All"
+  },
+  "intro": {
+    "en": "Half the light for each ring. The beam has to turn before the warm air can carry it, and only one of the splitters is needed.",
+    "de": "Für jeden Ring die Hälfte des Lichts. Der Strahl muss abbiegen, bevor die warme Luft ihn tragen kann, und nur einer der Strahlteiler wird gebraucht."
+  },
+  "grid": {"w": 11, "h": 7},
+  "par": 2,
+  "entities": [
+    {"type": "laser", "x": 0, "y": 1, "angle": 0},
+    {"id": "h1", "type": "heater", "x": 2, "y": 0, "angle": 90, "lock": "rotate"},
+    {"id": "h2", "type": "heater", "x": 2, "y": 1, "angle": 0, "lock": "rotate"},
+    {"id": "h3", "type": "heater", "x": 6, "y": 3, "angle": 0, "lock": "rotate"},
+    {"id": "h4", "type": "heater", "x": 1, "y": 5, "angle": 90, "lock": "rotate"},
+    {"id": "h5", "type": "heater", "x": 2, "y": 4, "angle": 0, "lock": "rotate"},
+    {"type": "wall", "x": 5, "y": 0},
+    {"id": "r1", "type": "sink", "x": 5, "y": 6, "params": {"required": 0.465}},
+    {"id": "r2", "type": "sink", "x": 10, "y": 4, "params": {"required": 0.465}}
+  ],
+  "inventory": [
+    {"type": "blackHole", "count": 1},
+    {"type": "splitter", "count": 2}
+  ],
+  "solution": [
+    {"id": "h1", "x": 2, "y": 0, "angle": 270},
+    {"id": "h2", "x": 2, "y": 1, "angle": 270},
+    {"id": "h3", "x": 6, "y": 3, "angle": 90},
+    {"type": "blackHole", "x": 1, "y": 2, "angle": 0},
+    {"type": "splitter", "x": 7, "y": 3, "angle": 165}
+  ]
+}

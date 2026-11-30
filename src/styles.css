@@ -593,6 +593,39 @@ button {
   position: relative;
   margin: 0 auto;
 }
+.sky-backdrop {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.sky-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* A few brighter stars twinkle for a while after the map opens, then rest (no CPU at idle). */
+.twinkle {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  margin: -1.5px 0 0 -1.5px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 6px 2px rgba(200, 215, 255, 0.55);
+  opacity: 0.35;
+  animation: twinkle 5s ease-in-out 8 alternate;
+}
+@keyframes twinkle {
+  from {
+    opacity: 0.2;
+    transform: scale(0.7);
+  }
+  to {
+    opacity: 0.95;
+    transform: scale(1.15);
+  }
+}
 .sky-lines {
   position: absolute;
   inset: 0;
@@ -604,7 +637,7 @@ button {
 .sky-lines line,
 .sky-lines path {
   fill: none;
-  stroke: rgba(170, 180, 255, 0.16);
+  stroke: rgba(170, 180, 255, 0.26);
   stroke-width: 1.5;
   stroke-dasharray: 3 5;
   vector-effect: non-scaling-stroke;
@@ -663,19 +696,40 @@ button {
 .sky-map.compact .world-name {
   font-size: 0.72rem;
 }
+/* Each world glows so it stands out from the nebulae: blue-white while open, gold once complete. */
+.world-node.open {
+  border-color: rgba(190, 200, 255, 0.45);
+  background: linear-gradient(180deg, #232a66, #191d4c);
+  box-shadow:
+    0 0 0 1px rgba(150, 165, 255, 0.12),
+    0 0 22px 4px rgba(130, 150, 255, 0.3),
+    0 0 60px 14px rgba(110, 130, 255, 0.15);
+}
 .world-node.open:hover {
-  background: #2a3170;
-  box-shadow: 0 0 24px rgba(150, 160, 255, 0.25);
+  background: linear-gradient(180deg, #2f387f, #232a66);
+  box-shadow:
+    0 0 0 1px rgba(170, 185, 255, 0.25),
+    0 0 26px 6px rgba(150, 165, 255, 0.42),
+    0 0 70px 18px rgba(120, 140, 255, 0.22);
   transform: translateX(-50%) translateY(-2px);
 }
 .world-node.locked {
   cursor: default;
+  background: #141735;
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.3),
+    0 0 18px 6px rgba(8, 10, 30, 0.75);
 }
 .world-node.locked > * {
   opacity: 0.45;
 }
 .world-node.complete {
-  border-color: rgba(255, 216, 143, 0.45);
+  border-color: rgba(255, 216, 143, 0.6);
+  background: linear-gradient(180deg, #2c2a5e, #1c1d4a);
+  box-shadow:
+    0 0 0 1px rgba(255, 216, 143, 0.18),
+    0 0 22px 4px rgba(255, 206, 130, 0.34),
+    0 0 60px 14px rgba(255, 190, 110, 0.15);
 }
 .mini-sky {
   width: 72px;

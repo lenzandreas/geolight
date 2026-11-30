@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "id": "green-thread",
+  "name": {
+    "en": "Green Thread",
+    "de": "Grüner Faden"
+  },
+  "intro": {
+    "en": "Only green may reach the ring. Gravity bends every colour alike, so the colours have to part before the black holes take over.",
+    "de": "Nur Grün darf den Ring erreichen. Die Schwerkraft biegt jede Farbe gleich, also müssen sich die Farben trennen, bevor die Schwarzen Löcher übernehmen."
+  },
+  "grid": {"w": 10, "h": 8},
+  "par": 1,
+  "entities": [
+    {"type": "laser", "x": 0, "y": 2, "angle": 0},
+    {"id": "pr", "type": "prism", "x": 2, "y": 2, "angle": 90, "lock": "rotate"},
+    {"id": "h1", "type": "heater", "x": 4, "y": 3, "angle": 0, "lock": "rotate"},
+    {"id": "h2", "type": "heater", "x": 7, "y": 1, "angle": 0, "lock": "rotate"},
+    {"id": "h3", "type": "heater", "x": 3, "y": 1, "angle": 90, "lock": "rotate"},
+    {"id": "bh0", "type": "blackHole", "x": 4, "y": 5},
+    {"id": "r1", "type": "sink", "x": 9, "y": 6, "params": {"required": 0.31, "color": "green", "strict": true}}
+  ],
+  "inventory": [
+    {"type": "blackHole", "count": 1},
+    {"type": "heater", "count": 1}
+  ],
+  "solution": [
+    {"id": "pr", "x": 2, "y": 2, "angle": 45},
+    {"id": "h1", "x": 4, "y": 3, "angle": 270},
+    {"id": "h3", "x": 3, "y": 1, "angle": 0},
+    {"type": "blackHole", "x": 5, "y": 3, "angle": 0}
+  ]
+}
