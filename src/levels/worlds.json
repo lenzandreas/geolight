@@ -23,7 +23,7 @@
     "name": {"en": "Gathering Light", "de": "Licht sammeln"},
     "object": "lens",
     "parents": ["splitter"],
-    "levels": ["gather-the-glow", "skylight", "keyhole", "condenser", "relay", "lighthouse", "twin-beams", "periscope", "pinpoint", "lantern-relay"],
+    "levels": ["gather-the-glow", "skylight", "keyhole", "condenser", "relay", "lighthouse", "twin-beams", "periscope", "pinpoint", "lantern-relay", "two-images"],
     "shadow": "shadow-lens"
   },
   {
