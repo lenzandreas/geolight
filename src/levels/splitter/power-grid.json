@@ -6,8 +6,8 @@
     "de": "Stromnetz"
   },
   "intro": {
-    "en": "Three rooms, two gates, one beam. The ring at the end wants half of everything.",
-    "de": "Drei Räume, zwei Tore, ein Strahl. Der Ring am Ende will die Hälfte von allem."
+    "en": "Three rooms, two gates, one beam. The ring at the end wants half of everything, and some light has to go back before any can go forward.",
+    "de": "Drei Räume, zwei Tore, ein Strahl. Der Ring am Ende will die Hälfte von allem, und etwas Licht muss zurück, bevor welches vorankommt."
   },
   "grid": {"w": 11, "h": 7},
   "entities": [
@@ -16,7 +16,11 @@
     {"type": "gate", "x": 4, "y": 0, "params": {"h": 7, "by": "a"}},
     {"id": "b", "type": "photocell", "x": 7, "y": 6, "params": {"required": 0.2}},
     {"type": "gate", "x": 8, "y": 0, "params": {"h": 7, "by": "b"}},
-    {"type": "sink", "x": 10, "y": 3, "params": {"required": 0.45}}
+    {"type": "sink", "x": 10, "y": 3, "params": {"required": 0.45}},
+    {"type": "wall", "x": 2, "y": 4},
+    {"type": "wall", "x": 6, "y": 4},
+    {"type": "wall", "x": 7, "y": 4},
+    {"type": "wall", "x": 6, "y": 6}
   ],
   "inventory": [
     {"type": "splitter", "count": 2},

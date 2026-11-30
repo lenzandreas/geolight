@@ -29,6 +29,8 @@ export class App {
   /** The level in progress, kept across screen rebuilds (language switch). */
   private live: { id: string; session: Session } | null = null;
   private route: Route = { name: 'menu' };
+  /** The world last opened, so the star map can centre on it. */
+  private lastWorld: string | undefined;
   private modalRoot = h('div', { class: 'modal-root' });
 
   constructor(private root: HTMLElement) {
@@ -168,6 +170,7 @@ export class App {
         onWorld: (w) => this.go({ name: 'world', id: w.id }),
         onNotebook: () => this.go({ name: 'notebook' }),
         notebookNew: hasNewPage(this.campaign(), this.progress),
+        focus: this.lastWorld,
       }),
     );
   }
@@ -220,6 +223,7 @@ export class App {
   private world(id: string): Screen {
     const campaign = this.campaign();
     const world = campaign.world(id)!;
+    this.lastWorld = world.id;
     return this.rebuildOnResize(() =>
       worldScreen({
         world,

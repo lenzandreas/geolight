@@ -579,7 +579,15 @@ button {
 .sky-scroll {
   flex: 1;
   overflow: auto;
-  padding: 8px 12px 28px;
+  overscroll-behavior: contain;
+  cursor: grab;
+}
+.sky-scroll.dragging {
+  cursor: grabbing;
+  user-select: none;
+}
+.sky-scroll.dragging .world-node {
+  pointer-events: none;
 }
 .sky-map {
   position: relative;
@@ -606,6 +614,21 @@ button {
   stroke: rgba(190, 200, 255, 0.4);
   stroke-dasharray: none;
 }
+.sky-lines path.trail {
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-dasharray: 0.1 9;
+}
+.sky-lines path.trail.open {
+  stroke: rgba(190, 200, 255, 0.55);
+  stroke-dasharray: 0.1 9;
+}
+.sky-lines path.trail.lit {
+  stroke: rgba(255, 220, 160, 0.8);
+  stroke-width: 3;
+  stroke-dasharray: 0.1 8;
+  filter: drop-shadow(0 0 3px rgba(255, 216, 143, 0.6));
+}
 .sky-lines line.lit {
   stroke: rgba(255, 220, 160, 0.75);
   stroke-dasharray: none;
@@ -614,6 +637,7 @@ button {
 .world-node {
   position: absolute;
   transform: translateX(-50%);
+  z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: center;

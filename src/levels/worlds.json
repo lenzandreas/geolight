@@ -1,14 +1,16 @@
 [
   {
     "id": "mirror",
+    "map": {"x": 0, "y": 3.5},
     "name": {"en": "Reflections", "de": "Spiegelungen"},
     "object": "mirror",
     "parents": [],
-    "levels": ["first-light", "around-the-corner", "turnstiles", "slanted", "dont-wake-the-guard", "teamwork", "lock-and-key"],
+    "levels": ["first-light", "around-the-corner", "turnstiles", "slanted", "dont-wake-the-guard", "teamwork", "lock-and-key", "crossover"],
     "shadow": "shadow-mirror"
   },
   {
     "id": "splitter",
+    "map": {"x": 1.1, "y": 2.5},
     "name": {"en": "Forks", "de": "Gabelungen"},
     "object": "splitter",
     "parents": ["mirror"],
@@ -17,14 +19,16 @@
   },
   {
     "id": "lens",
+    "map": {"x": 2.2, "y": 3.3},
     "name": {"en": "Gathering Light", "de": "Licht sammeln"},
     "object": "lens",
     "parents": ["splitter"],
-    "levels": ["gather-the-glow", "skylight", "keyhole", "condenser", "relay", "lighthouse", "twin-beams", "periscope", "pinpoint", "lantern-relay"],
+    "levels": ["gather-the-glow", "skylight", "keyhole", "condenser", "relay", "lighthouse", "twin-beams", "periscope", "pinpoint", "lantern-relay", "two-images"],
     "shadow": "shadow-lens"
   },
   {
     "id": "concave",
+    "map": {"x": 2.6, "y": 5.6},
     "name": {"en": "Dishes", "de": "Schalen"},
     "object": "curvedMirror",
     "parents": ["lens"],
@@ -33,6 +37,7 @@
   },
   {
     "id": "diverging",
+    "map": {"x": 3.1, "y": 1.2},
     "name": {"en": "Spreading Out", "de": "Zerstreuung"},
     "object": "divergingLens",
     "parents": ["lens"],
@@ -41,6 +46,7 @@
   },
   {
     "id": "glass",
+    "map": {"x": 3.5, "y": 2.6},
     "name": {"en": "Through the Glass", "de": "Durch das Glas"},
     "object": "block",
     "parents": ["lens"],
@@ -49,6 +55,7 @@
   },
   {
     "id": "mirage",
+    "map": {"x": 4.4, "y": 3.2},
     "name": {"en": "Mirage", "de": "Fata Morgana"},
     "object": "heater",
     "parents": ["glass"],
@@ -57,6 +64,7 @@
   },
   {
     "id": "filter",
+    "map": {"x": 3.3, "y": 4.3},
     "name": {"en": "Colours", "de": "Farben"},
     "object": "filter",
     "parents": ["lens"],
@@ -65,6 +73,7 @@
   },
   {
     "id": "prism",
+    "map": {"x": 4.6, "y": 4.8},
     "name": {"en": "Rainbows", "de": "Regenbögen"},
     "object": "prism",
     "parents": ["filter"],
@@ -73,6 +82,7 @@
   },
   {
     "id": "polarizer",
+    "map": {"x": 5.9, "y": 1.5},
     "name": {"en": "Polarity", "de": "Polarität"},
     "object": "polarizer",
     "parents": ["prism", "glass", "diverging"],
@@ -81,6 +91,7 @@
   },
   {
     "id": "gravity",
+    "map": {"x": 5.7, "y": 6.0},
     "name": {"en": "Event Horizon", "de": "Ereignishorizont"},
     "object": "blackHole",
     "parents": ["concave", "prism"],
@@ -89,6 +100,7 @@
   },
   {
     "id": "grating",
+    "map": {"x": 6.3, "y": 3.9},
     "name": {"en": "Spectra", "de": "Spektren"},
     "object": "grating",
     "parents": ["prism"],
@@ -97,6 +109,7 @@
   },
   {
     "id": "kaleidoscope",
+    "map": {"x": 7.5, "y": 2.7},
     "name": {"en": "Kaleido\u00adscope", "de": "Kaleido\u00adskop"},
     "parents": ["polarizer", "grating"],
     "levels": ["late-turn", "steep-light", "fold-the-rainbow", "combination-lock", "elbow-room", "golden-turn", "full-circle"],

@@ -64,7 +64,7 @@ Worlds form a tree defined in `src/levels/worlds.json`. Each world introduces on
 - inside an open world, at most 2 unsolved levels are open at once (`OPEN_LEVELS`), so one level can be skipped,
 - `next()` suggests the next level, preferring the current world.
 
-The star map (`src/ui/mapScreens.ts`) draws the tree with a tidy-tree layout; worlds with several parents are centred under all of them, with curved lines converging into them. Inside a world, `skyLayout` (`src/ui/constellation.ts`) snakes the level stars through a grid sized to the screen (no overlapping labels, lines never cross), with a stable per-world wobble so it still looks like a constellation.
+The star map (`src/ui/mapScreens.ts`) is a 2D sky the player pans in both directions (drag with a mouse, swipe on touch). Each world sits at the hand-placed `map` position from `worlds.json`, and winding dotted trails lead from every parent to its children; a trail lights up once its world has a solved level. The view opens centred on the world last visited, or else on the furthest open world with levels left. Inside a world, `skyLayout` (`src/ui/constellation.ts`) snakes the level stars through a grid sized to the screen (no overlapping labels, lines never cross), with a stable per-world wobble so it still looks like a constellation.
 
 ### Daily puzzle (`src/level/daily.ts`)
 
@@ -108,7 +108,7 @@ This is the headless state of one attempt: pieces, tray counts, snapshot undo/re
 | new physics | write an `Interaction` in `core/interactions.ts` |
 | a new game mode or win condition | `registerGoal('name', rule)` and set `"goal": { "type": "name" }` in a level |
 | a level | follow `docs/LEVEL-DESIGN.md`: drop a JSON file into its world folder, run `npm run level -- check` on it and list it in `src/levels/worlds.json`; tests check it automatically |
-| a world | add a folder and an entry in `worlds.json` with its new piece and parent(s); the star map lays it out automatically |
+| a world | add a folder and an entry in `worlds.json` with its new piece, parent(s) and a `map` position near its parents (trails should not cross; a test checks that boxes don't overlap) |
 | a language | add `i18n/<lang>.ts` and register it in `LANGUAGES` |
 | a theme | create another `Theme` object (`render/theme.ts`) |
 | a platform (app stores) | wrap `dist/` with Capacitor or Tauri and swap `platform/storage.ts` if needed |
