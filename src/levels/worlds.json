@@ -77,7 +77,7 @@
     "name": {"en": "Colour Mirrors", "de": "Farbspiegel"},
     "object": "dichroic",
     "parents": ["filter"],
-    "levels": ["colour-sort", "rgb-sort", "make-white", "too-much-red", "blue-key", "colour-trade", "projector"],
+    "levels": ["colour-sort", "rgb-sort", "make-white", "too-much-red", "blue-key", "colour-trade", "projector", "encore"],
     "shadow": "shadow-dichroic"
   },
   {
