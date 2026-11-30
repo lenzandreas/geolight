@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "id": "close-company",
+  "name": {
+    "en": "Close Company",
+    "de": "Enge Gesellschaft"
+  },
+  "intro": {
+    "en": "One black hole pulls too weakly to bring the beam down to the ring. Give it company, and let the warm air steer the rest of the way.",
+    "de": "Ein Schwarzes Loch allein zieht zu schwach, um den Strahl zum Ring hinunterzubringen. Leiste ihm Gesellschaft und lass die warme Luft den Rest des Weges lenken."
+  },
+  "grid": {"w": 11, "h": 9},
+  "par": 1,
+  "entities": [
+    {"type": "laser", "x": 0, "y": 2, "angle": 0},
+    {"id": "h1", "type": "heater", "x": 7, "y": 5, "angle": 0, "lock": "rotate"},
+    {"id": "h2", "type": "heater", "x": 3, "y": 1, "angle": 0, "lock": "rotate"},
+    {"id": "h3", "type": "heater", "x": 5, "y": 2, "angle": 90, "lock": "rotate"},
+    {"id": "bh0", "type": "blackHole", "x": 5, "y": 4},
+    {"id": "r1", "type": "sink", "x": 9, "y": 6, "params": {"required": 0.93}}
+  ],
+  "inventory": [
+    {"type": "blackHole", "count": 2}
+  ],
+  "solution": [
+    {"id": "h1", "x": 7, "y": 5, "angle": 180},
+    {"id": "h2", "x": 3, "y": 1, "angle": 90},
+    {"id": "h3", "x": 5, "y": 2, "angle": 270},
+    {"type": "blackHole", "x": 4, "y": 4, "angle": 0}
+  ]
+}

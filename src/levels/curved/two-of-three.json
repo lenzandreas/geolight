@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "id": "two-of-three",
+  "name": {
+    "en": "Two of Three",
+    "de": "Zwei von drei"
+  },
+  "intro": {
+    "en": "Blue and red, each to its own ring, and green lost on the way. Two black holes and four plates, and only one arrangement does it.",
+    "de": "Blau und Rot, jedes in seinen eigenen Ring, und Grün geht unterwegs verloren. Zwei Schwarze Löcher und vier Platten, und nur eine Anordnung schafft es."
+  },
+  "grid": {"w": 12, "h": 9},
+  "par": 1,
+  "entities": [
+    {"type": "laser", "x": 0, "y": 7, "angle": 0},
+    {"id": "pr", "type": "prism", "x": 2, "y": 7, "angle": 0, "lock": "rotate"},
+    {"id": "h1", "type": "heater", "x": 3, "y": 4, "angle": 90, "lock": "rotate"},
+    {"id": "h2", "type": "heater", "x": 6, "y": 1, "angle": 90, "lock": "rotate"},
+    {"id": "h3", "type": "heater", "x": 9, "y": 3, "angle": 0, "lock": "rotate"},
+    {"id": "h4", "type": "heater", "x": 4, "y": 7, "angle": 90, "lock": "rotate"},
+    {"id": "bh0", "type": "blackHole", "x": 5, "y": 3},
+    {"type": "wall", "x": 10, "y": 1},
+    {"id": "r1", "type": "sink", "x": 6, "y": 0, "params": {"required": 0.31, "color": "blue", "strict": true}},
+    {"id": "r2", "type": "sink", "x": 7, "y": 1, "params": {"required": 0.31, "color": "red", "strict": true}}
+  ],
+  "inventory": [
+    {"type": "blackHole", "count": 1},
+    {"type": "heater", "count": 1}
+  ],
+  "solution": [
+    {"id": "pr", "x": 2, "y": 7, "angle": 75},
+    {"id": "h1", "x": 3, "y": 4, "angle": 0},
+    {"id": "h2", "x": 6, "y": 1, "angle": 180},
+    {"id": "h4", "x": 4, "y": 7, "angle": 270},
+    {"type": "blackHole", "x": 2, "y": 5, "angle": 0}
+  ]
+}

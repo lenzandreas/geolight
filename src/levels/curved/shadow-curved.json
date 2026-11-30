@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "id": "shadow-curved",
+  "name": {
+    "en": "No Green in Purple",
+    "de": "Kein Grün im Purpur"
+  },
+  "intro": {
+    "en": "Magenta has no colour of its own in the rainbow: it is red and blue together, with nothing between them. Get rid of the green, then bring the other two onto one pixel.",
+    "de": "Magenta hat im Regenbogen keine eigene Farbe: Es ist Rot und Blau zusammen, ohne etwas dazwischen. Werde das Grün los und bring dann die beiden anderen auf ein Pixel."
+  },
+  "grid": {"w": 11, "h": 7},
+  "entities": [
+    {"type": "laser", "x": 0, "y": 2, "angle": 0, "params": {"color": "red"}},
+    {"type": "laser", "x": 0, "y": 3, "angle": 0, "params": {"color": "green"}},
+    {"type": "laser", "x": 0, "y": 4, "angle": 0, "params": {"color": "blue"}},
+    {"type": "screen", "x": 10, "y": 0, "angle": 180, "params": {"pattern": ".....m."}}
+  ],
+  "inventory": [
+    {"type": "heater", "count": 2},
+    {"type": "blackHole", "count": 1}
+  ],
+  "par": 2,
+  "solution": [
+    {"type": "blackHole", "x": 3, "y": 3, "angle": 0},
+    {"type": "heater", "x": 1, "y": 3, "angle": 90}
+  ]
+}

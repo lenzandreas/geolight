@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "id": "spectral-lines",
+  "name": {
+    "en": "Spectral Lines",
+    "de": "Spektrallinien"
+  },
+  "intro": {
+    "en": "Three rings along the top, one colour each. Gravity can bend white light before the prism ever sees it.",
+    "de": "Drei Ringe am oberen Rand, jeder für eine Farbe. Die Schwerkraft kann weißes Licht biegen, bevor das Prisma es überhaupt sieht."
+  },
+  "grid": {"w": 10, "h": 9},
+  "par": 1,
+  "entities": [
+    {"type": "laser", "x": 0, "y": 2, "angle": 0},
+    {"id": "pr", "type": "prism", "x": 2, "y": 2, "angle": 0, "lock": "rotate"},
+    {"id": "h1", "type": "heater", "x": 1, "y": 8, "angle": 180, "lock": "rotate"},
+    {"id": "h2", "type": "heater", "x": 3, "y": 3, "angle": 270, "lock": "rotate"},
+    {"id": "h3", "type": "heater", "x": 6, "y": 4, "angle": 180, "lock": "rotate"},
+    {"id": "h4", "type": "heater", "x": 3, "y": 1, "angle": 90, "lock": "rotate"},
+    {"type": "wall", "x": 7, "y": 3},
+    {"id": "r1", "type": "sink", "x": 9, "y": 1, "params": {"required": 0.31, "color": "red", "strict": true}},
+    {"id": "r2", "type": "sink", "x": 8, "y": 0, "params": {"required": 0.31, "color": "green", "strict": true}},
+    {"id": "r3", "type": "sink", "x": 5, "y": 0, "params": {"required": 0.31, "color": "blue", "strict": true}}
+  ],
+  "inventory": [
+    {"type": "blackHole", "count": 2}
+  ],
+  "solution": [
+    {"id": "pr", "x": 2, "y": 2, "angle": 90},
+    {"id": "h2", "x": 3, "y": 3, "angle": 0},
+    {"id": "h4", "x": 3, "y": 1, "angle": 180},
+    {"type": "blackHole", "x": 1, "y": 3, "angle": 0}
+  ]
+}

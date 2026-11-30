@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "id": "pry-apart",
+  "name": {
+    "en": "Pry Apart",
+    "de": "Auseinander"
+  },
+  "intro": {
+    "en": "Red and green leave the prism almost together. A black hole can pry them apart: the colour that passes closer bends more.",
+    "de": "Rot und Grün verlassen das Prisma fast gemeinsam. Ein Schwarzes Loch kann sie trennen: Die Farbe, die näher vorbeizieht, wird stärker gebogen."
+  },
+  "grid": {"w": 11, "h": 8},
+  "par": 1,
+  "entities": [
+    {"type": "laser", "x": 0, "y": 4, "angle": 0},
+    {"id": "pr", "type": "prism", "x": 1, "y": 4, "angle": 90, "lock": "rotate"},
+    {"id": "h1", "type": "heater", "x": 5, "y": 0, "angle": 90, "lock": "rotate"},
+    {"id": "h2", "type": "heater", "x": 3, "y": 2, "angle": 0, "lock": "rotate"},
+    {"id": "r1", "type": "sink", "x": 7, "y": 0, "params": {"required": 0.31, "color": "green", "strict": true}},
+    {"id": "r2", "type": "sink", "x": 10, "y": 2, "params": {"required": 0.31, "color": "red", "strict": true}}
+  ],
+  "inventory": [
+    {"type": "blackHole", "count": 2}
+  ],
+  "solution": [
+    {"id": "pr", "x": 1, "y": 4, "angle": 75},
+    {"id": "h1", "x": 5, "y": 0, "angle": 180},
+    {"id": "h2", "x": 3, "y": 2, "angle": 270},
+    {"type": "blackHole", "x": 5, "y": 3, "angle": 0}
+  ]
+}
