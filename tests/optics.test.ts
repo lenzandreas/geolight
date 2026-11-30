@@ -86,6 +86,20 @@ describe('tracer', () => {
     expect(power(-60)).toBeCloseTo(0.5);
   });
 
+  it('a beam into a prism corner at an angle: half passes by, half goes through the glass', () => {
+    const prism = ent('prism', 5, 3, 0);
+    const apex = { x: 5.5 + 0.46, y: 3.5 };
+    const heading = 285;
+    const d = { x: Math.cos((heading * Math.PI) / 180), y: Math.sin((heading * Math.PI) / 180) };
+    // A red laser aimed exactly at the tip (its beam starts 0.33 in front of its centre).
+    const o = { x: apex.x - d.x * 3, y: apex.y - d.y * 3 };
+    const r = trace([ent('laser', o.x - 0.5 - d.x * 0.33, o.y - 0.5 - d.y * 0.33, heading, { color: 'red' }), prism], opts);
+    const exits = r.segments.filter((s) => s.b.x >= 11.99 || s.b.x <= 0.01 || s.b.y <= 0.01);
+    const out = exits.map((s) => [Math.round((Math.atan2(s.b.y - s.a.y, s.b.x - s.a.x) * 180) / Math.PI), s.c[0]]);
+    // Straight on (-75°) beside the corner, and bent in and out by the two faces (-102° for n = 1.38).
+    expect(out.sort()).toEqual([[-102, 0.5], [-75, 0.5]].sort());
+  });
+
   it('a bulb emits its full power and walls absorb it', () => {
     const r = trace([ent('bulb', 5, 3)], opts);
     expect(r.emitted).toBeCloseTo(1);

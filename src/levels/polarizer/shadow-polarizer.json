@@ -24,7 +24,7 @@
     {"id": "p2", "type": "polarizer", "x": 5, "y": 3, "angle": 0, "lock": "rotate"},
     {"type": "sensor", "x": 7, "y": 0},
     {"type": "sensor", "x": 7, "y": 4},
-    {"type": "screen", "x": 9, "y": 1, "angle": 180, "params": {"pattern": ".w.", "need": 0.12, "limit": 0.002}}
+    {"type": "screen", "x": 9, "y": 1, "angle": 180, "params": {"pattern": ".w.", "need": 0.11, "limit": 0.002}}
   ],
   "inventory": [
     {"type": "polarizer", "count": 1}
