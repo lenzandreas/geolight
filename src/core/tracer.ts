@@ -1,6 +1,6 @@
 import { addInto, black, power, type RGB } from './color';
 import { rayCircle, raySegment, rayShape } from './geometry';
-import { addScaled, type Vec } from './math';
+import { addScaled, perp, type Vec } from './math';
 import { getType } from './registry';
 import { absorb } from './interactions';
 import { param, type Entity, type Field, type Hit, type Ray, type Surface, type TraceContext, type WarmField } from './types';
@@ -53,6 +53,13 @@ export interface TraceOptions {
 }
 
 const NUDGE = 1e-5;
+/** A hit this close to the end of a face counts as hitting the end exactly. */
+const END_EPS = 1e-7;
+const near = (p: Vec, q: Vec): boolean => Math.abs(p.x - q.x) < END_EPS && Math.abs(p.y - q.y) < END_EPS;
+/** The two halves of a beam cut by the end of a face restart this far back along the ray... */
+const SPLIT_BACK = 1e-3;
+/** ...shifted sideways by this share of that distance (well inside any corner, well outside END_EPS). */
+const SPLIT_SHIFT = 1e-2;
 /** Inside a gravity field light moves in short straight steps: this share of the distance to the centre. */
 const FIELD_STEP = 0.1;
 const FIELD_STEP_MIN = 0.02;
@@ -298,9 +305,22 @@ function traceOnce(entities: Entity[], opts: TraceOptions, open: Set<string>): T
     const point = addScaled(ray.o, ray.d, bestT);
     segments.push({ a: ray.o, b: point, c: ray.c, root: ray.root ?? 0, pol: ray.pol ?? null, hit: best.entity?.id, parent: ray.from });
     currentSegment = segments.length - 1;
+    if (best.entity) touched.add(best.entity.id);
+    if (best.entity && best.shape.kind === 'segment' && (near(point, best.shape.a) || near(point, best.shape.b))) {
+      // A ray that runs exactly into the end of a face (a prism's tip, a mirror's edge) stands for a beam
+      // that the end cuts in two: trace each half as a ray shifted a hair to its side, so it meets
+      // whatever is there (a face, the next face, or nothing) like any other light.
+      const back = Math.min(SPLIT_BACK, bestT / 2);
+      const side = perp(ray.d);
+      const half = ray.c.map((v) => v / 2) as RGB;
+      for (const sign of [-1, 1]) {
+        const o = addScaled(addScaled(point, ray.d, -back), side, sign * back * SPLIT_SHIFT);
+        stack.push({ ...ray, o, c: [...half] as RGB, depth: ray.depth + 1, from: currentSegment });
+      }
+      continue;
+    }
     const hit: Hit = { point, t: bestT, surface: best };
     lastSurface = best;
-    if (best.entity) touched.add(best.entity.id);
     best.interact(ray, hit, ctx);
     lastSurface = null;
   }

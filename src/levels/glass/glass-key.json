@@ -12,9 +12,9 @@
   "grid": {"w": 11, "h": 7},
   "entities": [
     {"type": "laser", "x": 0, "y": 3, "angle": 0},
-    {"type": "slit", "x": 2, "y": 1, "angle": 90, "params": {"gap": 0.12, "offset": -0.155}},
+    {"type": "slit", "x": 2, "y": 1, "angle": 90, "params": {"gap": 0.12, "offset": 0.115}},
     {"id": "p", "type": "photocell", "x": 2, "y": 0, "params": {"required": 0.3}},
-    {"type": "slit", "x": 6, "y": 3, "angle": 0, "params": {"gap": 0.15, "offset": -0.25}},
+    {"type": "slit", "x": 6, "y": 3, "angle": 0, "params": {"gap": 0.15, "offset": -0.19}},
     {"type": "gate", "x": 8, "y": 0, "params": {"h": 7, "by": "p"}},
     {"type": "sink", "x": 10, "y": 3, "params": {"required": 0.45}},
     {"type": "wall", "x": 1, "y": 0, "params": {"w": 1, "h": 2}},
@@ -25,8 +25,8 @@
     {"type": "block", "count": 2}
   ],
   "solution": [
-    {"type": "block", "x": 1, "y": 3, "angle": 45},
+    {"type": "block", "x": 1, "y": 3, "angle": 60},
     {"type": "splitter", "x": 2, "y": 3, "angle": 45},
-    {"type": "block", "x": 2, "y": 2, "angle": 60}
+    {"type": "block", "x": 2, "y": 2, "angle": 45}
   ]
 }
