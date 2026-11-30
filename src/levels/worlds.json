@@ -128,7 +128,7 @@
     "map": {"x": 7.1, "y": 5.4},
     "name": {"en": "Curved Space", "de": "Gekrümmter Raum"},
     "parents": ["mirage", "gravity"],
-    "levels": ["close-company", "green-thread", "fork-in-space", "pry-apart", "two-of-three", "spectral-lines", "photon-sphere"],
+    "levels": ["close-company", "green-thread", "fork-in-space", "pry-apart", "two-of-three", "odd-angle", "spectral-lines", "photon-sphere"],
     "shadow": "shadow-curved"
   }
 ]
