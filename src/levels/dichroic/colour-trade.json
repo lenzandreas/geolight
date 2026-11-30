@@ -1,0 +1,111 @@
+{
+  "schema": 1,
+  "id": "colour-trade",
+  "name": {
+    "en": "Colour Trade",
+    "de": "Farbtausch"
+  },
+  "intro": {
+    "en": "Where two beams cross, one colour mirror can trade colours between them.",
+    "de": "Wo sich zwei Strahlen kreuzen, kann ein Farbspiegel Farben zwischen ihnen tauschen."
+  },
+  "grid": {
+    "w": 11,
+    "h": 8
+  },
+  "entities": [
+    {
+      "type": "laser",
+      "x": 10,
+      "y": 3,
+      "angle": 180,
+      "params": {
+        "color": "yellow"
+      }
+    },
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 7,
+      "angle": 0,
+      "params": {
+        "color": "cyan"
+      }
+    },
+    {
+      "id": "m",
+      "type": "mirror",
+      "x": 1,
+      "y": 7,
+      "angle": 45,
+      "lock": "rotate"
+    },
+    {
+      "type": "sink",
+      "x": 0,
+      "y": 3,
+      "params": {
+        "color": "white",
+        "each": true,
+        "required": 1.35
+      }
+    },
+    {
+      "type": "sink",
+      "x": 10,
+      "y": 2,
+      "params": {
+        "color": "green",
+        "strict": true,
+        "required": 0.45
+      }
+    },
+    {
+      "type": "sensor",
+      "x": 2,
+      "y": 4
+    }
+  ],
+  "inventory": [
+    {
+      "type": "dichroic",
+      "count": 1,
+      "params": {
+        "color": "red"
+      }
+    },
+    {
+      "type": "dichroic",
+      "count": 1,
+      "params": {
+        "color": "blue"
+      }
+    },
+    {
+      "type": "mirror",
+      "count": 1
+    },
+    {
+      "type": "splitter",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "id": "m",
+      "x": 1,
+      "y": 7,
+      "angle": 75
+    },
+    {
+      "type": "dichroic",
+      "params": {
+        "color": "blue"
+      },
+      "x": 8,
+      "y": 3,
+      "angle": 165
+    }
+  ],
+  "par": 1
+}

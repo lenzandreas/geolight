@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "id": "rgb-sort",
+  "name": { "en": "Three Ways", "de": "Drei Wege" },
+  "intro": {
+    "en": "Each colour has its own ring. A colour mirror only stops its own colour.",
+    "de": "Jede Farbe hat ihren eigenen Ring. Ein Farbspiegel hält nur seine eigene Farbe auf."
+  },
+  "grid": { "w": 9, "h": 7 },
+  "entities": [
+    { "type": "laser", "x": 0, "y": 3, "angle": 0 },
+    { "type": "sink", "x": 3, "y": 0, "params": { "color": "red", "strict": true, "required": 0.3 } },
+    { "type": "sink", "x": 6, "y": 6, "params": { "color": "green", "strict": true, "required": 0.3 } },
+    { "type": "sink", "x": 8, "y": 3, "params": { "color": "blue", "strict": true, "required": 0.3 } },
+    { "type": "wall", "x": 2, "y": 0 },
+    { "type": "wall", "x": 4, "y": 0 },
+    { "type": "wall", "x": 5, "y": 6 },
+    { "type": "wall", "x": 7, "y": 6 }
+  ],
+  "inventory": [
+    { "type": "dichroic", "count": 1, "params": { "color": "red" } },
+    { "type": "dichroic", "count": 1, "params": { "color": "green" } }
+  ],
+  "solution": [
+    { "type": "dichroic", "params": { "color": "red" }, "x": 3, "y": 3, "angle": 45 },
+    { "type": "dichroic", "params": { "color": "green" }, "x": 6, "y": 3, "angle": 135 }
+  ]
+}

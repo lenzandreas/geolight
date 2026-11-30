@@ -72,6 +72,15 @@
     "shadow": "shadow-filter"
   },
   {
+    "id": "dichroic",
+    "map": {"x": 3.7, "y": 5.4},
+    "name": {"en": "Colour Mirrors", "de": "Farbspiegel"},
+    "object": "dichroic",
+    "parents": ["filter"],
+    "levels": ["colour-sort", "rgb-sort", "make-white", "too-much-red", "blue-key", "colour-trade", "projector"],
+    "shadow": "shadow-dichroic"
+  },
+  {
     "id": "prism",
     "map": {"x": 4.6, "y": 4.8},
     "name": {"en": "Rainbows", "de": "Regenbögen"},

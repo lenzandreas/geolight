@@ -192,6 +192,28 @@ export const PAGES: NotebookPage[] = [
     },
   },
   {
+    piece: 'dichroic',
+    law: { en: 'One colour bounces, the rest goes on', de: 'Eine Farbe prallt ab, der Rest läuft weiter' },
+    text: {
+      en: 'A colour mirror is glass with a coating of many very thin layers. Light bounces back and forth between them, and only for one colour do the echoes add up to a reflection. All other colours pass. Nothing is swallowed: the reflected and the passing beam add up to all the light that came in. Run it backwards and it merges a red beam and a cyan beam into one white beam.',
+      de: 'Ein Farbspiegel ist Glas mit einer Beschichtung aus vielen hauchdünnen Schichten. Das Licht wird zwischen ihnen hin und her geworfen, und nur für eine Farbe addieren sich die Echos zu einer Spiegelung. Alle anderen Farben gehen hindurch. Nichts wird verschluckt: Der gespiegelte und der durchgelassene Strahl ergeben zusammen das ganze Licht. Rückwärts benutzt, vereint er einen roten und einen türkisen Strahl zu einem weißen.',
+    },
+    wild: {
+      en: 'Projectors and stage lights sort and mix their colours with such mirrors, and the shimmering colours of a soap bubble or a beetle\'s shell come from the same thin layers.',
+      de: 'Beamer und Bühnenscheinwerfer trennen und mischen ihre Farben mit solchen Spiegeln, und das Schillern einer Seifenblase oder eines Käferpanzers kommt von denselben dünnen Schichten.',
+    },
+    scene: {
+      w: 7,
+      h: 3,
+      entities: [
+        { type: 'laser', x: 0, y: 2 },
+        { type: 'dichroic', x: 3, y: 2, angle: 45, params: { color: 'red' } },
+        { type: 'sink', x: 3, y: 0, params: { color: 'red', strict: true, required: 0.3 } },
+        { type: 'sink', x: 6, y: 2, params: { color: 'cyan', strict: true, required: 0.6 } },
+      ],
+    },
+  },
+  {
     piece: 'prism',
     law: { en: 'Blue bends more than red', de: 'Blau wird stärker gebrochen als Rot' },
     text: {

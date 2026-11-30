@@ -8,7 +8,7 @@ Levels live in one folder per world, `src/levels/<world>/<id>.json`. Their order
 
 The rules, all enforced by `npm test`:
 
-- **One new piece per world.** `object` is the piece the world introduces (`mirror`, `splitter`, `lens`, `divergingLens`, `curvedMirror`, `block`, `filter`, `prism`, `polarizer`, `blackHole`, `grating`, `heater`). A world may have several `parents`; it opens when each of them has 4 solved levels and can use all of their pieces. Every level in the world uses it, and may otherwise only use pieces introduced by the world's ancestors. Sources, targets, sensors, walls, slits, photocells and gates are level features and can be used anywhere.
+- **One new piece per world.** `object` is the piece the world introduces (`mirror`, `splitter`, `lens`, `divergingLens`, `curvedMirror`, `block`, `filter`, `prism`, `polarizer`, `blackHole`, `grating`, `heater`, `dichroic`). A world may have several `parents`; it opens when each of them has 4 solved levels and can use all of their pieces. Every level in the world uses it, and may otherwise only use pieces introduced by the world's ancestors. Sources, targets, sensors, walls, slits, photocells and gates are level features and can be used anywhere.
 - **Map position.** `map` places the world on the star map, in units of about one world box (x to the right, y down). Put it near its parents so the trails stay short and don't cross. Trails bend around other worlds by themselves, and `tests/skymap.test.ts` fails if a trail still passes over or too close to a world: then move the world.
 - **Combining worlds.** A world with two or more `parents` may leave out `object`. It introduces nothing and combines its parents' pieces instead: every level uses each parent's piece (in the tray or pre-placed), and may use anything from the ancestors. *Kaleidoscope* (polarizer + grating), *Stained Glass* (glass block + filter), *Curved Space* (hot plate + black hole) and *Shimmer* (hot plate + polarizer) are four. Keep these worlds hard; they are for players who know both pieces well.
 - **At least 6 levels per world**, ordered from easy to hard.
@@ -57,6 +57,7 @@ The test suite checks every level automatically.
 | `mirror` | `reflectance` (1) |
 | `splitter` | `ratio` (0.5) |
 | `filter` | `color` (`red`) |
+| `dichroic` | `color` (`red`): a colour mirror. It reflects the channels of `color` like a mirror and lets the others pass straight through, absorbing nothing. Turned the other way round it merges two beams onto one line |
 | `lens` | `f` (2 cells; negative = diverging) |
 | `curvedMirror` | `f` (1.5); its back absorbs |
 | `prism` | `n` per channel ([1.38, 1.5, 1.64]), `radius` (0.46) |

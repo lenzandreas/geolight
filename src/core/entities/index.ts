@@ -6,7 +6,7 @@
  * the beam direction for emitters, the surface normal for thin optics.
  */
 import { resolveColor, spectrum, type RGB } from '../color';
-import { absorb, filter, grating, mirror, polarize, receiver, refract, splitter, thinOptic } from '../interactions';
+import { absorb, dichroic, filter, grating, mirror, polarize, receiver, refract, splitter, thinOptic } from '../interactions';
 import { add, fromAngle, perp, scale, type Vec } from '../math';
 import { registerType } from '../registry';
 import { param, type Entity, type EntityType } from '../types';
@@ -187,6 +187,17 @@ export const Filter: EntityType = {
   symmetry: 180,
   surfaces(e, out) {
     thin(e, filter(resolveColor(param(e, Filter, 'color'))), out);
+  },
+};
+
+/** Colour mirror: reflects its colour, lets every other colour pass. */
+export const Dichroic: EntityType = {
+  id: 'dichroic',
+  category: 'optic',
+  defaults: { color: 'red' },
+  symmetry: 180,
+  surfaces(e, out) {
+    thin(e, dichroic(resolveColor(param(e, Dichroic, 'color'))), out);
   },
 };
 
@@ -417,7 +428,7 @@ export const Gate: EntityType = {
   },
 };
 
-export const BUILTIN_TYPES: EntityType[] = [Laser, Bulb, Sun, Sink, Sensor, Mirror, Splitter, Filter, Lens, CurvedMirror, Prism, GlassBlock, Blocker, Wall, Slit, Polarizer, BlackHole, Photocell, Gate, Grating, Screen, Heater];
+export const BUILTIN_TYPES: EntityType[] = [Laser, Bulb, Sun, Sink, Sensor, Mirror, Splitter, Filter, Dichroic, Lens, CurvedMirror, Prism, GlassBlock, Blocker, Wall, Slit, Polarizer, BlackHole, Photocell, Gate, Grating, Screen, Heater];
 
 let registered = false;
 /** Idempotent registration of the built-in types. */

@@ -464,6 +464,29 @@ registerDrawer('filter', (e, { ctx, theme }) => {
   });
 });
 
+registerDrawer('dichroic', (e, { ctx, theme }) => {
+  // Clear glass with a shiny coating of its colour down the middle: it mirrors that colour only.
+  const col = lightColor(theme, resolveColor(param(e, getType('dichroic'), 'color')));
+  local(e, ctx, () => {
+    roundRect(ctx, -0.05, -H, 0.1, THIN_LEN, 0.045);
+    ctx.fillStyle = theme.glass;
+    ctx.fill();
+    ctx.strokeStyle = theme.glassEdge;
+    ctx.lineWidth = 0.02;
+    ctx.stroke();
+    const g = ctx.createLinearGradient(0, -H, 0, H);
+    g.addColorStop(0, rgba(col, 0.55));
+    g.addColorStop(0.5, rgba(col, 1));
+    g.addColorStop(1, rgba(col, 0.55));
+    roundRect(ctx, -0.024, -H + 0.03, 0.048, THIN_LEN - 0.06, 0.024);
+    ctx.fillStyle = g;
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.55)';
+    roundRect(ctx, -0.008, -H + 0.06, 0.016, THIN_LEN * 0.35, 0.008);
+    ctx.fill();
+  });
+});
+
 registerDrawer('grating', (e, { ctx, theme }) => {
   local(e, ctx, () => {
     // A thin glass plate with fine rulings and a faint rainbow sheen along it.

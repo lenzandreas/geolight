@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "id": "shadow-dichroic",
+  "name": { "en": "Colour Separation", "de": "Farbauszug" },
+  "intro": {
+    "en": "Every colour a colour mirror takes out of a row has to show up again on the ceiling. A beam going up passes a colour mirror of another colour.",
+    "de": "Jede Farbe, die ein Farbspiegel aus einer Reihe nimmt, muss oben an der Decke wieder auftauchen. Ein Strahl, der nach oben läuft, geht durch einen Farbspiegel einer anderen Farbe hindurch."
+  },
+  "grid": { "w": 9, "h": 6 },
+  "rotationStep": 45,
+  "par": 3,
+  "entities": [
+    { "type": "sun", "x": 0, "y": 3, "angle": 0, "params": { "width": 3, "power": 3, "rays": 90 } },
+    { "type": "screen", "x": 8, "y": 2, "angle": 180, "params": { "pattern": "cym" } },
+    { "type": "screen", "x": 2, "y": 0, "angle": 90, "params": { "pattern": ".r.c." } }
+  ],
+  "inventory": [
+    { "type": "dichroic", "count": 1, "params": { "color": "red" } },
+    { "type": "dichroic", "count": 1, "params": { "color": "green" } },
+    { "type": "dichroic", "count": 1, "params": { "color": "blue" } }
+  ],
+  "solution": [
+    { "type": "dichroic", "params": { "color": "red" }, "x": 3, "y": 2, "angle": 45 },
+    { "type": "dichroic", "params": { "color": "blue" }, "x": 5, "y": 3, "angle": 45 },
+    { "type": "dichroic", "params": { "color": "green" }, "x": 5, "y": 4, "angle": 45 }
+  ]
+}

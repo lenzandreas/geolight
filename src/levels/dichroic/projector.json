@@ -1,0 +1,136 @@
+{
+  "schema": 1,
+  "id": "projector",
+  "name": {
+    "en": "Projector",
+    "de": "Beamer"
+  },
+  "intro": {
+    "en": "A projector stacks its three colours into one white beam. Two of them arrive at a slant.",
+    "de": "Ein Beamer legt seine drei Farben zu einem weißen Strahl übereinander. Zwei davon kommen schräg an."
+  },
+  "grid": {
+    "w": 11,
+    "h": 8
+  },
+  "entities": [
+    {
+      "type": "laser",
+      "x": 2,
+      "y": 7,
+      "angle": 270,
+      "params": {
+        "color": "green"
+      }
+    },
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 0,
+      "angle": 30,
+      "params": {
+        "color": "red"
+      }
+    },
+    {
+      "type": "laser",
+      "x": 4,
+      "y": 6,
+      "angle": 300,
+      "params": {
+        "color": "blue"
+      }
+    },
+    {
+      "type": "wall",
+      "x": 8,
+      "y": 3,
+      "params": {
+        "w": 2,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 8,
+      "y": 5,
+      "params": {
+        "w": 2,
+        "h": 1
+      }
+    },
+    {
+      "type": "sink",
+      "x": 10,
+      "y": 4,
+      "params": {
+        "color": "white",
+        "each": true,
+        "required": 2.85
+      }
+    },
+    {
+      "type": "sensor",
+      "x": 2,
+      "y": 2
+    }
+  ],
+  "inventory": [
+    {
+      "type": "dichroic",
+      "count": 1,
+      "params": {
+        "color": "red"
+      }
+    },
+    {
+      "type": "dichroic",
+      "count": 1,
+      "params": {
+        "color": "green"
+      }
+    },
+    {
+      "type": "dichroic",
+      "count": 1,
+      "params": {
+        "color": "blue"
+      }
+    },
+    {
+      "type": "mirror",
+      "count": 1
+    },
+    {
+      "type": "splitter",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "mirror",
+      "x": 2,
+      "y": 4,
+      "angle": 45
+    },
+    {
+      "type": "dichroic",
+      "params": {
+        "color": "blue"
+      },
+      "x": 5,
+      "y": 4,
+      "angle": 60
+    },
+    {
+      "type": "dichroic",
+      "params": {
+        "color": "red"
+      },
+      "x": 7,
+      "y": 4,
+      "angle": 105
+    }
+  ],
+  "par": 3
+}
