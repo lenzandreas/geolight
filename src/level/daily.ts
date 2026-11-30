@@ -7,6 +7,7 @@
  * unsolved at the start, solved by its own path, and not solvable with a single
  * piece. Difficulty grows over the week.
  */
+import { seeded } from '../core/random';
 import { Session } from '../game/session';
 import type { EntityDef, InventoryItem, LevelDef, SolutionStep } from './schema';
 import { solve } from './solver';
@@ -25,23 +26,6 @@ export function dailyId(key: string): string {
 export function previousKey(key: string): string {
   const [y, m, d] = key.split('-').map(Number);
   return dailyKey(new Date(y, m - 1, d - 1));
-}
-
-function hash(s: string): number {
-  let h = 2166136261;
-  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
-  return h >>> 0;
-}
-
-/** Small, fast, seedable PRNG (mulberry32). */
-function rng(seed: number): () => number {
-  let a = seed;
-  return () => {
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
 }
 
 const DIRS: [number, number][] = [
@@ -196,7 +180,7 @@ const cache = new Map<string, LevelDef>();
 export function generateDaily(key: string): LevelDef {
   const hit = cache.get(key);
   if (hit) return hit;
-  const random = rng(hash(`geolight:${key}`));
+  const random = seeded(`geolight:${key}`);
   const cfg = configFor(key, random);
   const [y, m, d] = key.split('-').map(Number);
   const date = new Date(y, m - 1, d);

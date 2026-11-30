@@ -8,9 +8,6 @@
  */
 export type RGB = [number, number, number];
 
-export const CHANNELS = 3;
-
-export const rgb = (r: number, g: number, b: number): RGB => [r, g, b];
 export const black = (): RGB => [0, 0, 0];
 
 export const power = (c: RGB): number => c[0] + c[1] + c[2];
@@ -23,11 +20,6 @@ export const addInto = (acc: RGB, c: RGB): void => {
   acc[2] += c[2];
 };
 export const dotRGB = (a: RGB, b: RGB): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-
-/** Number of channels carrying meaningful power. */
-export function activeChannels(c: RGB, eps = 1e-9): number {
-  return (c[0] > eps ? 1 : 0) + (c[1] > eps ? 1 : 0) + (c[2] > eps ? 1 : 0);
-}
 
 /** Named colours usable in level files. Values are channel masks (spectral content). */
 export const NAMED_COLORS: Record<string, RGB> = {

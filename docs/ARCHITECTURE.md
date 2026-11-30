@@ -5,7 +5,7 @@
 Geolight is a **TypeScript web app** (Vite and Canvas 2D, no game engine), shipped as a **progressive web app**.
 
 - **Reach:** it runs in any modern browser on desktop, tablet and phone, can be installed to the home screen, and plays offline. Sharing it takes one link.
-- **Size and battery:** the production JS is about 25 KB gzipped. The renderer draws only when something changes, so an idle board uses no CPU or GPU.
+- **Size and battery:** the production JS is about 90 KB gzipped. The renderer draws only when something changes, so an idle board uses no CPU or GPU.
 - **Store builds later without a rewrite:** wrap `dist/` with **Capacitor** (iOS/Android) or **Tauri** (Windows/macOS/Linux). Platform-specific code is kept behind small adapters (`src/platform/`).
 
 ## Layers
@@ -58,7 +58,7 @@ A `screen` is a target made of pixels. Each pixel is its own receiving surface a
 
 ### Worlds and progression (`src/level/worlds.ts`, `src/game/campaign.ts`)
 
-Worlds form a tree defined in `src/levels/worlds.json`. Each world introduces one piece and lists its levels in order. `Campaign` holds the progression rules over "is this level solved?", independent of storage and UI:
+Worlds form a tree defined in `src/levels/worlds.json`. Each world introduces one piece (or, with several parents, combines theirs) and lists its levels in order. `Campaign` holds the progression rules over "is this level solved?", independent of storage and UI:
 
 - a world opens once each parent world has 4 levels solved (`UNLOCK_AFTER`),
 - inside an open world, at most 2 unsolved levels are open at once (`OPEN_LEVELS`), so one level can be skipped,
@@ -115,7 +115,7 @@ This is the headless state of one attempt: pieces, tray counts, snapshot undo/re
 
 ## Roadmap ideas
 
-- **More content:** portals/fibre optics, moving or rotating mirrors on timers, colour mixing (red + green targets that need yellow), one-way glass, solar cells that open doors, and fresnel losses on glass in a "realistic" world.
+- **More content:** portals/fibre optics, moving or rotating mirrors on timers, one-way glass, and fresnel losses on glass in a "realistic" world.
 - **Modes:** level editor with share codes (the level JSON plus the solver to verify solvability), a time-attack "catch the moving light" mode, and a sandbox. Daily puzzles could gain lenses and colours using the same generate-and-verify approach.
 - **Polish:** colour-blind patterns on coloured targets, light theme, haptics on mobile (via a platform adapter), and analytics-free play statistics.
 - **Tech:** move tracing into a Web Worker if levels grow very large, and add a WebGL renderer for richer bloom on capable devices.

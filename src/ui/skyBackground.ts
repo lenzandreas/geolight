@@ -3,17 +3,8 @@
  * once onto a canvas behind the worlds (so it costs nothing at rest), plus a few brighter stars
  * that twinkle for a little while after the map opens. Seeded, so the sky never changes.
  */
+import { seeded } from '../core/random';
 import { h } from './dom';
-
-function seeded(seed: number): () => number {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
 
 /** Nebula colours: violet, teal, rose, deep blue. */
 const NEBULA = ['126, 84, 214', '48, 160, 176', '214, 96, 150', '70, 96, 220'];
