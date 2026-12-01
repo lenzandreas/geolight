@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "id": "slanted-blend",
+  "name": {
+    "en": "Slanted Blend",
+    "de": "Schräge Mischung"
+  },
+  "intro": {
+    "en": "Both rings want yellow: red and green in equal shares. The two colours can only meet in one place, and not at a right angle.",
+    "de": "Beide Ringe wollen Gelb: Rot und Grün zu gleichen Teilen. Die beiden Farben können sich nur an einer Stelle treffen, und nicht im rechten Winkel."
+  },
+  "grid": {"w": 7, "h": 7},
+  "par": 3,
+  "entities": [
+    {"type": "laser", "x": 0, "y": 4, "angle": 0, "params": {"color": "red"}},
+    {"type": "laser", "x": 1, "y": 6, "angle": 180, "params": {"color": "green"}},
+    {"type": "sink", "x": 0, "y": 2, "params": {"required": 0.8, "color": "yellow", "each": true, "strict": true}},
+    {"type": "sink", "x": 6, "y": 4, "params": {"required": 0.8, "color": "yellow", "each": true, "strict": true}},
+    {"type": "wall", "x": 0, "y": 1},
+    {"type": "wall", "x": 0, "y": 3},
+    {"type": "sensor", "x": 3, "y": 0}
+  ],
+  "inventory": [
+    {"type": "splitter", "count": 2},
+    {"type": "mirror", "count": 2}
+  ],
+  "solution": [
+    {"type": "mirror", "x": 0, "y": 6, "angle": 150},
+    {"type": "splitter", "x": 1, "y": 4, "angle": 60},
+    {"type": "mirror", "x": 2, "y": 2, "angle": 150}
+  ]
+}

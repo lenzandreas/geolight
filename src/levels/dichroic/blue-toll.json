@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "id": "blue-toll",
+  "name": {
+    "en": "Blue Toll",
+    "de": "Blauer Zoll"
+  },
+  "intro": {
+    "en": "Both rings want pure yellow. The gate's solar cell wants the blue they give up: all of it, from both beams.",
+    "de": "Beide Ringe wollen reines Gelb. Die Solarzelle des Tors will das Blau, das sie abgeben: alles davon, aus beiden Strahlen."
+  },
+  "grid": {"w": 10, "h": 8},
+  "par": 2,
+  "entities": [
+    {"type": "laser", "x": 0, "y": 4, "angle": 0},
+    {"type": "laser", "x": 4, "y": 7, "angle": 270},
+    {"id": "p", "type": "photocell", "x": 6, "y": 1, "params": {"required": 0.6}},
+    {"type": "gate", "x": 8, "y": 4, "params": {"by": "p"}},
+    {"type": "gate", "x": 4, "y": 1, "params": {"by": "p"}},
+    {"type": "sink", "x": 9, "y": 4, "params": {"required": 0.6, "color": "yellow", "each": true, "strict": true}},
+    {"type": "sink", "x": 4, "y": 0, "params": {"required": 0.6, "color": "yellow", "each": true, "strict": true}},
+    {"type": "wall", "x": 8, "y": 3, "params": {"w": 2}},
+    {"type": "wall", "x": 8, "y": 5, "params": {"w": 2}},
+    {"type": "wall", "x": 3, "y": 0, "params": {}},
+    {"type": "wall", "x": 5, "y": 0, "params": {}}
+  ],
+  "inventory": [
+    {"type": "dichroic", "count": 1, "params": {"color": "blue"}},
+    {"type": "mirror", "count": 1},
+    {"type": "filter", "count": 2, "params": {"color": "yellow"}}
+  ],
+  "solution": [
+    {"type": "dichroic", "params": {"color": "blue"}, "x": 4, "y": 4, "angle": 60},
+    {"type": "mirror", "x": 6, "y": 5, "angle": 60}
+  ]
+}

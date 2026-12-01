@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "id": "shared-pane",
+  "name": {
+    "en": "Shared Pane",
+    "de": "Geteilte Scheibe"
+  },
+  "intro": {
+    "en": "Both slits are off-centre, and the tray has glass for each beam. But blue has a long way to climb first, and one pane in the right place can nudge both.",
+    "de": "Beide Spalte liegen außermittig, und für jeden Strahl liegt Glas bereit. Aber Blau muss erst weit hinaufsteigen, und eine Scheibe an der richtigen Stelle kann beide versetzen."
+  },
+  "grid": {"w": 10, "h": 8},
+  "par": 3,
+  "entities": [
+    {"type": "laser", "x": 0, "y": 5, "angle": 0, "params": {"color": "red"}},
+    {"type": "laser", "x": 0, "y": 3, "angle": 0, "params": {"color": "blue"}},
+    {"type": "slit", "x": 8, "y": 5, "angle": 0, "params": {"gap": 0.06, "offset": 0.16}},
+    {"type": "sink", "x": 9, "y": 5, "params": {"required": 0.8, "color": "red", "strict": true}},
+    {"type": "slit", "x": 6, "y": 6, "angle": 90, "params": {"gap": 0.06, "offset": 0.04}},
+    {"type": "sink", "x": 6, "y": 7, "params": {"required": 0.8, "color": "blue", "strict": true}},
+    {"type": "wall", "x": 3, "y": 3},
+    {"type": "wall", "x": 0, "y": 4, "params": {"w": 6}},
+    {"type": "wall", "x": 7, "y": 4, "params": {"w": 3}},
+    {"type": "wall", "x": 0, "y": 6, "params": {"w": 6}},
+    {"type": "wall", "x": 7, "y": 6, "params": {"w": 3}},
+    {"type": "wall", "x": 0, "y": 7, "params": {"w": 6}},
+    {"type": "wall", "x": 7, "y": 7, "params": {"w": 3}}
+  ],
+  "inventory": [
+    {"type": "mirror", "count": 2},
+    {"type": "block", "count": 2}
+  ],
+  "solution": [
+    {"type": "mirror", "x": 1, "y": 3, "angle": 75},
+    {"type": "mirror", "x": 6, "y": 0, "angle": 120},
+    {"type": "block", "x": 6, "y": 5, "angle": 30}
+  ]
+}

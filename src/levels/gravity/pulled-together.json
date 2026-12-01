@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "id": "pulled-together",
+  "name": {
+    "en": "Pulled Together",
+    "de": "Zusammengezogen"
+  },
+  "intro": {
+    "en": "Red and green run side by side and never meet, and both corners want yellow. Something heavy could pull them together, but only to one point.",
+    "de": "Rot und Grün laufen nebeneinander und treffen sich nie, und beide Ecken wollen Gelb. Etwas Schweres könnte sie zusammenziehen, aber nur auf einen Punkt."
+  },
+  "grid": {"w": 12, "h": 7},
+  "par": 2,
+  "entities": [
+    {"type": "sink", "x": 11, "y": 0, "params": {"required": 0.8, "color": "yellow", "each": true, "strict": true}},
+    {"type": "sink", "x": 11, "y": 6, "params": {"required": 0.8, "color": "yellow", "each": true, "strict": true}},
+    {"type": "laser", "x": 0, "y": 0, "angle": 90, "params": {"color": "red"}},
+    {"id": "m1", "type": "mirror", "x": 0, "y": 2, "angle": 45, "lock": "rotate"},
+    {"type": "laser", "x": 0, "y": 6, "angle": 270, "params": {"color": "green"}},
+    {"id": "m2", "type": "mirror", "x": 0, "y": 4, "angle": 135, "lock": "rotate"},
+    {"type": "wall", "x": 2, "y": 3},
+    {"id": "m3", "type": "mirror", "x": 1, "y": 4, "angle": 135, "lock": "rotate"}
+  ],
+  "inventory": [
+    {"type": "blackHole", "count": 1},
+    {"type": "splitter", "count": 1},
+    {"type": "mirror", "count": 2}
+  ],
+  "solution": [
+    {"id": "m1", "x": 0, "y": 2, "angle": 135},
+    {"id": "m2", "x": 0, "y": 4, "angle": 45},
+    {"id": "m3", "x": 1, "y": 4, "angle": 90},
+    {"type": "blackHole", "x": 3, "y": 3, "angle": 0},
+    {"type": "splitter", "x": 5, "y": 3, "angle": 90}
+  ]
+}
