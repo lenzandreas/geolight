@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "id": "even-out",
+  "name": {
+    "en": "Even Out",
+    "de": "Ausgleich"
+  },
+  "intro": {
+    "en": "One plate tilts a beam by 15°, and no mirror can take that tilt away again. The shaft wants light standing straight up, and evenly white.",
+    "de": "Eine Platte kippt einen Strahl um 15°, und kein Spiegel nimmt diese Neigung wieder weg. Der Schacht will Licht, das gerade nach oben steht, und gleichmäßig weiß."
+  },
+  "grid": {"w": 11, "h": 7},
+  "par": 1,
+  "entities": [
+    {"type": "laser", "x": 0, "y": 5, "angle": 0},
+    {"type": "wall", "x": 5, "y": 5, "params": {"h": 2}},
+    {"type": "sink", "x": 9, "y": 0, "params": {"required": 0.8, "each": true}},
+    {"type": "wall", "x": 8, "y": 0, "params": {"h": 2}},
+    {"type": "wall", "x": 10, "y": 0, "params": {"h": 2}},
+    {"id": "h1", "type": "heater", "x": 1, "y": 6, "angle": 0, "lock": "rotate"},
+    {"id": "h2", "type": "heater", "x": 8, "y": 2, "angle": 180, "lock": "rotate"},
+    {"id": "h3", "type": "heater", "x": 3, "y": 4, "angle": 90, "lock": "rotate"},
+    {"type": "laser", "x": 9, "y": 6, "angle": 270, "params": {"color": "green"}}
+  ],
+  "inventory": [
+    {"type": "mirror", "count": 2}
+  ],
+  "solution": [
+    {"id": "h1", "x": 1, "y": 6, "angle": 270},
+    {"id": "h3", "x": 3, "y": 4, "angle": 270},
+    {"type": "mirror", "x": 9, "y": 3, "angle": 30},
+    {"id": "h2", "x": 8, "y": 2, "angle": 0}
+  ]
+}

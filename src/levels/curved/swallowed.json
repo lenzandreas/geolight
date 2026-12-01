@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "id": "swallowed",
+  "name": {
+    "en": "Swallowed",
+    "de": "Verschluckt"
+  },
+  "intro": {
+    "en": "The shaft wants white light standing straight up. The green beam has to vanish before it reaches the guard, and whatever swallows it must not pull on the white.",
+    "de": "Der Schacht will weißes Licht, das gerade nach oben steht. Der grüne Strahl muss verschwinden, bevor er den Wächter erreicht, und was ihn verschluckt, darf nicht am weißen ziehen."
+  },
+  "grid": {"w": 11, "h": 7},
+  "par": 2,
+  "entities": [
+    {"type": "laser", "x": 0, "y": 5, "angle": 0},
+    {"type": "wall", "x": 5, "y": 5, "params": {"h": 2}},
+    {"type": "sink", "x": 9, "y": 0, "params": {"required": 0.8, "each": true}},
+    {"type": "wall", "x": 8, "y": 0, "params": {"h": 2}},
+    {"type": "wall", "x": 10, "y": 0, "params": {"h": 2}},
+    {"id": "h1", "type": "heater", "x": 1, "y": 6, "angle": 0, "lock": "rotate"},
+    {"id": "h2", "type": "heater", "x": 8, "y": 2, "angle": 180, "lock": "rotate"},
+    {"id": "h3", "type": "heater", "x": 3, "y": 4, "angle": 90, "lock": "rotate"},
+    {"type": "laser", "x": 4, "y": 0, "angle": 90, "params": {"color": "green"}},
+    {"type": "sensor", "x": 4, "y": 6}
+  ],
+  "inventory": [
+    {"type": "mirror", "count": 1},
+    {"type": "blackHole", "count": 1},
+    {"type": "heater", "count": 1}
+  ],
+  "solution": [
+    {"id": "h1", "x": 1, "y": 6, "angle": 270},
+    {"id": "h3", "x": 3, "y": 4, "angle": 270},
+    {"type": "mirror", "x": 9, "y": 3, "angle": 30},
+    {"id": "h2", "x": 8, "y": 2, "angle": 0},
+    {"type": "blackHole", "x": 4, "y": 1, "angle": 0}
+  ]
+}

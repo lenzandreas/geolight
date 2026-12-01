@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "id": "two-from-yellow",
+  "name": {
+    "en": "Two from Yellow",
+    "de": "Zwei aus Gelb"
+  },
+  "intro": {
+    "en": "There is no red glass and no green glass, only one yellow pane for two beams. Where do they meet, and which way must the pane face to catch both?",
+    "de": "Es gibt kein rotes und kein grünes Glas, nur eine gelbe Scheibe für zwei Strahlen. Wo treffen sie sich, und wohin muss die Scheibe zeigen, um beide zu fangen?"
+  },
+  "grid": {"w": 7, "h": 6},
+  "par": 3,
+  "entities": [
+    {"type": "laser", "x": 1, "y": 4, "angle": 0},
+    {"type": "laser", "x": 0, "y": 5, "angle": 0},
+    {"id": "m", "type": "mirror", "x": 1, "y": 5, "angle": 45, "lock": "rotate"},
+    {"type": "sink", "x": 6, "y": 4, "params": {"required": 0.3, "color": "green", "strict": true}},
+    {"type": "sink", "x": 4, "y": 0, "params": {"required": 0.3, "color": "red", "strict": true}}
+  ],
+  "inventory": [
+    {"type": "filter", "count": 1, "params": {"color": "yellow"}},
+    {"type": "filter", "count": 1, "params": {"color": "cyan"}},
+    {"type": "filter", "count": 1, "params": {"color": "magenta"}},
+    {"type": "filter", "count": 1, "params": {"color": "blue"}}
+  ],
+  "solution": [
+    {"id": "m", "x": 1, "y": 5, "angle": 60},
+    {"type": "filter", "params": {"color": "yellow"}, "x": 2, "y": 4, "angle": 150},
+    {"type": "filter", "params": {"color": "cyan"}, "x": 4, "y": 4, "angle": 0},
+    {"type": "filter", "params": {"color": "magenta"}, "x": 3, "y": 1, "angle": 150}
+  ]
+}

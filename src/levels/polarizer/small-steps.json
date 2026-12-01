@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "id": "small-steps",
+  "name": {
+    "en": "Small Steps",
+    "de": "Kleine Schritte"
+  },
+  "intro": {
+    "en": "One ring wants the light turned to 60°, the other a full quarter turn, and both need more than a single big turn lets through. The guard watches the straight way up.",
+    "de": "Ein Ring will das Licht auf 60° gedreht, der andere um eine volle Vierteldrehung, und beide brauchen mehr, als eine einzige große Drehung durchlässt. Der Wächter beobachtet den geraden Weg nach oben."
+  },
+  "grid": {"w": 9, "h": 4},
+  "par": 3,
+  "entities": [
+    {"type": "laser", "x": 0, "y": 2, "angle": 90, "params": {"pol": 0}},
+    {"id": "s", "type": "splitter", "x": 3, "y": 3, "angle": 45, "lock": "rotate"},
+    {"type": "sink", "x": 8, "y": 0, "params": {"required": 0.2, "pol": 90, "strict": true}},
+    {"type": "sink", "x": 5, "y": 3, "params": {"required": 0.25, "pol": 60, "strict": true}},
+    {"type": "wall", "x": 6, "y": 3, "params": {"w": 3}},
+    {"id": "f", "type": "mirror", "x": 0, "y": 3, "angle": 45, "lock": "rotate"},
+    {"type": "sensor", "x": 3, "y": 0}
+  ],
+  "inventory": [
+    {"type": "polarizer", "count": 4},
+    {"type": "mirror", "count": 1}
+  ],
+  "solution": [
+    {"id": "f", "x": 0, "y": 3, "angle": 135},
+    {"type": "polarizer", "x": 1, "y": 3, "angle": 30},
+    {"type": "polarizer", "x": 2, "y": 3, "angle": 60},
+    {"id": "s", "x": 3, "y": 3, "angle": 75},
+    {"type": "polarizer", "x": 5, "y": 2, "angle": 90}
+  ]
+}

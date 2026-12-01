@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "id": "quarter-turn-red",
+  "name": {
+    "en": "Quarter Turn in Red",
+    "de": "Viertelkreis in Rot"
+  },
+  "intro": {
+    "en": "The corridor wants red, level and turned a quarter. Only a finer grating sends red off at an angle a mirror can straighten, and three small turns lose less light than two big ones.",
+    "de": "Der Gang will Rot, waagerecht und um eine Vierteldrehung gedreht. Nur ein feineres Gitter schickt Rot in einem Winkel los, den ein Spiegel gerade biegen kann, und drei kleine Drehungen verlieren weniger Licht als zwei große."
+  },
+  "grid": {"w": 12, "h": 6},
+  "par": 1,
+  "entities": [
+    {"type": "laser", "x": 0, "y": 0, "angle": 90, "params": {"pol": 0}},
+    {"type": "wall", "x": 9, "y": 0, "params": {"w": 3}},
+    {"type": "wall", "x": 9, "y": 2, "params": {"w": 3}},
+    {"type": "slit", "x": 9, "y": 1, "angle": 0, "params": {"gap": 0.06, "offset": 0.04}},
+    {"type": "sink", "x": 11, "y": 1, "params": {"required": 0.045, "color": "red", "strict": true, "pol": 90}},
+    {"id": "m", "type": "mirror", "x": 8, "y": 1, "angle": 45, "lock": "rotate"},
+    {"id": "f", "type": "mirror", "x": 0, "y": 5, "angle": 45, "lock": "rotate"},
+    {"type": "polarizer", "x": 0, "y": 2, "angle": 30},
+    {"type": "wall", "x": 1, "y": 0, "params": {"w": 8}},
+    {"type": "wall", "x": 9, "y": 3, "params": {"w": 3, "h": 3}},
+    {"id": "q2", "type": "polarizer", "x": 0, "y": 3, "angle": 90, "lock": "rotate"},
+    {"id": "q3", "type": "polarizer", "x": 4, "y": 3, "angle": 45, "lock": "rotate"}
+  ],
+  "inventory": [
+    {"type": "grating", "count": 1, "params": {"spacing": 1300}},
+    {"type": "grating", "count": 1}
+  ],
+  "solution": [
+    {"id": "f", "x": 0, "y": 5, "angle": 135},
+    {"id": "q2", "x": 0, "y": 3, "angle": 60},
+    {"type": "grating", "params": {"spacing": 1300}, "x": 1, "y": 5, "angle": 0},
+    {"id": "q3", "x": 4, "y": 3, "angle": 90},
+    {"id": "m", "x": 8, "y": 1, "angle": 75}
+  ]
+}

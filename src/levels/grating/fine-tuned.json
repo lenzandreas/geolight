@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "id": "fine-tuned",
+  "name": {
+    "en": "Fine Tuned",
+    "de": "Fein abgestimmt"
+  },
+  "intro": {
+    "en": "The corridor only takes red that runs perfectly level. One grating sends red off at an angle no mirror can straighten; the other is tuned a little finer.",
+    "de": "Der Gang nimmt nur Rot, das genau waagerecht läuft. Ein Gitter schickt Rot in einem Winkel los, den kein Spiegel gerade biegen kann; das andere ist etwas feiner abgestimmt."
+  },
+  "grid": {"w": 12, "h": 7},
+  "par": 1,
+  "entities": [
+    {"type": "laser", "x": 0, "y": 0, "angle": 90},
+    {"type": "wall", "x": 9, "y": 0, "params": {"w": 3}},
+    {"type": "wall", "x": 9, "y": 2, "params": {"w": 3}},
+    {"type": "slit", "x": 9, "y": 1, "angle": 0, "params": {"gap": 0.06, "offset": 0.04}},
+    {"type": "sink", "x": 11, "y": 1, "params": {"required": 0.1, "color": "red", "strict": true}},
+    {"id": "m", "type": "mirror", "x": 8, "y": 1, "angle": 45, "lock": "rotate"},
+    {"id": "f", "type": "mirror", "x": 0, "y": 5, "angle": 45, "lock": "rotate"},
+    {"id": "k", "type": "mirror", "x": 10, "y": 1, "angle": 135, "lock": "rotate"}
+  ],
+  "inventory": [
+    {"type": "grating", "count": 1, "params": {"spacing": 1300}},
+    {"type": "grating", "count": 1},
+    {"type": "mirror", "count": 1}
+  ],
+  "solution": [
+    {"id": "f", "x": 0, "y": 5, "angle": 135},
+    {"type": "grating", "params": {"spacing": 1300}, "x": 1, "y": 5, "angle": 0},
+    {"id": "m", "x": 8, "y": 1, "angle": 75},
+    {"id": "k", "x": 10, "y": 1, "angle": 90}
+  ]
+}

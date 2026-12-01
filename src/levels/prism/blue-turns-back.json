@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "id": "blue-turns-back",
+  "name": {
+    "en": "Blue Turns Back",
+    "de": "Blau kehrt um"
+  },
+  "intro": {
+    "en": "Turned just right, a prism lets red and green through and sends blue straight back. Green has a job of its own, and a guard waits on its way.",
+    "de": "Genau richtig gedreht, lässt ein Prisma Rot und Grün hindurch und schickt Blau zurück. Grün hat eine eigene Aufgabe, und auf seinem Weg wartet ein Wächter."
+  },
+  "grid": {"w": 10, "h": 8},
+  "par": 3,
+  "entities": [
+    {"type": "laser", "x": 0, "y": 4, "angle": 0},
+    {"type": "sink", "x": 1, "y": 6, "params": {"required": 0.3, "color": "blue", "strict": true}},
+    {"type": "sensor", "x": 5, "y": 7},
+    {"type": "sink", "x": 8, "y": 0, "params": {"required": 0.3, "color": "red", "strict": true}},
+    {"type": "wall", "x": 7, "y": 0},
+    {"type": "wall", "x": 9, "y": 0},
+    {"id": "g", "type": "photocell", "x": 0, "y": 5, "params": {"required": 0.3}},
+    {"type": "gate", "x": 8, "y": 1, "params": {"by": "g"}}
+  ],
+  "inventory": [
+    {"type": "prism", "count": 1},
+    {"type": "mirror", "count": 2},
+    {"type": "filter", "count": 1, "params": {"color": "red"}}
+  ],
+  "solution": [
+    {"type": "prism", "x": 2, "y": 4, "angle": 30},
+    {"type": "mirror", "x": 8, "y": 7, "angle": 60},
+    {"type": "mirror", "x": 4, "y": 6, "angle": 30}
+  ]
+}

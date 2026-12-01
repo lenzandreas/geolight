@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "id": "long-way-up",
+  "name": {
+    "en": "The Long Way Up",
+    "de": "Der lange Weg nach oben"
+  },
+  "intro": {
+    "en": "The ring wants red and nothing else, and the gate only opens while its solar cell sees light. The staircase of walls is steeper than it looks.",
+    "de": "Der Ring will Rot und sonst nichts, und das Tor öffnet sich nur, solange seine Solarzelle Licht sieht. Die Treppe aus Mauern ist steiler, als sie aussieht."
+  },
+  "grid": {"w": 12, "h": 7},
+  "par": 3,
+  "entities": [
+    {"type": "laser", "x": 0, "y": 5, "angle": 0},
+    {"type": "wall", "x": 0, "y": 4, "params": {"w": 2}},
+    {"type": "wall", "x": 5, "y": 4, "params": {"w": 7}},
+    {"type": "wall", "x": 0, "y": 3, "params": {"w": 4}},
+    {"type": "wall", "x": 6, "y": 3, "params": {"w": 6}},
+    {"type": "wall", "x": 0, "y": 2, "params": {"w": 5}},
+    {"type": "wall", "x": 8, "y": 2, "params": {"w": 4}},
+    {"type": "sink", "x": 11, "y": 1, "params": {"required": 0.8, "color": "red", "strict": true}},
+    {"type": "laser", "x": 8, "y": 6, "angle": 180, "params": {"color": "red"}},
+    {"id": "p", "type": "photocell", "x": 10, "y": 6, "params": {"required": 0.5}},
+    {"type": "gate", "x": 10, "y": 0, "params": {"h": 2, "by": "p"}},
+    {"type": "wall", "x": 9, "y": 6},
+    {"type": "wall", "x": 11, "y": 6}
+  ],
+  "inventory": [
+    {"type": "mirror", "count": 4}
+  ],
+  "solution": [
+    {"type": "mirror", "x": 3, "y": 6, "angle": 150},
+    {"type": "mirror", "x": 6, "y": 1, "angle": 60},
+    {"type": "mirror", "x": 10, "y": 5, "angle": 135}
+  ]
+}
