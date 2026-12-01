@@ -32,7 +32,7 @@
     "name": {"en": "Dishes", "de": "Schalen"},
     "object": "curvedMirror",
     "parents": ["lens"],
-    "levels": ["dish", "mirror-image", "flashlight", "searchlight", "solar-furnace", "newtonian", "solar-lock"],
+    "levels": ["dish", "mirror-image", "searchlight", "solar-furnace", "newtonian", "solar-lock", "focal-point"],
     "shadow": "shadow-concave"
   },
   {
@@ -41,7 +41,7 @@
     "name": {"en": "Spreading Out", "de": "Zerstreuung"},
     "object": "divergingLens",
     "parents": ["lens"],
-    "levels": ["spread-the-light", "tight-squeeze", "telephoto", "long-throw", "twin-gates", "grand-telescope", "wide-open"],
+    "levels": ["spread-the-light", "tight-squeeze", "long-throw", "twin-gates", "grand-telescope", "wide-open", "spread-apart"],
     "shadow": "shadow-diverging"
   },
   {

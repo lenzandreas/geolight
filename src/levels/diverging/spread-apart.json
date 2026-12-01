@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "id": "spread-apart",
+  "name": {
+    "en": "Spread Apart",
+    "de": "Auseinander"
+  },
+  "intro": {
+    "en": "Red and green run side by side, much too close for either ring. A gathering lens makes them cross and swap sides; something else has to push them apart.",
+    "de": "Rot und Grün laufen nebeneinander, viel zu dicht für jeden der Ringe. Eine Sammellinse lässt sie sich kreuzen und die Seiten tauschen; etwas anderes muss sie auseinanderdrücken."
+  },
+  "grid": {"w": 12, "h": 7},
+  "par": 1,
+  "entities": [
+    {"type": "laser", "x": 0, "y": 6, "angle": 270, "params": {"color": "red", "power": 1}},
+    {"type": "laser", "x": 6, "y": 6, "angle": 180, "params": {"color": "green", "power": 1}},
+    {"id": "a", "type": "mirror", "x": 0, "y": 5, "angle": 45, "lock": "rotate"},
+    {"id": "b", "type": "mirror", "x": 1, "y": 5, "angle": 135, "lock": "rotate"},
+    {"id": "c", "type": "mirror", "x": 1, "y": 6, "angle": 45, "lock": "rotate"},
+    {"type": "sink", "x": 11, "y": 1, "params": {"required": 0.8, "color": "green", "strict": true}},
+    {"type": "sink", "x": 7, "y": 0, "params": {"required": 0.8, "color": "red", "strict": true}}
+  ],
+  "inventory": [
+    {"type": "lens", "count": 1, "params": {"f": -1}},
+    {"type": "lens", "count": 1, "params": {"f": 2}},
+    {"type": "mirror", "count": 1}
+  ],
+  "solution": [
+    {"id": "a", "x": 0, "y": 5, "angle": 30},
+    {"id": "c", "x": 1, "y": 6, "angle": 135},
+    {"id": "b", "x": 1, "y": 5, "angle": 30},
+    {"type": "lens", "params": {"f": -1}, "x": 4, "y": 3, "angle": 330}
+  ]
+}
