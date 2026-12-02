@@ -99,6 +99,9 @@ function dragToPan(scroller: HTMLElement): void {
   );
 }
 
+/** Room left above the worlds for the header that floats over the sky. */
+const MAP_HEADER_SPACE = 56;
+
 export function mapScreen(o: MapScreenOptions): HTMLElement {
   const { campaign } = o;
   const solved = (id: string) => !!o.progress.level(id);
@@ -106,17 +109,26 @@ export function mapScreen(o: MapScreenOptions): HTMLElement {
   const compact = window.innerWidth < 640;
   const geo = mapGeometry(campaign.worlds, compact);
   const { width, height, nodeW, nodeH } = geo;
-  const centre = (w: WorldDef): Point => geo.centres.get(w.id)!;
-  const sky = h('div', { class: `sky-map ${compact ? 'compact' : ''}`, style: `width:${width}px;height:${height}px` });
+  // The sky fills at least the whole screen, so its edge never shows on large monitors; the worlds
+  // sit centred in it, below the header that floats over the top of the sky.
+  const skyW = Math.max(width, window.innerWidth);
+  const skyH = Math.max(height + MAP_HEADER_SPACE, window.innerHeight);
+  const offset = { x: (skyW - width) / 2, y: MAP_HEADER_SPACE + (skyH - MAP_HEADER_SPACE - height) / 2 };
+  const centre = (w: WorldDef): Point => {
+    const c = geo.centres.get(w.id)!;
+    return { x: c.x + offset.x, y: c.y + offset.y };
+  };
+  const worlds = h('div', { class: 'sky-worlds', style: `left:${offset.x}px;top:${offset.y}px;width:${width}px;height:${height}px` });
+  const sky = h('div', { class: `sky-map ${compact ? 'compact' : ''}`, style: `width:${skyW}px;height:${skyH}px` }, skyBackground(skyW, skyH), worlds);
   const lines = svg('svg', { class: 'sky-lines', viewBox: `0 0 ${width} ${height}`, 'aria-hidden': 'true' });
-  sky.append(skyBackground(width, height), lines);
+  worlds.append(lines);
   for (const trail of geo.trails) {
     const w = campaign.world(trail.to)!;
     const cls = campaign.solvedCount(w) > 0 ? 'lit' : campaign.worldOpen(w) ? 'open' : '';
     lines.append(svg('path', { d: trailPath(trail), class: `trail ${cls}` }));
   }
   for (const w of campaign.worlds) {
-    const c = centre(w);
+    const c = geo.centres.get(w.id)!;
     const open = campaign.worldOpen(w);
     const done = campaign.solvedCount(w);
     const status = open ? `${done}/${w.levels.length}` : t('locked');
@@ -138,7 +150,7 @@ export function mapScreen(o: MapScreenOptions): HTMLElement {
     );
     if (open) node.addEventListener('click', () => o.onWorld(w));
     else node.setAttribute('aria-disabled', 'true');
-    sky.append(node);
+    worlds.append(node);
   }
   const scroller = h('div', { class: 'sky-scroll' }, sky);
   dragToPan(scroller);
