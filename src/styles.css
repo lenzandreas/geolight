@@ -576,6 +576,24 @@ button {
   color: var(--text-dim);
   letter-spacing: 0.08em;
 }
+/* The header floats over the sky (a soft fade keeps it readable); the sky fills the whole screen. */
+.map-screen .page-header {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(to bottom, rgba(13, 18, 48, 0.82), rgba(13, 18, 48, 0.45) 60%, rgba(13, 18, 48, 0));
+  padding-bottom: 18px;
+}
+.map-screen .page-header > * {
+  pointer-events: auto;
+}
+.map-screen .page-header h1 {
+  pointer-events: none;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6);
+}
 .sky-scroll {
   flex: 1;
   overflow: auto;
@@ -592,6 +610,9 @@ button {
 .sky-map {
   position: relative;
   margin: 0 auto;
+}
+.sky-worlds {
+  position: absolute;
 }
 .sky-backdrop {
   position: absolute;

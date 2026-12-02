@@ -79,7 +79,8 @@ function paint(ctx: CanvasRenderingContext2D, width: number, height: number): vo
 /** Sky layers for a map of the given size: a painted canvas and a few twinkling stars. */
 export function skyBackground(width: number, height: number): HTMLElement {
   const canvas = document.createElement('canvas');
-  const scale = Math.min(2, window.devicePixelRatio || 1);
+  // Sharp on high-DPI screens, but capped so a very large sky stays within canvas size limits (iOS: ~16.7 Mpx).
+  const scale = Math.min(2, window.devicePixelRatio || 1, Math.sqrt(16e6 / (width * height)));
   canvas.width = Math.round(width * scale);
   canvas.height = Math.round(height * scale);
   canvas.className = 'sky-canvas';
