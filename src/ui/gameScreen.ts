@@ -120,6 +120,7 @@ export class GameScreen {
     );
 
     this.trayList = h('div', { class: 'tray-list', role: 'toolbar', 'aria-label': t('tray') });
+    this.trayList.addEventListener('scroll', () => this.updateTrayFade(), { passive: true });
     this.selBar = h(
       'div',
       { class: 'sel-bar' },
@@ -175,6 +176,7 @@ export class GameScreen {
   private resize(): void {
     const r = this.board.getBoundingClientRect();
     this.renderer.resize(r.width, r.height, this.session.level.grid.w, this.session.level.grid.h);
+    this.updateTrayFade();
     this.requestFrame();
   }
 
@@ -417,6 +419,8 @@ export class GameScreen {
     this.redoBtn.disabled = !this.session.canRedo || this.wonAt !== null;
     const sel = this.selectedId ? this.session.get(this.selectedId) : null;
     this.selBar.classList.toggle('visible', !!sel);
+    // The buttons take room from the tray only while shown.
+    this.updateTrayFade();
     const [l, r, rm] = this.selBar.querySelectorAll('button');
     if (sel) {
       l.disabled = r.disabled = !this.session.canRotate(sel);
@@ -446,6 +450,14 @@ export class GameScreen {
       this.trayList.append(btn);
     }
     this.refreshTray();
+    this.updateTrayFade();
+  }
+
+  /** Fade the tray's edges where more pieces are scrolled out of view. */
+  private updateTrayFade(): void {
+    const l = this.trayList;
+    l.classList.toggle('more-left', l.scrollLeft > 1);
+    l.classList.toggle('more-right', l.scrollLeft + l.clientWidth < l.scrollWidth - 1);
   }
 
   private refreshTray(): void {
@@ -768,11 +780,26 @@ export class GameScreen {
     const btn = ev.currentTarget as HTMLElement;
     btn.setPointerCapture(ev.pointerId);
     this.gesture = { kind: 'tray', key, pointerId: ev.pointerId, sx: ev.clientX, sy: ev.clientY, moved: false };
+    // A mostly sideways swipe scrolls an overflowing tray instead of picking the piece up
+    // (touch can't scroll it natively, since the items take every gesture).
+    const list = this.trayList;
+    const startScroll = list.scrollLeft;
+    let scrolling = false;
     const move = (e: PointerEvent) => {
       const g = this.gesture;
       if (!g || g.kind !== 'tray' || e.pointerId !== g.pointerId) return;
+      const dx = e.clientX - g.sx;
+      const dy = e.clientY - g.sy;
+      if (scrolling) {
+        list.scrollLeft = startScroll - dx;
+        return;
+      }
       const threshold = e.pointerType === 'touch' ? TOUCH_DRAG_THRESHOLD : DRAG_THRESHOLD;
-      if (!g.moved && Math.hypot(e.clientX - g.sx, e.clientY - g.sy) > threshold) {
+      if (!g.moved && Math.hypot(dx, dy) > threshold) {
+        if (Math.abs(dx) > Math.abs(dy) && list.scrollWidth > list.clientWidth + 1) {
+          scrolling = true;
+          return;
+        }
         g.moved = true;
         sound.play('pick');
       }
@@ -784,6 +811,10 @@ export class GameScreen {
       btn.removeEventListener('pointerup', up);
       btn.removeEventListener('pointercancel', up);
       if (!g || g.kind !== 'tray') return;
+      if (scrolling) {
+        this.gesture = null;
+        return;
+      }
       const drop = this.dropCell();
       this.gesture = null;
       this.endDrag();
