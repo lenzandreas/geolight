@@ -1,7 +1,8 @@
 /**
  * Level report: how loose is each level? Runs the solver on every level and
  * prints how many perfect (par) solutions it has, how few pieces any solution
- * needs and how long the search took to find one. Solutions with spare pieces
+ * needs, how long the search took to find one and how many tries a simulated
+ * player needs (see docs/DIFFICULTY.md). Solutions with spare pieces
  * (for example using decoys from the tray) are not counted: they only earn 2 stars. Run it with `npm run report`.
  *
  * Environment variables:
@@ -23,6 +24,7 @@
  */
 import { test } from 'vitest';
 import { ideaKey } from '../src/level/design';
+import { playerEffort } from '../src/level/effort';
 import { solve } from '../src/level/solver';
 import { Session } from '../src/game/session';
 import { LEVELS, WORLDS } from '../src/levels';
@@ -37,14 +39,15 @@ const LOOSE = 10;
 
 test('level report', () => {
   const worldOf = new Map(WORLDS.flatMap((w) => w.levels.map((id) => [id, w.id] as const)));
-  const rows: string[][] = [['world', 'level', 'par', 'tray', 'par solutions', 'layouts', 'fewest', 'first at', 'flags']];
+  const rows: string[][] = [['world', 'level', 'par', 'tray', 'effort', 'par solutions', 'layouts', 'fewest', 'first at', 'flags']];
   for (const level of LEVELS) {
     if (only && !only.has(level.id)) continue;
     const par = new Session(level).par;
     const tray = level.inventory.reduce((n, i) => n + i.count, 0);
     const diffuse = level.entities.some((e) => e.type === 'bulb' || e.type === 'sun');
     if (diffuse && env.REPORT_DIFFUSE !== '1') {
-      rows.push([worldOf.get(level.id) ?? '', level.id, String(par), String(tray), '–', '–', '–', '–', 'skipped (diffuse light)']);
+      const e = playerEffort(level);
+      rows.push([worldOf.get(level.id) ?? '', level.id, String(par), String(tray), `${Math.round(e.tries)} (${e.grade})`, '–', '–', '–', '–', 'skipped (diffuse light)']);
       continue;
     }
     // How many boards a search that chases progress tries before it finds a solution: a measure of how misleading the level is.
@@ -85,6 +88,7 @@ test('level report', () => {
       level.id,
       String(par),
       tray > par ? `${tray} (+${tray - par})` : String(tray),
+      (({ tries, grade }) => `${Math.round(tries)} (${grade})`)(playerEffort(level)),
       `${all.solutions.length}${all.solutions.length >= maxSolutions || !all.exhausted ? '+' : ''}`,
       String(layouts),
       fewest === null ? '–' : String(fewest),
