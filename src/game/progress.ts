@@ -16,19 +16,50 @@ export interface Settings {
   quality: 'high' | 'low';
 }
 
+/** How hard a level felt, asked after solving it (see playtest.ts). */
+export interface DifficultyRating {
+  /** 1 (trivial) to 5 (very hard). */
+  rating: number;
+  /** When it was given (ISO time). */
+  at: string;
+}
+
+/** One solve, for the playtest log. */
+export interface PlayRecord {
+  level: string;
+  /** When the level was solved (ISO time). */
+  at: string;
+  /** Seconds from opening the level to solving it (the app may have been in the background meanwhile). */
+  seconds: number;
+  /** Changes to the board: pieces placed, moved, turned or returned, and resets. */
+  changes: number;
+  undos: number;
+  resets: number;
+  hints: number;
+  pieces: number;
+  stars: number;
+  /** The level had not been solved before. */
+  first: boolean;
+}
+
 export interface SaveData {
   version: 1;
   levels: Record<string, LevelProgress>;
   /** Notebook pages the player has opened. */
   notebookSeen: string[];
   settings: Settings;
+  ratings: Record<string, DifficultyRating>;
+  /** Most recent solves, oldest first (at most MAX_PLAYS). */
+  plays: PlayRecord[];
 }
+
+const MAX_PLAYS = 2000;
 
 const KEY = 'geolight.save';
 
 function defaults(): SaveData {
   const prefersReduced = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  return { version: 1, levels: {}, notebookSeen: [], settings: { lang: null, sound: true, music: true, reducedMotion: prefersReduced, quality: 'high' } };
+  return { version: 1, levels: {}, notebookSeen: [], ratings: {}, plays: [], settings: { lang: null, sound: true, music: true, reducedMotion: prefersReduced, quality: 'high' } };
 }
 
 export class Progress {
@@ -72,6 +103,21 @@ export class Progress {
       key = previous(key);
     }
     return n;
+  }
+
+  rating(id: string): DifficultyRating | undefined {
+    return this.data.ratings[id];
+  }
+
+  rate(id: string, rating: number, at = new Date().toISOString()): void {
+    this.data.ratings[id] = { rating, at };
+    this.save();
+  }
+
+  logPlay(play: PlayRecord): void {
+    this.data.plays.push(play);
+    if (this.data.plays.length > MAX_PLAYS) this.data.plays.splice(0, this.data.plays.length - MAX_PLAYS);
+    this.save();
   }
 
   pageSeen(id: string): boolean {

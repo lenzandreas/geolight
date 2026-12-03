@@ -10,6 +10,7 @@ import { evaluate, type TargetStatus } from '../core/rules';
 import { trace, type TraceResult } from '../core/tracer';
 import type { Entity } from '../core/types';
 import type { Progress } from '../game/progress';
+import { ASK_DIFFICULTY, DIFFICULTY_SCALE, playRecord } from '../game/playtest';
 import { Session, starsFor, type Piece } from '../game/session';
 import { loc, t } from '../i18n';
 import type { LevelDef, SolutionStep } from '../level/schema';
@@ -333,7 +334,9 @@ export class GameScreen {
     this.select(null);
     this.clearHint();
     const stars = starsFor(this.session);
+    const first = !this.opts.progress.level(this.session.level.id);
     this.opts.progress.complete(this.session.level.id, stars, this.session.placedCount);
+    this.opts.progress.logPlay(playRecord(this.session, first));
     setTimeout(() => sound.play('win'), 250);
     setTimeout(() => this.showWinOverlay(stars), this.reducedMotion ? 300 : 1300);
     this.requestFrame();
@@ -366,11 +369,39 @@ export class GameScreen {
       h('p', {}, info.text),
       parNote ? h('p', { class: 'win-par' }, parNote) : null,
       info.news ? h('p', { class: 'win-news' }, info.news) : null,
+      ASK_DIFFICULTY ? this.ratingRow() : null,
       h('div', { class: 'card-actions' }, h('button', { class: 'btn', type: 'button', onclick: () => this.opts.onReplay() }, t('replay')), next),
     );
     this.overlay = h('div', { class: 'overlay' }, card);
     this.el.append(this.overlay);
     next.focus();
+  }
+
+  /** "How hard did that feel?" with five answers; a second tap changes the answer. */
+  private ratingRow(): HTMLElement {
+    const id = this.session.level.id;
+    const progress = this.opts.progress;
+    const thanks = h('p', { class: 'rate-thanks', 'aria-live': 'polite' }, progress.rating(id) ? t('rateThanks') : '');
+    const group = h('div', { class: 'rate-buttons', role: 'radiogroup', 'aria-labelledby': 'rate-question' });
+    for (const n of DIFFICULTY_SCALE) {
+      const label = t(`rate${n}` as Parameters<typeof t>[0]);
+      const b = h('button', { type: 'button', role: 'radio', 'aria-checked': String(progress.rating(id)?.rating === n), 'aria-label': `${n}: ${label}`, title: label }, String(n));
+      b.addEventListener('click', () => {
+        progress.rate(id, n);
+        for (const o of group.children) o.setAttribute('aria-checked', String(o === b));
+        thanks.textContent = t('rateThanks');
+        sound.play('click');
+      });
+      group.append(b);
+    }
+    return h(
+      'div',
+      { class: 'rate' },
+      h('p', { id: 'rate-question', class: 'rate-question' }, t('rateQuestion')),
+      group,
+      h('div', { class: 'rate-ends', 'aria-hidden': 'true' }, h('span', {}, t('rate1')), h('span', {}, t('rate5'))),
+      thanks,
+    );
   }
 
   /* ---------- HUD ---------- */

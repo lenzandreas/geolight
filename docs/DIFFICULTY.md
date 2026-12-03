@@ -35,9 +35,25 @@ On the 21 rated levels the effort ranks the levels with a Spearman correlation o
 
 The effort is a model fitted to one player's ratings of 21 levels. Use it to compare levels, not as a measurement.
 
+## Collecting ratings in the app
+
+For now the app asks for them. After a solve the win card asks "How hard did that feel?", with answers 1 (trivial) to 5 (very hard); tapping another answer later changes it. Every solve is also logged: seconds from opening the level, board changes, undos, resets, hints, pieces and stars. Everything is kept in the browser's local storage (`geolight.save`), not in cookies, and is never sent anywhere. Resetting progress keeps it.
+
+To get the data out, open Settings → Playtest data → **Export**, which saves `geolight-player-data-<date>.json`; **Copy** puts the same JSON on the clipboard instead. The file explains itself (`about`): `save.ratings`, `save.plays`, `save.levels` (best results), and `levels`, which says which world each level is in and where.
+
+To use an export:
+
+```bash
+npm run ratings -- geolight-player-data-2026-12-03.json --dry-run   # look first
+npm run ratings -- geolight-player-data-2026-12-03.json             # merge into docs/difficulty-ratings.json
+npx vitest run tests/effort.test.ts
+```
+
+The table it prints puts each rating next to the first solve's time, changes, undos and hints: a level rated easy but solved slowly with many undos, or the other way round, is worth a question to the player. The question is switched by `ASK_DIFFICULTY` in `src/game/playtest.ts`; set it to `false` once there are enough ratings.
+
 ## Improving it
 
 1. Ask players to rate levels they have played (1–5 and a reason). Prefer levels where the effort and your own guess disagree.
-2. Add the ratings to `docs/difficulty-ratings.json`.
+2. Add the ratings to `docs/difficulty-ratings.json` (from an app export: `npm run ratings -- <file>`).
 3. Run `npx vitest run tests/effort.test.ts`. It checks that the effort ranks the rated levels like the players did and that the bar separates the easy from the hard ones.
 4. If it fails, or a reason points at something the model ignores, change the rules or the constants in `MODEL` in `src/level/effort.ts` and check the agreement again. Change one thing at a time, and prefer a rule a player named over a constant that happens to fit.

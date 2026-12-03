@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { Progress } from '../src/game/progress';
+import { exportPlayerData, playRecord } from '../src/game/playtest';
+import { Session } from '../src/game/session';
+import { LEVELS, WORLDS } from '../src/levels';
 import type { KeyValueStore } from '../src/platform/storage';
 
 const memory = (): KeyValueStore => {
@@ -34,5 +37,32 @@ describe('progress', () => {
     const kv = memory();
     kv.set('geolight.save', '{not json');
     expect(new Progress(kv).data.levels).toEqual({});
+  });
+
+  it('keeps difficulty ratings and a play log, also over a reset and in old saves', () => {
+    const kv = memory();
+    kv.set('geolight.save', JSON.stringify({ version: 1, levels: { a: { stars: 3, bestPieces: 1 } }, notebookSeen: [], settings: {} }));
+    const p = new Progress(kv);
+    expect(p.data.ratings).toEqual({});
+    p.rate('a', 4, '2026-12-03T10:00:00.000Z');
+    const level = LEVELS[0];
+    const s = new Session(level);
+    s.applySolution();
+    s.undo();
+    s.redo();
+    p.logPlay(playRecord(s, true, s.stats.startedAt + 61_000));
+    p.resetLevels();
+    const again = new Progress(kv);
+    expect(again.rating('a')).toEqual({ rating: 4, at: '2026-12-03T10:00:00.000Z' });
+    expect(again.data.plays).toEqual([expect.objectContaining({ level: level.id, seconds: 61, undos: 1, stars: 3, first: true })]);
+  });
+
+  it('exports everything with where each level sits', () => {
+    const p = new Progress(memory());
+    p.rate(WORLDS[0].levels[2], 2);
+    const x = exportPlayerData(p, WORLDS, LEVELS);
+    expect(x.format).toBe('geolight-player-data');
+    expect(x.levels[WORLDS[0].levels[2]]).toEqual(expect.objectContaining({ world: WORLDS[0].id, index: 3 }));
+    expect(JSON.parse(JSON.stringify(x)).save.ratings[WORLDS[0].levels[2]].rating).toBe(2);
   });
 });
