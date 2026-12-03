@@ -390,21 +390,37 @@ button {
   margin: 0 6px;
 }
 .sel-bar {
-  display: flex;
+  /* Hidden bars take no room, so the tray gets the full width until a piece is selected. */
+  display: none;
+  flex: none;
   gap: 2px;
   padding: 4px;
   border-radius: 14px;
   background: var(--panel);
   border: 1px solid var(--panel-edge);
-  opacity: 0;
-  pointer-events: none;
-  transform: translateY(6px);
-  transition: opacity 0.2s, transform 0.2s;
 }
 .sel-bar.visible {
-  opacity: 1;
-  pointer-events: auto;
-  transform: none;
+  display: flex;
+  animation: sel-bar-in 0.2s;
+}
+@keyframes sel-bar-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+/* Edges fade where more pieces are scrolled out of view. */
+.tray-list.more-right {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent);
+}
+.tray-list.more-left {
+  -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 36px), transparent);
+  mask-image: linear-gradient(to left, #000 calc(100% - 36px), transparent);
+}
+.tray-list.more-left.more-right {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 36px, #000 calc(100% - 36px), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 36px, #000 calc(100% - 36px), transparent);
 }
 
 /* ---------- Overlays ---------- */
