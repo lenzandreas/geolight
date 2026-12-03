@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { ActiveClock } from '../src/game/activeClock';
 import { Progress } from '../src/game/progress';
 import { exportPlayerData, playRecord } from '../src/game/playtest';
 import { Session } from '../src/game/session';
@@ -54,7 +55,7 @@ describe('progress', () => {
     p.resetLevels();
     const again = new Progress(kv);
     expect(again.rating('a')).toEqual({ rating: 4, at: '2026-12-03T10:00:00.000Z' });
-    expect(again.data.plays).toEqual([expect.objectContaining({ level: level.id, seconds: 61, undos: 1, stars: 3, first: true })]);
+    expect(again.data.plays).toEqual([expect.objectContaining({ level: level.id, seconds: 0, wallSeconds: 61, undos: 1, stars: 3, first: true })]);
   });
 
   it('exports everything with where each level sits', () => {
@@ -64,5 +65,18 @@ describe('progress', () => {
     expect(x.format).toBe('geolight-player-data');
     expect(x.levels[WORLDS[0].levels[2]]).toEqual(expect.objectContaining({ world: WORLDS[0].id, index: 3 }));
     expect(JSON.parse(JSON.stringify(x)).save.ratings[WORLDS[0].levels[2]].rating).toBe(2);
+  });
+
+  it('counts only active playing time', () => {
+    const c = new ActiveClock(120_000);
+    c.activity(1_000); // paused: nothing counts
+    c.resume(10_000);
+    c.activity(40_000); // 30 s of thinking
+    c.pause(50_000); // page hidden after 10 s more
+    c.resume(10_000_000); // back much later: the break does not count
+    c.activity(10_000_000 + 600_000); // 10 minutes without input count as 2
+    expect(c.elapsed(10_000_000 + 600_000 + 5_000)).toBe(30_000 + 10_000 + 120_000 + 5_000);
+    c.pause(10_000_000 + 600_000 + 5_000);
+    expect(c.elapsed(99_999_999)).toBe(165_000);
   });
 });

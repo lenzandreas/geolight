@@ -9,6 +9,7 @@ import { trace, type TraceResult } from '../core/tracer';
 import type { Entity } from '../core/types';
 import { wrapAngle } from '../core/math';
 import type { LevelDef, LockMode, SolutionStep } from '../level/schema';
+import { ActiveClock } from './activeClock';
 
 export type PieceLock = LockMode | 'tray';
 
@@ -47,6 +48,8 @@ export class Session {
   hintsUsed = 0;
   /** What the player did, for the playtest log (see playtest.ts). */
   readonly stats = { startedAt: Date.now(), changes: 0, undos: 0, resets: 0 };
+  /** Time actually spent on the level (paused while it is off screen; long idle stretches capped). */
+  readonly clock = new ActiveClock();
 
   constructor(level: LevelDef) {
     this.level = level;

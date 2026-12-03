@@ -45,7 +45,7 @@ for (const [id, { rating, at }] of Object.entries(data.save.ratings ?? {})) {
     before: was ?? '',
     rated: at.slice(0, 10),
     solves: mine.length,
-    'first solve (s)': first?.seconds ?? '',
+    'first solve (active s)': first?.seconds ?? '',
     changes: first?.changes ?? '',
     undos: first?.undos ?? '',
     hints: first?.hints ?? '',

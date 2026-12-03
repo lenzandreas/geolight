@@ -131,7 +131,11 @@ export class GameScreen {
     this.trayEl = h('footer', { class: 'tray' }, this.trayList, this.selBar, dropLabel);
     this.el = h('section', { class: 'screen game-screen' }, header, this.board, this.trayEl);
 
-    this.session.onChange(() => this.onModelChange());
+    // The session outlives this screen (it is resumed after leaving the level), so stop listening on destroy.
+    this.cleanup.push(this.session.onChange(() => this.onModelChange()));
+    // Playtest clock: runs while this level is on screen and the page visible; any input counts as activity.
+    const clock = this.session.clock;
+    if (!this.session.won && !document.hidden) clock.resume();
     this.buildTray();
     this.bindInput();
     this.ro = new ResizeObserver(() => this.resize());
@@ -162,6 +166,7 @@ export class GameScreen {
     cancelAnimationFrame(this.raf);
     this.ro.disconnect();
     clearTimeout(this.toastTimer);
+    this.session.clock.pause();
     for (const fn of this.cleanup) fn();
   }
 
@@ -331,6 +336,7 @@ export class GameScreen {
 
   private win(): void {
     this.wonAt = performance.now();
+    this.session.clock.pause();
     this.select(null);
     this.clearHint();
     const stars = starsFor(this.session);
@@ -612,6 +618,19 @@ export class GameScreen {
     };
 
     on(cv, 'contextmenu', (ev) => ev.preventDefault());
+
+    const clock = this.session.clock;
+    const active = () => this.wonAt === null && clock.activity();
+    on(this.el, 'pointerdown', active, { capture: true });
+    on(this.el, 'pointermove', active, { capture: true, passive: true });
+    on(this.el, 'keydown', active, { capture: true });
+    on(this.el, 'wheel', active, { capture: true, passive: true });
+    const visibility = () => {
+      if (document.hidden) clock.pause();
+      else if (this.wonAt === null) clock.resume();
+    };
+    document.addEventListener('visibilitychange', visibility);
+    this.cleanup.push(() => document.removeEventListener('visibilitychange', visibility));
 
     on(cv, 'pointerdown', (ev) => {
       if (this.wonAt !== null) return;

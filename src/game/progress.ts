@@ -29,8 +29,10 @@ export interface PlayRecord {
   level: string;
   /** When the level was solved (ISO time). */
   at: string;
-  /** Seconds from opening the level to solving it (the app may have been in the background meanwhile). */
+  /** Seconds of actual play: paused while the level is off screen or the page hidden; a stretch without input counts at most 2 minutes. */
   seconds: number;
+  /** Clock time from first opening the level to solving it, breaks included. */
+  wallSeconds?: number;
   /** Changes to the board: pieces placed, moved, turned or returned, and resets. */
   changes: number;
   undos: number;
