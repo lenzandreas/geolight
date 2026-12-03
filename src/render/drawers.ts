@@ -488,6 +488,8 @@ registerDrawer('dichroic', (e, { ctx, theme }) => {
 });
 
 registerDrawer('grating', (e, { ctx, theme }) => {
+  // Ruling gap grows faster than the real spacing, so 1000 nm and 1300 nm look clearly different.
+  const gap = Math.max(0.03, 0.055 * Math.pow(param<number>(e, getType('grating'), 'spacing') / 1000, 2));
   local(e, ctx, () => {
     // A thin glass plate with fine rulings and a faint rainbow sheen along it.
     roundRect(ctx, -0.05, -H, 0.1, THIN_LEN, 0.04);
@@ -501,7 +503,7 @@ registerDrawer('grating', (e, { ctx, theme }) => {
     ctx.strokeStyle = rgba([235, 240, 255], 0.55);
     ctx.lineWidth = 0.012;
     ctx.beginPath();
-    for (let y = -H + 0.06; y < H - 0.03; y += 0.055) {
+    for (let y = -H + 0.06; y < H - 0.03; y += gap) {
       ctx.moveTo(-0.035, y);
       ctx.lineTo(0.035, y);
     }
@@ -509,24 +511,33 @@ registerDrawer('grating', (e, { ctx, theme }) => {
   });
 });
 
+/**
+ * Pieces of one kind can differ in strength (lens and mirror focal lengths, grating spacing).
+ * Their drawings exaggerate the difference across the range levels use, so two strengths
+ * never look alike: the shape follows the optical power 1/|f|.
+ */
+const power1 = (f: number): number => 1 / Math.max(0.5, Math.abs(f));
+
 registerDrawer('lens', (e, { ctx, theme }) => {
   const f = param<number>(e, getType('lens'), 'f');
   local(e, ctx, () => {
     ctx.beginPath();
     if (f > 0) {
-      // Biconvex: thickness shows strength.
-      const bulge = Math.min(0.2, 0.32 / Math.abs(f));
+      // Biconvex: half-thickness at the middle grows with the power (f 1 → 0.25, f 2 → 0.15, f 3 → 0.12).
+      const bulge = 0.05 + 0.2 * power1(f);
       ctx.moveTo(0, -H);
       ctx.quadraticCurveTo(bulge * 2, 0, 0, H);
       ctx.quadraticCurveTo(-bulge * 2, 0, 0, -H);
     } else {
-      const w = 0.1;
-      const dip = Math.min(0.08, 0.16 / Math.abs(f));
+      // Biconcave: 0.03 thick at each side of the middle, the edges flare with the power
+      // (half-width at the rim: f -1 → 0.22, f -1.33 → 0.14, f -1.5 → 0.12, f -2 → 0.08).
+      const d = Math.max(0.02, 0.22 * Math.pow(power1(f), 1.5) - 0.03);
+      const w = 0.03 + d;
       ctx.moveTo(-w, -H);
       ctx.lineTo(w, -H);
-      ctx.quadraticCurveTo(w - dip * 2, 0, w, H);
+      ctx.quadraticCurveTo(w - d * 2, 0, w, H);
       ctx.lineTo(-w, H);
-      ctx.quadraticCurveTo(-w + dip * 2, 0, -w, -H);
+      ctx.quadraticCurveTo(-w + d * 2, 0, -w, -H);
     }
     ctx.closePath();
     ctx.fillStyle = theme.glass;
@@ -538,19 +549,22 @@ registerDrawer('lens', (e, { ctx, theme }) => {
 });
 
 registerDrawer('curvedMirror', (e, { ctx, theme }) => {
+  const f = param<number>(e, getType('curvedMirror'), 'f');
+  // How far the middle of the mirror sits behind its rim (f 1 → 0.21, f 1.5 → 0.14, f 4 → 0.05).
+  const sag = 0.21 * power1(f);
   local(e, ctx, () => {
     // Front faces +x; the reflective surface curves towards the back.
     ctx.beginPath();
     ctx.moveTo(0.04, -H);
-    ctx.quadraticCurveTo(-0.16, 0, 0.04, H);
+    ctx.quadraticCurveTo(0.04 - sag * 2, 0, 0.04, H);
     ctx.lineTo(-0.06, H);
-    ctx.quadraticCurveTo(-0.26, 0, -0.06, -H);
+    ctx.quadraticCurveTo(-0.06 - sag * 2, 0, -0.06, -H);
     ctx.closePath();
     ctx.fillStyle = theme.mirrorBack;
     ctx.fill();
     ctx.beginPath();
     ctx.moveTo(0.04, -H + 0.02);
-    ctx.quadraticCurveTo(-0.16, 0, 0.04, H - 0.02);
+    ctx.quadraticCurveTo(0.04 - sag * 2, 0, 0.04, H - 0.02);
     ctx.strokeStyle = theme.mirror;
     ctx.lineWidth = 0.035;
     ctx.lineCap = 'round';

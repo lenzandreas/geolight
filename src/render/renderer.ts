@@ -146,7 +146,8 @@ export class Renderer {
     const stroke = (ctx: CanvasRenderingContext2D, width: number, alpha: number, whiten: number) => {
       ctx.lineWidth = width;
       for (const b of buckets.values()) {
-        // Bright cores burn towards white; faint beams keep their colour.
+        // Bright cores burn a little towards white; faint beams keep their colour. Kept mild so
+        // that a bright yellow beam doesn't look like a white one.
         const c = b.col.map((v) => v + (255 - v) * whiten * b.a);
         ctx.strokeStyle = rgba(c, Math.min(1, alpha * b.a));
         ctx.stroke(b.path);
@@ -179,7 +180,7 @@ export class Renderer {
     ctx.filter = 'none';
     prep(ctx, this.dpr);
     if (this.quality === 'high') stroke(ctx, 0.1, 0.12, 0.15);
-    stroke(ctx, 0.045, 0.85, 0.6);
+    stroke(ctx, 0.045, 0.85, 0.3);
     ctx.globalCompositeOperation = 'source-over';
   }
 
