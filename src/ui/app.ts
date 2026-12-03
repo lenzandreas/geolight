@@ -1,6 +1,7 @@
 import { sound } from '../audio/sound';
 import { Campaign } from '../game/campaign';
 import { Progress } from '../game/progress';
+import { exportPlayerData } from '../game/playtest';
 import { Session } from '../game/session';
 import { detectLanguage, LANGUAGES, loc, onLanguageChange, setLanguage, t, language, type Lang } from '../i18n';
 import { dailyId, dailyKey, generateDaily, previousKey } from '../level/daily';
@@ -386,6 +387,24 @@ export class App {
         this.go({ name: 'menu' });
       }
     });
+    const exportData = () => JSON.stringify(exportPlayerData(this.progress, WORLDS, LEVELS), null, 1);
+    const download = h('button', { class: 'btn', type: 'button' }, t('exportData'));
+    download.addEventListener('click', () => {
+      const url = URL.createObjectURL(new Blob([exportData()], { type: 'application/json' }));
+      const a = h('a', { href: url, download: `geolight-player-data-${new Date().toISOString().slice(0, 10)}.json` });
+      document.body.append(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+    // For browsers that won't save a file (some in-app browsers): paste it wherever it is needed.
+    const copy = h('button', { class: 'btn', type: 'button' }, t('copyData'));
+    copy.addEventListener('click', () => {
+      navigator.clipboard?.writeText(exportData()).then(
+        () => (copy.textContent = t('copied')),
+        () => undefined,
+      );
+    });
     const card = h(
       'div',
       { class: 'card settings-card', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'settings-title' },
@@ -407,6 +426,8 @@ export class App {
       }),
       h('div', { class: 'setting' }, h('span', {}, t('quality')), quality),
       h('p', { class: 'help' }, t('keyboardHelp')),
+      h('div', { class: 'setting' }, h('span', {}, t('playtest')), h('div', { class: 'setting-buttons' }, download, copy)),
+      h('p', { class: 'help' }, t('exportHelp')),
       reset,
     );
     const overlay = h('div', { class: 'overlay' }, card);

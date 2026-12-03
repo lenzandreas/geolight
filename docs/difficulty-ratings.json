@@ -1,0 +1,26 @@
+{
+  "about": "How hard a player found each level, 1 (trivial) to 5 (very hard), after playing it. Collected December 2026 to calibrate src/level/effort.ts; see docs/DIFFICULTY.md. tests/effort.test.ts checks the model against these. Add new ratings here.",
+  "ratings": {
+    "turnstiles": 1.5,
+    "even-out": 1.5,
+    "two-from-yellow": 1.5,
+    "shared-pane": 1.5,
+    "long-way-up": 2,
+    "chandelier": 2,
+    "periscope": 2,
+    "glass-maze": 2,
+    "fata-morgana": 2,
+    "small-steps": 2,
+    "turned-key": 2,
+    "slingshot": 2,
+    "slow-climb": 2,
+    "slanted-blend": 3,
+    "leaning-laser": 3,
+    "double-take": 4,
+    "fine-tuned": 4.5,
+    "blue-turns-back": 4.5,
+    "too-much-red": 4.5,
+    "quarter-turn-red": 4.5,
+    "pulled-together": 4.5
+  }
+}

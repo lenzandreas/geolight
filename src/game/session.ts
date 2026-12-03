@@ -9,6 +9,7 @@ import { trace, type TraceResult } from '../core/tracer';
 import type { Entity } from '../core/types';
 import { wrapAngle } from '../core/math';
 import type { LevelDef, LockMode, SolutionStep } from '../level/schema';
+import { ActiveClock } from './activeClock';
 
 export type PieceLock = LockMode | 'tray';
 
@@ -45,6 +46,10 @@ export class Session {
   private cache: { trace: TraceResult; evaluation: Evaluation } | null = null;
   private nextId = 1;
   hintsUsed = 0;
+  /** What the player did, for the playtest log (see playtest.ts). */
+  readonly stats = { startedAt: Date.now(), changes: 0, undos: 0, resets: 0 };
+  /** Time actually spent on the level (paused while it is off screen; long idle stretches capped). */
+  readonly clock = new ActiveClock();
 
   constructor(level: LevelDef) {
     this.level = level;
@@ -190,6 +195,7 @@ export class Session {
   }
 
   reset(): void {
+    this.stats.resets++;
     this.checkpoint();
     this.pieces = this.initialPieces();
     this.changed();
@@ -206,6 +212,7 @@ export class Session {
   undo(): boolean {
     const s = this.undoStack.pop();
     if (!s) return false;
+    this.stats.undos++;
     this.redoStack.push(this.pieces.map(clonePiece));
     this.pieces = s;
     this.changed();
@@ -256,6 +263,7 @@ export class Session {
   }
 
   private checkpoint(): void {
+    this.stats.changes++;
     this.undoStack.push(this.pieces.map(clonePiece));
     if (this.undoStack.length > 200) this.undoStack.shift();
     this.redoStack = [];

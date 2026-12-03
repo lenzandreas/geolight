@@ -28,23 +28,22 @@ Never work out by hand where light goes. Run `show` and read it. (Working out po
 
 ## What makes a level hard
 
-A level is hard when the first idea a player has almost works and the real solution needs one more thought. It is not hard because the board is big, has many pieces or has many walls. These are the things that work, roughly from most to least effective. `check` measures the ones marked (measured).
+A level is hard when a player takes long to find the solution. It is not hard because the board has many pieces or many walls, and a level that meets every rule below can still be quick to solve. A player rated levels and said why they were hard or easy (`docs/DIFFICULTY.md`); these are the things that worked, roughly from most to least effective. `check` measures the ones marked (measured) with a simulated player, the **player effort**.
 
-1. **Few solutions** (measured). If many layouts win, any reasonable try wins. Aim for one layout at par, three at most.
-2. **A tempting route that fails.** The direct route to a ring exists but breaks a rule: it crosses a sensor, brings too little light, brings a wrong colour to a `strict` ring, or needs one piece more than the tray has. The player has to give up a plan that looked right (measured as "guided search").
-3. **A step that shows no progress** (measured). One piece has to be placed where it lights nothing yet, or even takes light away from a ring, and pays off only when a later piece is placed. Players who only chase fuller rings get stuck.
-4. **One piece, two jobs.** Par is lower than the number of things to do, so one piece must do two: a mirror hit by two beams, both halves of a splitter used, a filter standing where two beams cross, light going through the same prism twice.
-5. **Decoys and a tight par** (measured). Pieces in the tray that the 3-star solution doesn't use. The obvious solution uses them and earns 2 stars.
-6. **Exact amounts** (measured). `required` just below what the right split delivers (½, ¼, ⅑, cos²), `strict` rings that off-colour light spoils, `each` rings that need a balanced mix, `pol` rings that need one polarization. Nearly right fails.
-7. **Throwing light away.** The solution needs a piece whose only job is to remove light: a filter in front of a strict ring, a mirror that steers a side beam away from a sensor.
-8. **Pre-placed pieces as misdirection.** A `rotate` piece that starts at a tempting wrong angle, or that must be turned so the beam misses it. Turning pieces cost the player no tray pieces, so they add difficulty without making the solver slow.
-9. **Order and dependence.** A gate that opens only while a solar cell is lit, so a share of the light has to be spent on the cell first.
-10. **Narrow approaches.** Rings and solar cells in niches between walls, so that only one beam direction reaches them. This removes more solutions than walls in open space.
-11. **Little room.** Walls or other beams occupy the cells where the obvious piece would go, so it must go somewhere less obvious.
-12. **An unusual use of a piece.** A grating turned steeply loses one rainbow; a single-colour laser turns a prism into an odd-angle mirror; a black hole swings a beam right round.
-13. **Slanted solutions.** A solution whose beams run off the grid lines (15°, 30°, 60°, 75° …) is harder than one made of right angles. Players think in quarter turns and cannot tell by eye which cell a slanted beam reaches, so they rarely try a mirror at 30° or 60°, a hot plate's 15° bend, a tilted laser or a prism's fan. Make at least one beam of a hard level's solution slanted, and let the 90° version of the idea almost work. Check with `show` where the slanted beam really lands; never guess.
+1. **Light the player can't picture** (measured). A grating, a prism, a lens in a laser beam or a black hole sends light off at angles nobody can work out in their head, so every placement has to be tried and looked at. Put such a piece at a step the solution can't do without, and let the board offer many places for it. A mirror, a splitter, a hot plate or a polarizer turns light by steps of 15°: a player pictures that before placing the piece, even at 30° or 60°. A slanted mirror solution on its own is not hard.
+2. **Colours that change** (measured). A colour mirror, a prism or a filter that splits or changes the colours on the way makes the result hard to foresee: which colour goes where, and does the strict ring stay clean?
+3. **One piece, two beams** (measured). Two beams meet on one piece, which does a job for each: a colour mirror where two beams cross, a mirror hit from two sides, light going through the same prism twice. Par lower than the number of things to do forces this.
+4. **An open board** (measured). Every cell the light reaches is a place a player has to consider. Walls that leave one narrow way through, rings in niches, corridors that outline the path: they tell the player where the light must go and make a level easy. Keep the board open and close unwanted solutions with exact amounts, strict colours or sensors instead.
+5. **A step that looks like a step back** (measured). The right move sends light away from all rings, takes light away from a ring, or turns a piece out of the beam. Players try such moves last.
+6. **A tempting route that fails** (measured, as moves that look better than the right one). The direct route to a ring exists but breaks a rule: it crosses a sensor, brings too little light, brings a wrong colour to a `strict` ring, or needs one piece more than the tray has.
+7. **Few solutions** (measured). If many layouts win, any reasonable try wins. One to three layouts at par.
+8. **Exact amounts.** `required` just below what the right split delivers (½, ¼, ⅑, cos²), `strict` rings that off-colour light spoils, `each` rings that need a balanced mix, `pol` rings that need one polarization. Nearly right fails.
+9. **Throwing light away.** The solution needs a piece whose only job is to remove light: a filter in front of a strict ring, a mirror that steers a side beam away from a sensor.
+10. **Order and dependence.** A gate that opens only while a solar cell is lit, so a share of the light has to be spent on the cell first.
+11. **An unusual use of a piece.** A grating turned steeply loses one rainbow; a single-colour laser turns a prism into an odd-angle mirror; a black hole swings a beam right round.
+12. **Pre-placed pieces and decoys** (weak). Turning a pre-placed piece is quick to try, and players see through decoys in the tray quickly. A pre-placed piece that must be turned out of the beam is worth more (point 5) than one at a wrong angle.
 
-Use two to four of these in one level. More than that and the level is confusing instead of hard.
+Use two to four of these in one level, at least one of the first three. More than that and the level is confusing instead of hard.
 
 ## The procedure
 
@@ -55,7 +54,7 @@ npm run level -- list
 npm run level -- pieces <world>
 ```
 
-Pick a world. Read two of its later levels with `show <id> --solve` to see what is normal there. Then write down, in one sentence, the idea: which items from the list above the level will use. Example: "The straight route to the ring crosses a sensor (2), and a decoy mirror makes the long way round look right (5)."
+Pick a world. Read two of its later levels with `show <id> --solve` to see what is normal there. Then write down, in one sentence, the idea: which items from the list above the level will use. Example: "Two beams cross on one colour mirror (3), which sends the red one off at a slant to a strict ring, while a red colour mirror in the tray looks like the right piece (2)."
 
 Pick an id (lower-case words with hyphens) that `list` does not show yet.
 
@@ -111,8 +110,8 @@ Now apply the idea from step 1. Change one thing at a time and run `show <file> 
 | one piece, two jobs | Move a ring or the source so that two beams of the solution cross in one cell, and put the piece there. |
 | decoys | Add one or two pieces to `"inventory"` that the solution does not use, and set `"par"` to the number of pieces in the solution. |
 | exact amounts | Lower or raise `required` until it is just under what the solution delivers. |
+| light that can't be pictured | Make a step of the solution depend on a grating, a prism, a lens in a laser beam or a black hole, or on a colour change. Check where its light really goes with `show --place`. |
 | a misleading pre-placed piece | Move one solution piece from the tray to `"entities"` with an `"id"`, `"lock": "rotate"` and a wrong `"angle"`; change its solution step to `{ "id": "m1", "x": …, "y": …, "angle": … }`. |
-| narrow approaches | Put walls on two sides of a ring. |
 
 Write the `intro` (English and German): one or two sentences that hint at the idea but do not say where pieces go.
 
@@ -127,7 +126,7 @@ Work through the problems it lists, top to bottom. After every change run `show 
 | The check says | What it means | What to do |
 | --- | --- | --- |
 | `SHORTCUT: won with N tray piece(s)` | A player can win with fewer pieces than par. The check prints such a solution. | Look at it with `show <file> --place …`. Then put a wall or sensor on one of the cells the check suggests, or raise a ring's `required`, or remove a piece from the tray. |
-| `LOOSE: N layouts win` (the verdict is PASS, but the challenge is capped at 2) | Too many different solutions. The `other:` lines show some. | Block them the same way. Rings in niches help most. |
+| `LOOSE: N layouts win` (the verdict is PASS, but the bar can't be met) | Too many different solutions. The `other:` lines show some. | Block them with exact amounts, a `strict` ring or a sensor. Avoid walls that outline the solution's path: they make the level easy. |
 | `solution step … is not needed` | Your own solution has a spare piece. | Remove that step and that tray piece. |
 | `the reference solution does not win` | A ring is not full or a sensor is lit. | Run `show <file> --solve` and read the Targets table. |
 | `world … may not use …` | The piece belongs to a later world. | Use another piece, or move the file to a world that allows it. |
@@ -140,15 +139,15 @@ Reading the rest of the output:
 - `Par solutions: N or more (the search ran out of time …)` means the count is a lower bound. Run `check <file> --deep` once at the end to search longer.
 - `Par solutions: N (hunt)` means the exact search stopped early (out of time, or at its cap of 40 solutions, which a single layout fills easily when a filter wins at almost every angle) and the hunt then covered its whole space. That count is finished and counts towards the bar.
 - `other:` lines are different winning layouts. A solution that differs only in stray light, or in a filter slid along its beam, is not listed. A second `strict` ring on the unwanted light is another way to remove one.
-- The challenge score counts the ticked items of the checklist. The "chasing fuller rings" item counts twice when even 30 kept boards do not find the solution. Boards that look equally good are tried in a few different orders and the middle result counts, so where on the board the solution lies does not change the score. If that player runs out of time the item shows `[?]` and is not counted; use `--deep`. The sensor item counts only when a board that looks nearly solved trips the sensor. "Steps that neither fill a ring nor bring light nearer" is judged by a player who always makes the best-looking move next, so a step can be clever without being counted. It is a rough measure made by a program that plays the level hastily, not a guarantee that people find the level hard. The `BAR:` line tells you whether the level is hard enough.
+- `Player effort: about N tries` is how long a simulated player needs (`docs/DIFFICULTY.md`). Below it, one line per move of the solution: the tries it takes and how many moves the player could make at that point. "(has to be tried to be seen)" marks a move whose light the player can't picture; the other moves they foresee, which costs them little. A cheap line is a step that gives nothing away: make it depend on light that can't be pictured, or open the board around it. The grade runs from 1 (trivial) to 5 (very hard); 4 is hard. It is a model fitted to one player's ratings, not a guarantee that people find the level hard. The `BAR:` line tells you whether the level is hard enough.
 
-**The bar.** The level is finished when `check <file> --deep` prints `BAR: MET`. That needs a `PASS`, a challenge of **6/8 or more**, and **exactly one** winning layout with the count finished (not "or more"). Use the plain `check` while you work and `--deep` (it can take a few minutes) when the plain check looks good. Only checks of your own level count towards the limit below.
+**The bar.** The level is finished when `check <file> --deep` prints `BAR: MET`. That needs a `PASS`, a player effort of **80 tries or more** (grade 4), and **one to three** winning layouts with the count finished (not "or more"). Use the plain `check` while you work and `--deep` (it can take a few minutes) when the plain check looks good. Only checks of your own level count towards the limit below.
 
 **When to change course, and when to give up.** The bar is high on purpose, and not every idea reaches it. Keep a count of your `check` runs (with and without `--deep`).
 
-- If six changes in a row have not raised the score or lowered the layout count, the idea does not work on this board. Start again at step 3 with a different path. You may start again twice.
+- If six changes in a row have not raised the player effort or lowered the layout count, the idea does not work on this board. Start again at step 3 with a different path. You may start again twice.
 - After **20 runs of `check`** in total, or when the third idea is also stuck, stop. Do not keep trying, and do not lower the bar by editing the tools or the tests.
-- When you stop without `BAR: MET`: if your best version got `PASS` with 5/8 or more and at most 3 layouts, keep that file and report it as "below the bar", with its check output. Otherwise delete the file and report that no level was produced. Both are acceptable results. A level that falsely claims to meet the bar is not.
+- When you stop without `BAR: MET`: if your best version got `PASS` with a player effort of 40 tries or more and at most 3 layouts, keep that file and report it as "below the bar", with its check output. Otherwise delete the file and report that no level was produced. Both are acceptable results. A level that falsely claims to meet the bar is not.
 
 ### Step 7. Register and test
 
@@ -166,5 +165,5 @@ All tests must pass. Do not edit other levels, the tests or the tools to make th
 - **Bulbs and sunlight** (diffuse light) make the check slow and the amounts fuzzy. Use lasers unless the world is about gathering light (lenses, concave mirrors); in those worlds keep the tray at 3 pieces or fewer.
 - **Black holes** act from two cells away. Keep them out of trays with more than 2 other pieces.
 - **Polarizer-only levels** differ only in angles and in how many polarizers fit on a stretch of beam. Walls that leave a single free cell, and tight `required` values, are what remove extra solutions there.
-- **Walls.** A few walls that shape the idea are good. If you need more than about eight to get down to one layout, the idea is too loose: change the path instead.
+- **Walls.** A few walls that shape the idea are good. Walls that outline the solution's path make it easy to find, and so does a board with few lit cells. If you need more than about five walls to get down to three layouts, the idea is too loose: change the path instead.
 - A level is not better for being bigger. If a row or column of the grid is empty in the solved picture and holds no decoy route, remove it.

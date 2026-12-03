@@ -11,8 +11,8 @@ import { trace, type TraceResult } from '../core/tracer';
 import type { Entity } from '../core/types';
 import { Session, slotKey, starsFor } from '../game/session';
 import type { LevelDef, SolutionStep } from './schema';
-import { pointSegmentDistance } from '../core/geometry';
-import { anglesFor, litCells, solve } from './solver';
+import { EFFORT_BAR, playerEffort, type Effort } from './effort';
+import { litCells, solve } from './solver';
 import { parseLevel } from './validate';
 import { ancestors, featuredPieces, pieceKind, piecesUsed, type WorldDef } from './worlds';
 
@@ -215,124 +215,6 @@ export function describe(level: LevelDef, moves: Moves = {}): string {
   return out.join('\n');
 }
 
-/* ---------- A player who chases progress ---------- */
-
-/**
- * How good a board looks to a hasty player: fuller rings are better, and for a ring
- * that gets nothing yet, light passing closer to it is better. A tripped sensor looks bad.
- */
-export function looksGood(entities: Entity[], t: TraceResult, ev: Evaluation, w: number, h: number): number {
-  let sum = 0;
-  let n = 0;
-  let bad = 0;
-  const diagonal = Math.hypot(w, h);
-  for (const s of ev.targets) {
-    if (s.kind === 'sensor' && !s.ok) bad += 0.5;
-    if (s.kind !== 'sink') continue;
-    n++;
-    // Light of the wrong colour on a strict ring still looks like being nearly there.
-    if (s.contaminated) {
-      sum += 0.5;
-      continue;
-    }
-    if (s.value > 1e-6) {
-      sum += 0.5 + 0.5 * s.progress;
-      continue;
-    }
-    const e = entities.find((x) => x.id === s.id)!;
-    const c = { x: e.x + 0.5, y: e.y + 0.5 };
-    let d = diagonal;
-    for (const seg of t.segments) d = Math.min(d, pointSegmentDistance(c, seg.a, seg.b));
-    sum += 0.5 * (1 - d / diagonal);
-  }
-  return (n ? sum / n : 0) - bad;
-}
-
-/** A number from a board and a seed, to break ties between boards that look equally good. */
-function tieBreak(key: string, seed: number): number {
-  let x = (seed + 1) * 0x9e3779b1;
-  for (let i = 0; i < key.length; i++) x = Math.imul(x ^ key.charCodeAt(i), 0x01000193);
-  return (x >>> 0) / 4294967296;
-}
-
-/**
- * Plays the level the way a hasty player does: make the move that fills the rings most,
- * keeping the `width` best boards after every move. Returns the smallest of the given
- * widths that reaches a win within par, or null if none does. Width 1 means the level
- * solves itself; null means the best-looking moves lead away from the solution.
- * Undefined means it ran out of time before it could tell.
- * Boards that look equally good are ordered by `seed`, not by where on the board the
- * move was made: otherwise a solution in the top-left corner would look easier to find.
- */
-export function greedyWidth(level: LevelDef, par: number, widths: number[], ms = 15000, seed = 0): number | null | undefined {
-  const { w, h } = level.grid;
-  const step = level.rotationStep ?? 15;
-  const board = { width: w, height: h };
-  const start = new Session(level).pieces as Entity[];
-  const turnable = new Set(start.filter((_, i) => level.entities[i].lock === 'rotate' || level.entities[i].lock === 'free').filter((e) => getType(e.type).symmetry !== 360).map((e) => e.id));
-  const slots = level.inventory.map((i) => ({ key: slotKey(i.type, i.params), type: i.type, params: i.params ?? {}, count: i.count }));
-  const deadline = Date.now() + ms;
-  interface State { entities: Entity[]; used: number[]; turned: Set<string>; score: number; tie: number; t: TraceResult }
-  const keyOf = (es: Entity[]) => es.map((e) => `${e.type}${JSON.stringify(e.params)}@${e.x},${e.y},${e.angle}`).sort().join('|');
-  for (const width of widths) {
-    const first = trace(start, board);
-    let won = false;
-    let frontier: State[] = [{ entities: start, used: slots.map(() => 0), turned: new Set(), score: 0, tie: 0, t: first }];
-    const seen = new Set<string>();
-    for (let depth = 0; depth < par + turnable.size && frontier.length; depth++) {
-      const next: State[] = [];
-      for (const st of frontier) {
-        const lit = litCells(st.t, w, h);
-        const occ = new Set<number>();
-        for (const e of st.entities) for (const [x, y] of footprint(e)) occ.add(y * w + x);
-        const consider = (entities: Entity[], used: number[], turned: Set<string>, id: string): boolean => {
-          if (Date.now() > deadline) return false;
-          const k = keyOf(entities);
-          if (seen.has(k)) return false;
-          seen.add(k);
-          const t = trace(entities, board);
-          if (!t.touched.has(id) && !turned.has(id)) return false;
-          const ev = evaluate(entities, t, level.goal);
-          if (ev.won) return true;
-          next.push({ entities, used, turned, score: looksGood(entities, t, ev, w, h), tie: tieBreak(k, seed), t });
-          return false;
-        };
-        for (const e of st.entities) {
-          if (!turnable.has(e.id) || st.turned.has(e.id) || !lit.has(Math.round(e.y) * w + Math.round(e.x))) continue;
-          for (const a of anglesFor(e.type, step)) {
-            if (a === e.angle) continue;
-            if (consider(st.entities.map((x) => (x === e ? { ...x, angle: a } : x)), st.used, new Set([...st.turned, e.id]), e.id)) return width;
-          }
-        }
-        if (st.used.reduce((a, b) => a + b, 0) >= par) continue;
-        slots.forEach((slot, i) => {
-          if (st.used[i] >= slot.count) return;
-          const field = getType(slot.type).field;
-          const reach = field ? Math.ceil(field({ id: '', type: slot.type, x: 0, y: 0, angle: 0, params: slot.params }).reach) : 0;
-          for (let c = 0; c < w * h; c++) {
-            if (occ.has(c)) continue;
-            const x = c % w;
-            const y = Math.floor(c / w);
-            let near = lit.has(c);
-            for (let dx = -reach; dx <= reach && !near; dx++) for (let dy = -reach; dy <= reach && !near; dy++) near = x + dx >= 0 && x + dx < w && lit.has((y + dy) * w + x + dx);
-            if (!near) continue;
-            for (const a of anglesFor(slot.type, step)) {
-              const id = `g${st.entities.length}`;
-              const used = st.used.map((n, j) => (j === i ? n + 1 : n));
-              if (consider([...st.entities, { id, type: slot.type, x, y, angle: a, params: slot.params }], used, st.turned, id)) won = true;
-            }
-          }
-        });
-        if (won) return width;
-      }
-      next.sort((a, b) => b.score - a.score || a.tie - b.tie);
-      frontier = next.slice(0, width);
-    }
-    if (Date.now() > deadline) return undefined;
-  }
-  return null;
-}
-
 /* ---------- The check ---------- */
 
 export interface CheckOptions {
@@ -347,9 +229,9 @@ export interface CheckOptions {
 
 export interface CheckResult {
   ok: boolean;
-  /** 0–8: how many of the things that make a level hard it has. */
-  score: number;
-  /** The level meets the bar for a hard level: challenge 6 or more and exactly one winning layout, fully counted. */
+  /** How long a simulated player needs (see effort.ts); missing when the level is not sound. */
+  effort?: Effort;
+  /** The level meets the bar for a hard level: player effort of EFFORT_BAR tries or more, and 1 to 3 winning layouts, fully counted. */
   bar: boolean;
   text: string;
 }
@@ -393,28 +275,24 @@ export function ideaKey(level: LevelDef, steps: SolutionStep[]): string {
   return [...lines].sort().join(';');
 }
 
-/** Challenge score a level needs to count as hard. */
-export const BAR_SCORE = 6;
-
 export function check(raw: unknown, opts: CheckOptions = {}): CheckResult {
   const out: string[] = [];
   const errors: string[] = [];
   const advice: string[] = [];
-  let barNotes: string[] = ['the check did not get as far as the challenge score'];
-  const done = (score = 0): CheckResult => {
+  let barNotes: string[] = ['the check did not get as far as the player effort'];
+  const done = (effort?: Effort): CheckResult => {
     out.push('');
     if (errors.length) {
       out.push(`VERDICT: FAIL. Fix these ${errors.length} problem(s), then run the check again:`);
       errors.forEach((e, i) => out.push(`  ${i + 1}. ${e}`));
-    } else out.push(`VERDICT: PASS, challenge ${score}/8 (${score >= 5 ? 'challenging' : score >= 3 ? 'medium' : 'gentle'}).`);
-    if (!errors.length && score < BAR_SCORE) barNotes.push(`the challenge is ${score}/8, the bar is ${BAR_SCORE}/8`);
+    } else out.push(`VERDICT: PASS, player effort about ${Math.round(effort?.tries ?? 0)} tries (${effort?.name ?? '?'}, grade ${effort?.grade ?? '?'} of 5).`);
     const bar = !errors.length && !barNotes.length;
     if (!errors.length) out.push(bar ? 'BAR: MET. This level is hard enough. Stop changing it.' : `BAR: NOT MET (${barNotes.join('; ')}).`);
     if (advice.length) {
-      out.push('', errors.length ? 'How to fix:' : 'To make it harder (most important first):');
+      out.push('', errors.length ? 'How to fix:' : bar ? 'Notes:' : 'To make it harder (most important first):');
       advice.forEach((a) => out.push(`  - ${a}`));
     }
-    return { ok: !errors.length, score, bar, text: out.join('\n') };
+    return { ok: !errors.length, effort, bar, text: out.join('\n') };
   };
 
   /* 1. The file itself. */
@@ -550,7 +428,7 @@ export function check(raw: unknown, opts: CheckOptions = {}): CheckResult {
   others.slice(0, 5).forEach(([, s]) => out.push(`  other: ${s.filter((x) => x.type || solution.some((y) => y.id === x.id)).map(stepText).join(' + ')}`));
   const LOOSE = 4;
   const loose = total >= LOOSE;
-  if (loose && !shortcut) out.push(`LOOSE: ${total}${counted === 'partial' ? '+' : ''} different layouts win at par, so almost any reasonable try works. A hard level has 1 to 3. The challenge score is capped at 2 until this is fixed.`);
+  if (loose && !shortcut) out.push(`LOOSE: ${total}${counted === 'partial' ? '+' : ''} different layouts win at par, so almost any reasonable try works. A hard level has 1 to 3.`);
   unwanted.push(...others.map(([, s]) => s));
 
   /* Where would a wall or sensor remove unwanted solutions without touching the reference light? */
@@ -574,100 +452,25 @@ export function check(raw: unknown, opts: CheckOptions = {}): CheckResult {
     if (best.length && !diffuse) {
       advice.push(`Block the unwanted solutions. Their light crosses these cells, the reference solution's light does not: ${best.map(([c, n]) => `${c % w},${Math.floor(c / w)} (stops ${n} of ${unwanted.length})`).join('; ')}. Put a wall there ({"type":"wall","x":X,"y":Y}), or a sensor if the light should stay visible.`);
     }
-    advice.push('Other ways to remove unwanted solutions: raise a ring\'s "required" so the weaker route is not enough; make a ring "strict"; move a ring into a niche between walls so only one direction reaches it; take a piece out of the tray.');
+    advice.push('Other ways to remove unwanted solutions: raise a ring\'s "required" so the weaker route is not enough; make a ring "strict"; put a sensor on the unwanted route; take a piece out of the tray. Avoid closing them with walls that outline the solution\'s path: a narrow way through tells the player where the light must go.');
     if (errors.some((e) => e.startsWith('SHORTCUT'))) advice.push(`Or accept the shorter solution: make it the "solution" and set par to match. Do this only if it is still an interesting idea.`);
   }
   if (errors.length) return done();
 
-  /* 5. What makes it hard? */
-  let score = 0;
-  const point = (yes: boolean, label: string, hint: string, worth = 1) => {
-    out.push(`  [${yes ? 'x' : ' '}] ${label}`);
-    if (yes) score += worth;
-    else advice.push(hint);
-  };
-  out.push('', 'Challenge checklist:');
-  point(par >= 3 || solution.filter((s) => s.id).length >= 3, `needs 3 or more tray pieces, or 3 or more pieces to turn (par ${par}, ${solution.filter((s) => s.id).length} to turn)`, 'Add a step: a second ring, a pre-placed piece with lock "rotate" at a wrong angle, or a wall that forces one more turn.');
-  point(trayCount > par, `decoys in the tray (${trayCount - par})`, 'Add 1 or 2 decoy pieces to "inventory" and keep "par" at the solution size. Run the check again: a decoy may open a shortcut.');
-  point(total === 1 && counted !== 'partial', `exactly one layout wins (${total}${counted === 'partial' ? '+' : ''})`, 'Close the other par layouts (see the "other:" lines) with walls, sensors or exact amounts.');
-
-  // Blind steps: with a greedy player who always takes the step that fills the rings most, how often does no step help?
-  let blind = 0;
-  {
-    const doneSteps: SolutionStep[] = [];
-    const rest = [...solution];
-    const value = (steps: SolutionStep[]) => {
-      try {
-        const a = applySteps(level, steps);
-        return looksGood(a.entities, a.t, a.ev, w, h);
-      } catch {
-        return -Infinity;
-      }
-    };
-    let now = value([]);
-    while (rest.length) {
-      let bestI = 0;
-      let bestV = -Infinity;
-      rest.forEach((s, i) => {
-        const v = value([...doneSteps, s]);
-        if (v > bestV) {
-          bestV = v;
-          bestI = i;
-        }
-      });
-      if (bestV <= now + 1e-6) blind++;
-      now = bestV;
-      doneSteps.push(rest.splice(bestI, 1)[0]);
-    }
-  }
-  point(blind >= 1, `steps that neither fill a ring nor bring light nearer to one when made (${blind} of ${solution.length})`, 'Make one step pay off only later: send the light away from the rings first, or put a piece where its light is still blocked until another piece is placed.');
-
-  // The hasty player, up to five times with ties broken differently; the middle result counts.
-  const runs: (number | null | undefined)[] = [];
-  const rank = (r: number | null | undefined) => (r === null ? Infinity : r!);
-  for (let seed = 0; seed < 5; seed++) {
-    runs.push(greedyWidth(level, par, [1, 3, 10, 30], ms, seed));
-    const fin = runs.filter((r) => r !== undefined).map(rank);
-    // Stop as soon as three tries agree on which side of the middle they are.
-    if (fin.length >= 3 && fin.filter((r) => r === fin[0]).length >= 3) break;
-  }
-  const timedOut = runs.filter((r) => r === undefined).length;
-  const finished = runs.filter((r) => r !== undefined).map(rank).sort((a, b) => a - b);
-  const mid = finished.length >= 3 ? finished[Math.floor(finished.length / 2)] : undefined;
-  const width = mid === Infinity ? null : mid;
-  if (width === undefined) out.push(`  [?] chasing fuller rings and nearer light: the search ran out of time in ${timedOut} of ${runs.length} tries, so this is not counted (--deep gives it longer)`);
-  else point(width !== 1 && width !== 3, width === null
-    ? 'chasing fuller rings and nearer light does not find the solution, even when the 30 best-looking boards are kept at every step'
-    : `chasing fuller rings and nearer light ${width === 1 ? 'finds the solution directly' : `finds the solution only when the ${width} best-looking boards are kept at every step`}`,
-    'A player who always makes the move that fills the rings most solves it. Add a tempting route that almost works: a ring that the direct beam reaches with too little light, or a sensor on the direct route, so that the best-looking move is wrong.', width === null ? 2 : 1);
-
-  const exact = solved.ev.targets.some((t) => {
-    const e = solved.entities.find((x) => x.id === t.id)!;
-    // A screen with a pixel that must stay dark, or must show one colour only, is spoiled by stray light like a strict ring.
-    if (t.pixels) return t.pixels.some((p) => p.want.some((v) => v === 0));
-    return t.kind === 'sink' && (e.params.strict === true || e.params.each === true || (e.params.pol !== undefined && e.params.pol !== null) || t.value < 1.15 * t.threshold) && t.threshold < 0.85;
-  });
-  point(exact, 'exact amounts or colours (a ring that is strict, mixed, polarized, or needs nearly all the light the solution brings)', 'Set a ring\'s "required" just below what the solution delivers (see `show --solve`), or make it "strict" so that extra colours spoil it.');
-  const sensorTraps = solved.entities.filter((e) => e.type === 'sensor').reduce((n, e) => n + (par1.traps.get(e.id) ?? 0), 0);
-  point(sensorTraps > 0, `a sensor that trips on boards that look almost solved (${sensorTraps} found)`, 'Put a sensor where the obvious route sends light (for example straight behind the first turn), so that a nearly solved board trips it.');
-
-  let forgiving = 0;
-  for (const step of solution) {
-    const type = step.type ?? level.entities.find((e) => e.id === step.id)?.type;
-    if (!type) continue;
-    for (const a of anglesFor(type, level.rotationStep ?? 15)) {
-      if (a === step.angle % (getType(type).symmetry ?? 360)) continue;
-      try {
-        if (applySteps(level, solution.map((s) => (s === step ? { ...s, angle: a } : s))).ev.won) forgiving++;
-      } catch {
-        /* ignore */
-      }
-    }
-  }
-  out.push(`  (info) other angles of solution pieces that also win: ${forgiving}`);
+  /* 5. How long does a player take? */
+  const effort = playerEffort(level);
+  out.push('', `Player effort: about ${Math.round(effort.tries)} tries (${effort.name}, grade ${effort.grade} of 5). A simulated player makes the solution's moves, trying first what looks most promising. A move whose light they can picture (mirrors, splitters, hot plates, polarizers: turns in steps of 15°) costs a short thought; a move whose light they must see first (gratings, prisms, lenses, black holes, colour changes, two beams on one piece) costs a whole try. Moves per step:`);
+  for (const s of effort.steps) out.push(`  ${stepText(s.step)}: ${fmt(s.tries, 1)} tries among ${s.options} possible moves${s.unforeseen ? ' (has to be tried to be seen)' : ''}`);
   if (!proven) out.push('  (info) the shortcut search was a hunt, not a proof. Use --deep for a longer search.');
+  if (effort.tries < EFFORT_BAR) {
+    const cheap = effort.steps.filter((s) => !s.unforeseen).length;
+    if (cheap) advice.push(`Make the light harder to picture. ${cheap} of the ${effort.steps.length} moves turn the light in plain 15° steps, so a player foresees them without trying. Let a move depend on a grating, a prism, a lens or a black hole (if the world has one), change the light's colour, or send two beams onto one piece.`);
+    advice.push('Open the board. Every cell the light reaches is a place a player has to consider; walls that leave one narrow way through give the solution away. Remove walls that only outline the path, and close extra solutions with exact amounts or strict colours instead.');
+    advice.push('Make a move look like a step back: a piece that sends light away from the rings, or that must be turned out of the beam, is tried late.');
+  }
   barNotes = [];
-  if (total !== 1) barNotes.push(`${total}${counted === 'partial' ? ' or more' : ''} layouts win, the bar is exactly 1`);
+  if (loose) barNotes.push(`${total}${counted === 'partial' ? ' or more' : ''} layouts win, the bar is at most ${LOOSE - 1}`);
   else if (counted === 'partial') barNotes.push('the layout count is not finished: run the check with --deep');
-  return done(Math.min(loose ? 2 : 8, score));
+  if (effort.tries < EFFORT_BAR) barNotes.push(`the player effort is ${Math.round(effort.tries)} tries, the bar is ${EFFORT_BAR}`);
+  return done(effort);
 }

@@ -162,10 +162,11 @@ describe('level design tools', () => {
     expect(text).toContain('RESULT: not solved.');
   });
 
-  it('passes a sound level and rates it gentle', () => {
+  it('passes a sound level and rates it easy', () => {
     const r = check(corner, { ms: 2000 });
     expect(r.ok).toBe(true);
-    expect(r.score).toBeLessThan(3);
+    expect(r.effort!.grade).toBeLessThanOrEqual(2);
+    expect(r.bar).toBe(false);
   });
 
   it('reports a shortcut below par', () => {
