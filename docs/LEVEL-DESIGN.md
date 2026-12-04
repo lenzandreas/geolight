@@ -31,19 +31,30 @@ Never work out by hand where light goes. Run `show` and read it. (Working out po
 A level is hard when a player takes long to find the solution. It is not hard because the board has many pieces or many walls, and a level that meets every rule below can still be quick to solve. A player rated levels and said why they were hard or easy (`docs/DIFFICULTY.md`); these are the things that worked, roughly from most to least effective. `check` measures the ones marked (measured) with a simulated player, the **player effort**.
 
 1. **Light the player can't picture** (measured). A grating, a prism, a lens in a laser beam or a black hole sends light off at angles nobody can work out in their head, so every placement has to be tried and looked at. Put such a piece at a step the solution can't do without, and let the board offer many places for it. A mirror, a splitter, a hot plate or a polarizer turns light by steps of 15°: a player pictures that before placing the piece, even at 30° or 60°. A slanted mirror solution on its own is not hard.
-2. **Colours that change** (measured). A colour mirror, a prism or a filter that splits or changes the colours on the way makes the result hard to foresee: which colour goes where, and does the strict ring stay clean?
-3. **One piece, two beams** (measured). Two beams meet on one piece, which does a job for each: a colour mirror where two beams cross, a mirror hit from two sides, light going through the same prism twice. Par lower than the number of things to do forces this.
+2. **Colours that change** (measured). A prism or a grating that sends each colour its own way makes the result hard to foresee: which colour goes where, and does the strict ring stay clean? A colour mirror or a filter on its own is not enough: once players know the piece they reason out which colour goes which way, and most Colour Mirrors levels were rated easy (`docs/DIFFICULTY.md`, second round). Give colour mirror levels exact amounts or unforeseen light as well. The check still counts every colour change as hard, so trust it less here.
+3. **One piece, two beams** (measured). Two beams meet on one piece, which does a job for each: a mirror hit from two sides, light going through the same prism twice. Par lower than the number of things to do forces this. It is weak on its own (Colour Trade, two beams on one colour mirror, was rated easy); it works with a piece whose light can't be pictured, like the prism in Blue Turns Back. The check overrates it.
 4. **An open board** (measured). Every cell the light reaches is a place a player has to consider. Walls that leave one narrow way through, rings in niches, corridors that outline the path: they tell the player where the light must go and make a level easy. Keep the board open and close unwanted solutions with exact amounts, strict colours or sensors instead.
 5. **A step that looks like a step back** (measured). The right move sends light away from all rings, takes light away from a ring, or turns a piece out of the beam. Players try such moves last.
 6. **A tempting route that fails** (measured, as moves that look better than the right one). The direct route to a ring exists but breaks a rule: it crosses a sensor, brings too little light, brings a wrong colour to a `strict` ring, or needs one piece more than the tray has.
 7. **Few solutions** (measured). If many layouts win, any reasonable try wins. One to three layouts at par.
-8. **Exact amounts.** `required` just below what the right split delivers (½, ¼, ⅑, cos²), `strict` rings that off-colour light spoils, `each` rings that need a balanced mix, `pol` rings that need one polarization. Nearly right fails.
+8. **Exact amounts.** `required` just below what the right split delivers (½, ¼, ⅑, cos²), `strict` rings that off-colour light spoils, `each` rings that need a balanced mix, `pol` rings that need one polarization. Nearly right fails. Amounts the player has to work out are hard even when the light is easy to picture: Encore (rated 4) is Projector (rated 2) with half-power lasers and a solar-cell gate that takes its share. The check does not measure this, so a level built on it may show a low effort and still be hard.
 9. **Throwing light away.** The solution needs a piece whose only job is to remove light: a filter in front of a strict ring, a mirror that steers a side beam away from a sensor.
 10. **Order and dependence.** A gate that opens only while a solar cell is lit, so a share of the light has to be spent on the cell first.
-11. **An unusual use of a piece.** A grating turned steeply loses one rainbow; a single-colour laser turns a prism into an odd-angle mirror; a black hole swings a beam right round.
+11. **An unusual use of a piece.** A grating turned steeply loses one rainbow; a single-colour laser turns a prism into an odd-angle mirror; a black hole swings a beam right round; several glass blocks whose small sideways shifts must add up to thread a slit (Rose Window, rated 4: nothing shows progress until the sum is right; one block alone is easy). The check misses glass sums too.
 12. **Pre-placed pieces and decoys** (weak). Turning a pre-placed piece is quick to try, and players see through decoys in the tray quickly. A pre-placed piece that must be turned out of the beam is worth more (point 5) than one at a wrong angle.
 
 Use two to four of these in one level, at least one of the first three. More than that and the level is confusing instead of hard.
+
+### Ideas from the December playtests
+
+Patterns that took the player longest, worth building on (details in `docs/DIFFICULTY.md`):
+
+- **The sequel that breaks.** Repeat the board of the level just before with one change in the amounts (half-power lasers, a gate that takes a share, a stricter `required`), so the answer the player remembers looks right and fails. Encore after Projector. Points 6 and 8.
+- **Glass sums on an open board.** Two or three glass blocks from the tray whose shifts add up to a slit's offset, on a board where the blocks could go in many places, not in a corridor. Rose Window's idea without the walls that give the cells away. Points 4 and 11.
+- **Odd angles twice.** A prism or grating feeding a black hole, or a beam through a grating and then a lens, so neither the angle nor the bend can be pictured. Green Thread, Pulled Together and Fine Tuned all stayed hard on replay. Points 1 and 2.
+- **A grating with one piece and many angles.** Quarter Turn in Red took ten minutes with a single piece: the whole difficulty was where and how steep. Par 1 on an open board is enough when the piece is one players can't picture. Points 1 and 4.
+
+Before trusting a level, also check that turning its pre-placed pieces alone does not win: Close Company can be won by turning one hot plate, and `check` does not report it.
 
 ## The procedure
 
