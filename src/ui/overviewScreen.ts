@@ -8,7 +8,7 @@ import { loc, t } from '../i18n';
 import type { GalaxyDef } from '../level/worlds';
 import { h, iconButton } from './dom';
 import { overviewGeometry } from './galaxyGeometry';
-import { arrive, galaxyLockedHint } from './mapScreens';
+import { arrive, galaxyLockedHint, prepareMap } from './mapScreens';
 import { skyBackground } from './skyBackground';
 
 const SVG = 'http://www.w3.org/2000/svg';
@@ -24,8 +24,8 @@ export interface OverviewOptions {
   campaign: Campaign;
   onBack(): void;
   onSettings(): void;
-  /** Zoom into a galaxy's star map. */
-  onGalaxy(galaxy: GalaxyDef): void;
+  /** Zoom into a galaxy's star map; `leaving` resolves when the overview's own zoom has finished. */
+  onGalaxy(galaxy: GalaxyDef, leaving?: Promise<unknown>): void;
   /** The galaxy the player zoomed out of: the overview opens by zooming out from it. */
   from?: string;
 }
@@ -80,7 +80,7 @@ export function overviewScreen(o: OverviewOptions): HTMLElement {
     const enter = () => {
       if (leaving) return;
       leaving = true;
-      zoomInto(view, group, () => o.onGalaxy(g));
+      zoomInto(view, group, (leaving) => o.onGalaxy(g, leaving));
     };
     group.addEventListener('click', enter);
     group.addEventListener('keydown', (e) => {
@@ -107,6 +107,9 @@ export function overviewScreen(o: OverviewOptions): HTMLElement {
     ),
     view,
   );
+  // While the player looks around, work out every galaxy's map, so picking one opens at once.
+  const idle = window.requestIdleCallback ?? ((f: () => void) => setTimeout(f, 200));
+  for (const g of campaign.galaxies) idle(() => prepareMap(campaign, g));
   // Coming back from a galaxy: zoom out of it.
   if (o.from) {
     const c = geo.clusters.find((cl) => cl.galaxy === o.from);
@@ -125,12 +128,19 @@ function originOf(view: HTMLElement, map: SVGSVGElement, p: { x: number; y: numb
   return `${ox}px ${oy}px`;
 }
 
-/** Zoom the overview into one galaxy, then go there. Without motion, go at once. */
-function zoomInto(view: HTMLElement, group: SVGGElement, done: () => void): void {
-  if (document.documentElement.classList.contains('reduce-motion') || !view.animate) return done();
+/**
+ * Zoom the overview into one galaxy and go there. The zoom runs on the compositor, so the galaxy's
+ * map is built as soon as it has started, while it plays: the map then zooms in over the fading
+ * overview instead of after it, and building it never stalls the motion. Without motion, go at once.
+ */
+function zoomInto(view: HTMLElement, group: SVGGElement, go: (leaving?: Promise<unknown>) => void): void {
+  if (document.documentElement.classList.contains('reduce-motion') || !view.animate) return go();
   const v = view.getBoundingClientRect();
   const g = group.querySelector('ellipse')!.getBoundingClientRect();
   view.style.transformOrigin = `${g.left + g.width / 2 - v.left}px ${g.top + g.height / 2 - v.top}px`;
   const anim = view.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(3.2)', opacity: 0 }], { duration: 380, easing: 'cubic-bezier(0.5, 0, 0.8, 0.4)', fill: 'forwards' });
-  anim.onfinish = done;
+  // The header fades too, so it never shows under the map's own.
+  view.parentElement?.querySelector('.page-header')?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' });
+  // Two frames: the zoom is then on screen and running before the main thread gets busy.
+  requestAnimationFrame(() => requestAnimationFrame(() => go(anim.finished.catch(() => undefined))));
 }

@@ -125,7 +125,7 @@ function curve(a: Point, b: Point, s1: number, s2: number): Trail['curve'] {
 export function mapGeometry(worlds: Array<Pick<WorldDef, 'id' | 'map' | 'parents'>>, compact: boolean, exitSpecs: ExitSpec[] = []): MapGeometry {
   // Exits of worlds at the edge need room round the map for their labels.
   const band = !exitSpecs.length ? { x: 0, y: 0 } : compact ? { x: 96, y: 56 } : { x: 132, y: 64 };
-  const unit = compact ? { x: 118, y: 112 } : { x: 168, y: 132 };
+  const unit = compact ? { x: 136, y: 136 } : { x: 200, y: 172 };
   const nodeW = compact ? 92 : 128;
   const nodeH = compact ? 96 : 118;
   const margin = compact ? 24 : 48;

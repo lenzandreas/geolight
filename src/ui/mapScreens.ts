@@ -7,12 +7,12 @@ import type { Campaign } from '../game/campaign';
 import type { Progress } from '../game/progress';
 import { loc, t } from '../i18n';
 import type { LevelDef } from '../level/schema';
-import { featuredPieces, galaxyLinks, worldLevels, worldsOf, type GalaxyDef, type WorldDef } from '../level/worlds';
+import { featuredPieces, galaxyLinks, worldLevels, worldsOf, type GalaxyDef, type GalaxyLink, type WorldDef } from '../level/worlds';
 import { constellation, pathLayout, type Point } from './constellation';
 import { h, icon, iconButton } from './dom';
 import { PAGES, type NotebookPage } from '../notebook/pages';
 import { pieceIcon } from './pieceIcon';
-import { exitLabelRect, mapGeometry, trailPath, EXIT_LINE, type Exit } from './skyGeometry';
+import { exitLabelRect, mapGeometry, trailPath, EXIT_LINE, type Exit, type MapGeometry } from './skyGeometry';
 import { skyBackground } from './skyBackground';
 
 const SVG = 'http://www.w3.org/2000/svg';
@@ -73,6 +73,8 @@ export interface MapScreenOptions {
   /** Arriving from the overview: zoom in. */
   zoomIn?: boolean;
   onWorld(world: WorldDef): void;
+  /** Go to a world's place on its own galaxy's map (from an exit label naming it). */
+  onWorldMap(world: WorldDef): void;
   onNotebook(): void;
   /** A notebook page is waiting to be read. */
   notebookNew: boolean;
@@ -134,22 +136,61 @@ export function galaxyLockedHint(campaign: Campaign, galaxy: GalaxyDef): string 
   return t('galaxyLockedHint', { need: campaign.needed(worldsOf(campaign.worlds, before)[0]), n, galaxy: loc(before.name), total: n, have: Math.min(campaign.litCount(before), n) });
 }
 
-/** The label at the outer end of an exit: the worlds at the other end and their galaxy. It zooms out to the overview. */
-function exitLabel(o: MapScreenOptions, exit: Exit, link: ReturnType<typeof galaxyLinks>[number], compact: boolean): HTMLElement {
+/**
+ * The worlds an exit's label names: for a link in, only the worlds still to be lit (the requirements
+ * not yet met), so it is empty once all are; for a link out, every world it leads on to.
+ */
+export function exitWorlds(campaign: Campaign, link: GalaxyLink): string[] {
+  return link.dir === 'in' ? link.others.filter((id) => !campaign.lit(campaign.world(id)!)) : link.others;
+}
+
+/**
+ * The label at the outer end of an exit: the worlds at the other end, each a link to its place on
+ * its own galaxy's map, and their galaxy, which zooms out to the overview.
+ */
+function exitLabel(o: MapScreenOptions, exit: Exit, link: GalaxyLink, names: string[], compact: boolean): HTMLElement {
   const { campaign } = o;
-  const names = link.others.map((id) => loc(campaign.world(id)!.name));
   const home = loc(campaign.galaxy(link.galaxy)!.name);
   const r = exitLabelRect(exit, names.length + 1, compact);
   const pos = `left:${r.x0}px;top:${r.y0}px;width:${r.x1 - r.x0}px;height:${r.y1 - r.y0}px`;
-  const label = t(link.dir === 'in' ? 'exitIn' : 'exitOut', { worlds: names.join(', '), galaxy: home });
-  const btn = h(
-    'button',
-    { class: `sky-exit side-${exit.side}`, type: 'button', style: `${pos};line-height:${EXIT_LINE}px`, 'aria-label': `${label}. ${t('galaxies')}`, title: label },
-    ...names.map((n) => h('span', {}, n)),
-    h('small', {}, t(link.dir === 'in' ? 'exitFrom' : 'exitTo', { galaxy: home })),
-  );
-  btn.addEventListener('click', () => o.onOverview());
-  return btn;
+  const label = t(link.dir === 'in' ? 'exitIn' : 'exitOut', { worlds: names.map((id) => loc(campaign.world(id)!.name)).join(', '), galaxy: home });
+  const links = names.map((id) => {
+    const w = campaign.world(id)!;
+    const a = h('button', { class: 'sky-exit-world', type: 'button', title: label }, loc(w.name));
+    a.addEventListener('click', () => o.onWorldMap(w));
+    return a;
+  });
+  const up = h('button', { class: 'sky-exit-galaxy', type: 'button', 'aria-label': `${label}. ${t('galaxies')}`, title: t('galaxies') }, t(link.dir === 'in' ? 'exitFrom' : 'exitTo', { galaxy: home }));
+  up.addEventListener('click', () => o.onOverview());
+  return h('div', { class: `sky-exit side-${exit.side}`, style: `${pos};line-height:${EXIT_LINE}px` }, ...links, up);
+}
+
+/**
+ * The star map's geometry depends only on the galaxy's worlds and the screen width, so it is
+ * worked out once per galaxy and layout and kept. Exits make room for every world they could
+ * name, so labels only shrink as requirements are met and the map never moves.
+ */
+const geometryCache = new Map<string, { geo: MapGeometry; links: GalaxyLink[] }>();
+
+function galaxyGeometry(campaign: Campaign, galaxy: GalaxyDef, compact: boolean): { geo: MapGeometry; links: GalaxyLink[] } {
+  const key = `${galaxy.id}:${compact}`;
+  let entry = geometryCache.get(key);
+  if (!entry) {
+    const links = galaxyLinks(campaign.worlds, galaxy);
+    const geo = mapGeometry(worldsOf(campaign.worlds, galaxy), compact, links.map((l) => ({ key: l.key, world: l.world, lines: l.others.length + 1 })));
+    entry = { geo, links };
+    geometryCache.set(key, entry);
+  }
+  return entry;
+}
+
+/** Work out a galaxy's map ahead of time (while a zoom animation runs), so opening it does not stall. */
+export function prepareMap(campaign: Campaign, galaxy: GalaxyDef): void {
+  galaxyGeometry(campaign, galaxy, isCompact());
+}
+
+function isCompact(): boolean {
+  return window.innerWidth < 640;
 }
 
 export function mapScreen(o: MapScreenOptions): HTMLElement {
@@ -157,10 +198,9 @@ export function mapScreen(o: MapScreenOptions): HTMLElement {
   const solved = (id: string) => !!o.progress.level(id);
   // A 2D sky per galaxy: worlds sit where worlds.json puts them, links to other galaxies leave the map
   // as trails with a label, and the view pans in both directions.
-  const compact = window.innerWidth < 640;
+  const compact = isCompact();
   const shown = worldsOf(campaign.worlds, galaxy);
-  const links = galaxyLinks(campaign.worlds, galaxy);
-  const geo = mapGeometry(shown, compact, links.map((l) => ({ key: l.key, world: l.world, lines: l.others.length + 1 })));
+  const { geo, links } = galaxyGeometry(campaign, galaxy, compact);
   const { width, height, nodeW, nodeH } = geo;
   // The sky fills at least the whole screen, so its edge never shows on large monitors; the worlds
   // sit centred in it, below the header that floats over the top of the sky.
@@ -194,7 +234,9 @@ export function mapScreen(o: MapScreenOptions): HTMLElement {
     grad.append(svg('stop', { offset: '0', 'stop-color': `rgb(${colour})`, 'stop-opacity': lit ? 0.9 : 0.6 }), svg('stop', { offset: '1', 'stop-color': `rgb(${colour})`, 'stop-opacity': 0.15 }));
     defs.append(grad);
     lines.append(svg('path', { d: trailPath({ from: '', to: '', curve: exit.curve, clearance: 0 }), class: `trail exit ${lit ? 'lit' : ''}`, style: `stroke:url(#${id})` }));
-    worlds.append(exitLabel(o, exit, link, compact));
+    // A requirement met is not shown: once every world it names is lit, only the trail stays.
+    const names = exitWorlds(campaign, link);
+    if (names.length) worlds.append(exitLabel(o, exit, link, names, compact));
   });
   const galaxyOpen = campaign.galaxyOpen(galaxy);
   for (const w of shown) {
@@ -202,9 +244,11 @@ export function mapScreen(o: MapScreenOptions): HTMLElement {
     const open = campaign.worldOpen(w);
     const done = campaign.solvedCount(w);
     const status = open ? `${done}/${campaign.total(w)}` : t('locked');
-    const parentNames = w.parents.map((id) => loc(campaign.world(id)!.name)).join(', ');
+    // Only the parents still to be lit: those are what the player has left to do.
+    const unlit = w.parents.map((id) => campaign.world(id)!).filter((p) => !campaign.lit(p));
+    const parentNames = unlit.map((p) => loc(p.name)).join(', ');
     // In a closed galaxy the banner says what opens it; inside an open one, the parents do.
-    const why = open || !galaxyOpen || !w.parents.length ? '' : `. ${t('worldLockedHint', { n: campaign.needed(campaign.world(w.parents[0])!), world: parentNames })}`;
+    const why = open || !galaxyOpen || !parentNames ? '' : `. ${t('worldLockedHint', { n: campaign.needed(unlit[0]), world: parentNames })}`;
     const label = `${loc(w.name)}: ${status}${campaign.moon(w) ? `, ${t('moonEarned')}` : ''}${open ? '' : why}`;
     const node = h(
       'button',

@@ -16,7 +16,7 @@ import { hasNewPage, notebookScreen, pageCard, readablePages } from './notebookS
 
 type Route =
   | { name: 'menu' }
-  | { name: 'map'; galaxy?: string; zoomIn?: boolean }
+  | { name: 'map'; galaxy?: string; zoomIn?: boolean; focus?: string }
   | { name: 'galaxies'; from?: string }
   | { name: 'notebook' }
   | { name: 'world'; id: string }
@@ -95,15 +95,23 @@ export class App {
     }
   }
 
-  private go(route: Route, push = true): void {
+  /**
+   * Show a route. With `leaving`, the old screen stays underneath until it resolves (the end of its
+   * exit animation), so the new one is built and painted while the old one still animates.
+   */
+  private go(route: Route, push = true, leaving?: Promise<unknown>): void {
     this.route = route;
     const hash = this.hashFor(route);
     if (push && location.hash !== hash) history.pushState(null, '', hash);
     this.current?.destroy?.();
-    this.current?.el.remove();
+    const old = this.current?.el;
+    if (old && leaving) {
+      old.inert = true;
+      leaving.finally(() => old.remove());
+    } else old?.remove();
     const screen =
       route.name === 'map'
-        ? this.map(route.galaxy, route.zoomIn)
+        ? this.map(route.galaxy, route.zoomIn, route.focus)
         : route.name === 'galaxies'
           ? this.overview(route.from)
         : route.name === 'notebook'
@@ -174,7 +182,7 @@ export class App {
    * The star map of one galaxy: the one asked for, else the galaxy of the world last visited, else
    * the latest open galaxy with work left.
    */
-  private map(galaxyId?: string, zoomIn = false): Screen {
+  private map(galaxyId?: string, zoomIn = false, focus?: string): Screen {
     const campaign = this.campaign();
     const galaxy =
       campaign.galaxy(galaxyId ?? '') ??
@@ -198,9 +206,10 @@ export class App {
           return z;
         })(),
         onWorld: (w) => this.go({ name: 'world', id: w.id }),
+        onWorldMap: (w) => this.go({ name: 'map', galaxy: w.galaxy, zoomIn: true, focus: w.id }),
         onNotebook: () => this.go({ name: 'notebook' }),
         notebookNew: hasNewPage(this.campaign(), this.progress),
-        focus: this.lastWorld,
+        focus: focus ?? this.lastWorld,
       }),
     );
   }
@@ -216,7 +225,7 @@ export class App {
         from: z,
         onBack: () => this.go({ name: 'menu' }),
         onSettings: () => this.openSettings(),
-        onGalaxy: (g) => this.go({ name: 'map', galaxy: g.id, zoomIn: true }),
+        onGalaxy: (g, leaving) => this.go({ name: 'map', galaxy: g.id, zoomIn: true }, true, leaving),
       });
     });
   }
