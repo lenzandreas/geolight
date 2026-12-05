@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "id": "shadow-haze",
+  "name": {
+    "en": "Heat Lines",
+    "de": "Hitzestreifen"
+  },
+  "intro": {
+    "en": "One fan of glow, and the wall wants it in stripes. Only where two rays land together is it bright enough.",
+    "de": "Ein Lichtfächer, und die Wand will ihn in Streifen. Nur wo zwei Strahlen zusammen landen, ist es hell genug."
+  },
+  "grid": {"w": 10, "h": 7},
+  "entities": [
+    {"type": "laser", "x": 0, "y": 3, "angle": 0},
+    {"id": "h1", "type": "heater", "x": 7, "y": 2, "angle": 0, "lock": "rotate"},
+    {"type": "screen", "x": 9, "y": 0, "angle": 180, "params": {"pattern": "..w.ww.", "need": 0.08}}
+  ],
+  "inventory": [
+    {"type": "diffuser", "count": 1},
+    {"type": "blocker", "count": 1}
+  ],
+  "solution": [
+    {"id": "h1", "x": 7, "y": 2, "angle": 270},
+    {"type": "diffuser", "x": 5, "y": 3, "angle": 15}
+  ]
+}

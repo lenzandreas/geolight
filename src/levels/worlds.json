@@ -192,6 +192,7 @@
     "name": {"en": "Haze", "de": "Dunst"},
     "about": {"en": "Frosted glass meets hot air and polarizers.", "de": "Milchglas trifft auf heiße Luft und Polarisatoren."},
     "parents": ["frosted", "shimmer"],
-    "levels": []
+    "levels": ["scrambled", [["crossed-glow", "polar-haze"], ["bent-glow", "two-sided", "warm-crossing"]]],
+    "shadow": "shadow-haze"
   }
 ]

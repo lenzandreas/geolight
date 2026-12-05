@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "id": "scrambled",
+  "name": {
+    "en": "Scrambled",
+    "de": "Durcheinander"
+  },
+  "intro": {
+    "en": "The ring only takes light polarized across the laser's. No polarizer turns it that far, but frosted glass makes light forget its polarization.",
+    "de": "Der Ring nimmt nur Licht, das quer zu dem des Lasers polarisiert ist. Kein Polarisator dreht es so weit, aber Milchglas lässt Licht seine Polarisation vergessen."
+  },
+  "grid": {"w": 12, "h": 8},
+  "par": 2,
+  "entities": [
+    {"type": "laser", "x": 2, "y": 7, "angle": 270, "params": {"pol": 0}},
+    {"type": "sensor", "x": 11, "y": 2},
+    {"type": "sink", "x": 9, "y": 6, "params": {"required": 0.06, "pol": 90, "strict": true}},
+    {"type": "sink", "x": 4, "y": 7, "params": {"required": 0.08}},
+    {"id": "m1", "type": "mirror", "x": 2, "y": 2, "angle": 135, "lock": "rotate"}
+  ],
+  "inventory": [
+    {"type": "diffuser", "count": 1},
+    {"type": "polarizer", "count": 2}
+  ],
+  "solution": [
+    {"id": "m1", "x": 2, "y": 2, "angle": 45},
+    {"type": "diffuser", "x": 6, "y": 2, "angle": 75},
+    {"type": "polarizer", "x": 7, "y": 3, "angle": 90}
+  ]
+}

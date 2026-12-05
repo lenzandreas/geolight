@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "id": "two-sided",
+  "name": {
+    "en": "Both Sides",
+    "de": "Beide Seiten"
+  },
+  "intro": {
+    "en": "Frosted glass spreads light out of whichever side it leaves. Two beams, one pane, two rings far apart.",
+    "de": "Milchglas streut Licht auf der Seite aus, auf der es austritt. Zwei Strahlen, eine Scheibe, zwei weit entfernte Ringe."
+  },
+  "grid": {"w": 12, "h": 8},
+  "entities": [
+    {"type": "laser", "x": 0, "y": 2, "angle": 0},
+    {"type": "laser", "x": 6, "y": 7, "angle": 270},
+    {"type": "sink", "x": 10, "y": 6, "params": {"required": 0.08}},
+    {"type": "sink", "x": 2, "y": 0, "params": {"required": 0.06, "pol": 0, "strict": true}}
+  ],
+  "inventory": [
+    {"type": "diffuser", "count": 1},
+    {"type": "polarizer", "count": 1}
+  ],
+  "solution": [
+    {"type": "diffuser", "x": 6, "y": 2, "angle": 45},
+    {"type": "polarizer", "x": 4, "y": 1, "angle": 0}
+  ]
+}
