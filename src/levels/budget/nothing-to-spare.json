@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "id": "nothing-to-spare",
+  "name": { "en": "Nothing to Spare", "de": "Nichts übrig" },
+  "intro": { "en": "There is just enough light for everyone, but only in the right order.", "de": "Es ist gerade genug Licht für alle da, aber nur in der richtigen Reihenfolge." },
+  "grid": { "w": 10, "h": 7 },
+  "rotationStep": 45,
+  "entities": [
+    { "type": "laser", "x": 0, "y": 1, "angle": 0 },
+    { "type": "laser", "x": 3, "y": 6, "angle": 270, "params": { "power": 0.5 } },
+    { "id": "p", "type": "photocell", "x": 6, "y": 6, "params": { "required": 0.3 } },
+    { "type": "gate", "x": 8, "y": 1, "params": { "w": 1, "h": 3, "by": "p" } },
+    { "type": "sink", "x": 9, "y": 1, "params": { "required": 0.7 } },
+    { "type": "sink", "x": 9, "y": 0, "params": { "required": 0.3 } }
+  ],
+  "par": 3,
+  "inventory": [{ "type": "splitter", "count": 2 }, { "type": "mirror", "count": 2 }],
+  "solution": [
+    { "type": "splitter", "x": 3, "y": 1, "angle": 45 },
+    { "type": "mirror", "x": 3, "y": 0, "angle": 45 },
+    { "type": "splitter", "x": 6, "y": 0, "angle": 135 }
+  ]
+}

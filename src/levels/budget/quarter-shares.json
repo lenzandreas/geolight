@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "id": "quarter-shares",
+  "name": {
+    "en": "Quarter Shares",
+    "de": "Viertelanteile"
+  },
+  "intro": {
+    "en": "The big ring needs half of the light. Feed the small ones from the other half.",
+    "de": "Der große Ring braucht die Hälfte des Lichts. Versorge die kleinen aus der anderen Hälfte."
+  },
+  "grid": {
+    "w": 10,
+    "h": 6
+  },
+  "rotationStep": 45,
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 3,
+      "angle": 0
+    },
+    {
+      "type": "sink",
+      "x": 9,
+      "y": 3,
+      "params": {
+        "required": 0.45
+      }
+    },
+    {
+      "type": "sink",
+      "x": 6,
+      "y": 1,
+      "params": {
+        "required": 0.22
+      }
+    },
+    {
+      "type": "sink",
+      "x": 9,
+      "y": 0,
+      "params": {
+        "required": 0.22
+      }
+    }
+  ],
+  "par": 3,
+  "inventory": [
+    {
+      "type": "splitter",
+      "count": 2
+    },
+    {
+      "type": "mirror",
+      "count": 2
+    }
+  ],
+  "solution": [
+    {
+      "type": "splitter",
+      "x": 1,
+      "y": 3,
+      "angle": 45
+    },
+    {
+      "type": "splitter",
+      "x": 1,
+      "y": 1,
+      "angle": 45
+    },
+    {
+      "type": "mirror",
+      "x": 1,
+      "y": 0,
+      "angle": 45
+    }
+  ]
+}

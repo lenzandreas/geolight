@@ -18,6 +18,14 @@
     "shadow": "shadow-splitter"
   },
   {
+    "id": "budget",
+    "map": {"x": 0.2, "y": 1.3},
+    "name": {"en": "Power Budget", "de": "Lichthaushalt"},
+    "parents": ["mirror", "splitter"],
+    "levels": ["pay-the-toll", "quarter-shares", "meeting-point", "nothing-to-spare", "second-helping", "colour-accounts", "overdrawn"],
+    "shadow": "shadow-budget"
+  },
+  {
     "id": "lens",
     "map": {"x": 2.2, "y": 3.3},
     "name": {"en": "Gathering Light", "de": "Licht sammeln"},

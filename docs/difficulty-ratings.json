@@ -22,5 +22,183 @@
     "too-much-red": 4.5,
     "quarter-turn-red": 4.5,
     "pulled-together": 4.5
+  },
+  "pending": {
+    "about": "Ratings from the app export of 4 December 2026 (one player, rated after solving). Not yet used by tests/effort.test.ts: with them the effort model ranks the levels at a Spearman correlation of only about 0.5, below the test's 0.7 (see docs/DIFFICULTY.md, 'Second round'). Entries marked replay are levels rated before; they were replayed, so the earlier rating in 'ratings' is the first impression.",
+    "ratings": {
+      "close-company": {
+        "rating": 1,
+        "firstSolveSeconds": 9,
+        "changes": 3,
+        "hints": 0,
+        "solves": 1,
+        "totalSeconds": 9
+      },
+      "shadow-stained": {
+        "rating": 1,
+        "firstSolveSeconds": 25,
+        "changes": 15,
+        "hints": 0,
+        "solves": 1,
+        "totalSeconds": 25
+      },
+      "blue-key": {
+        "rating": 2,
+        "firstSolveSeconds": 47,
+        "changes": 13,
+        "hints": 0,
+        "solves": 1,
+        "totalSeconds": 47
+      },
+      "colour-trade": {
+        "rating": 2,
+        "firstSolveSeconds": 50,
+        "changes": 11,
+        "hints": 0,
+        "solves": 3,
+        "totalSeconds": 103
+      },
+      "eclipse": {
+        "rating": 2,
+        "firstSolveSeconds": 46,
+        "changes": 21,
+        "hints": 0,
+        "solves": 1,
+        "totalSeconds": 46
+      },
+      "night-watch": {
+        "rating": 2,
+        "firstSolveSeconds": 94,
+        "changes": 41,
+        "hints": 0,
+        "solves": 1,
+        "totalSeconds": 94
+      },
+      "projector": {
+        "rating": 2,
+        "firstSolveSeconds": 68,
+        "changes": 27,
+        "hints": 0,
+        "solves": 1,
+        "totalSeconds": 68
+      },
+      "shadow-dichroic": {
+        "rating": 2,
+        "firstSolveSeconds": 17,
+        "changes": 4,
+        "hints": 0,
+        "solves": 1,
+        "totalSeconds": 17
+      },
+      "too-much-red": {
+        "rating": 2,
+        "firstSolveSeconds": 94,
+        "changes": 17,
+        "hints": 0,
+        "solves": 1,
+        "totalSeconds": 94,
+        "replay": true
+      },
+      "two-cells-two-jobs": {
+        "rating": 2,
+        "firstSolveSeconds": 110,
+        "changes": 27,
+        "hints": 0,
+        "solves": 1,
+        "totalSeconds": 110
+      },
+      "two-for-one": {
+        "rating": 2,
+        "firstSolveSeconds": 109,
+        "changes": 88,
+        "hints": 0,
+        "solves": 1,
+        "totalSeconds": 109
+      },
+      "blue-toll": {
+        "rating": 3,
+        "firstSolveSeconds": 65,
+        "changes": 26,
+        "hints": 0,
+        "solves": 1,
+        "totalSeconds": 65
+      },
+      "blue-turns-back": {
+        "rating": 3,
+        "firstSolveSeconds": 211,
+        "changes": 111,
+        "hints": 0,
+        "solves": 1,
+        "totalSeconds": 211,
+        "replay": true
+      },
+      "green-from-gold": {
+        "rating": 3,
+        "firstSolveSeconds": 276,
+        "changes": 70,
+        "hints": 0,
+        "solves": 1,
+        "totalSeconds": 276
+      },
+      "pry-apart": {
+        "rating": 3,
+        "firstSolveSeconds": 70,
+        "changes": 26,
+        "hints": 0,
+        "solves": 1,
+        "totalSeconds": 70
+      },
+      "encore": {
+        "rating": 4,
+        "firstSolveSeconds": 240,
+        "changes": 76,
+        "hints": 0,
+        "solves": 1,
+        "totalSeconds": 240
+      },
+      "fine-tuned": {
+        "rating": 4,
+        "firstSolveSeconds": 291,
+        "changes": 231,
+        "hints": 1,
+        "solves": 2,
+        "totalSeconds": 309,
+        "replay": true
+      },
+      "green-thread": {
+        "rating": 4,
+        "firstSolveSeconds": 55,
+        "changes": 33,
+        "hints": 0,
+        "solves": 3,
+        "totalSeconds": 216
+      },
+      "pulled-together": {
+        "rating": 4,
+        "firstSolveSeconds": 439,
+        "changes": 191,
+        "hints": 2,
+        "solves": 2,
+        "totalSeconds": 450,
+        "replay": true
+      },
+      "quarter-turn-red": {
+        "rating": 4,
+        "firstSolveSeconds": 620,
+        "changes": 642,
+        "hints": 1,
+        "solves": 2,
+        "totalSeconds": 658,
+        "replay": true
+      },
+      "rose-window": {
+        "rating": 4,
+        "firstSolveSeconds": 427,
+        "changes": 683,
+        "hints": 0,
+        "solves": 1,
+        "totalSeconds": 427
+      }
+    }
   }
 }
