@@ -15,7 +15,7 @@
     {"type": "laser", "x": 0, "y": 2, "angle": 0},
     {"id": "h1", "type": "heater", "x": 7, "y": 5, "angle": 0, "lock": "rotate"},
     {"id": "h2", "type": "heater", "x": 3, "y": 1, "angle": 0, "lock": "rotate"},
-    {"id": "h3", "type": "heater", "x": 5, "y": 2, "angle": 90, "lock": "rotate"},
+    {"id": "h3", "type": "heater", "x": 5, "y": 2, "angle": 270},
     {"id": "bh0", "type": "blackHole", "x": 5, "y": 4},
     {"id": "r1", "type": "sink", "x": 9, "y": 6, "params": {"required": 0.93}}
   ],
@@ -25,7 +25,6 @@
   "solution": [
     {"id": "h1", "x": 7, "y": 5, "angle": 180},
     {"id": "h2", "x": 3, "y": 1, "angle": 90},
-    {"id": "h3", "x": 5, "y": 2, "angle": 270},
     {"type": "blackHole", "x": 4, "y": 4, "angle": 0}
   ]
 }

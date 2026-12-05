@@ -54,7 +54,7 @@ Patterns that took the player longest, worth building on (details in `docs/DIFFI
 - **Odd angles twice.** A prism or grating feeding a black hole, or a beam through a grating and then a lens, so neither the angle nor the bend can be pictured. Green Thread, Pulled Together and Fine Tuned all stayed hard on replay. Points 1 and 2.
 - **A grating with one piece and many angles.** Quarter Turn in Red took ten minutes with a single piece: the whole difficulty was where and how steep. Par 1 on an open board is enough when the piece is one players can't picture. Points 1 and 4.
 
-Before trusting a level, also check that turning its pre-placed pieces alone does not win: Close Company can be won by turning one hot plate, and `check` does not report it.
+Before trusting a level, also check that turning its pre-placed pieces alone does not win: `check` does not try that with an empty tray. Close Company could be won by turning one hot plate (fixed by locking that plate).
 
 ## The procedure
 
