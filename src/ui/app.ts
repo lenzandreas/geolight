@@ -293,7 +293,7 @@ export class App {
       ].filter(Boolean);
       const next = after.next(world);
       const sameWorld = next?.world === world;
-      const complete = after.solvedCount(world) === world.levels.length;
+      const complete = after.solvedCount(world) === after.total(world);
       return {
         text: complete ? t('worldComplete') : t('solvedText'),
         news: news.length ? news.join(' ') : undefined,

@@ -7,6 +7,7 @@ import type { Entity } from '../src/core/types';
 import { Campaign } from '../src/game/campaign';
 import { Progress } from '../src/game/progress';
 import { LEVELS, WORLDS } from '../src/levels';
+import { worldLevels } from '../src/level/worlds';
 import { openPages, PAGES } from '../src/notebook/pages';
 import type { KeyValueStore } from '../src/platform/storage';
 
@@ -41,7 +42,7 @@ describe('notebook', () => {
     const campaign = new Campaign(WORLDS, LEVELS, (id) => solved.has(id));
     const open = () => openPages(WORLDS, (w) => campaign.worldOpen(w)).map((p) => p.piece);
     expect(open()).toEqual(['mirror']);
-    for (const id of WORLDS[0].levels.slice(0, 4)) solved.add(id);
+    for (const id of worldLevels(WORLDS[0]).slice(0, 4)) solved.add(id);
     expect(open()).toEqual(['mirror', 'splitter']);
   });
 

@@ -8,7 +8,7 @@
  * set ASK_DIFFICULTY to false once there are enough ratings.
  */
 import type { LevelDef } from '../level/schema';
-import type { WorldDef } from '../level/worlds';
+import { worldLevels, type WorldDef } from '../level/worlds';
 import type { PlayRecord, Progress } from './progress';
 import { starsFor, type Session } from './session';
 
@@ -51,7 +51,7 @@ export function exportPlayerData(progress: Progress, worlds: WorldDef[], levels:
   const byId = new Map(levels.map((l) => [l.id, l]));
   const where: PlayerDataExport['levels'] = {};
   for (const w of worlds) {
-    w.levels.forEach((id, i) => (where[id] = { world: w.id, index: i + 1, name: byId.get(id)?.name.en ?? id }));
+    worldLevels(w).forEach((id, i) => (where[id] = { world: w.id, index: i + 1, name: byId.get(id)?.name.en ?? id }));
     if (w.shadow) where[w.shadow] = { world: w.id, index: 0, name: byId.get(w.shadow)?.name.en ?? w.shadow };
   }
   return {

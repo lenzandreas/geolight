@@ -26,6 +26,7 @@ import { test } from 'vitest';
 import { ideaKey } from '../src/level/design';
 import { playerEffort } from '../src/level/effort';
 import { solve } from '../src/level/solver';
+import { worldLevels } from '../src/level/worlds';
 import { Session } from '../src/game/session';
 import { LEVELS, WORLDS } from '../src/levels';
 
@@ -38,7 +39,7 @@ const maxSolutions = Number(env.REPORT_MAX ?? 50);
 const LOOSE = 10;
 
 test('level report', () => {
-  const worldOf = new Map(WORLDS.flatMap((w) => w.levels.map((id) => [id, w.id] as const)));
+  const worldOf = new Map(WORLDS.flatMap((w) => worldLevels(w).map((id) => [id, w.id] as const)));
   const rows: string[][] = [['world', 'level', 'par', 'tray', 'effort', 'par solutions', 'layouts', 'fewest', 'first at', 'flags']];
   for (const level of LEVELS) {
     if (only && !only.has(level.id)) continue;

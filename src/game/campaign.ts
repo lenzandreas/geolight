@@ -3,7 +3,7 @@
  * so it is testable and independent of storage and UI.
  */
 import type { LevelDef } from '../level/schema';
-import type { WorldDef } from '../level/worlds';
+import { levelRoutes, worldLevels, type WorldDef } from '../level/worlds';
 
 /** Levels a parent world needs solved before its children open. */
 export const UNLOCK_AFTER = 4;
@@ -13,8 +13,10 @@ export const OPEN_LEVELS = 2;
 export interface LevelRef {
   world: WorldDef;
   level: LevelDef;
-  /** Position inside the world (0-based); -1 for the world's shadow level. */
+  /** Position inside the world (0-based, path by path as in `worldLevels`); -1 for the world's shadow level. */
   index: number;
+  /** The levels on the way to this one from the world's start (empty for the shadow level). */
+  route: string[];
   /** The world's optional shadow level. */
   shadow?: boolean;
 }
@@ -33,15 +35,16 @@ export class Campaign {
     const levelById = new Map(levels.map((l) => [l.id, l]));
     for (const w of worlds) {
       this.byWorld.set(w.id, w);
-      w.levels.forEach((id, index) => {
+      const routes = levelRoutes(w);
+      worldLevels(w).forEach((id, index) => {
         const level = levelById.get(id);
         if (!level) throw new Error(`World ${w.id}: unknown level ${id}`);
-        this.byLevel.set(id, { world: w, level, index });
+        this.byLevel.set(id, { world: w, level, index, route: routes.get(id)! });
       });
       if (w.shadow) {
         const level = levelById.get(w.shadow);
         if (!level) throw new Error(`World ${w.id}: unknown shadow level ${w.shadow}`);
-        this.byLevel.set(w.shadow, { world: w, level, index: -1, shadow: true });
+        this.byLevel.set(w.shadow, { world: w, level, index: -1, route: [], shadow: true });
       }
     }
   }
@@ -55,12 +58,17 @@ export class Campaign {
   }
 
   solvedCount(world: WorldDef): number {
-    return world.levels.filter((id) => this.solved(id)).length;
+    return worldLevels(world).filter((id) => this.solved(id)).length;
+  }
+
+  /** How many regular levels a world has, on all its paths. */
+  total(world: WorldDef): number {
+    return worldLevels(world).length;
   }
 
   /** How many solved levels a world needs before its children open. */
   needed(world: WorldDef): number {
-    return Math.min(UNLOCK_AFTER, world.levels.length);
+    return Math.min(UNLOCK_AFTER, this.total(world));
   }
 
   worldOpen(world: WorldDef): boolean {
@@ -89,13 +97,14 @@ export class Campaign {
     if (ref.shadow) return this.shadowOpen(ref.world);
     if (this.unlockAll || this.solved(levelId)) return true;
     if (!this.worldOpen(ref.world)) return false;
-    const unsolvedBefore = ref.world.levels.slice(0, ref.index).filter((id) => !this.solved(id)).length;
+    // Only the levels on the way to this one count: paths after a split open side by side.
+    const unsolvedBefore = ref.route.filter((id) => !this.solved(id)).length;
     return unsolvedBefore < OPEN_LEVELS;
   }
 
   /** The next level to play: first open unsolved level in `prefer`, then in any open world. */
   next(prefer?: WorldDef): LevelRef | undefined {
-    const candidates = (w: WorldDef) => w.levels.find((id) => !this.solved(id) && this.levelOpen(id));
+    const candidates = (w: WorldDef) => worldLevels(w).find((id) => !this.solved(id) && this.levelOpen(id));
     const order = prefer ? [prefer, ...this.worlds.filter((w) => w !== prefer)] : this.worlds;
     for (const w of order) {
       const id = candidates(w);

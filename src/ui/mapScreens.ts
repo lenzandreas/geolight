@@ -7,8 +7,8 @@ import type { Campaign } from '../game/campaign';
 import type { Progress } from '../game/progress';
 import { loc, t } from '../i18n';
 import type { LevelDef } from '../level/schema';
-import { featuredPieces, type WorldDef } from '../level/worlds';
-import { constellation, skyLayout, type Point } from './constellation';
+import { featuredPieces, worldLevels, type WorldDef } from '../level/worlds';
+import { constellation, pathLayout, type Point } from './constellation';
 import { h, icon, iconButton } from './dom';
 import { PAGES, type NotebookPage } from '../notebook/pages';
 import { pieceIcon } from './pieceIcon';
@@ -25,21 +25,39 @@ function svg<K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string,
 
 /** Small constellation drawing for a world on the map. */
 function miniSky(world: WorldDef, solved: (id: string) => boolean): SVGSVGElement {
-  const pts = constellation(world.id, world.levels.length, 0.7);
   const W = 84;
   const H = 52;
   const P = 7;
-  const at = (i: number) => ({ x: P + pts[i].x * (W - 2 * P), y: P + pts[i].y * (H - 2 * P) });
-  const el = svg('svg', { viewBox: `0 0 ${W} ${H}`, class: 'mini-sky', 'aria-hidden': 'true' });
-  for (let i = 1; i < pts.length; i++) {
-    const a = at(i - 1);
-    const b = at(i);
-    el.append(svg('line', { x1: a.x, y1: a.y, x2: b.x, y2: b.y, class: solved(world.levels[i - 1]) && solved(world.levels[i]) ? 'lit' : '' }));
+  const ids = worldLevels(world);
+  // A single path gets a free-form constellation; a path that splits keeps its shape from the world screen.
+  let pos: Map<string, Point>;
+  let links: Array<[string, string]>;
+  if (ids.length === world.levels.length) {
+    const pts = constellation(world.id, ids.length, 0.7);
+    pos = new Map(ids.map((id, i) => [id, pts[i]]));
+    links = ids.slice(1).map((id, i) => [ids[i], id]);
+  } else {
+    const l = pathLayout(world.id, world.levels, 120, 70, { w: 24, h: 20 });
+    pos = new Map([...l.points].map(([id, p]) => [id, { x: p.x / l.width, y: p.y / l.height }]));
+    links = l.links;
   }
-  world.levels.forEach((id, i) => {
-    const p = at(i);
+  const xs = [...pos.values()].map((p) => p.x);
+  const ys = [...pos.values()].map((p) => p.y);
+  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  const at = (id: string) => {
+    const p = pos.get(id)!;
+    return { x: P + (x1 > x0 ? (p.x - x0) / (x1 - x0) : 0.5) * (W - 2 * P), y: P + (y1 > y0 ? (p.y - y0) / (y1 - y0) : 0.5) * (H - 2 * P) };
+  };
+  const el = svg('svg', { viewBox: `0 0 ${W} ${H}`, class: 'mini-sky', 'aria-hidden': 'true' });
+  for (const [from, to] of links) {
+    const a = at(from);
+    const b = at(to);
+    el.append(svg('line', { x1: a.x, y1: a.y, x2: b.x, y2: b.y, class: solved(from) && solved(to) ? 'lit' : '' }));
+  }
+  for (const id of ids) {
+    const p = at(id);
     el.append(svg('circle', { cx: p.x, cy: p.y, r: solved(id) ? 2.6 : 1.8, class: solved(id) ? 'lit' : '' }));
-  });
+  }
   return el;
 }
 
@@ -131,13 +149,13 @@ export function mapScreen(o: MapScreenOptions): HTMLElement {
     const c = geo.centres.get(w.id)!;
     const open = campaign.worldOpen(w);
     const done = campaign.solvedCount(w);
-    const status = open ? `${done}/${w.levels.length}` : t('locked');
+    const status = open ? `${done}/${campaign.total(w)}` : t('locked');
     const parentNames = w.parents.map((id) => loc(campaign.world(id)!.name)).join(', ');
     const label = `${loc(w.name)}: ${status}${campaign.moon(w) ? `, ${t('moonEarned')}` : ''}${open ? '' : `. ${t('worldLockedHint', { n: campaign.needed(campaign.world(w.parents[0])!), world: parentNames })}`}`;
     const node = h(
       'button',
       {
-        class: `world-node ${open ? 'open' : 'locked'} ${done === w.levels.length ? 'complete' : ''}`,
+        class: `world-node ${open ? 'open' : 'locked'} ${done === campaign.total(w) ? 'complete' : ''}`,
         type: 'button',
         style: `left:${c.x}px;top:${c.y - nodeH / 2}px;width:${nodeW}px;height:${nodeH}px`,
         'aria-label': label,
@@ -157,7 +175,7 @@ export function mapScreen(o: MapScreenOptions): HTMLElement {
   // Start centred on where the player is: the world they came from, else the furthest open world with work left.
   const focus =
     campaign.world(o.focus ?? '') ??
-    [...campaign.worlds].reverse().find((w) => campaign.worldOpen(w) && campaign.solvedCount(w) < w.levels.length) ??
+    [...campaign.worlds].reverse().find((w) => campaign.worldOpen(w) && campaign.solvedCount(w) < campaign.total(w)) ??
     campaign.worlds[0];
   const target = centre(focus);
   requestAnimationFrame(() => {
@@ -218,22 +236,22 @@ export function worldScreen(o: WorldScreenOptions): HTMLElement {
   // Lay the stars out for the space actually available below the header.
   const availW = Math.min(820, window.innerWidth - 28);
   const availH = Math.max(320, window.innerHeight - 150);
-  const layout = skyLayout(world.id, world.levels.length, availW, availH, window.innerWidth < 520 ? { w: 104, h: 112 } : { w: 132, h: 124 });
-  const at = (i: number) => layout.points[i];
+  const layout = pathLayout(world.id, world.levels, availW, availH, window.innerWidth < 520 ? { w: 104, h: 112 } : { w: 132, h: 124 });
+  const at = (id: string) => layout.points.get(id)!;
 
   const sky = h('div', { class: 'world-sky', style: `width:${layout.width}px;height:${layout.height}px` });
   const lines = svg('svg', { class: 'sky-lines', viewBox: `0 0 ${layout.width} ${layout.height}`, 'aria-hidden': 'true' });
-  for (let i = 1; i < layout.points.length; i++) {
-    const a = at(i - 1);
-    const b = at(i);
-    lines.append(svg('line', { x1: a.x, y1: a.y, x2: b.x, y2: b.y, class: solved(world.levels[i - 1]) && solved(world.levels[i]) ? 'lit' : campaign.levelOpen(world.levels[i]) ? 'open' : '' }));
+  for (const [from, to] of layout.links) {
+    const a = at(from);
+    const b = at(to);
+    lines.append(svg('line', { x1: a.x, y1: a.y, x2: b.x, y2: b.y, class: solved(from) && solved(to) ? 'lit' : campaign.levelOpen(to) ? 'open' : '' }));
   }
   sky.append(lines);
 
   const nextId = campaign.next(world)?.world === world ? campaign.next(world)!.level.id : null;
-  world.levels.forEach((id, i) => {
+  worldLevels(world).forEach((id, i) => {
     const level = o.levels.find((l) => l.id === id)!;
-    const p = at(i);
+    const p = at(id);
     const done = o.progress.level(id);
     const open = campaign.levelOpen(id);
     const stars = h('span', { class: 'mini-stars' });
@@ -284,7 +302,7 @@ export function worldScreen(o: WorldScreenOptions): HTMLElement {
       'header',
       { class: 'page-header' },
       iconButton('back', t('starMap'), o.onBack),
-      h('h1', {}, loc(world.name), h('small', {}, `${campaign.solvedCount(world)}/${world.levels.length}`)),
+      h('h1', {}, loc(world.name), h('small', {}, `${campaign.solvedCount(world)}/${campaign.total(world)}`)),
       iconButton('settings', t('settings'), o.onSettings),
     ),
     h('div', { class: 'world-body' }, intro, shadowButton(o), sky),
