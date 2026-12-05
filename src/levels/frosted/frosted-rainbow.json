@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "id": "frosted-rainbow",
+  "name": {
+    "en": "Frosted Rainbow",
+    "de": "Milchiger Regenbogen"
+  },
+  "intro": {
+    "en": "Red goes one way, blue another. The blue ring needs only a trace of light, but nothing except blue.",
+    "de": "Rot geht einen Weg, Blau einen anderen. Der blaue Ring braucht nur einen Hauch Licht, aber nichts außer Blau."
+  },
+  "grid": {"w": 12, "h": 8},
+  "entities": [
+    {"type": "laser", "x": 0, "y": 3, "angle": 0},
+    {"type": "sensor", "x": 11, "y": 3},
+    {"type": "sink", "x": 9, "y": 0, "params": {"required": 0.15, "color": "red", "strict": true}},
+    {"type": "sink", "x": 10, "y": 6, "params": {"required": 0.027, "color": "blue", "strict": true}}
+  ],
+  "inventory": [
+    {"type": "diffuser", "count": 1},
+    {"type": "prism", "count": 1}
+  ],
+  "solution": [
+    {"type": "prism", "x": 4, "y": 3, "angle": 60},
+    {"type": "diffuser", "x": 7, "y": 7, "angle": 0}
+  ]
+}

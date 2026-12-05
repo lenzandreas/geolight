@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "id": "bring-it-back",
+  "name": {
+    "en": "Bring It Back",
+    "de": "Zurückholen"
+  },
+  "intro": {
+    "en": "The glow alone is too faint for the ring. Gather the scattered light again before it gets there.",
+    "de": "Der Schein allein ist zu schwach für den Ring. Sammle das gestreute Licht wieder, bevor es dort ankommt."
+  },
+  "grid": {"w": 12, "h": 8},
+  "entities": [
+    {"type": "laser", "x": 0, "y": 3, "angle": 0},
+    {"type": "sensor", "x": 11, "y": 3},
+    {"type": "sink", "x": 10, "y": 6, "params": {"required": 0.28}}
+  ],
+  "inventory": [
+    {"type": "diffuser", "count": 1},
+    {"type": "lens", "count": 1, "params": {"f": 2}}
+  ],
+  "solution": [
+    {"type": "diffuser", "x": 4, "y": 3, "angle": 45},
+    {"type": "lens", "x": 6, "y": 4, "angle": 30, "params": {"f": 2}}
+  ]
+}

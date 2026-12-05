@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "id": "frosted-pane",
+  "name": {
+    "en": "Frosted Pane",
+    "de": "Milchscheibe"
+  },
+  "intro": {
+    "en": "Frosted glass turns a beam into a soft fan of light. Turn the pane to aim the glow: each ring needs its own share of it.",
+    "de": "Milchglas macht aus einem Strahl einen weichen Lichtfächer. Dreh die Scheibe, um den Schein zu richten: Jeder Ring braucht seinen eigenen Anteil davon."
+  },
+  "grid": {"w": 12, "h": 8},
+  "par": 1,
+  "entities": [
+    {"type": "laser", "x": 0, "y": 4, "angle": 0},
+    {"id": "m1", "type": "mirror", "x": 5, "y": 4, "angle": 0, "lock": "rotate"},
+    {"type": "sensor", "x": 7, "y": 4},
+    {"type": "sink", "x": 9, "y": 0, "params": {"required": 0.12}},
+    {"type": "sink", "x": 11, "y": 2, "params": {"required": 0.16}}
+  ],
+  "inventory": [
+    {"type": "diffuser", "count": 1},
+    {"type": "lens", "count": 1, "params": {"f": 2}}
+  ],
+  "solution": [
+    {"id": "m1", "x": 5, "y": 4, "angle": 75},
+    {"type": "diffuser", "x": 8, "y": 2, "angle": 150}
+  ]
+}

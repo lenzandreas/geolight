@@ -174,5 +174,24 @@
     "parents": ["concave", "diverging", "stained", "curved", "kaleidoscope"],
     "shadow": "shadow-observatory",
     "levels": ["summer-road", [["observatory", "crossed-panes", "burning-glass", "heat-haze", "leaded-light"], ["einstein-ring", "squeeze-and-turn", "binary", "elbow-room"]]]
+  },
+  {
+    "id": "frosted",
+    "galaxy": "glow",
+    "map": {"x": 5, "y": 3},
+    "name": {"en": "Frosted Glass", "de": "Milchglas"},
+    "object": "diffuser",
+    "parents": ["observatory"],
+    "levels": ["frosted-pane", "bring-it-back", "shared-glow", "event-glow", "frosted-key", "frosted-rainbow"],
+    "shadow": "shadow-frosted"
+  },
+  {
+    "id": "haze",
+    "galaxy": "glow",
+    "map": {"x": 6.3, "y": 3.6},
+    "name": {"en": "Haze", "de": "Dunst"},
+    "about": {"en": "Frosted glass meets hot air and polarizers.", "de": "Milchglas trifft auf heiße Luft und Polarisatoren."},
+    "parents": ["frosted", "shimmer"],
+    "levels": []
   }
 ]

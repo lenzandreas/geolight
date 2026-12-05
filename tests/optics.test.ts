@@ -393,3 +393,34 @@ describe('warm air', () => {
     expect(evaluate(entities, trace(entities, opts)).won).toBe(false);
   });
 });
+
+describe('frosted glass', () => {
+  const fan = (entities: Entity[], id: string) => trace(entities, opts).segments.filter((s, _i, all) => s.parent !== undefined && all[s.parent].hit === id);
+
+  it('spreads a beam into an even fan around the way the pane faces, keeping all the light', () => {
+    const pane = ent('diffuser', 4, 3, 0);
+    const out = fan([ent('laser', 0, 3), pane], pane.id);
+    expect(out.length).toBe(24);
+    const total = out.reduce((sum, s) => sum + s.c[0] + s.c[1] + s.c[2], 0);
+    expect(total).toBeCloseTo(1, 6);
+    const angles = out.map((s) => (Math.atan2(s.b.y - s.a.y, s.b.x - s.a.x) * 180) / Math.PI);
+    expect(Math.max(...angles)).toBeLessThan(40);
+    expect(Math.min(...angles)).toBeGreaterThan(-40);
+    expect(out.every((s) => s.scattered && s.pol === null)).toBe(true);
+  });
+
+  it('aims the fan with the pane, not with the beam', () => {
+    // A beam arriving at 30° through a pane facing 0° still fans out around 0°.
+    const pane = ent('diffuser', 5, 4, 0);
+    const out = fan([ent('laser', 1, 2, 30), pane], pane.id);
+    const angles = out.map((s) => (Math.atan2(s.b.y - s.a.y, s.b.x - s.a.x) * 180) / Math.PI);
+    const mean = angles.reduce((a, b) => a + b, 0) / angles.length;
+    expect(mean).toBeCloseTo(0, 0);
+  });
+
+  it('scrambles polarization', () => {
+    const pane = ent('diffuser', 3, 3, 0);
+    const out = fan([ent('laser', 0, 3, 0, { pol: 0 }), pane], pane.id);
+    expect(out.every((s) => s.pol === null)).toBe(true);
+  });
+});

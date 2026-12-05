@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "id": "shadow-frosted",
+  "name": {
+    "en": "Crossed Lanterns",
+    "de": "Gekreuzte Laternen"
+  },
+  "intro": {
+    "en": "Red at one end, blue at the other, and both together in between. Two soft fans have to share the wall.",
+    "de": "Rot am einen Ende, Blau am anderen und beides dazwischen. Zwei weiche Lichtfächer müssen sich die Wand teilen."
+  },
+  "grid": {"w": 9, "h": 7},
+  "entities": [
+    {"type": "laser", "x": 0, "y": 1, "angle": 0, "params": {"color": "red"}},
+    {"type": "laser", "x": 0, "y": 5, "angle": 0, "params": {"color": "blue"}},
+    {"type": "screen", "x": 8, "y": 0, "angle": 180, "params": {"pattern": "bmmmmmr", "need": 0.06}}
+  ],
+  "inventory": [
+    {"type": "diffuser", "count": 2},
+    {"type": "blocker", "count": 1}
+  ],
+  "solution": [
+    {"type": "diffuser", "x": 5, "y": 1, "angle": 30},
+    {"type": "diffuser", "x": 5, "y": 5, "angle": 330}
+  ]
+}

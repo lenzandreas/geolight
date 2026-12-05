@@ -126,7 +126,7 @@ export class Renderer {
       const p = power(s.c);
       if (!rootPower.has(s.root)) rootPower.set(s.root, p);
       if (p <= 0) continue;
-      if (rootPower.get(s.root)! < STRONG_RAY) {
+      if (rootPower.get(s.root)! < STRONG_RAY || s.scattered) {
         weak.push(s);
         continue;
       }

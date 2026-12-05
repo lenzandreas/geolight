@@ -297,6 +297,26 @@ export const PAGES: NotebookPage[] = [
       ],
     },
   },
+  {
+    piece: 'diffuser',
+    law: { en: 'A beam in, a glow out', de: 'Ein Strahl hinein, ein Schein hinaus' },
+    text: {
+      en: 'Frosted glass has a rough face with countless tiny bumps. Each one bends the light a little differently, so a narrow beam leaves as a soft fan of light spreading out from the side of the pane facing away from it. Where the beam hits sets where the glow starts; how the pane is turned sets where it shines. Only a share of the glow reaches anything, and scattered light forgets its polarization.',
+      de: 'Milchglas hat eine raue Seite mit unzähligen winzigen Buckeln. Jeder lenkt das Licht ein wenig anders ab, sodass ein schmaler Strahl als weicher Lichtfächer auf der abgewandten Seite der Scheibe austritt. Wo der Strahl auftrifft, bestimmt, wo der Schein beginnt; wie die Scheibe gedreht ist, wohin er leuchtet. Nur ein Teil des Scheins kommt irgendwo an, und gestreutes Licht vergisst seine Polarisation.',
+    },
+    wild: {
+      en: 'Lamp shades, bathroom windows and the screens of projectors are frosted, so that a bright point becomes a gentle, even light.',
+      de: 'Lampenschirme, Badfenster und Projektionsleinwände sind mattiert, damit aus einem grellen Punkt ein sanftes, gleichmäßiges Licht wird.',
+    },
+    scene: {
+      w: 8,
+      h: 5,
+      entities: [
+        { type: 'laser', x: 0, y: 2 },
+        { type: 'diffuser', x: 2, y: 2 },
+      ],
+    },
+  },
 ];
 
 /** A page becomes readable when the world that introduces its piece opens. */

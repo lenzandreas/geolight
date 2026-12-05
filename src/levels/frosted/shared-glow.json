@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "id": "shared-glow",
+  "name": {
+    "en": "Shared Glow",
+    "de": "Geteilter Schein"
+  },
+  "intro": {
+    "en": "One fan of glow, two rings. Part of it has to be gathered for one ring while the rest still reaches the other.",
+    "de": "Ein Lichtfächer, zwei Ringe. Ein Teil muss für den einen Ring gesammelt werden, während der Rest noch den anderen erreicht."
+  },
+  "grid": {"w": 12, "h": 8},
+  "par": 2,
+  "entities": [
+    {"type": "laser", "x": 0, "y": 2, "angle": 0},
+    {"type": "sensor", "x": 11, "y": 2},
+    {"type": "sink", "x": 2, "y": 6, "params": {"required": 0.28}},
+    {"type": "sink", "x": 10, "y": 6, "params": {"required": 0.08}},
+    {"type": "sensor", "x": 1, "y": 4}
+  ],
+  "inventory": [
+    {"type": "diffuser", "count": 1},
+    {"type": "curvedMirror", "count": 1},
+    {"type": "lens", "count": 1, "params": {"f": 2}}
+  ],
+  "solution": [
+    {"type": "diffuser", "x": 7, "y": 2, "angle": 15},
+    {"type": "curvedMirror", "x": 9, "y": 2, "angle": 165}
+  ]
+}

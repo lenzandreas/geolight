@@ -511,6 +511,27 @@ registerDrawer('grating', (e, { ctx, theme }) => {
   });
 });
 
+registerDrawer('diffuser', (e, { ctx, theme }) => {
+  local(e, ctx, () => {
+    // A milky pane, a little thicker than clear glass, with a frosted grain down its middle.
+    roundRect(ctx, -0.065, -H, 0.13, THIN_LEN, 0.05);
+    ctx.fillStyle = 'rgba(236, 240, 250, 0.42)';
+    ctx.fill();
+    ctx.strokeStyle = theme.glassEdge;
+    ctx.lineWidth = 0.02;
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+    for (let i = 0; i < 14; i++) {
+      // Fixed pseudo-random grain, the same on every pane.
+      const y = -H + 0.05 + ((i * 0.618) % 1) * (THIN_LEN - 0.1);
+      const x = (((i * 0.382) % 1) - 0.5) * 0.08;
+      ctx.beginPath();
+      ctx.arc(x, y, 0.012 + (i % 3) * 0.004, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  });
+});
+
 /**
  * Pieces of one kind can differ in strength (lens and mirror focal lengths, grating spacing).
  * Their drawings exaggerate the difference across the range levels use, so two strengths
