@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "id": "leaded-light",
+  "name": {"en": "Leaded Light", "de": "Bleiglas"},
+  "intro": {"en": "One lens where the beams cross can bend them both, but not far enough for both rings. One beam has to reach the lens a little to the side, and the alarm marks the bend that is too easy.", "de": "Eine Linse, wo sich die Strahlen kreuzen, kann beide biegen, aber nicht weit genug für beide Ringe. Ein Strahl muss die Linse ein wenig seitlich treffen, und der Alarm zeigt, welche Biegung zu einfach ist."},
+  "grid": {"w": 12, "h": 9},
+  "par": 3,
+  "entities": [
+    {"type": "laser", "x": 0, "y": 1, "angle": 30},
+    {"type": "laser", "x": 0, "y": 7, "angle": 330},
+    {"type": "sink", "x": 11, "y": 0, "params": {"required": 0.9, "radius": 0.15}},
+    {"type": "sink", "x": 11, "y": 6, "params": {"required": 0.3, "radius": 0.15, "color": "green", "strict": true}},
+    {"type": "sensor", "x": 10, "y": 7}
+  ],
+  "inventory": [
+    {"type": "lens", "count": 1, "params": {"f": 1}},
+    {"type": "block", "count": 1},
+    {"type": "filter", "count": 1, "params": {"color": "green"}},
+    {"type": "filter", "count": 1, "params": {"color": "red"}}
+  ],
+  "solution": [
+    {"type": "block", "x": 3, "y": 3, "angle": 0},
+    {"type": "lens", "x": 5, "y": 4, "angle": 165, "params": {"f": 1}},
+    {"type": "filter", "x": 6, "y": 5, "angle": 0, "params": {"color": "green"}}
+  ]
+}

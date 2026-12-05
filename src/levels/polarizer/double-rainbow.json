@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "id": "double-rainbow",
+  "name": {"en": "Double Rainbow", "de": "Doppelter Regenbogen"},
+  "intro": {"en": "One beam, two rainbows. Red has to swing a full quarter turn, blue only half as far, and there are just two polarizers.", "de": "Ein Strahl, zwei Regenbögen. Rot muss eine ganze Vierteldrehung schwingen, Blau nur halb so weit, und es gibt nur zwei Polarisatoren."},
+  "grid": {"w": 12, "h": 9},
+  "par": 3,
+  "entities": [
+    {"type": "laser", "x": 0, "y": 4, "angle": 0, "params": {"pol": 0}},
+    {"type": "sink", "x": 9, "y": 0, "params": {"required": 0.04, "color": "red", "strict": true, "pol": 90}},
+    {"type": "sink", "x": 5, "y": 8, "params": {"required": 0.08, "color": "blue", "strict": true, "pol": 45}}
+  ],
+  "inventory": [
+    {"type": "prism", "count": 1},
+    {"type": "polarizer", "count": 2},
+    {"type": "mirror", "count": 1}
+  ],
+  "solution": [
+    {"type": "polarizer", "x": 1, "y": 4, "angle": 45},
+    {"type": "prism", "x": 2, "y": 4, "angle": 60},
+    {"type": "polarizer", "x": 7, "y": 1, "angle": 90}
+  ]
+}
