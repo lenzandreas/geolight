@@ -40,9 +40,42 @@ export type PieceKind = 'mirror' | 'splitter' | 'lens' | 'divergingLens' | 'curv
 /** A path of level ids, which may end in a split into several paths. */
 export type LevelPath = Array<string | LevelPath[]>;
 
+/**
+ * A galaxy is a star map of its own, with one idea that sets it apart (Beams: lasers; Glow: diffuse
+ * light). Worlds inside it open from their parents as always, which may sit in another galaxy; the
+ * galaxy itself opens once enough worlds of an earlier one are lit.
+ */
+export interface GalaxyDef {
+  id: string;
+  name: Localized;
+  /** One line on what the galaxy is about, shown on its map. */
+  tagline: Localized;
+  /**
+   * Entity types that carry the galaxy's idea (Glow: `bulb`, `sun`). A world that bridges into this
+   * galaxy uses one of them, or a piece introduced in this galaxy, in every level.
+   */
+  signature?: string[];
+  /** Absent for the first galaxy. */
+  opens?: {
+    /** The galaxy whose worlds count. */
+    after: string;
+    /** How many of its worlds must be lit (opened and `UNLOCK_AFTER` levels solved). */
+    worlds: number;
+  };
+  /**
+   * Where a parent from another galaxy is shown on this galaxy's map (a beacon), by world id.
+   * Every parent of this galaxy's worlds that lives elsewhere needs one.
+   */
+  beacons?: Record<string, { x: number; y: number }>;
+}
+
 export interface WorldDef {
   id: string;
   name: Localized;
+  /** The galaxy (star map) the world belongs to. */
+  galaxy: string;
+  /** For a combining world whose parents' pieces don't say it all: what it is about, shown on its screen. */
+  about?: Localized;
   /** The one new piece this world introduces; absent for a world that combines its parents' pieces. */
   object?: PieceKind;
   parents: string[];
@@ -83,10 +116,24 @@ export function piecesUsed(level: LevelDef): Set<PieceKind> {
   return out;
 }
 
-/** The pieces a world is about: its own, or for a combining world, each parent's. */
+/**
+ * The pieces a world is about: its own, or for a combining world, each parent's. A world that reaches
+ * into another galaxy for parents (a bridge) is about its galaxy's idea instead, so it features nothing.
+ */
 export function featuredPieces(worlds: WorldDef[], world: WorldDef): PieceKind[] {
   if (world.object) return [world.object];
+  if (isBridge(worlds, world)) return [];
   return world.parents.map((id) => worlds.find((w) => w.id === id)?.object).filter((o): o is PieceKind => !!o);
+}
+
+/** A combining world with a parent in another galaxy: it brings that galaxy's pieces into its own. */
+export function isBridge(worlds: WorldDef[], world: WorldDef): boolean {
+  return !world.object && world.parents.some((p) => worlds.find((w) => w.id === p)?.galaxy !== world.galaxy);
+}
+
+/** Does a level use diffuse light (a bulb or sunlight)? */
+export function usesDiffuseLight(level: LevelDef): boolean {
+  return level.entities.some((e) => e.type === 'bulb' || e.type === 'sun');
 }
 
 /** Worlds from the root down, each after all of its parents. */
@@ -114,4 +161,15 @@ export function ancestors(worlds: WorldDef[], id: string): Set<string> {
     stack.push(...(byId.get(p)?.parents ?? []));
   }
   return out;
+}
+
+/** The worlds of one galaxy, in the given (tree) order. */
+export function worldsOf(worlds: WorldDef[], galaxy: GalaxyDef): WorldDef[] {
+  return worlds.filter((w) => w.galaxy === galaxy.id);
+}
+
+/** Parents of a galaxy's worlds that live in another galaxy, with where the galaxy's map shows them. */
+export function beaconsOf(worlds: WorldDef[], galaxy: GalaxyDef): Array<{ id: string; map: { x: number; y: number } }> {
+  const ids = new Set(worldsOf(worlds, galaxy).flatMap((w) => w.parents.filter((p) => worlds.find((o) => o.id === p)?.galaxy !== galaxy.id)));
+  return [...ids].filter((id) => galaxy.beacons?.[id]).map((id) => ({ id, map: galaxy.beacons![id] }));
 }

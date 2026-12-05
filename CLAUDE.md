@@ -10,5 +10,5 @@
 
 ## Repository basics
 
-- Level files: `src/levels/<world>/<id>.json`, registered in `src/levels/worlds.json`. Format in `docs/LEVELS.md`.
+- Level files: `src/levels/<world>/<id>.json`, registered in `src/levels/worlds.json`; worlds belong to galaxies in `src/levels/galaxies.json`. Regular levels with diffuse light (bulbs, sunlight) belong in the Glow galaxy, laser levels in Beams. Format in `docs/LEVELS.md`.
 - `npm test` must pass (it also checks world structure and star-map trails).

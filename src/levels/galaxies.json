@@ -1,0 +1,20 @@
+[
+  {
+    "id": "beam",
+    "name": {"en": "Beams", "de": "Strahlen"},
+    "tagline": {"en": "Laser light: one thin beam you can follow.", "de": "Laserlicht: ein dünner Strahl, dem man folgen kann."}
+  },
+  {
+    "id": "glow",
+    "name": {"en": "Glow", "de": "Schein"},
+    "tagline": {"en": "Diffuse light: lamps and sunlight shine everywhere at once.", "de": "Diffuses Licht: Lampen und Sonne leuchten überallhin zugleich."},
+    "opens": {"after": "beam", "worlds": 6},
+    "signature": ["bulb", "sun"],
+    "beacons": {
+      "splitter": {"x": 0, "y": 3},
+      "stained": {"x": 5, "y": 1.8},
+      "kaleidoscope": {"x": 5, "y": 3},
+      "curved": {"x": 5, "y": 4.2}
+    }
+  }
+]

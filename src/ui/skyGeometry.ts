@@ -90,12 +90,21 @@ function curve(a: Point, b: Point, s1: number, s2: number): Trail['curve'] {
   return [a, { x: a.x + dx * 0.3 + n.x * s1, y: a.y + dy * 0.3 + n.y * s1 }, { x: a.x + dx * 0.7 + n.x * s2, y: a.y + dy * 0.7 + n.y * s2 }, b];
 }
 
+/** A world from another galaxy, shown on this galaxy's map because a world here builds on it. */
+export interface Beacon {
+  id: string;
+  map: { x: number; y: number };
+}
+
 /**
- * Card positions and trails for the given worlds. `compact` is the narrow-screen layout.
+ * Card positions and trails for the given worlds (one galaxy) and the beacons of their parents in
+ * other galaxies. `compact` is the narrow-screen layout.
  * Each trail prefers a gentle S (its side picked from the world ids, so it never changes), and
  * bends further, or into an arc, only where it would otherwise pass over or near another world.
  */
-export function mapGeometry(worlds: WorldDef[], compact: boolean): MapGeometry {
+export function mapGeometry(galaxyWorlds: WorldDef[], compact: boolean, beacons: Beacon[] = []): MapGeometry {
+  // Beacons are cards like worlds: they take space and trails come from them.
+  const worlds: Array<Pick<WorldDef, 'id' | 'map' | 'parents'>> = [...galaxyWorlds, ...beacons.map((b) => ({ ...b, parents: [] }))];
   const unit = compact ? { x: 118, y: 112 } : { x: 168, y: 132 };
   const nodeW = compact ? 92 : 128;
   const nodeH = compact ? 96 : 118;
@@ -122,6 +131,8 @@ export function mapGeometry(worlds: WorldDef[], compact: boolean): MapGeometry {
   const trails: Trail[] = [];
   for (const w of worlds) {
     for (const parent of w.parents) {
+      // A parent elsewhere without a beacon has no place on this map.
+      if (!centres.has(parent)) continue;
       const a = centres.get(parent)!;
       const b = centres.get(w.id)!;
       const obstacles = worlds.filter((o) => o.id !== parent && o.id !== w.id).map((o) => rects.get(o.id)!);
