@@ -109,7 +109,8 @@ describe('campaign progression', () => {
   });
 
   it('opens child worlds after enough levels of the parent', () => {
-    const children = WORLDS.filter((w) => w.parents.includes(root.id));
+    // Worlds that also need another parent are covered by the next test.
+    const children = WORLDS.filter((w) => w.parents.length === 1 && w.parents[0] === root.id);
     expect(children.length).toBeGreaterThan(0);
     const almost = make(root.levels.slice(0, UNLOCK_AFTER - 1));
     expect(children.some((w) => almost.worldOpen(w))).toBe(false);

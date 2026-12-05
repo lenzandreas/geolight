@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "id": "colour-accounts",
+  "name": { "en": "Colour Accounts", "de": "Farbkonten" },
+  "intro": { "en": "The magenta ring wants some red and some blue. The red ring wants only red, and the gate wants paying too.", "de": "Der magentafarbene Ring will etwas Rot und etwas Blau. Der rote Ring will nur Rot, und das Tor will auch bezahlt werden." },
+  "grid": { "w": 10, "h": 7 },
+  "rotationStep": 45,
+  "entities": [
+    { "type": "laser", "x": 0, "y": 2, "angle": 0, "params": { "color": "red" } },
+    { "type": "laser", "x": 5, "y": 6, "angle": 270, "params": { "color": "blue", "power": 0.6 } },
+    { "id": "p", "type": "photocell", "x": 5, "y": 1, "params": { "required": 0.5 } },
+    { "type": "gate", "x": 8, "y": 1, "params": { "w": 1, "h": 6, "by": "p" } },
+    { "type": "sink", "x": 9, "y": 0, "params": { "color": "red", "strict": true, "required": 0.45 } },
+    { "type": "sink", "x": 9, "y": 2, "params": { "color": "magenta", "each": true, "required": 0.48 } }
+  ],
+  "par": 3,
+  "inventory": [{ "type": "splitter", "count": 2 }, { "type": "mirror", "count": 2 }],
+  "solution": [
+    { "type": "splitter", "x": 2, "y": 2, "angle": 45 },
+    { "type": "mirror", "x": 2, "y": 0, "angle": 45 },
+    { "type": "splitter", "x": 5, "y": 2, "angle": 45 }
+  ]
+}

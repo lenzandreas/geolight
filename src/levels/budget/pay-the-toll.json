@@ -1,0 +1,86 @@
+{
+  "schema": 1,
+  "id": "pay-the-toll",
+  "name": {
+    "en": "Pay the Toll",
+    "de": "Wegzoll"
+  },
+  "intro": {
+    "en": "The gate stays open only while its solar cell is lit. Pay it with part of the light.",
+    "de": "Das Tor bleibt nur offen, solange seine Solarzelle Licht bekommt. Bezahl sie mit einem Teil des Lichts."
+  },
+  "grid": {
+    "w": 10,
+    "h": 7
+  },
+  "rotationStep": 45,
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 4,
+      "angle": 0
+    },
+    {
+      "id": "p",
+      "type": "photocell",
+      "x": 0,
+      "y": 1,
+      "params": {
+        "required": 0.45
+      }
+    },
+    {
+      "type": "gate",
+      "x": 7,
+      "y": 2,
+      "params": {
+        "w": 1,
+        "h": 5,
+        "by": "p"
+      }
+    },
+    {
+      "type": "sink",
+      "x": 9,
+      "y": 4,
+      "params": {
+        "required": 0.45
+      }
+    },
+    {
+      "type": "wall",
+      "x": 0,
+      "y": 2,
+      "params": {
+        "w": 3,
+        "h": 1
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "splitter",
+      "count": 1
+    },
+    {
+      "type": "mirror",
+      "count": 2
+    }
+  ],
+  "solution": [
+    {
+      "type": "splitter",
+      "x": 3,
+      "y": 4,
+      "angle": 45
+    },
+    {
+      "type": "mirror",
+      "x": 3,
+      "y": 1,
+      "angle": 135
+    }
+  ],
+  "par": 2
+}

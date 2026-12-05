@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "id": "second-helping",
+  "name": { "en": "Second Helping", "de": "Nachschlag" },
+  "intro": { "en": "Half is not enough for the ring. What the splitter sends away can come back.", "de": "Die Hälfte reicht dem Ring nicht. Was der Strahlteiler wegschickt, kann zurückkommen." },
+  "grid": { "w": 10, "h": 7 },
+  "rotationStep": 45,
+  "entities": [
+    { "type": "laser", "x": 0, "y": 4, "angle": 0 },
+    { "id": "p", "type": "photocell", "x": 0, "y": 1, "params": { "required": 0.3 } },
+    { "type": "gate", "x": 8, "y": 0, "params": { "w": 1, "h": 7, "by": "p" } },
+    { "type": "sink", "x": 9, "y": 4, "params": { "required": 0.64 } },
+    { "id": "m1", "type": "mirror", "x": 1, "y": 6, "angle": 0, "lock": "rotate" },
+    { "id": "m2", "type": "mirror", "x": 3, "y": 6, "angle": 90, "lock": "rotate" }
+  ],
+  "par": 3,
+  "inventory": [{ "type": "splitter", "count": 2 }, { "type": "mirror", "count": 2 }],
+  "solution": [
+    { "type": "splitter", "x": 3, "y": 4, "angle": 45 },
+    { "type": "mirror", "x": 3, "y": 1, "angle": 135 },
+    { "type": "splitter", "x": 1, "y": 1, "angle": 45 },
+    { "id": "m1", "x": 1, "y": 6, "angle": 135 },
+    { "id": "m2", "x": 3, "y": 6, "angle": 45 }
+  ]
+}

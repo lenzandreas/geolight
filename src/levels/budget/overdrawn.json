@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "id": "overdrawn",
+  "name": { "en": "Overdrawn", "de": "Überzogen" },
+  "intro": { "en": "Same colours, same rings, but the red ring has grown hungry. Half of the red will not do.", "de": "Dieselben Farben, dieselben Ringe, aber der rote Ring ist hungrig geworden. Die Hälfte des Rots reicht nicht." },
+  "grid": { "w": 11, "h": 8 },
+  "rotationStep": 45,
+  "entities": [
+    { "type": "laser", "x": 0, "y": 5, "angle": 0, "params": { "color": "red" } },
+    { "type": "laser", "x": 7, "y": 7, "angle": 270, "params": { "color": "blue", "power": 0.6 } },
+    { "id": "p", "type": "photocell", "x": 7, "y": 0, "params": { "required": 0.45 } },
+    { "type": "gate", "x": 9, "y": 1, "params": { "w": 1, "h": 7, "by": "p" } },
+    { "type": "sink", "x": 10, "y": 5, "params": { "color": "red", "strict": true, "required": 0.6 } },
+    { "type": "sink", "x": 10, "y": 1, "params": { "color": "magenta", "each": true, "required": 0.32 } },
+    { "id": "m1", "type": "mirror", "x": 1, "y": 2, "angle": 0, "lock": "rotate" },
+    { "id": "m2", "type": "mirror", "x": 1, "y": 7, "angle": 90, "lock": "rotate" },
+    { "id": "m3", "type": "mirror", "x": 3, "y": 7, "angle": 0, "lock": "rotate" }
+  ],
+  "par": 4,
+  "inventory": [{ "type": "splitter", "count": 3 }, { "type": "mirror", "count": 2 }],
+  "solution": [
+    { "type": "splitter", "x": 3, "y": 5, "angle": 45 },
+    { "type": "splitter", "x": 3, "y": 2, "angle": 135 },
+    { "type": "mirror", "x": 3, "y": 1, "angle": 45 },
+    { "type": "splitter", "x": 7, "y": 1, "angle": 45 },
+    { "id": "m1", "x": 1, "y": 2, "angle": 45 },
+    { "id": "m2", "x": 1, "y": 7, "angle": 135 },
+    { "id": "m3", "x": 3, "y": 7, "angle": 45 }
+  ]
+}

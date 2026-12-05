@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "id": "meeting-point",
+  "name": { "en": "Meeting Point", "de": "Treffpunkt" },
+  "intro": { "en": "One laser is strong, one is weak, and both rings want the same. Let the beams meet.", "de": "Ein Laser ist stark, einer schwach, und beide Ringe wollen gleich viel. Lass die Strahlen sich treffen." },
+  "grid": { "w": 10, "h": 7 },
+  "rotationStep": 45,
+  "entities": [
+    { "type": "laser", "x": 0, "y": 2, "angle": 0, "params": { "power": 0.8 } },
+    { "type": "laser", "x": 4, "y": 6, "angle": 270, "params": { "power": 0.2 } },
+    { "type": "sink", "x": 9, "y": 2, "params": { "required": 0.45 } },
+    { "type": "sink", "x": 9, "y": 0, "params": { "required": 0.45 } }
+  ],
+  "par": 2,
+  "inventory": [{ "type": "splitter", "count": 1 }, { "type": "mirror", "count": 2 }],
+  "solution": [
+    { "type": "splitter", "x": 4, "y": 2, "angle": 45 },
+    { "type": "mirror", "x": 4, "y": 0, "angle": 45 }
+  ]
+}
