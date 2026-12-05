@@ -5,8 +5,40 @@
  */
 import type { LevelDef, Localized } from './schema';
 
+/** Every regular level of a world (not its shadow level), path by path: before a split, then each of its paths in turn. */
+export function worldLevels(world: Pick<WorldDef, 'levels'>): string[] {
+  const out: string[] = [];
+  const walk = (path: LevelPath) => {
+    for (const item of path) {
+      if (typeof item === 'string') out.push(item);
+      else item.forEach(walk);
+    }
+  };
+  walk(world.levels);
+  return out;
+}
+
+/** For each level of a world, the levels on the way to it from the world's start, in order. */
+export function levelRoutes(world: Pick<WorldDef, 'levels'>): Map<string, string[]> {
+  const out = new Map<string, string[]>();
+  const walk = (path: LevelPath, before: string[]) => {
+    const route = [...before];
+    for (const item of path) {
+      if (typeof item === 'string') {
+        out.set(item, [...route]);
+        route.push(item);
+      } else for (const sub of item) walk(sub, route);
+    }
+  };
+  walk(world.levels, []);
+  return out;
+}
+
 /** Placeable piece kinds, as the player sees them (a diverging lens counts as its own piece). */
 export type PieceKind = 'mirror' | 'splitter' | 'lens' | 'divergingLens' | 'curvedMirror' | 'filter' | 'prism' | 'block' | 'blocker' | 'polarizer' | 'blackHole' | 'grating' | 'heater' | 'dichroic';
+
+/** A path of level ids, which may end in a split into several paths. */
+export type LevelPath = Array<string | LevelPath[]>;
 
 export interface WorldDef {
   id: string;
@@ -20,8 +52,11 @@ export interface WorldDef {
    * near their parents and keep trails from crossing.
    */
   map: { x: number; y: number };
-  /** Level ids in play order. */
-  levels: string[];
+  /**
+   * The world's path of levels, in play order. Its last entry may be a split instead of a level id:
+   * a list of equal paths that all continue from the level before it (and may split again).
+   */
+  levels: LevelPath;
   /**
    * An optional extra level where a given silhouette has to be cast on a screen. It opens once
    * the world's children would, earns a moon instead of stars and never counts towards unlocking.

@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { LEVELS, UNLISTED, WORLDS } from '../src/levels';
-import { ancestors, featuredPieces, piecesUsed } from '../src/level/worlds';
+import { ancestors, featuredPieces, levelRoutes, piecesUsed, worldLevels, type LevelPath } from '../src/level/worlds';
 import { Campaign, OPEN_LEVELS, UNLOCK_AFTER } from '../src/game/campaign';
 
 describe('world structure', () => {
   it('lists every level file exactly once', () => {
     expect(UNLISTED).toEqual([]);
-    const ids = WORLDS.flatMap((w) => [...w.levels, ...(w.shadow ? [w.shadow] : [])]);
+    const ids = WORLDS.flatMap((w) => [...worldLevels(w), ...(w.shadow ? [w.shadow] : [])]);
     expect(new Set(ids).size).toBe(ids.length);
   });
 
@@ -28,10 +28,29 @@ describe('world structure', () => {
     for (const w of WORLDS.filter((w) => !w.object)) expect(w.parents.length, w.id).toBeGreaterThanOrEqual(2);
   });
 
+  it('combines only parents of which neither builds on the other', () => {
+    for (const w of WORLDS.filter((w) => !w.object))
+      for (const a of w.parents) for (const b of w.parents) if (a !== b) expect(ancestors(WORLDS, b).has(a), `${w.id}: ${b} already builds on ${a}`).toBe(false);
+  });
+
   for (const world of WORLDS) {
     describe(world.id, () => {
+      it('has a path that splits only at its end, into at least two non-empty paths', () => {
+        const check = (path: LevelPath) => {
+          expect(path.length).toBeGreaterThan(0);
+          path.forEach((item, i) => {
+            if (typeof item === 'string') return;
+            expect(i, 'a split must be the last entry of its path').toBe(path.length - 1);
+            expect(i, 'a split must follow a level').toBeGreaterThan(0);
+            expect(item.length).toBeGreaterThanOrEqual(2);
+            item.forEach(check);
+          });
+        };
+        check(world.levels);
+      });
+
       it('has at least 6 levels', () => {
-        expect(world.levels.length).toBeGreaterThanOrEqual(6);
+        expect(worldLevels(world).length).toBeGreaterThanOrEqual(6);
       });
 
       it(world.object ? 'introduces exactly one new piece, which every level uses' : "combines its parents' pieces in every level", () => {
@@ -39,7 +58,7 @@ describe('world structure', () => {
         if (world.object) known.add(world.object);
         const featured = featuredPieces(WORLDS, world);
         expect(featured.length).toBe(world.object ? 1 : world.parents.length);
-        for (const id of world.levels) {
+        for (const id of worldLevels(world)) {
           const used = piecesUsed(LEVELS.find((l) => l.id === id)!);
           for (const piece of featured) expect(used.has(piece), `${id} should use ${piece}`).toBe(true);
           for (const piece of used) expect(known.has(piece), `${id} uses ${piece} before it is introduced`).toBe(true);
@@ -70,13 +89,13 @@ describe('shadow levels', () => {
   const root = WORLDS[0];
 
   it('opens with the child worlds and not before', () => {
-    expect(make(root.levels.slice(0, UNLOCK_AFTER - 1)).levelOpen(root.shadow!)).toBe(false);
-    expect(make(root.levels.slice(0, UNLOCK_AFTER)).levelOpen(root.shadow!)).toBe(true);
+    expect(make(worldLevels(root).slice(0, UNLOCK_AFTER - 1)).levelOpen(root.shadow!)).toBe(false);
+    expect(make(worldLevels(root).slice(0, UNLOCK_AFTER)).levelOpen(root.shadow!)).toBe(true);
   });
 
   it('earns a moon but never counts towards progress', () => {
-    const before = make(root.levels.slice(0, UNLOCK_AFTER - 1));
-    const after = make([...root.levels.slice(0, UNLOCK_AFTER - 1), root.shadow!]);
+    const before = make(worldLevels(root).slice(0, UNLOCK_AFTER - 1));
+    const after = make([...worldLevels(root).slice(0, UNLOCK_AFTER - 1), root.shadow!]);
     expect(before.moon(root)).toBe(false);
     expect(after.moon(root)).toBe(true);
     expect(after.solvedCount(root)).toBe(before.solvedCount(root));
@@ -84,9 +103,9 @@ describe('shadow levels', () => {
   });
 
   it('is never suggested as the next level', () => {
-    const everything = WORLDS.flatMap((w) => w.levels);
+    const everything = WORLDS.flatMap((w) => worldLevels(w));
     expect(make(everything).next()).toBeUndefined();
-    expect(make(root.levels.slice(0, UNLOCK_AFTER)).next(root)?.shadow).toBeFalsy();
+    expect(make(worldLevels(root).slice(0, UNLOCK_AFTER)).next(root)?.shadow).toBeFalsy();
   });
 });
 
@@ -97,24 +116,24 @@ describe('campaign progression', () => {
   it('opens only the root world and its first levels at the start', () => {
     const c = make([]);
     expect(WORLDS.filter((w) => c.worldOpen(w)).map((w) => w.id)).toEqual([root.id]);
-    expect(root.levels.map((id) => c.levelOpen(id))).toEqual(root.levels.map((_, i) => i < OPEN_LEVELS));
-    expect(c.next()?.level.id).toBe(root.levels[0]);
+    expect(worldLevels(root).map((id) => c.levelOpen(id))).toEqual(worldLevels(root).map((_, i) => i < OPEN_LEVELS));
+    expect(c.next()?.level.id).toBe(worldLevels(root)[0]);
   });
 
   it('lets players skip a level', () => {
-    const c = make([root.levels[1]]);
+    const c = make([worldLevels(root)[1]]);
     // Level 0 unsolved, level 1 solved: levels 2 is open as the second open level.
-    expect(c.levelOpen(root.levels[2])).toBe(true);
-    expect(c.levelOpen(root.levels[3])).toBe(false);
+    expect(c.levelOpen(worldLevels(root)[2])).toBe(true);
+    expect(c.levelOpen(worldLevels(root)[3])).toBe(false);
   });
 
   it('opens child worlds after enough levels of the parent', () => {
     // Worlds that also need another parent are covered by the next test.
     const children = WORLDS.filter((w) => w.parents.length === 1 && w.parents[0] === root.id);
     expect(children.length).toBeGreaterThan(0);
-    const almost = make(root.levels.slice(0, UNLOCK_AFTER - 1));
+    const almost = make(worldLevels(root).slice(0, UNLOCK_AFTER - 1));
     expect(children.some((w) => almost.worldOpen(w))).toBe(false);
-    const enough = make(root.levels.slice(0, UNLOCK_AFTER));
+    const enough = make(worldLevels(root).slice(0, UNLOCK_AFTER));
     expect(children.every((w) => enough.worldOpen(w))).toBe(true);
   });
 
@@ -122,15 +141,49 @@ describe('campaign progression', () => {
     const joint = WORLDS.find((w) => w.parents.length > 1)!;
     expect(joint).toBeDefined();
     // Everything solved except the last parent, which is one short.
-    const all = WORLDS.filter((w) => w !== joint).flatMap((w) => w.levels);
+    const all = WORLDS.filter((w) => w !== joint).flatMap((w) => worldLevels(w));
     const last = WORLDS.find((w) => w.id === joint.parents[joint.parents.length - 1])!;
-    const short = all.filter((id) => !last.levels.slice(UNLOCK_AFTER - 1).includes(id));
+    const short = all.filter((id) => !worldLevels(last).slice(UNLOCK_AFTER - 1).includes(id));
     expect(make(short).worldOpen(joint)).toBe(false);
     expect(make(all).worldOpen(joint)).toBe(true);
   });
 
   it('suggests the next level in the same world first', () => {
-    const c = make(root.levels.slice(0, UNLOCK_AFTER));
-    expect(c.next(root)?.level.id).toBe(root.levels[UNLOCK_AFTER]);
+    const c = make(worldLevels(root).slice(0, UNLOCK_AFTER));
+    expect(c.next(root)?.level.id).toBe(worldLevels(root)[UNLOCK_AFTER]);
+  });
+});
+
+describe('paths that split', () => {
+  const split = WORLDS.find((w) => w.levels.some((item) => typeof item !== 'string'))!;
+  // Every other world solved, so the world with the split is open.
+  const elsewhere = WORLDS.filter((w) => w !== split).flatMap((w) => worldLevels(w));
+  const make = (solved: string[]) => new Campaign(WORLDS, LEVELS, (id) => elsewhere.includes(id) || solved.includes(id));
+
+  it('exist in at least one world', () => {
+    expect(split).toBeDefined();
+  });
+
+  it('open their paths side by side, each counting only the levels on its own way', () => {
+    const routes = levelRoutes(split);
+    const before = split.levels.filter((item): item is string => typeof item === 'string');
+    const paths = split.levels.find((item) => typeof item !== 'string') as LevelPath[];
+    const firsts = paths.map((p) => p[0] as string);
+    const seconds = paths.map((p) => p[1] as string);
+    for (const id of firsts) expect(routes.get(id)).toEqual(before);
+    // Everything before the split solved: every path's first two levels are open, the third is not.
+    const c = make(before);
+    for (const id of [...firsts, ...seconds]) expect(c.levelOpen(id), id).toBe(true);
+    for (const p of paths) if (typeof p[2] === 'string') expect(c.levelOpen(p[2]), p[2]).toBe(false);
+    // Solving one path does not open the next levels of another.
+    const deep = make([...before, ...paths[0].filter((x): x is string => typeof x === 'string')]);
+    const other = paths[1];
+    if (typeof other[2] === 'string') expect(deep.levelOpen(other[2])).toBe(false);
+  });
+
+  it('count every path towards the world', () => {
+    const all = worldLevels(split);
+    expect(make(all).solvedCount(split)).toBe(all.length);
+    expect(make(all).total(split)).toBe(all.length);
   });
 });

@@ -6,7 +6,7 @@
 import { registerBuiltins } from '../core/entities';
 import type { LevelDef } from '../level/schema';
 import { parseLevel } from '../level/validate';
-import { topoOrder, type WorldDef } from '../level/worlds';
+import { topoOrder, worldLevels, type WorldDef } from '../level/worlds';
 import worldsJson from './worlds.json';
 
 const files = import.meta.glob<{ default: unknown }>('./*/*.json', { eager: true });
@@ -25,7 +25,7 @@ export const WORLDS: WorldDef[] = topoOrder(worldsJson as WorldDef[]);
 
 /** All campaign levels, world by world; a world's shadow level comes after its regular ones. */
 export const LEVELS: LevelDef[] = WORLDS.flatMap((w) =>
-  [...w.levels, ...(w.shadow ? [w.shadow] : [])].map((id) => {
+  [...worldLevels(w), ...(w.shadow ? [w.shadow] : [])].map((id) => {
     const l = byId.get(id);
     if (!l) throw new Error(`World ${w.id} lists unknown level ${id}`);
     return l;

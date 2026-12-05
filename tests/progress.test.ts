@@ -4,6 +4,7 @@ import { Progress } from '../src/game/progress';
 import { exportPlayerData, playRecord } from '../src/game/playtest';
 import { Session } from '../src/game/session';
 import { LEVELS, WORLDS } from '../src/levels';
+import { worldLevels } from '../src/level/worlds';
 import type { KeyValueStore } from '../src/platform/storage';
 
 const memory = (): KeyValueStore => {
@@ -60,11 +61,11 @@ describe('progress', () => {
 
   it('exports everything with where each level sits', () => {
     const p = new Progress(memory());
-    p.rate(WORLDS[0].levels[2], 2);
+    p.rate(worldLevels(WORLDS[0])[2], 2);
     const x = exportPlayerData(p, WORLDS, LEVELS);
     expect(x.format).toBe('geolight-player-data');
-    expect(x.levels[WORLDS[0].levels[2]]).toEqual(expect.objectContaining({ world: WORLDS[0].id, index: 3 }));
-    expect(JSON.parse(JSON.stringify(x)).save.ratings[WORLDS[0].levels[2]].rating).toBe(2);
+    expect(x.levels[worldLevels(WORLDS[0])[2]]).toEqual(expect.objectContaining({ world: WORLDS[0].id, index: 3 }));
+    expect(JSON.parse(JSON.stringify(x)).save.ratings[worldLevels(WORLDS[0])[2]].rating).toBe(2);
   });
 
   it('counts only active playing time', () => {

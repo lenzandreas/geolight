@@ -23,7 +23,8 @@ const dry = flags.includes('--dry-run');
 const data = JSON.parse(readFileSync(resolve(process.cwd(), file), 'utf8'));
 if (data.format !== 'geolight-player-data') throw new Error(`${file} is not a Geolight player-data export`);
 
-const known = new Set(JSON.parse(readFileSync(resolve(root, 'src/levels/worlds.json'), 'utf8')).flatMap((w) => [...w.levels, ...(w.shadow ? [w.shadow] : [])]));
+const flat = (path) => path.flatMap((item) => (typeof item === 'string' ? [item] : item.flatMap(flat)));
+const known = new Set(JSON.parse(readFileSync(resolve(root, 'src/levels/worlds.json'), 'utf8')).flatMap((w) => [...flat(w.levels), ...(w.shadow ? [w.shadow] : [])]));
 const target = resolve(root, 'docs/difficulty-ratings.json');
 const doc = JSON.parse(readFileSync(target, 'utf8'));
 const plays = data.save.plays ?? [];

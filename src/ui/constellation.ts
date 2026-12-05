@@ -4,6 +4,7 @@
  * between visits but needs no hand-placed coordinates.
  */
 import { seeded } from '../core/random';
+import type { LevelPath } from '../level/worlds';
 
 export interface Point {
   x: number;
@@ -93,4 +94,55 @@ export function skyLayout(id: string, n: number, availW: number, availH: number,
     points.push({ x: (col + offset + 0.5 + jx) * cw, y: (row + 0.42 + jy) * ch });
   }
   return { points, width, height };
+}
+
+export interface PathLayout {
+  /** Star centre of every level, in pixels inside a box of `width` × `height`. */
+  points: Map<string, Point>;
+  /** Lines between stars: each level is joined to the one before it on its path. */
+  links: Array<[string, string]>;
+  width: number;
+  height: number;
+}
+
+/**
+ * Star layout for a world whose path may split. The levels before a split snake through the width
+ * as in `skyLayout`; the paths after it sit side by side below (or one under the other when the
+ * width is too narrow for that), each joined to the last star before the split. A world without a
+ * split gets exactly its `skyLayout`.
+ */
+export function pathLayout(id: string, levels: LevelPath, availW: number, availH: number, minCell = { w: 124, h: 116 }): PathLayout {
+  const points = new Map<string, Point>();
+  const links: Array<[string, string]> = [];
+  // Lays out `path` in the band x0..x0+w from y0 down; returns the band's bottom.
+  const place = (path: LevelPath, x0: number, w: number, y0: number, key: string, prev: string | undefined, fillTo: number): number => {
+    const ids = path.filter((item): item is string => typeof item === 'string');
+    const split = path.find((item): item is LevelPath[] => typeof item !== 'string');
+    let y = y0;
+    let last = prev;
+    if (ids.length) {
+      const l = skyLayout(key, ids.length, w, split ? 0 : Math.max(0, fillTo - y0), minCell);
+      // Start next to the star this path continues from: mirror the band if that star is on its right.
+      const from = last ? points.get(last) : undefined;
+      const mirror = !!from && l.points.length > 0 && Math.abs(from.x - (x0 + w - l.points[0].x)) < Math.abs(from.x - (x0 + l.points[0].x));
+      ids.forEach((lid, i) => {
+        points.set(lid, { x: x0 + (mirror ? w - l.points[i].x : l.points[i].x), y: y0 + l.points[i].y });
+        if (last) links.push([last, lid]);
+        last = lid;
+      });
+      y = y0 + l.height;
+    }
+    if (split) {
+      const side = w / split.length >= minCell.w;
+      let bottom = y;
+      split.forEach((sub, k) => {
+        const b = side ? place(sub, x0 + (k * w) / split.length, w / split.length, y, `${key}/${k}`, last, fillTo) : place(sub, x0, w, bottom, `${key}/${k}`, last, 0);
+        bottom = Math.max(bottom, b);
+      });
+      y = bottom;
+    }
+    return y;
+  };
+  const height = place(levels, 0, availW, 0, id, undefined, availH);
+  return { points, links, width: availW, height: Math.max(height, availH) };
 }

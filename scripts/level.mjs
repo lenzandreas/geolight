@@ -43,7 +43,7 @@ let code = 0;
 try {
   const { LEVELS, WORLDS } = await server.ssrLoadModule('/src/levels/index.ts');
   const design = await server.ssrLoadModule('/src/level/design.ts');
-  const { ancestors, featuredPieces } = await server.ssrLoadModule('/src/level/worlds.ts');
+  const { ancestors, featuredPieces, worldLevels } = await server.ssrLoadModule('/src/level/worlds.ts');
 
   const load = () => {
     if (target.endsWith('.json')) {
@@ -60,11 +60,13 @@ try {
     }
     const level = LEVELS.find((l) => l.id === target);
     if (!level) throw new Error(`No level with id "${target}". Give an id from \`npm run level -- list\` or a path ending in .json.`);
-    return { raw: level, world: WORLDS.find((w) => w.levels.includes(target) || w.shadow === target)?.id, taken: [] };
+    return { raw: level, world: WORLDS.find((w) => worldLevels(w).includes(target) || w.shadow === target)?.id, taken: [] };
   };
 
+  // A path that splits is shown as "a, b, [c, d | e, f]".
+  const showPath = (path) => path.map((item) => (typeof item === 'string' ? item : `[${item.map(showPath).join(' | ')}]`)).join(', ');
   if (cmd === 'list') {
-    for (const w of WORLDS) console.log(`${w.id}  (new piece: ${w.object ?? 'none, combines ' + w.parents.join(' + ')})\n    ${w.levels.join(', ')}`);
+    for (const w of WORLDS) console.log(`${w.id}  (new piece: ${w.object ?? 'none, combines ' + w.parents.join(' + ')})\n    ${showPath(w.levels)}`);
   } else if (cmd === 'pieces') {
     const w = WORLDS.find((x) => x.id === target);
     if (!w) throw new Error(`No world "${target}". Worlds: ${WORLDS.map((x) => x.id).join(', ')}`);
@@ -79,7 +81,7 @@ try {
     const { raw, world, taken } = load();
     const r = design.check(raw, { world, worlds: WORLDS, takenIds: taken, ms: flags.deep ? 120000 : 15000 });
     console.log(r.text);
-    if (r.ok && world && !WORLDS.some((w) => w.levels.includes(raw.id))) console.log(`\nNext: add "${raw.id}" to the "levels" list of world "${world}" in src/levels/worlds.json (ordered easy to hard), then run \`npm test\`.`);
+    if (r.ok && world && !WORLDS.some((w) => worldLevels(w).includes(raw.id))) console.log(`\nNext: add "${raw.id}" to the "levels" list of world "${world}" in src/levels/worlds.json (ordered easy to hard), then run \`npm test\`.`);
     code = r.ok ? 0 : 2;
   } else {
     console.log(usage);
