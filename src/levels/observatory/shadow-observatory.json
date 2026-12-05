@@ -1,0 +1,102 @@
+{
+  "schema": 1,
+  "id": "shadow-observatory",
+  "name": {
+    "en": "Two Stars",
+    "de": "Zwei Sterne"
+  },
+  "intro": {
+    "en": "Plain sunlight is too faint for these squares. Gather it into points of light and give each star its colour; the sky between them stays dark.",
+    "de": "Einfaches Sonnenlicht ist zu schwach für diese Felder. Bündle es zu Lichtpunkten und gib jedem Stern seine Farbe; der Himmel dazwischen bleibt dunkel."
+  },
+  "grid": {
+    "w": 10,
+    "h": 7
+  },
+  "par": 5,
+  "entities": [
+    {
+      "type": "sun",
+      "x": 0,
+      "y": 3,
+      "angle": 0,
+      "params": {
+        "width": 3,
+        "power": 3,
+        "rays": 90
+      }
+    },
+    {
+      "type": "screen",
+      "x": 9,
+      "y": 2,
+      "angle": 180,
+      "params": {
+        "pattern": "r.b",
+        "need": 0.6
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "lens",
+      "count": 2
+    },
+    {
+      "type": "filter",
+      "count": 1,
+      "params": {
+        "color": "red"
+      }
+    },
+    {
+      "type": "filter",
+      "count": 1,
+      "params": {
+        "color": "blue"
+      }
+    },
+    {
+      "type": "blocker",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "lens",
+      "x": 6,
+      "y": 2,
+      "angle": 0
+    },
+    {
+      "type": "lens",
+      "x": 6,
+      "y": 4,
+      "angle": 0
+    },
+    {
+      "type": "blocker",
+      "x": 2,
+      "y": 3,
+      "angle": 0
+    },
+    {
+      "type": "filter",
+      "params": {
+        "color": "red"
+      },
+      "x": 8,
+      "y": 2,
+      "angle": 0
+    },
+    {
+      "type": "filter",
+      "params": {
+        "color": "blue"
+      },
+      "x": 8,
+      "y": 4,
+      "angle": 0
+    }
+  ]
+}

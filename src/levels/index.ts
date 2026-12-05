@@ -6,7 +6,8 @@
 import { registerBuiltins } from '../core/entities';
 import type { LevelDef } from '../level/schema';
 import { parseLevel } from '../level/validate';
-import { topoOrder, worldLevels, type WorldDef } from '../level/worlds';
+import { topoOrder, worldLevels, type GalaxyDef, type WorldDef } from '../level/worlds';
+import galaxiesJson from './galaxies.json';
 import worldsJson from './worlds.json';
 
 const files = import.meta.glob<{ default: unknown }>('./*/*.json', { eager: true });
@@ -19,6 +20,9 @@ for (const k of Object.keys(files)) {
   if (byId.has(level.id)) throw new Error(`Duplicate level id ${level.id}`);
   byId.set(level.id, level);
 }
+
+/** Galaxies in the order they open; each is a star map of its own. */
+export const GALAXIES: GalaxyDef[] = galaxiesJson as GalaxyDef[];
 
 /** Worlds in tree order (every world after its parents). */
 export const WORLDS: WorldDef[] = topoOrder(worldsJson as WorldDef[]);

@@ -6,16 +6,18 @@ import { Session } from '../game/session';
 import { detectLanguage, LANGUAGES, loc, onLanguageChange, setLanguage, t, language, type Lang } from '../i18n';
 import { dailyId, dailyKey, generateDaily, previousKey } from '../level/daily';
 import type { LevelDef } from '../level/schema';
-import { LEVELS, WORLDS } from '../levels';
+import { GALAXIES, LEVELS, WORLDS } from '../levels';
 import { h, iconButton } from './dom';
 import { GameScreen, type WinCard } from './gameScreen';
 import { mapScreen, worldScreen } from './mapScreens';
+import { overviewScreen } from './overviewScreen';
 import type { NotebookPage } from '../notebook/pages';
 import { hasNewPage, notebookScreen, pageCard, readablePages } from './notebookScreen';
 
 type Route =
   | { name: 'menu' }
-  | { name: 'map' }
+  | { name: 'map'; galaxy?: string; zoomIn?: boolean }
+  | { name: 'galaxies'; from?: string }
   | { name: 'notebook' }
   | { name: 'world'; id: string }
   | { name: 'game'; id: string }
@@ -49,7 +51,7 @@ export class App {
   /** Progression over the current save. Dev builds can open everything with ?unlock. */
   private campaign(): Campaign {
     const unlockAll = import.meta.env.DEV && new URLSearchParams(location.search).has('unlock');
-    return new Campaign(WORLDS, LEVELS, (id) => !!this.progress.level(id), unlockAll);
+    return new Campaign(WORLDS, LEVELS, (id) => !!this.progress.level(id), unlockAll, GALAXIES);
   }
 
   private routeFromHash(): Route {
@@ -63,6 +65,9 @@ export class App {
       if (w && this.campaign().worldOpen(w)) return { name: 'world', id: w.id };
     }
     if (hash === '#/map' || hash === '#/levels') return { name: 'map' };
+    if (hash === '#/galaxies') return { name: 'galaxies' };
+    const galaxy = hash.match(/^#\/map\/(.+)$/);
+    if (galaxy && this.campaign().galaxy(galaxy[1])) return { name: 'map', galaxy: galaxy[1] };
     if (hash === '#/notebook') return { name: 'notebook' };
     if (hash === '#/daily') return { name: 'daily', key: dailyKey() };
     // Dev builds can open any day's puzzle.
@@ -74,7 +79,9 @@ export class App {
   private hashFor(route: Route): string {
     switch (route.name) {
       case 'map':
-        return '#/map';
+        return route.galaxy ? `#/map/${route.galaxy}` : '#/map';
+      case 'galaxies':
+        return '#/galaxies';
       case 'notebook':
         return '#/notebook';
       case 'world':
@@ -96,7 +103,9 @@ export class App {
     this.current?.el.remove();
     const screen =
       route.name === 'map'
-        ? this.map()
+        ? this.map(route.galaxy, route.zoomIn)
+        : route.name === 'galaxies'
+          ? this.overview(route.from)
         : route.name === 'notebook'
           ? this.notebook()
           : route.name === 'world'
@@ -161,19 +170,55 @@ export class App {
     return b;
   }
 
-  private map(): Screen {
+  /**
+   * The star map of one galaxy: the one asked for, else the galaxy of the world last visited, else
+   * the latest open galaxy with work left.
+   */
+  private map(galaxyId?: string, zoomIn = false): Screen {
+    const campaign = this.campaign();
+    const galaxy =
+      campaign.galaxy(galaxyId ?? '') ??
+      campaign.galaxy(campaign.world(this.lastWorld ?? '')?.galaxy ?? '') ??
+      [...GALAXIES].reverse().find((g) => campaign.galaxyOpen(g) && campaign.galaxyWorlds(g).some((w) => campaign.worldOpen(w) && campaign.solvedCount(w) < campaign.total(w))) ??
+      GALAXIES[0];
+    // Zoom in only when arriving, not when a resize rebuilds the map.
+    let arriving = zoomIn;
     return this.rebuildOnResize(() =>
       mapScreen({
         campaign: this.campaign(),
+        galaxy,
         progress: this.progress,
-        onBack: () => this.go({ name: 'menu' }),
+        // Back and the zoom-out button both lead up to the galaxy overview.
+        onBack: () => this.go({ name: 'galaxies', from: galaxy.id }),
+        onOverview: () => this.go({ name: 'galaxies', from: galaxy.id }),
         onSettings: () => this.openSettings(),
+        zoomIn: (() => {
+          const z = arriving;
+          arriving = false;
+          return z;
+        })(),
         onWorld: (w) => this.go({ name: 'world', id: w.id }),
         onNotebook: () => this.go({ name: 'notebook' }),
         notebookNew: hasNewPage(this.campaign(), this.progress),
         focus: this.lastWorld,
       }),
     );
+  }
+
+  /** All galaxies and how they connect; picking one zooms into its star map. */
+  private overview(from?: string): Screen {
+    let arriving = from;
+    return this.rebuildOnResize(() => {
+      const z = arriving;
+      arriving = undefined;
+      return overviewScreen({
+        campaign: this.campaign(),
+        from: z,
+        onBack: () => this.go({ name: 'menu' }),
+        onSettings: () => this.openSettings(),
+        onGalaxy: (g) => this.go({ name: 'map', galaxy: g.id, zoomIn: true }),
+      });
+    });
   }
 
   private notebook(): Screen {
@@ -281,13 +326,16 @@ export class App {
     const ref = before.ref(id)!;
     const { world, level, index } = ref;
     const openBefore = before.openWorldIds();
+    const galaxiesBefore = before.openGalaxyIds();
     const shadowBefore = before.shadowOpen(world);
     const winCard = (): WinCard => {
       // A shadow level is a side path: it leads back to its world.
       if (ref.shadow) return { text: t('shadowDone'), nextLabel: t('backTo', { world: loc(world.name) }), next: () => this.go({ name: 'world', id: world.id }) };
       const after = this.campaign();
       const opened = after.worlds.filter((w) => after.worldOpen(w) && !openBefore.has(w.id));
+      const galaxies = after.galaxies.filter((g) => after.galaxyOpen(g) && !galaxiesBefore.has(g.id));
       const news = [
+        ...galaxies.map((g) => t('galaxyOpened', { galaxy: loc(g.name) })),
         opened.length ? t('worldOpened', { world: opened.map((w) => loc(w.name)).join(', ') }) : '',
         after.shadowOpen(world) && !shadowBefore ? t('shadowOpened', { world: loc(world.name) }) : '',
       ].filter(Boolean);

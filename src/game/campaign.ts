@@ -3,7 +3,7 @@
  * so it is testable and independent of storage and UI.
  */
 import type { LevelDef } from '../level/schema';
-import { levelRoutes, worldLevels, type WorldDef } from '../level/worlds';
+import { levelRoutes, worldLevels, type GalaxyDef, type WorldDef } from '../level/worlds';
 
 /** Levels a parent world needs solved before its children open. */
 export const UNLOCK_AFTER = 4;
@@ -31,6 +31,8 @@ export class Campaign {
     private solved: (id: string) => boolean,
     /** Open everything (development builds). */
     private unlockAll = false,
+    /** The galaxies the worlds belong to; with none, every world is reachable by its parents alone. */
+    readonly galaxies: GalaxyDef[] = [],
   ) {
     const levelById = new Map(levels.map((l) => [l.id, l]));
     for (const w of worlds) {
@@ -73,10 +75,41 @@ export class Campaign {
 
   worldOpen(world: WorldDef): boolean {
     if (this.unlockAll) return true;
-    return world.parents.every((p) => {
-      const parent = this.byWorld.get(p)!;
-      return this.worldOpen(parent) && this.solvedCount(parent) >= this.needed(parent);
-    });
+    const galaxy = this.galaxy(world.galaxy);
+    if (galaxy && !this.galaxyOpen(galaxy)) return false;
+    return world.parents.every((p) => this.lit(this.byWorld.get(p)!));
+  }
+
+  /** A world is lit once it is open and has enough levels solved to open its children. */
+  lit(world: WorldDef): boolean {
+    return this.worldOpen(world) && this.solvedCount(world) >= this.needed(world);
+  }
+
+  galaxy(id: string): GalaxyDef | undefined {
+    return this.galaxies.find((g) => g.id === id);
+  }
+
+  /** The worlds of a galaxy, in tree order. */
+  galaxyWorlds(galaxy: GalaxyDef): WorldDef[] {
+    return this.worlds.filter((w) => w.galaxy === galaxy.id);
+  }
+
+  /** How many worlds of a galaxy are lit. */
+  litCount(galaxy: GalaxyDef): number {
+    return this.galaxyWorlds(galaxy).filter((w) => this.lit(w)).length;
+  }
+
+  /** A galaxy opens once enough worlds of the galaxy before it are lit. Its worlds still need their parents. */
+  galaxyOpen(galaxy: GalaxyDef): boolean {
+    if (this.unlockAll || !galaxy.opens) return true;
+    const before = this.galaxy(galaxy.opens.after);
+    if (!before) return true;
+    return this.galaxyOpen(before) && this.litCount(before) >= galaxy.opens.worlds;
+  }
+
+  /** Galaxies that are open now (compare with a later snapshot to announce new ones). */
+  openGalaxyIds(): Set<string> {
+    return new Set(this.galaxies.filter((g) => this.galaxyOpen(g)).map((g) => g.id));
   }
 
   /** A world's shadow level opens when its child worlds would: after `needed` regular levels. */

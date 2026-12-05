@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { LEVELS, UNLISTED, WORLDS } from '../src/levels';
-import { ancestors, featuredPieces, levelRoutes, piecesUsed, worldLevels, type LevelPath } from '../src/level/worlds';
+import { GALAXIES, LEVELS, UNLISTED, WORLDS } from '../src/levels';
+import { ancestors, featuredPieces, isBridge, levelRoutes, piecesUsed, worldLevels, worldsOf, type LevelPath } from '../src/level/worlds';
 import { Campaign, OPEN_LEVELS, UNLOCK_AFTER } from '../src/game/campaign';
 
 describe('world structure', () => {
@@ -16,16 +16,47 @@ describe('world structure', () => {
     expect(new Set(objects).size).toBe(objects.length);
   });
 
-  it('places every world on the star map without overlapping another', () => {
+  it('puts every world in a galaxy, and every galaxy after the one it opens from', () => {
+    for (const w of WORLDS) expect(GALAXIES.some((g) => g.id === w.galaxy), `${w.id}: unknown galaxy ${w.galaxy}`).toBe(true);
+    expect(GALAXIES[0].opens).toBeUndefined();
+    GALAXIES.slice(1).forEach((g, i) => {
+      expect(g.opens, `${g.id} needs an opening rule`).toBeDefined();
+      expect(GALAXIES.slice(0, i + 1).some((e) => e.id === g.opens!.after), `${g.id} opens after an earlier galaxy`).toBe(true);
+      const before = GALAXIES.find((e) => e.id === g.opens!.after)!;
+      expect(g.opens!.worlds).toBeGreaterThan(0);
+      expect(g.opens!.worlds).toBeLessThanOrEqual(worldsOf(WORLDS, before).length);
+    });
+  });
+
+  it('builds every galaxy on earlier ones only', () => {
+    const rank = (id: string) => GALAXIES.findIndex((g) => g.id === id);
+    for (const w of WORLDS)
+      for (const p of w.parents) {
+        const parent = WORLDS.find((o) => o.id === p)!;
+        expect(rank(parent.galaxy), `${w.id} builds on ${p} from a later galaxy`).toBeLessThanOrEqual(rank(w.galaxy));
+      }
+  });
+
+  it('places every world on its star map without overlapping another', () => {
     for (const w of WORLDS) expect(Number.isFinite(w.map?.x) && Number.isFinite(w.map?.y), w.id).toBe(true);
     // World boxes are about 0.8 map units wide and 0.9 tall.
-    for (const a of WORLDS)
-      for (const b of WORLDS)
-        if (a.id < b.id) expect(Math.abs(a.map.x - b.map.x) >= 0.85 || Math.abs(a.map.y - b.map.y) >= 0.95, `${a.id} / ${b.id}`).toBe(true);
+    for (const g of GALAXIES) {
+      const cards = worldsOf(WORLDS, g);
+      for (const a of cards)
+        for (const b of cards)
+          if (a.id < b.id) expect(Math.abs(a.map.x - b.map.x) >= 0.85 || Math.abs(a.map.y - b.map.y) >= 0.95, `${g.id}: ${a.id} / ${b.id}`).toBe(true);
+    }
   });
 
   it('only lets worlds with several parents go without a new piece', () => {
     for (const w of WORLDS.filter((w) => !w.object)) expect(w.parents.length, w.id).toBeGreaterThanOrEqual(2);
+  });
+
+  it('bridges galaxies only with worlds that combine', () => {
+    for (const w of WORLDS.filter((w) => w.object)) for (const p of w.parents) {
+      // A world with a piece of its own may open from one other galaxy's world (its way in), never mix galaxies.
+      if (WORLDS.find((o) => o.id === p)!.galaxy !== w.galaxy) expect(w.parents.length, `${w.id} opens from another galaxy and needs a single parent`).toBe(1);
+    }
   });
 
   it('combines only parents of which neither builds on the other', () => {
@@ -53,11 +84,24 @@ describe('world structure', () => {
         expect(worldLevels(world).length).toBeGreaterThanOrEqual(6);
       });
 
-      it(world.object ? 'introduces exactly one new piece, which every level uses' : "combines its parents' pieces in every level", () => {
+      const bridge = isBridge(WORLDS, world);
+      if (bridge)
+        it("carries its galaxy's idea into every level", () => {
+          const galaxy = GALAXIES.find((g) => g.id === world.galaxy)!;
+          const own = new Set(WORLDS.filter((w) => w.galaxy === galaxy.id && w.object && ancestors(WORLDS, world.id).has(w.id)).map((w) => w.object as string));
+          expect(own.size, `${world.id} needs a parent from its own galaxy`).toBeGreaterThan(0);
+          for (const id of [...worldLevels(world), ...(world.shadow ? [world.shadow] : [])]) {
+            const level = LEVELS.find((l) => l.id === id)!;
+            const ok = [...piecesUsed(level)].some((p) => own.has(p)) || level.entities.some((e) => galaxy.signature?.includes(e.type));
+            expect(ok, `${id} should use a piece from ${galaxy.id} or its light (${galaxy.signature?.join(', ')})`).toBe(true);
+          }
+        });
+
+      it(world.object ? 'introduces exactly one new piece, which every level uses' : bridge ? 'uses only pieces it knows' : "combines its parents' pieces in every level", () => {
         const known = new Set(WORLDS.filter((w) => ancestors(WORLDS, world.id).has(w.id)).map((w) => w.object));
         if (world.object) known.add(world.object);
         const featured = featuredPieces(WORLDS, world);
-        expect(featured.length).toBe(world.object ? 1 : world.parents.length);
+        expect(featured.length).toBe(world.object ? 1 : bridge ? 0 : world.parents.length);
         for (const id of worldLevels(world)) {
           const used = piecesUsed(LEVELS.find((l) => l.id === id)!);
           for (const piece of featured) expect(used.has(piece), `${id} should use ${piece}`).toBe(true);
@@ -106,6 +150,41 @@ describe('shadow levels', () => {
     const everything = WORLDS.flatMap((w) => worldLevels(w));
     expect(make(everything).next()).toBeUndefined();
     expect(make(worldLevels(root).slice(0, UNLOCK_AFTER)).next(root)?.shadow).toBeFalsy();
+  });
+});
+
+describe('galaxies', () => {
+  const make = (solved: string[]) => new Campaign(WORLDS, LEVELS, (id) => solved.includes(id), false, GALAXIES);
+  const later = GALAXIES.filter((g) => g.opens);
+  const lit = (worlds: typeof WORLDS) => worlds.flatMap((w) => worldLevels(w).slice(0, UNLOCK_AFTER));
+
+  for (const galaxy of later) {
+    const before = GALAXIES.find((g) => g.id === galaxy.opens!.after)!;
+    // Light the earlier galaxy's worlds in tree order, which always keeps them open.
+    const order = worldsOf(WORLDS, before);
+
+    it(`${galaxy.id} opens once ${galaxy.opens!.worlds} worlds of ${before.id} are lit`, () => {
+      const short = make(lit(order.slice(0, galaxy.opens!.worlds - 1)));
+      expect(short.litCount(before)).toBe(galaxy.opens!.worlds - 1);
+      expect(short.galaxyOpen(galaxy)).toBe(false);
+      expect(worldsOf(WORLDS, galaxy).some((w) => short.worldOpen(w))).toBe(false);
+      const enough = make(lit(order.slice(0, galaxy.opens!.worlds)));
+      expect(enough.galaxyOpen(galaxy)).toBe(true);
+    });
+
+    it(`${galaxy.id}'s worlds still need their parents once it is open`, () => {
+      const c = make(lit(order));
+      expect(c.galaxyOpen(galaxy)).toBe(true);
+      const worlds = worldsOf(WORLDS, galaxy);
+      // The way in opens (its parent is lit); worlds that build on it don't yet.
+      expect(worlds.filter((w) => c.worldOpen(w)).map((w) => w.id)).toEqual(worlds.filter((w) => w.parents.every((p) => !worlds.some((o) => o.id === p))).map((w) => w.id));
+      expect(worlds.some((w) => c.worldOpen(w))).toBe(true);
+    });
+  }
+
+  it('opens everything once every level is solved', () => {
+    const c = make(WORLDS.flatMap((w) => worldLevels(w)));
+    expect(WORLDS.every((w) => c.worldOpen(w))).toBe(true);
   });
 });
 
