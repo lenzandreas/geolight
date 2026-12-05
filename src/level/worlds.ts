@@ -62,11 +62,10 @@ export interface GalaxyDef {
     /** How many of its worlds must be lit (opened and `UNLOCK_AFTER` levels solved). */
     worlds: number;
   };
-  /**
-   * Where a parent from another galaxy is shown on this galaxy's map (a beacon), by world id.
-   * Every parent of this galaxy's worlds that lives elsewhere needs one.
-   */
-  beacons?: Record<string, { x: number; y: number }>;
+  /** Where the galaxy sits on the galaxy overview, as fractions of its width and height. */
+  sky: { x: number; y: number };
+  /** The colour of its haze on the overview. */
+  colour: string;
 }
 
 export interface WorldDef {
@@ -168,8 +167,38 @@ export function worldsOf(worlds: WorldDef[], galaxy: GalaxyDef): WorldDef[] {
   return worlds.filter((w) => w.galaxy === galaxy.id);
 }
 
-/** Parents of a galaxy's worlds that live in another galaxy, with where the galaxy's map shows them. */
-export function beaconsOf(worlds: WorldDef[], galaxy: GalaxyDef): Array<{ id: string; map: { x: number; y: number } }> {
-  const ids = new Set(worldsOf(worlds, galaxy).flatMap((w) => w.parents.filter((p) => worlds.find((o) => o.id === p)?.galaxy !== galaxy.id)));
-  return [...ids].filter((id) => galaxy.beacons?.[id]).map((id) => ({ id, map: galaxy.beacons![id] }));
+/**
+ * A galaxy's links to worlds in other galaxies, one per world here and galaxy there: `in` when the
+ * world here builds on them, `out` when they build on it. The star map draws each as a trail that
+ * leaves the map, labelled with the worlds at the other end; the galaxy overview draws the whole link.
+ */
+export interface GalaxyLink {
+  /** Stable key: world, direction and other galaxy. */
+  key: string;
+  /** The world in this galaxy. */
+  world: string;
+  dir: 'in' | 'out';
+  /** The other galaxy. */
+  galaxy: string;
+  /** The worlds at the other end, in tree order. */
+  others: string[];
+}
+
+export function galaxyLinks(worlds: WorldDef[], galaxy: GalaxyDef): GalaxyLink[] {
+  const byId = new Map(worlds.map((w) => [w.id, w]));
+  const links = new Map<string, GalaxyLink>();
+  const add = (world: string, dir: 'in' | 'out', other: WorldDef) => {
+    const key = `${world}:${dir}:${other.galaxy}`;
+    const link = links.get(key) ?? { key, world, dir, galaxy: other.galaxy, others: [] };
+    link.others.push(other.id);
+    links.set(key, link);
+  };
+  for (const w of worlds)
+    for (const p of w.parents) {
+      const parent = byId.get(p)!;
+      if (parent.galaxy === w.galaxy) continue;
+      if (w.galaxy === galaxy.id) add(w.id, 'in', parent);
+      else if (parent.galaxy === galaxy.id) add(parent.id, 'out', w);
+    }
+  return [...links.values()];
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { GALAXIES, LEVELS, UNLISTED, WORLDS } from '../src/levels';
-import { ancestors, beaconsOf, featuredPieces, isBridge, levelRoutes, piecesUsed, worldLevels, worldsOf, type LevelPath } from '../src/level/worlds';
+import { ancestors, featuredPieces, isBridge, levelRoutes, piecesUsed, worldLevels, worldsOf, type LevelPath } from '../src/level/worlds';
 import { Campaign, OPEN_LEVELS, UNLOCK_AFTER } from '../src/game/campaign';
 
 describe('world structure', () => {
@@ -28,23 +28,20 @@ describe('world structure', () => {
     });
   });
 
-  it('builds every galaxy on earlier ones only, and shows each parent from elsewhere as a beacon', () => {
+  it('builds every galaxy on earlier ones only', () => {
     const rank = (id: string) => GALAXIES.findIndex((g) => g.id === id);
     for (const w of WORLDS)
       for (const p of w.parents) {
         const parent = WORLDS.find((o) => o.id === p)!;
         expect(rank(parent.galaxy), `${w.id} builds on ${p} from a later galaxy`).toBeLessThanOrEqual(rank(w.galaxy));
-        if (parent.galaxy !== w.galaxy) expect(GALAXIES[rank(w.galaxy)].beacons?.[p], `${w.galaxy} needs a beacon for ${p}`).toBeDefined();
       }
-    for (const g of GALAXIES)
-      for (const id of Object.keys(g.beacons ?? {})) expect(beaconsOf(WORLDS, g).some((b) => b.id === id), `${g.id}: beacon ${id} is not a parent of its worlds`).toBe(true);
   });
 
   it('places every world on its star map without overlapping another', () => {
     for (const w of WORLDS) expect(Number.isFinite(w.map?.x) && Number.isFinite(w.map?.y), w.id).toBe(true);
-    // World boxes are about 0.8 map units wide and 0.9 tall. Beacons are boxes too.
+    // World boxes are about 0.8 map units wide and 0.9 tall.
     for (const g of GALAXIES) {
-      const cards = [...worldsOf(WORLDS, g), ...beaconsOf(WORLDS, g)];
+      const cards = worldsOf(WORLDS, g);
       for (const a of cards)
         for (const b of cards)
           if (a.id < b.id) expect(Math.abs(a.map.x - b.map.x) >= 0.85 || Math.abs(a.map.y - b.map.y) >= 0.95, `${g.id}: ${a.id} / ${b.id}`).toBe(true);

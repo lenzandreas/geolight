@@ -1136,7 +1136,7 @@ button {
 
 /* ---------- Galaxies ---------- */
 
-/* The galaxy tabs and their line float over the sky, just below the header. */
+/* Under the title, floating over the sky: the way out to the overview, and what opens a closed galaxy. */
 .galaxy-bar {
   position: absolute;
   top: 52px;
@@ -1150,58 +1150,34 @@ button {
   pointer-events: none;
   padding: 0 12px;
 }
-.galaxy-tabs {
-  display: flex;
-  gap: 6px;
+.galaxy-out {
   pointer-events: auto;
-}
-.galaxy-tab {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 12px;
+  padding: 4px 12px 4px 9px;
   border-radius: 999px;
   border: 1px solid var(--panel-edge);
   background: rgba(20, 24, 60, 0.85);
   color: var(--text);
   font: inherit;
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   cursor: pointer;
 }
-.galaxy-tab small {
-  color: var(--text-dim);
-  font-size: 0.75rem;
+.galaxy-out:hover {
+  border-color: rgba(190, 200, 255, 0.5);
 }
-.galaxy-tab .icon {
-  width: 14px;
-  height: 14px;
-}
-.galaxy-tab.current {
-  border-color: rgba(190, 200, 255, 0.6);
-  background: linear-gradient(180deg, #2f387f, #232a66);
-  box-shadow: 0 0 14px 2px rgba(130, 150, 255, 0.35);
-  cursor: default;
-}
-.galaxy-tab.galaxy-glow.current {
-  border-color: rgba(255, 196, 140, 0.7);
-  background: linear-gradient(180deg, #5a3a4e, #3a2846);
-  box-shadow: 0 0 14px 2px rgba(255, 180, 120, 0.35);
-}
-.galaxy-tab.locked {
-  opacity: 0.75;
+.galaxy-out .icon {
+  width: 16px;
+  height: 16px;
 }
 .galaxy-banner {
   margin: 0;
   max-width: 34em;
   text-align: center;
   font-size: 0.8rem;
-  color: var(--text-dim);
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
-}
-.galaxy-banner strong {
-  display: block;
   color: var(--text);
-  font-weight: normal;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
 }
 /* Glow is a warmer sky: a soft amber and rose haze over the same stars. */
 .sky-map.galaxy-glow .sky-backdrop::after {
@@ -1215,19 +1191,134 @@ button {
 .sky-map.galaxy-glow .sky-lines path.trail.lit {
   stroke: rgba(255, 200, 140, 0.85);
 }
-/* A beacon is a world from another galaxy: a quieter card, dashed, that leads there. */
-.world-node.beacon {
-  border-style: dashed;
-  border-color: rgba(190, 200, 255, 0.35);
-  background: rgba(20, 24, 60, 0.6);
-  box-shadow: none;
+/* A trail leaving the map fades out (its stroke is a gradient); its label names where it goes. */
+.sky-lines path.trail.exit,
+.sky-lines path.trail.exit.lit {
+  filter: none;
 }
-.world-node.beacon > * {
-  opacity: 0.7;
+.sky-exit {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  white-space: nowrap;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-dim);
+  font: inherit;
+  font-size: 0.72rem;
+  cursor: pointer;
+  opacity: 0.75;
 }
-.world-node.beacon.lit {
-  border-color: rgba(255, 216, 143, 0.55);
-}
-.world-node.beacon:hover > * {
+.sky-exit:hover,
+.sky-exit:focus-visible {
   opacity: 1;
+  color: var(--text);
+}
+.sky-exit small {
+  font-size: 0.65rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+.sky-exit.side-left {
+  align-items: flex-end;
+  text-align: right;
+}
+.sky-exit.side-right {
+  align-items: flex-start;
+  text-align: left;
+}
+.sky-exit.side-top,
+.sky-exit.side-bottom {
+  align-items: center;
+  text-align: center;
+}
+.sky-exit.side-top {
+  justify-content: flex-end;
+}
+
+/* ---------- Galaxy overview ---------- */
+
+.overview-screen {
+  overflow: hidden;
+}
+.overview-screen .sky-backdrop {
+  z-index: 0;
+}
+.overview-screen .page-header {
+  position: relative;
+  z-index: 2;
+}
+.overview-view {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  padding: 8px 16px 24px;
+}
+.overview-map {
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.overview-link {
+  fill: none;
+  stroke: rgba(190, 200, 255, 0.3);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-dasharray: 0.1 7;
+}
+.overview-link.lit {
+  stroke: rgba(255, 220, 160, 0.75);
+  stroke-width: 2.2;
+}
+.galaxy-cluster {
+  cursor: pointer;
+  outline: none;
+}
+.galaxy-cluster .haze {
+  transition: opacity 0.2s;
+  opacity: 0.85;
+}
+.galaxy-cluster:hover .haze,
+.galaxy-cluster:focus-visible .haze {
+  opacity: 1;
+}
+.galaxy-cluster:focus-visible .galaxy-name {
+  text-decoration: underline;
+}
+.galaxy-cluster line {
+  stroke: rgba(170, 180, 255, 0.28);
+  stroke-width: 1;
+}
+.galaxy-cluster line.lit {
+  stroke: rgba(255, 220, 160, 0.6);
+}
+.galaxy-cluster circle {
+  fill: rgba(200, 210, 255, 0.35);
+}
+.galaxy-cluster circle.open {
+  fill: #dfe4ff;
+  filter: drop-shadow(0 0 3px rgba(170, 185, 255, 0.9));
+}
+.galaxy-cluster circle.lit {
+  fill: var(--warm);
+  filter: drop-shadow(0 0 4px rgba(255, 216, 143, 0.95));
+}
+.galaxy-cluster.locked .haze {
+  opacity: 0.4;
+}
+.galaxy-name {
+  fill: var(--text);
+  font-size: 22px;
+  text-anchor: middle;
+}
+.galaxy-progress {
+  fill: var(--text-dim);
+  font-size: 14px;
+  text-anchor: middle;
 }

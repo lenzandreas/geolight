@@ -10,12 +10,14 @@ import { GALAXIES, LEVELS, WORLDS } from '../levels';
 import { h, iconButton } from './dom';
 import { GameScreen, type WinCard } from './gameScreen';
 import { mapScreen, worldScreen } from './mapScreens';
+import { overviewScreen } from './overviewScreen';
 import type { NotebookPage } from '../notebook/pages';
 import { hasNewPage, notebookScreen, pageCard, readablePages } from './notebookScreen';
 
 type Route =
   | { name: 'menu' }
-  | { name: 'map'; galaxy?: string }
+  | { name: 'map'; galaxy?: string; zoomIn?: boolean }
+  | { name: 'galaxies'; from?: string }
   | { name: 'notebook' }
   | { name: 'world'; id: string }
   | { name: 'game'; id: string }
@@ -63,6 +65,7 @@ export class App {
       if (w && this.campaign().worldOpen(w)) return { name: 'world', id: w.id };
     }
     if (hash === '#/map' || hash === '#/levels') return { name: 'map' };
+    if (hash === '#/galaxies') return { name: 'galaxies' };
     const galaxy = hash.match(/^#\/map\/(.+)$/);
     if (galaxy && this.campaign().galaxy(galaxy[1])) return { name: 'map', galaxy: galaxy[1] };
     if (hash === '#/notebook') return { name: 'notebook' };
@@ -77,6 +80,8 @@ export class App {
     switch (route.name) {
       case 'map':
         return route.galaxy ? `#/map/${route.galaxy}` : '#/map';
+      case 'galaxies':
+        return '#/galaxies';
       case 'notebook':
         return '#/notebook';
       case 'world':
@@ -98,7 +103,9 @@ export class App {
     this.current?.el.remove();
     const screen =
       route.name === 'map'
-        ? this.map(route.galaxy)
+        ? this.map(route.galaxy, route.zoomIn)
+        : route.name === 'galaxies'
+          ? this.overview(route.from)
         : route.name === 'notebook'
           ? this.notebook()
           : route.name === 'world'
@@ -167,31 +174,51 @@ export class App {
    * The star map of one galaxy: the one asked for, else the galaxy of the world last visited, else
    * the latest open galaxy with work left.
    */
-  private map(galaxyId?: string): Screen {
+  private map(galaxyId?: string, zoomIn = false): Screen {
     const campaign = this.campaign();
     const galaxy =
       campaign.galaxy(galaxyId ?? '') ??
       campaign.galaxy(campaign.world(this.lastWorld ?? '')?.galaxy ?? '') ??
       [...GALAXIES].reverse().find((g) => campaign.galaxyOpen(g) && campaign.galaxyWorlds(g).some((w) => campaign.worldOpen(w) && campaign.solvedCount(w) < campaign.total(w))) ??
       GALAXIES[0];
+    // Zoom in only when arriving, not when a resize rebuilds the map.
+    let arriving = zoomIn;
     return this.rebuildOnResize(() =>
       mapScreen({
         campaign: this.campaign(),
         galaxy,
         progress: this.progress,
-        onBack: () => this.go({ name: 'menu' }),
+        // Back and the zoom-out button both lead up to the galaxy overview.
+        onBack: () => this.go({ name: 'galaxies', from: galaxy.id }),
+        onOverview: () => this.go({ name: 'galaxies', from: galaxy.id }),
         onSettings: () => this.openSettings(),
-        onGalaxy: (g) => this.go({ name: 'map', galaxy: g.id }),
-        onBeacon: (w) => {
-          this.lastWorld = w.id;
-          this.go({ name: 'map', galaxy: w.galaxy });
-        },
+        zoomIn: (() => {
+          const z = arriving;
+          arriving = false;
+          return z;
+        })(),
         onWorld: (w) => this.go({ name: 'world', id: w.id }),
         onNotebook: () => this.go({ name: 'notebook' }),
         notebookNew: hasNewPage(this.campaign(), this.progress),
         focus: this.lastWorld,
       }),
     );
+  }
+
+  /** All galaxies and how they connect; picking one zooms into its star map. */
+  private overview(from?: string): Screen {
+    let arriving = from;
+    return this.rebuildOnResize(() => {
+      const z = arriving;
+      arriving = undefined;
+      return overviewScreen({
+        campaign: this.campaign(),
+        from: z,
+        onBack: () => this.go({ name: 'menu' }),
+        onSettings: () => this.openSettings(),
+        onGalaxy: (g) => this.go({ name: 'map', galaxy: g.id, zoomIn: true }),
+      });
+    });
   }
 
   private notebook(): Screen {

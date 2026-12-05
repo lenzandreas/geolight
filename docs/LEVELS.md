@@ -9,13 +9,13 @@ Levels live in one folder per world, `src/levels/<world>/<id>.json`. Their order
 Worlds belong to galaxies, defined in `src/levels/galaxies.json`. A galaxy is a star map of its own with one idea that sets it apart: *Beams* holds laser levels, *Glow* the levels with diffuse light (bulbs and sunlight) and the lenses and dishes that gather and spread it.
 
 ```json
-{ "id": "glow", "name": { "en": "Glow", "de": "Schein" }, "tagline": { "en": "…", "de": "…" }, "opens": { "after": "beam", "worlds": 6 }, "signature": ["bulb", "sun"], "beacons": { "splitter": { "x": 0, "y": 3 } } }
+{ "id": "glow", "name": { "en": "Glow", "de": "Schein" }, "tagline": { "en": "…", "de": "…" }, "opens": { "after": "beam", "worlds": 6 }, "signature": ["bulb", "sun"], "sky": { "x": 0.78, "y": 0.42 }, "colour": "#ffb27a" }
 ```
 
 The rules, all enforced by `npm test`:
 
 - **Galaxies.** Every world names its `galaxy`. The first galaxy is open from the start; every later one has `opens`: it opens once that many worlds of the `after` galaxy are lit (opened and 4 levels solved). Its worlds still open from their parents as always, and a parent may sit in an earlier galaxy (never a later one): *Gathering Light* in Glow opens from *Forks* in Beams, so the mirror and splitter come first. A world with its own piece may only do that with a single parent (its galaxy's way in).
-- **Beacons.** A parent from another galaxy is drawn on this galaxy's map as a beacon card at the position given in the galaxy's `beacons`, so each such parent needs one there. Beacons count as cards for the overlap and trail tests.
+- **Overview and links.** `sky` places the galaxy on the galaxy overview (fractions of its width and height; tall screens read it sideways) and `colour` tints its haze; the test keeps galaxies apart and inside the overview. A link to a world in another galaxy shows on the star map as a short trail out of the world with a label, placed automatically in free sky; if the test can't find room for one, move the world or its neighbours.
 - **Bridge worlds.** A combining world with a parent in another galaxy is a bridge (*Observatory*: Dishes and Spreading Out from Glow, Stained Glass, Curved Space and Kaleidoscope from Beams). It doesn't have to use every parent's piece in every level. Instead every level (and its shadow level) uses a piece introduced in its own galaxy or one of the galaxy's `signature` entities (for Glow: a bulb or sunlight), and only pieces its ancestors know. Give it an `about` text, which its world screen shows instead of the list of combined pieces. Split its path by theme.
 - **Where diffuse light goes.** Regular levels with a `bulb` or `sun` belong in Glow. Beams shadow levels keep using sunlight as a floodlight for their screens; that is part of the shadow mechanic, not diffuse-light optics.
 

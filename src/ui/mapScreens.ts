@@ -7,12 +7,12 @@ import type { Campaign } from '../game/campaign';
 import type { Progress } from '../game/progress';
 import { loc, t } from '../i18n';
 import type { LevelDef } from '../level/schema';
-import { beaconsOf, featuredPieces, worldLevels, worldsOf, type GalaxyDef, type WorldDef } from '../level/worlds';
+import { featuredPieces, galaxyLinks, worldLevels, worldsOf, type GalaxyDef, type WorldDef } from '../level/worlds';
 import { constellation, pathLayout, type Point } from './constellation';
 import { h, icon, iconButton } from './dom';
 import { PAGES, type NotebookPage } from '../notebook/pages';
 import { pieceIcon } from './pieceIcon';
-import { mapGeometry, trailPath } from './skyGeometry';
+import { exitLabelRect, mapGeometry, trailPath, EXIT_LINE, type Exit } from './skyGeometry';
 import { skyBackground } from './skyBackground';
 
 const SVG = 'http://www.w3.org/2000/svg';
@@ -68,10 +68,10 @@ export interface MapScreenOptions {
   progress: Progress;
   onBack(): void;
   onSettings(): void;
-  /** Show another galaxy's map. */
-  onGalaxy(galaxy: GalaxyDef): void;
-  /** A beacon was clicked: show its world on its own galaxy's map. */
-  onBeacon(world: WorldDef): void;
+  /** Zoom out to the galaxy overview. */
+  onOverview(): void;
+  /** Arriving from the overview: zoom in. */
+  zoomIn?: boolean;
   onWorld(world: WorldDef): void;
   onNotebook(): void;
   /** A notebook page is waiting to be read. */
@@ -126,48 +126,41 @@ function dragToPan(scroller: HTMLElement): void {
 /** Room left above the worlds for the header (and the galaxy switcher) that float over the sky. */
 const MAP_HEADER_SPACE = 104;
 
-/** Tabs for the galaxies: a locked one shows how close it is to opening. */
-function galaxySwitcher(o: MapScreenOptions): HTMLElement {
-  const { campaign } = o;
-  const nav = h('nav', { class: 'galaxy-tabs', 'aria-label': t('galaxies') });
-  for (const g of campaign.galaxies) {
-    const open = campaign.galaxyOpen(g);
-    const before = g.opens && campaign.galaxy(g.opens.after);
-    const progress = !open && before ? `${Math.min(campaign.litCount(before), g.opens!.worlds)}/${g.opens!.worlds}` : '';
-    const current = g.id === o.galaxy.id;
-    const tab = h(
-      'button',
-      { class: `galaxy-tab galaxy-${g.id} ${open ? 'open' : 'locked'} ${current ? 'current' : ''}`, type: 'button', 'aria-current': current ? 'page' : 'false', 'aria-label': `${loc(g.name)}${open ? '' : `: ${t('locked')} ${progress}`}` },
-      h('span', {}, loc(g.name)),
-      open ? null : icon('lock'),
-      progress ? h('small', {}, progress) : null,
-    );
-    if (!current) tab.addEventListener('click', () => o.onGalaxy(g));
-    nav.append(tab);
-  }
-  return nav;
+/** While a galaxy is closed, what opens it (null once it is open). */
+export function galaxyLockedHint(campaign: Campaign, galaxy: GalaxyDef): string | null {
+  const before = galaxy.opens && campaign.galaxy(galaxy.opens.after);
+  if (!before || campaign.galaxyOpen(galaxy)) return null;
+  const n = galaxy.opens!.worlds;
+  return t('galaxyLockedHint', { need: campaign.needed(worldsOf(campaign.worlds, before)[0]), n, galaxy: loc(before.name), total: n, have: Math.min(campaign.litCount(before), n) });
 }
 
-/** What the galaxy is about, and while it is closed, what opens it. */
-function galaxyBanner(o: MapScreenOptions): HTMLElement {
-  const { campaign, galaxy } = o;
-  const before = galaxy.opens && campaign.galaxy(galaxy.opens.after);
-  const hint =
-    !campaign.galaxyOpen(galaxy) && before
-      ? t('galaxyLockedHint', { need: campaign.needed(worldsOf(campaign.worlds, before)[0]), n: galaxy.opens!.worlds, galaxy: loc(before.name), total: galaxy.opens!.worlds, have: Math.min(campaign.litCount(before), galaxy.opens!.worlds) })
-      : '';
-  return h('p', { class: 'galaxy-banner' }, loc(galaxy.tagline), hint ? h('strong', {}, hint) : null);
+/** The label at the outer end of an exit: the worlds at the other end and their galaxy. It zooms out to the overview. */
+function exitLabel(o: MapScreenOptions, exit: Exit, link: ReturnType<typeof galaxyLinks>[number], compact: boolean): HTMLElement {
+  const { campaign } = o;
+  const names = link.others.map((id) => loc(campaign.world(id)!.name));
+  const home = loc(campaign.galaxy(link.galaxy)!.name);
+  const r = exitLabelRect(exit, names.length + 1, compact);
+  const pos = `left:${r.x0}px;top:${r.y0}px;width:${r.x1 - r.x0}px;height:${r.y1 - r.y0}px`;
+  const label = t(link.dir === 'in' ? 'exitIn' : 'exitOut', { worlds: names.join(', '), galaxy: home });
+  const btn = h(
+    'button',
+    { class: `sky-exit side-${exit.side}`, type: 'button', style: `${pos};line-height:${EXIT_LINE}px`, 'aria-label': `${label}. ${t('galaxies')}`, title: label },
+    ...names.map((n) => h('span', {}, n)),
+    h('small', {}, t(link.dir === 'in' ? 'exitFrom' : 'exitTo', { galaxy: home })),
+  );
+  btn.addEventListener('click', () => o.onOverview());
+  return btn;
 }
 
 export function mapScreen(o: MapScreenOptions): HTMLElement {
   const { campaign, galaxy } = o;
   const solved = (id: string) => !!o.progress.level(id);
-  // A 2D sky per galaxy: worlds sit where worlds.json puts them, parents from other galaxies where the
-  // galaxy puts their beacons, and the view pans in both directions.
+  // A 2D sky per galaxy: worlds sit where worlds.json puts them, links to other galaxies leave the map
+  // as trails with a label, and the view pans in both directions.
   const compact = window.innerWidth < 640;
   const shown = worldsOf(campaign.worlds, galaxy);
-  const beacons = beaconsOf(campaign.worlds, galaxy);
-  const geo = mapGeometry(shown, compact, beacons);
+  const links = galaxyLinks(campaign.worlds, galaxy);
+  const geo = mapGeometry(shown, compact, links.map((l) => ({ key: l.key, world: l.world, lines: l.others.length + 1 })));
   const { width, height, nodeW, nodeH } = geo;
   // The sky fills at least the whole screen, so its edge never shows on large monitors; the worlds
   // sit centred in it, below the header that floats over the top of the sky.
@@ -187,23 +180,22 @@ export function mapScreen(o: MapScreenOptions): HTMLElement {
     const cls = campaign.solvedCount(w) > 0 ? 'lit' : campaign.worldOpen(w) ? 'open' : '';
     lines.append(svg('path', { d: trailPath(trail), class: `trail ${cls}` }));
   }
-  // A beacon stands for a world in another galaxy that worlds here build on; it leads to that world.
-  for (const b of beacons) {
-    const w = campaign.world(b.id)!;
-    const c = geo.centres.get(w.id)!;
-    const home = loc(campaign.galaxy(w.galaxy)?.name ?? w.name);
-    const lit = campaign.lit(w);
-    const label = `${loc(w.name)} (${t('beaconFrom', { galaxy: home })}): ${campaign.worldOpen(w) ? `${campaign.solvedCount(w)}/${campaign.total(w)}` : t('locked')}`;
-    const node = h(
-      'button',
-      { class: `world-node beacon ${lit ? 'lit' : ''}`, type: 'button', style: `left:${c.x}px;top:${c.y - nodeH / 2}px;width:${nodeW}px;height:${nodeH}px`, 'aria-label': label, title: label, 'data-world': w.id },
-      miniSky(w, solved),
-      h('span', { class: 'world-name' }, loc(w.name)),
-      h('span', { class: 'world-status' }, t('beaconFrom', { galaxy: home })),
-    );
-    node.addEventListener('click', () => o.onBeacon(w));
-    worlds.append(node);
-  }
+  // Exits fade out towards the edge: a gradient along each one, lit once the world it comes from is lit.
+  const defs = svg('defs', {});
+  lines.append(defs);
+  geo.exits.forEach((exit, i) => {
+    const link = links.find((l) => l.key === exit.key)!;
+    const from = campaign.world(link.dir === 'in' ? link.others[0] : link.world)!;
+    const lit = link.dir === 'in' ? link.others.some((id) => campaign.lit(campaign.world(id)!)) : campaign.lit(from);
+    const [a, , , d] = exit.curve;
+    const id = `exit-fade-${i}`;
+    const colour = lit ? '255, 220, 160' : '190, 200, 255';
+    const grad = svg('linearGradient', { id, gradientUnits: 'userSpaceOnUse', x1: a.x, y1: a.y, x2: d.x, y2: d.y });
+    grad.append(svg('stop', { offset: '0', 'stop-color': `rgb(${colour})`, 'stop-opacity': lit ? 0.9 : 0.6 }), svg('stop', { offset: '1', 'stop-color': `rgb(${colour})`, 'stop-opacity': 0.15 }));
+    defs.append(grad);
+    lines.append(svg('path', { d: trailPath({ from: '', to: '', curve: exit.curve, clearance: 0 }), class: `trail exit ${lit ? 'lit' : ''}`, style: `stroke:url(#${id})` }));
+    worlds.append(exitLabel(o, exit, link, compact));
+  });
   const galaxyOpen = campaign.galaxyOpen(galaxy);
   for (const w of shown) {
     const c = geo.centres.get(w.id)!;
@@ -245,7 +237,7 @@ export function mapScreen(o: MapScreenOptions): HTMLElement {
     scroller.scrollLeft = target.x - scroller.clientWidth / 2;
     scroller.scrollTop = target.y - scroller.clientHeight / 2;
   });
-  return h(
+  const screen = h(
     'section',
     { class: 'screen map-screen' },
     h(
@@ -258,9 +250,26 @@ export function mapScreen(o: MapScreenOptions): HTMLElement {
       iconButton('book', o.notebookNew ? `${t('notebook')} (${t('notebookNew')})` : t('notebook'), o.onNotebook, o.notebookNew ? 'has-new' : ''),
       iconButton('settings', t('settings'), o.onSettings),
     ),
-    h('div', { class: 'galaxy-bar' }, galaxySwitcher(o), galaxyBanner(o)),
+    galaxyBar(o),
     scroller,
   );
+  if (o.zoomIn) arrive(screen, 'in');
+  return screen;
+}
+
+/** Under the title: the way out to the galaxy overview, and while the galaxy is closed, what opens it. */
+function galaxyBar(o: MapScreenOptions): HTMLElement {
+  const out = h('button', { class: 'galaxy-out', type: 'button' }, icon('zoomOut'), h('span', {}, t('galaxies')));
+  out.addEventListener('click', () => o.onOverview());
+  const hint = galaxyLockedHint(o.campaign, o.galaxy);
+  return h('div', { class: 'galaxy-bar' }, out, hint ? h('p', { class: 'galaxy-banner' }, hint) : null);
+}
+
+/** A short zoom as a screen appears: in from far away, or out from close up. Skipped with reduced motion. */
+export function arrive(el: HTMLElement, how: 'in' | 'out', origin = '50% 50%'): void {
+  if (document.documentElement.classList.contains('reduce-motion') || !el.animate) return;
+  el.style.transformOrigin = origin;
+  el.animate(how === 'in' ? [{ transform: 'scale(0.55)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }] : [{ transform: 'scale(2.6)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)' });
 }
 
 export interface WorldScreenOptions {
