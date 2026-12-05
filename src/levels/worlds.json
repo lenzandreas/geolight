@@ -58,7 +58,7 @@
     "name": {"en": "Through the Glass", "de": "Durch das Glas"},
     "object": "block",
     "parents": ["lens"],
-    "levels": ["nudge", "thread-the-needle", "zigzag", "split-decision", "glass-maze", "glass-key", "shared-pane"],
+    "levels": ["nudge", "thread-the-needle", "shared-pane", "zigzag", "split-decision", "glass-maze", "glass-key", "crossed-panes"],
     "shadow": "shadow-glass"
   },
   {
@@ -67,7 +67,7 @@
     "name": {"en": "Mirage", "de": "Fata Morgana"},
     "object": "heater",
     "parents": ["glass"],
-    "levels": ["warm-air", "detour", "summer-road", "hot-corner", "tilted-fork", "fata-morgana", "even-out"],
+    "levels": ["warm-air", "detour", "even-out", "summer-road", "hot-corner", "tilted-fork", "fata-morgana", "heat-haze"],
     "shadow": "shadow-mirage"
   },
   {
@@ -76,7 +76,7 @@
     "name": {"en": "Colours", "de": "Farben"},
     "object": "filter",
     "parents": ["lens"],
-    "levels": ["red-light", "seeing-red", "traffic-light", "split-colours", "unmix", "observatory", "colour-lock", "two-from-yellow"],
+    "levels": ["red-light", "seeing-red", "traffic-light", "two-from-yellow", "split-colours", "unmix", "observatory", "colour-lock", "burning-glass"],
     "shadow": "shadow-filter"
   },
   {
@@ -103,7 +103,7 @@
     "name": {"en": "Polarity", "de": "Polarität"},
     "object": "polarizer",
     "parents": ["prism", "glass", "diverging"],
-    "levels": ["crossed", "paradox", "slow-turn", "crossed-corridor", "sort-the-light", "polarized-rainbow", "squeeze-and-turn", "shared-twist", "optical-bench", "small-steps"],
+    "levels": ["crossed", "paradox", "slow-turn", "crossed-corridor", "sort-the-light", "small-steps", "polarized-rainbow", "squeeze-and-turn", "shared-twist", "optical-bench", "double-rainbow"],
     "shadow": "shadow-polarizer"
   },
   {
@@ -129,7 +129,7 @@
     "map": {"x": 4.4, "y": 3.6},
     "name": {"en": "Stained Glass", "de": "Buntglas"},
     "parents": ["glass", "filter"],
-    "levels": ["crossroads", "glass-lock", "night-watch", "green-from-gold", "two-for-one", "eclipse", "rose-window", "two-cells-two-jobs"],
+    "levels": ["crossroads", "glass-lock", "night-watch", "two-cells-two-jobs", "green-from-gold", "two-for-one", "eclipse", "rose-window", "leaded-light"],
     "shadow": "shadow-stained"
   },
   {

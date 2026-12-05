@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "id": "crossed-panes",
+  "name": {"en": "Crossed Panes", "de": "Gekreuzte Scheiben"},
+  "intro": {"en": "Two beams, two panes, and every pane you place must serve both. Where the beams cross, a small shift for one is a different shift for the other.", "de": "Zwei Strahlen, zwei Scheiben, und jede Scheibe muss beiden dienen. Wo sich die Strahlen kreuzen, ist eine kleine Verschiebung für den einen eine andere für den anderen."},
+  "grid": {"w": 10, "h": 13},
+  "par": 2,
+  "entities": [
+    {"type": "laser", "x": 0, "y": 9, "angle": 315},
+    {"type": "laser", "x": 2, "y": 0, "angle": 90},
+    {"type": "mirror", "x": 2, "y": 8, "angle": 135},
+    {"type": "mirror", "x": 4, "y": 8, "angle": 45},
+    {"type": "mirror", "x": 4, "y": 1, "angle": 45},
+    {"type": "mirror", "x": 6, "y": 1, "angle": 135},
+    {"type": "sink", "x": 9, "y": 0, "params": {"required": 0.9}},
+    {"type": "slit", "x": 8, "y": 1, "angle": 315, "params": {"gap": 0.03, "offset": -0.15}},
+    {"type": "lens", "x": 6, "y": 8, "angle": 90, "params": {"f": 1}},
+    {"type": "sink", "x": 5, "y": 12, "params": {"required": 0.9}}
+  ],
+  "inventory": [
+    {"type": "block", "count": 2}
+  ],
+  "solution": [
+    {"type": "block", "x": 2, "y": 7, "angle": 30},
+    {"type": "block", "x": 4, "y": 5, "angle": 30}
+  ]
+}

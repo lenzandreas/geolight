@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "burning-glass",
+  "name": {"en": "Burning Glass", "de": "Brennglas"},
+  "intro": {"en": "Two beams pass each other in mid-air, and each misses its ring by a hair. One strong lens can bend them both, if it sits exactly where they meet.", "de": "Zwei Strahlen kreuzen sich mitten im Raum, und jeder verfehlt seinen Ring um Haaresbreite. Eine starke Linse kann beide biegen, wenn sie genau dort sitzt, wo sie sich treffen."},
+  "grid": {"w": 12, "h": 9},
+  "par": 2,
+  "entities": [
+    {"type": "laser", "x": 0, "y": 1, "angle": 30},
+    {"type": "laser", "x": 0, "y": 7, "angle": 330},
+    {"type": "sink", "x": 11, "y": 0, "params": {"required": 0.9, "radius": 0.1}},
+    {"type": "sink", "x": 11, "y": 8, "params": {"required": 0.3, "radius": 0.1, "strict": true, "color": "green"}}
+  ],
+  "inventory": [
+    {"type": "lens", "count": 1, "params": {"f": 1}},
+    {"type": "filter", "count": 1, "params": {"color": "red"}},
+    {"type": "filter", "count": 1, "params": {"color": "green"}},
+    {"type": "filter", "count": 1, "params": {"color": "yellow"}}
+  ],
+  "solution": [
+    {"type": "lens", "x": 5, "y": 4, "angle": 0, "params": {"f": 1}},
+    {"type": "filter", "x": 8, "y": 6, "angle": 0, "params": {"color": "green"}}
+  ]
+}

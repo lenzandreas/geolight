@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "id": "heat-haze",
+  "name": {"en": "Heat Haze", "de": "Hitzeflimmern"},
+  "intro": {"en": "The air already shimmers, and some of it in the wrong places. Cool down what is in the way; one strong lens finishes what the heat began.", "de": "Die Luft flimmert schon, und manches davon an der falschen Stelle. Kühle ab, was im Weg ist; eine starke Linse vollendet, was die Hitze begonnen hat."},
+  "grid": {"w": 12, "h": 9},
+  "par": 1,
+  "entities": [
+    {"type": "laser", "x": 0, "y": 6, "angle": 0},
+    {"type": "splitter", "x": 2, "y": 6, "angle": 45},
+    {"id": "h0", "type": "heater", "x": 3, "y": 5, "angle": 0, "lock": "rotate"},
+    {"id": "h1", "type": "heater", "x": 1, "y": 3, "angle": 90, "lock": "rotate"},
+    {"id": "h2", "type": "heater", "x": 5, "y": 7, "angle": 270, "lock": "rotate"},
+    {"id": "h3", "type": "heater", "x": 6, "y": 5, "angle": 90, "lock": "rotate"},
+    {"id": "h4", "type": "heater", "x": 3, "y": 2, "angle": 90, "lock": "rotate"},
+    {"id": "h5", "type": "heater", "x": 4, "y": 7, "angle": 270, "lock": "rotate"},
+    {"id": "h6", "type": "heater", "x": 8, "y": 5, "angle": 90, "lock": "rotate"},
+    {"id": "h7", "type": "heater", "x": 1, "y": 1, "angle": 0, "lock": "rotate"},
+    {"id": "h8", "type": "heater", "x": 1, "y": 5, "angle": 0, "lock": "rotate"},
+    {"id": "h9", "type": "heater", "x": 10, "y": 5, "angle": 90, "lock": "rotate"},
+    {"type": "sink", "x": 3, "y": 0, "params": {"required": 0.45}},
+    {"type": "sink", "x": 9, "y": 8, "params": {"required": 0.45}}
+  ],
+  "inventory": [
+    {"type": "lens", "count": 1, "params": {"f": 1}},
+    {"type": "block", "count": 1}
+  ],
+  "solution": [
+    {"id": "h8", "x": 1, "y": 5, "angle": 180},
+    {"id": "h5", "x": 4, "y": 7, "angle": 90},
+    {"id": "h0", "x": 3, "y": 5, "angle": 90},
+    {"id": "h1", "x": 1, "y": 3, "angle": 0},
+    {"id": "h2", "x": 5, "y": 7, "angle": 90},
+    {"type": "lens", "x": 6, "y": 7, "angle": 135, "params": {"f": 1}}
+  ]
+}
