@@ -151,7 +151,7 @@ export function mapGeometry(worlds: Array<Pick<WorldDef, 'id' | 'map' | 'parents
   const trails: Trail[] = [];
   for (const w of worlds) {
     for (const parent of w.parents) {
-      // A parent elsewhere without a beacon has no place on this map.
+      // A parent in another galaxy is drawn as an exit instead.
       if (!centres.has(parent)) continue;
       const a = centres.get(parent)!;
       const b = centres.get(w.id)!;
