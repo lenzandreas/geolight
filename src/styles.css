@@ -1202,25 +1202,41 @@ button {
   flex-direction: column;
   justify-content: center;
   white-space: nowrap;
+  color: var(--text-dim);
+  font-size: 0.72rem;
+}
+/* Each world named is a link to its place on its own galaxy's map; the galaxy line zooms out. */
+.sky-exit button {
   padding: 0;
   border: 0;
   background: none;
-  color: var(--text-dim);
+  color: inherit;
   font: inherit;
-  font-size: 0.72rem;
+  line-height: inherit;
+  text-align: inherit;
   cursor: pointer;
-  opacity: 0.75;
+  opacity: 0.8;
 }
-.sky-exit:hover,
-.sky-exit:focus-visible {
+.sky-exit-world {
+  text-decoration: underline;
+  text-decoration-color: rgba(190, 200, 255, 0.35);
+  text-underline-offset: 2px;
+}
+.sky-exit button:hover,
+.sky-exit button:focus-visible {
   opacity: 1;
   color: var(--text);
+  text-decoration-color: currentColor;
 }
-.sky-exit small {
+.sky-exit .sky-exit-galaxy {
   font-size: 0.65rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  opacity: 0.8;
+  opacity: 0.6;
+}
+.sky-exit .sky-exit-galaxy:hover,
+.sky-exit .sky-exit-galaxy:focus-visible {
+  opacity: 1;
 }
 .sky-exit.side-left {
   align-items: flex-end;
