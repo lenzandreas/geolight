@@ -71,11 +71,9 @@ export interface GalaxyDef {
   };
   /**
    * Where the galaxy sits in the universe, the one map that holds every galaxy: its worlds' `map`
-   * positions are shifted by this, in the same units. `originTall` is used instead on tall screens,
-   * where the galaxies stack downwards.
+   * positions are shifted by this, in the same units.
    */
   origin: { x: number; y: number };
-  originTall: { x: number; y: number };
   /** Its colour: the nebula it sits in, its trails and its worlds' glow. */
   colour: string;
 }

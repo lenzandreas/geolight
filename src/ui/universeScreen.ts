@@ -56,8 +56,7 @@ const CARDS_FROM = 0.35;
 export function universeScreen(o: UniverseOptions): UniverseScreen {
   const { campaign } = o;
   const compact = window.innerWidth < 640;
-  const tall = window.innerHeight > window.innerWidth * 1.1;
-  const geo = universeGeometry(campaign.galaxies, campaign.worlds, compact, tall);
+  const geo = universeGeometry(campaign.galaxies, campaign.worlds, compact);
   const colour = new Map(campaign.galaxies.map((g) => [g.id, g.colour]));
   const galaxyOf = new Map(campaign.worlds.map((w) => [w.id, w.galaxy]));
 

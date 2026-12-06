@@ -26,12 +26,12 @@ export function regionPad(compact: boolean): number {
 
 const cache = new Map<string, Universe>();
 
-/** `compact` is the narrow-screen card layout; `tall` stacks the galaxies for tall screens. */
-export function universeGeometry(galaxies: GalaxyDef[], worlds: WorldDef[], compact: boolean, tall: boolean): Universe {
-  const key = `${compact}:${tall}:${galaxies.length}:${worlds.length}`;
+/** `compact` is the narrow-screen card layout. */
+export function universeGeometry(galaxies: GalaxyDef[], worlds: WorldDef[], compact: boolean): Universe {
+  const key = `${compact}:${galaxies.length}:${worlds.length}`;
   const known = cache.get(key);
   if (known) return known;
-  const origin = new Map(galaxies.map((g) => [g.id, tall ? g.originTall : g.origin]));
+  const origin = new Map(galaxies.map((g) => [g.id, g.origin]));
   const placed = worlds.map((w) => {
     const o = origin.get(w.galaxy)!;
     return { id: w.id, galaxy: w.galaxy, parents: w.parents, map: { x: w.map.x + o.x, y: w.map.y + o.y } };
