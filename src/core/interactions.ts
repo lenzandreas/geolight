@@ -178,6 +178,28 @@ export function grating(spacing: number): Interaction {
   };
 }
 
+/**
+ * Frosted glass: light that crosses the pane leaves its far side as a fan of `rays` weak rays,
+ * spread evenly over ±`spread` degrees around the pane's facing on that side, whatever angle it
+ * arrived at. The light is shared equally among the rays and loses its polarization.
+ */
+export function diffuse(rays: number, spread: number): Interaction {
+  return (ray, hit, ctx) => {
+    const n = surfaceNormal(hit.surface);
+    const side = Math.sign(dot(ray.d, n)) || 1;
+    const out = { x: n.x * side, y: n.y * side };
+    const t = { x: -out.y, y: out.x };
+    const c = scaleRGB(ray.c, 1 / rays);
+    const half = (spread * Math.PI) / 180;
+    for (let i = 0; i < rays; i++) {
+      const a = -half + (2 * half * (i + 0.5)) / rays;
+      const cs = Math.cos(a);
+      const sn = Math.sin(a);
+      ctx.emit(ray, hit.point, { x: out.x * cs + t.x * sn, y: out.y * cs + t.y * sn }, [...c] as RGB, null, (2 * half) / rays);
+    }
+  };
+}
+
 /** Absorbs and reports light to the owning entity (sinks, sensors, solar cells...). */
 export function receiver(entity: Entity): Interaction {
   return (ray, _hit, ctx) => ctx.receive(entity, ray.c, ray);

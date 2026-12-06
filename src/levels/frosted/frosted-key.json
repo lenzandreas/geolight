@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "id": "frosted-key",
+  "name": {
+    "en": "Frosted Key",
+    "de": "Milchglasschlüssel"
+  },
+  "intro": {
+    "en": "The solar cell opens the gate; the ring waits behind it. One fan of glow has to pay for both.",
+    "de": "Die Solarzelle öffnet das Tor, dahinter wartet der Ring. Ein Lichtfächer muss für beides reichen."
+  },
+  "grid": {"w": 12, "h": 8},
+  "entities": [
+    {"type": "laser", "x": 0, "y": 2, "angle": 0},
+    {"type": "wall", "x": 8, "y": 0, "params": {"w": 1, "h": 4}},
+    {"type": "wall", "x": 8, "y": 6, "params": {"w": 1, "h": 2}},
+    {"id": "g1", "type": "gate", "x": 8, "y": 4, "params": {"w": 1, "h": 2, "by": "c1"}},
+    {"id": "c1", "type": "photocell", "x": 2, "y": 7, "params": {"required": 0.08}},
+    {"type": "sink", "x": 10, "y": 6, "params": {"required": 0.2}}
+  ],
+  "inventory": [
+    {"type": "diffuser", "count": 1},
+    {"type": "lens", "count": 1, "params": {"f": 1}}
+  ],
+  "solution": [
+    {"type": "diffuser", "x": 2, "y": 2, "angle": 60},
+    {"type": "lens", "x": 4, "y": 3, "angle": 75, "params": {"f": 1}}
+  ]
+}

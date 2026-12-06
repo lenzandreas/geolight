@@ -34,6 +34,13 @@ export interface Ray {
   pol?: number | null;
   /** Index of the traced segment this ray continues from (set by the tracer). */
   from?: number;
+  /** Light scattered by frosted glass (or descended from it): drawn as glow, not as a beam. */
+  scattered?: boolean;
+  /**
+   * Set on a ray straight out of frosted glass: where its fan starts and the angle (radians) between
+   * neighbouring rays, so the glow can be drawn filling the gaps. Light that is bent again loses it.
+   */
+  fan?: { from: Vec; gap: number };
   /** Curved-path steps taken so far inside fields (set by the tracer). */
   steps?: number;
 }
@@ -88,8 +95,10 @@ export interface TraceContext {
   /**
    * Spawn a new ray (reflected, refracted, split...). Depth is handled by the tracer.
    * The child keeps the parent's polarization unless `pol` is given (null = unpolarized).
+   * `fanGap` marks light spread by frosted glass (the angle between neighbouring rays of its fan);
+   * children of scattered light stay scattered.
    */
-  emit(parent: Ray, o: Vec, d: Vec, c: RGB, pol?: number | null): void;
+  emit(parent: Ray, o: Vec, d: Vec, c: RGB, pol?: number | null, fanGap?: number): void;
   /** Register light absorbed by a receiver entity. */
   receive(entity: Entity, c: RGB, ray: Ray): void;
 }

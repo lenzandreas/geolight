@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "id": "warm-crossing",
+  "name": {
+    "en": "Warm Crossing",
+    "de": "Warme Kreuzung"
+  },
+  "intro": {
+    "en": "The same trick as before, but the beams no longer meet. Not yet.",
+    "de": "Derselbe Trick wie vorhin, aber die Strahlen treffen sich nicht mehr. Noch nicht."
+  },
+  "grid": {"w": 12, "h": 8},
+  "par": 2,
+  "entities": [
+    {"type": "laser", "x": 1, "y": 2, "angle": 0},
+    {"type": "laser", "x": 10, "y": 7, "angle": 270},
+    {"id": "h1", "type": "heater", "x": 11, "y": 5, "angle": 90, "lock": "rotate"},
+    {"type": "sink", "x": 11, "y": 6, "params": {"required": 0.04}},
+    {"type": "sink", "x": 0, "y": 0, "params": {"required": 0.02, "pol": 0, "strict": true}},
+    {"type": "wall", "x": 10, "y": 2}
+  ],
+  "inventory": [
+    {"type": "diffuser", "count": 1},
+    {"type": "polarizer", "count": 1},
+    {"type": "heater", "count": 1}
+  ],
+  "solution": [
+    {"id": "h1", "x": 11, "y": 5, "angle": 180},
+    {"type": "diffuser", "x": 9, "y": 2, "angle": 30},
+    {"type": "polarizer", "x": 4, "y": 1, "angle": 0}
+  ]
+}

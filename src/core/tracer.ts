@@ -17,6 +17,10 @@ export interface BeamSegment {
   hit?: string;
   /** Index of the segment this light came from (absent for light straight from a source). */
   parent?: number;
+  /** Light scattered by frosted glass, drawn as glow. */
+  scattered?: boolean;
+  /** For light straight out of frosted glass: where its fan starts and the angle between neighbouring rays. */
+  fan?: { from: Vec; gap: number };
 }
 
 /** One packet of light absorbed by a receiver. */
@@ -220,7 +224,7 @@ function traceOnce(entities: Entity[], opts: TraceOptions, open: Set<string>): T
   const parentSurface = new Map<Ray, Surface>();
 
   const ctx: TraceContext = {
-    emit(parent, o, d, c, pol) {
+    emit(parent, o, d, c, pol, fanGap) {
       if (parent.depth + 1 > maxDepth) {
         truncated = true;
         return;
@@ -236,6 +240,8 @@ function traceOnce(entities: Entity[], opts: TraceOptions, open: Set<string>): T
         pol: pol === undefined ? parent.pol ?? null : pol,
         from: currentSegment,
       };
+      if (fanGap || parent.scattered) ray.scattered = true;
+      if (fanGap) ray.fan = { from: o, gap: fanGap };
       if (lastSurface && lastSurface.shape.kind === 'segment') parentSurface.set(ray, lastSurface);
       stack.push(ray);
     },
@@ -290,7 +296,7 @@ function traceOnce(entities: Entity[], opts: TraceOptions, open: Set<string>): T
           }
         }
         const point = addScaled(ray.o, ray.d, t);
-        if (t > 0) segments.push({ a: ray.o, b: point, c: ray.c, root: ray.root ?? 0, pol: ray.pol ?? null, parent: ray.from });
+        if (t > 0) segments.push({ a: ray.o, b: point, c: ray.c, root: ray.root ?? 0, pol: ray.pol ?? null, parent: ray.from, ...(ray.scattered ? { scattered: true } : {}), ...(ray.fan ? { fan: ray.fan } : {}) });
         if (swallowed) continue;
         const steps = (ray.steps ?? 0) + 1;
         if (steps > MAX_FIELD_STEPS) {
@@ -303,7 +309,7 @@ function traceOnce(entities: Entity[], opts: TraceOptions, open: Set<string>): T
       }
     }
     const point = addScaled(ray.o, ray.d, bestT);
-    segments.push({ a: ray.o, b: point, c: ray.c, root: ray.root ?? 0, pol: ray.pol ?? null, hit: best.entity?.id, parent: ray.from });
+    segments.push({ a: ray.o, b: point, c: ray.c, root: ray.root ?? 0, pol: ray.pol ?? null, hit: best.entity?.id, parent: ray.from, ...(ray.scattered ? { scattered: true } : {}), ...(ray.fan ? { fan: ray.fan } : {}) });
     currentSegment = segments.length - 1;
     if (best.entity) touched.add(best.entity.id);
     if (best.entity && best.shape.kind === 'segment' && (near(point, best.shape.a) || near(point, best.shape.b))) {

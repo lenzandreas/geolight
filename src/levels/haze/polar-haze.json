@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "id": "polar-haze",
+  "name": {
+    "en": "Polar Haze",
+    "de": "Polarer Dunst"
+  },
+  "intro": {
+    "en": "A board you have seen, now with a polarized laser and a ring that wants the other polarization. The old answer is not enough any more.",
+    "de": "Ein bekanntes Feld, jetzt mit polarisiertem Laser und einem Ring, der die andere Polarisation will. Die alte Lösung reicht nicht mehr."
+  },
+  "grid": {"w": 12, "h": 8},
+  "entities": [
+    {"type": "laser", "x": 0, "y": 3, "angle": 0, "params": {"pol": 0}},
+    {"type": "sensor", "x": 11, "y": 3},
+    {"type": "sink", "x": 10, "y": 6, "params": {"required": 0.12, "pol": 90, "strict": true}},
+    {"id": "h1", "type": "heater", "x": 8, "y": 6, "angle": 270, "lock": "rotate"},
+    {"id": "p1", "type": "polarizer", "x": 8, "y": 5, "angle": 0, "lock": "rotate"}
+  ],
+  "inventory": [
+    {"type": "diffuser", "count": 1},
+    {"type": "lens", "count": 1, "params": {"f": 2}}
+  ],
+  "solution": [
+    {"id": "h1", "x": 8, "y": 6, "angle": 90},
+    {"type": "diffuser", "x": 4, "y": 3, "angle": 45},
+    {"type": "lens", "x": 6, "y": 4, "angle": 15, "params": {"f": 2}},
+    {"id": "p1", "x": 8, "y": 5, "angle": 90}
+  ]
+}

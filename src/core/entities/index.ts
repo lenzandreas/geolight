@@ -6,7 +6,7 @@
  * the beam direction for emitters, the surface normal for thin optics.
  */
 import { resolveColor, spectrum, type RGB } from '../color';
-import { absorb, dichroic, filter, grating, mirror, polarize, receiver, refract, splitter, thinOptic } from '../interactions';
+import { absorb, dichroic, diffuse, filter, grating, mirror, polarize, receiver, refract, splitter, thinOptic } from '../interactions';
 import { add, fromAngle, perp, scale, type Vec } from '../math';
 import { registerType } from '../registry';
 import { param, type Entity, type EntityType } from '../types';
@@ -260,6 +260,21 @@ export const GlassBlock: EntityType = {
   },
 };
 
+/**
+ * Frosted glass. Light crossing it spreads into a soft fan of `rays` rays over ±`spread`
+ * degrees, centred on the way the pane faces on its far side; the beam's own angle doesn't
+ * matter, only where it hits. Scattered light is unpolarized.
+ */
+export const Diffuser: EntityType = {
+  id: 'diffuser',
+  category: 'optic',
+  defaults: { rays: 24, spread: 40 },
+  symmetry: 180,
+  surfaces(e, out) {
+    thin(e, diffuse(param<number>(e, Diffuser, 'rays'), param<number>(e, Diffuser, 'spread')), out);
+  },
+};
+
 export const POLARIZER_RADIUS = 0.34;
 
 /** Polarizing disc. Its axis is the entity angle (mod 180); light crosses it from any side. */
@@ -428,7 +443,7 @@ export const Gate: EntityType = {
   },
 };
 
-export const BUILTIN_TYPES: EntityType[] = [Laser, Bulb, Sun, Sink, Sensor, Mirror, Splitter, Filter, Dichroic, Lens, CurvedMirror, Prism, GlassBlock, Blocker, Wall, Slit, Polarizer, BlackHole, Photocell, Gate, Grating, Screen, Heater];
+export const BUILTIN_TYPES: EntityType[] = [Laser, Bulb, Sun, Sink, Sensor, Mirror, Splitter, Filter, Dichroic, Lens, CurvedMirror, Prism, GlassBlock, Blocker, Wall, Slit, Polarizer, BlackHole, Photocell, Gate, Grating, Screen, Heater, Diffuser];
 
 let registered = false;
 /** Idempotent registration of the built-in types. */

@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "id": "crossed-glow",
+  "name": {
+    "en": "Crossed Glow",
+    "de": "Gekreuzter Schein"
+  },
+  "intro": {
+    "en": "Two rings, two polarizations, one fan of glow. Every stray ray spoils a ring.",
+    "de": "Zwei Ringe, zwei Polarisationen, ein Lichtfächer. Jeder verirrte Strahl verdirbt einen Ring."
+  },
+  "grid": {"w": 12, "h": 8},
+  "entities": [
+    {"type": "laser", "x": 11, "y": 7, "angle": 270},
+    {"type": "sensor", "x": 0, "y": 1},
+    {"id": "p1", "type": "polarizer", "x": 6, "y": 5, "angle": 45, "lock": "rotate"},
+    {"type": "sink", "x": 4, "y": 7, "params": {"required": 0.04, "pol": 0, "strict": true}},
+    {"type": "sink", "x": 9, "y": 7, "params": {"required": 0.06, "pol": 90, "strict": true}},
+    {"id": "m1", "type": "mirror", "x": 11, "y": 1, "angle": 90, "lock": "rotate"}
+  ],
+  "inventory": [
+    {"type": "diffuser", "count": 1},
+    {"type": "polarizer", "count": 1}
+  ],
+  "solution": [
+    {"id": "m1", "x": 11, "y": 1, "angle": 120},
+    {"id": "p1", "x": 6, "y": 5, "angle": 0},
+    {"type": "diffuser", "x": 9, "y": 2, "angle": 120},
+    {"type": "polarizer", "x": 9, "y": 3, "angle": 90}
+  ]
+}
