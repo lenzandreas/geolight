@@ -4,7 +4,7 @@
  */
 import { mulRGB, scaleRGB, type RGB } from './color';
 import { dot, normalize, perp, reflect, sub, type Vec } from './math';
-import type { Entity, Hit, Interaction, Surface } from './types';
+import type { Entity, Hit, Interaction, Ray, Surface, TraceContext } from './types';
 
 export const absorb: Interaction = () => {};
 
@@ -96,14 +96,7 @@ export function refract(n: RGB): Interaction {
   };
 }
 
-function refractOne(
-  ray: Parameters<Interaction>[0],
-  hit: Hit,
-  ctx: Parameters<Interaction>[2],
-  outward: Vec,
-  index: number,
-  c: RGB,
-): void {
+function refractOne(ray: Ray, hit: Hit, ctx: TraceContext, outward: Vec, index: number, c: RGB): void {
   const entering = dot(ray.d, outward) < 0;
   const nrm = entering ? outward : { x: -outward.x, y: -outward.y };
   const eta = entering ? 1 / index : index;

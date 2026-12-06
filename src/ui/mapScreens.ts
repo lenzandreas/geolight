@@ -9,19 +9,11 @@ import { loc, t } from '../i18n';
 import type { LevelDef } from '../level/schema';
 import { featuredPieces, galaxyLinks, worldLevels, worldsOf, type GalaxyDef, type GalaxyLink, type WorldDef } from '../level/worlds';
 import { constellation, pathLayout, type Point } from './constellation';
-import { h, icon, iconButton } from './dom';
+import { h, icon, iconButton, svg } from './dom';
 import { PAGES, type NotebookPage } from '../notebook/pages';
 import { pieceIcon } from './pieceIcon';
 import { exitLabelRect, mapGeometry, trailPath, EXIT_LINE, type Exit, type MapGeometry } from './skyGeometry';
 import { skyBackground } from './skyBackground';
-
-const SVG = 'http://www.w3.org/2000/svg';
-
-function svg<K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string, string | number>): SVGElementTagNameMap[K] {
-  const el = document.createElementNS(SVG, tag);
-  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
-  return el;
-}
 
 /** Small constellation drawing for a world on the map. */
 function miniSky(world: WorldDef, solved: (id: string) => boolean): SVGSVGElement {

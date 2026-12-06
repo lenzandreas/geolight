@@ -109,12 +109,13 @@ export function collectSurfaces(entities: Entity[], width: number, height: numbe
 export function trace(entities: Entity[], opts: TraceOptions): TraceResult {
   const switchable = entities.filter((e) => getType(e.type).isOpen);
   const open = new Set<string>();
+  const byId = switchable.length ? new Map(entities.map((e) => [e.id, e])) : null;
   for (;;) {
     const result = traceOnce(entities, opts, open);
     result.open = new Set(open);
     if (!switchable.length) return result;
     const powered = (id: string) => {
-      const e = entities.find((x) => x.id === id);
+      const e = byId!.get(id);
       const got = result.received.get(id);
       if (!e || !got) return false;
       return power(got) + 1e-9 >= (param<number>(e, getType(e.type), 'required') ?? 0);
@@ -192,6 +193,15 @@ function bend(ray: Ray, t: number, fields: Field[]): Vec {
   }
   const len = Math.hypot(dx, dy);
   return { x: dx / len, y: dy / len };
+}
+
+/** The traced piece of a ray from its origin to `b`. */
+function segment(ray: Ray, b: Vec, hit?: string): BeamSegment {
+  const s: BeamSegment = { a: ray.o, b, c: ray.c, root: ray.root ?? 0, pol: ray.pol ?? null, parent: ray.from };
+  if (hit !== undefined) s.hit = hit;
+  if (ray.scattered) s.scattered = true;
+  if (ray.fan) s.fan = ray.fan;
+  return s;
 }
 
 function traceOnce(entities: Entity[], opts: TraceOptions, open: Set<string>): TraceResult {
@@ -304,7 +314,7 @@ function traceOnce(entities: Entity[], opts: TraceOptions, open: Set<string>): T
           }
         }
         const point = addScaled(ray.o, ray.d, t);
-        if (t > 0) segments.push({ a: ray.o, b: point, c: ray.c, root: ray.root ?? 0, pol: ray.pol ?? null, parent: ray.from, ...(ray.scattered ? { scattered: true } : {}), ...(ray.fan ? { fan: ray.fan } : {}) });
+        if (t > 0) segments.push(segment(ray, point));
         if (swallowed) continue;
         const steps = (ray.steps ?? 0) + 1;
         if (steps > MAX_FIELD_STEPS) {
@@ -317,7 +327,7 @@ function traceOnce(entities: Entity[], opts: TraceOptions, open: Set<string>): T
       }
     }
     const point = addScaled(ray.o, ray.d, bestT);
-    segments.push({ a: ray.o, b: point, c: ray.c, root: ray.root ?? 0, pol: ray.pol ?? null, hit: best.entity?.id, parent: ray.from, ...(ray.scattered ? { scattered: true } : {}), ...(ray.fan ? { fan: ray.fan } : {}) });
+    segments.push(segment(ray, point, best.entity?.id));
     currentSegment = segments.length - 1;
     if (best.entity) touched.add(best.entity.id);
     if (best.entity && best.shape.kind === 'segment' && (near(point, best.shape.a) || near(point, best.shape.b))) {

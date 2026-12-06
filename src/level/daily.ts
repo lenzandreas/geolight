@@ -191,7 +191,6 @@ export function generateDaily(key: string): LevelDef {
     const level: LevelDef = {
       schema: 1,
       id: dailyId(key),
-      world: 0,
       name: { en: fmt('en-GB'), de: fmt('de-DE') },
       grid: { w: cfg.w, h: cfg.h },
       entities: c.entities,

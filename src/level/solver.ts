@@ -23,7 +23,7 @@ import { footprint, getType, turnStep } from '../core/registry';
 import { trace, type TraceResult } from '../core/tracer';
 import type { Entity, Surface } from '../core/types';
 import { Session, slotKey } from '../game/session';
-import { boardOf, type LevelDef, type SolutionStep } from './schema';
+import { boardOf, rotationStepOf, type LevelDef, type SolutionStep } from './schema';
 
 export interface SolveOptions {
   maxSolutions?: number;
@@ -84,17 +84,10 @@ function signature(t: TraceResult, e: Entity): string {
   return parts.sort().join(';');
 }
 
+/** Every cell the light passes through. */
 export function litCells(t: TraceResult, w: number, h: number): Set<number> {
   const cells = new Set<number>();
-  for (const s of t.segments) {
-    const len = Math.hypot(s.b.x - s.a.x, s.b.y - s.a.y);
-    const steps = Math.max(1, Math.ceil(len / 0.1));
-    for (let i = 0; i <= steps; i++) {
-      const x = Math.floor(s.a.x + ((s.b.x - s.a.x) * i) / steps);
-      const y = Math.floor(s.a.y + ((s.b.y - s.a.y) * i) / steps);
-      if (x >= 0 && y >= 0 && x < w && y < h) cells.add(y * w + x);
-    }
-  }
+  for (const s of t.segments) cellsCrossed(s.a, s.b, w, h, cells);
   return cells;
 }
 
@@ -216,7 +209,7 @@ export function solve(level: LevelDef, opts: SolveOptions = {}): SolveResult {
   const maxSolutions = opts.maxSolutions ?? 1;
   const maxNodes = opts.maxNodes ?? 200000;
   const { w, h } = level.grid;
-  const step = level.rotationStep ?? 15;
+  const step = rotationStepOf(level);
   const board = boardOf(level);
   const initial = new Session(level).pieces as Entity[];
   const lockOf = (i: number) => level.entities[i].lock;
@@ -294,14 +287,14 @@ export function solve(level: LevelDef, opts: SolveOptions = {}): SolveResult {
       }
       // Picked-up pieces that were not needed have to be put down somewhere harmless.
       const parked: Entity[] = [];
+      const lit = tray.some((p, i) => !used[i] && p.freeId) ? litCells(t, w, h) : null;
       for (let i = 0; i < tray.length; i++) {
         if (used[i] || !tray[i].freeId) continue;
         const occ = new Set<number>();
         for (const e of [...entities, ...parked]) for (const [x, y] of footprint(e)) occ.add(y * w + x);
-        const lit = litCells(t, w, h);
         let spot: Entity | null = null;
         for (let c = 0; c < w * h && !spot; c++) {
-          if (occ.has(c) || lit.has(c)) continue;
+          if (occ.has(c) || lit!.has(c)) continue;
           const e: Entity = { id: tray[i].freeId!, type: tray[i].type, x: c % w, y: Math.floor(c / w), angle: 0, params: tray[i].params };
           const all = [...entities, ...parked, e];
           if (wins(all, run(all))) spot = e;

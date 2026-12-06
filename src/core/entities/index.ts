@@ -9,7 +9,7 @@ import { resolveColor, spectrum, type RGB } from '../color';
 import { absorb, dichroic, diffuse, filter, grating, mirror, polarize, receiver, refract, splitter, thinOptic } from '../interactions';
 import { add, fromAngle, perp, scale, type Vec } from '../math';
 import { registerType } from '../registry';
-import { param, type Entity, type EntityType } from '../types';
+import { param, type Entity, type EntityType, type Interaction, type Surface } from '../types';
 import { centre, pushPolygon, regularPolygon, rotatedRect, thinSegment } from './shapes';
 
 export const THIN_LEN = 0.9;
@@ -84,8 +84,8 @@ export const Sun: EntityType = {
 export const Sink: EntityType = {
   id: 'sink',
   category: 'target',
-  /** required: power needed (1 = one full laser). color: accepted channels. strict: off-colour light spoils it. */
   /**
+   * required: power needed (1 = one full laser). color: accepted channels. strict: off-colour light spoils it.
    * each: every channel in `color` must deliver its share (colour mixing, e.g. yellow = red + green).
    * pol: if set, only light polarized along this axis counts (and with `strict`, other light spoils it).
    */
@@ -155,7 +155,7 @@ export const Screen: EntityType = {
 
 /* ---------- Optics ---------- */
 
-function thin(e: Entity, interact: ReturnType<typeof mirror>, out: Parameters<EntityType['surfaces']>[1]): void {
+function thin(e: Entity, interact: Interaction, out: Surface[]): void {
   const s = thinSegment(e, THIN_LEN);
   out.push({ shape: { kind: 'segment', a: s.a, b: s.b }, entity: e, interact, normal: s.n });
 }
@@ -220,7 +220,7 @@ export const Lens: EntityType = {
   symmetry: 180,
   surfaces(e, out) {
     const s = thinSegment(e, THIN_LEN);
-    out.push({ shape: { kind: 'segment', a: s.a, b: s.b }, entity: e, interact: thinOptic(s.c, s.t, s.n, param<number>(e, Lens, 'f'), false, false), normal: s.n });
+    thin(e, thinOptic(s.c, s.t, s.n, param<number>(e, Lens, 'f'), false, false), out);
   },
 };
 
@@ -231,7 +231,7 @@ export const CurvedMirror: EntityType = {
   defaults: { f: 1.5 },
   surfaces(e, out) {
     const s = thinSegment(e, THIN_LEN);
-    out.push({ shape: { kind: 'segment', a: s.a, b: s.b }, entity: e, interact: thinOptic(s.c, s.t, s.n, param<number>(e, CurvedMirror, 'f'), true, true), normal: s.n });
+    thin(e, thinOptic(s.c, s.t, s.n, param<number>(e, CurvedMirror, 'f'), true, true), out);
   },
 };
 
@@ -383,7 +383,7 @@ function blockCells(e: Entity, w: number, h: number): Array<[number, number]> {
   return cells;
 }
 
-function blockSurfaces(e: Entity, w: number, h: number, out: Parameters<EntityType['surfaces']>[1]): void {
+function blockSurfaces(e: Entity, w: number, h: number, out: Surface[]): void {
   pushPolygon(out, e, [
     { x: e.x, y: e.y },
     { x: e.x + w, y: e.y },

@@ -1,11 +1,6 @@
 #!/usr/bin/env node
 /**
- * Level-design command line. See docs/LEVEL-DESIGN.md.
- *
- *   npm run level -- show  <id | file.json> [--solve] [--place type@x,y@angle]... [--turn id@angle]... [--move id@x,y]...
- *   npm run level -- check <id | file.json> [--deep]
- *   npm run level -- pieces <world>
- *   npm run level -- list
+ * Level-design command line (usage below). See docs/LEVEL-DESIGN.md.
  *
  * The game code is TypeScript bundled by Vite, so it is loaded through Vite here.
  */

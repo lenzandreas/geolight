@@ -35,7 +35,8 @@ export function levelRoutes(world: Pick<WorldDef, 'levels'>): Map<string, string
 }
 
 /** Placeable piece kinds, as the player sees them (a diverging lens counts as its own piece). */
-export type PieceKind = 'mirror' | 'splitter' | 'lens' | 'divergingLens' | 'curvedMirror' | 'filter' | 'prism' | 'block' | 'blocker' | 'polarizer' | 'blackHole' | 'grating' | 'heater' | 'dichroic' | 'diffuser';
+export type PieceKind = (typeof PIECES)[number] | 'divergingLens';
+const PIECES = ['mirror', 'splitter', 'lens', 'curvedMirror', 'filter', 'prism', 'block', 'blocker', 'polarizer', 'blackHole', 'grating', 'heater', 'dichroic', 'diffuser'] as const;
 
 /** A path of level ids, which may end in a split into several paths. */
 export type LevelPath = Array<string | LevelPath[]>;
@@ -102,11 +103,9 @@ export interface WorldDef {
   shadow?: string;
 }
 
-const PIECES = new Set<string>(['mirror', 'splitter', 'lens', 'curvedMirror', 'filter', 'prism', 'block', 'blocker', 'polarizer', 'blackHole', 'grating', 'heater', 'dichroic', 'diffuser']);
-
 /** Piece kind of an entity type, or null for sources, targets and structures. */
 export function pieceKind(type: string, params: Record<string, unknown> = {}): PieceKind | null {
-  if (!PIECES.has(type)) return null;
+  if (!(PIECES as readonly string[]).includes(type)) return null;
   if (type === 'lens' && typeof params.f === 'number' && params.f < 0) return 'divergingLens';
   return type as PieceKind;
 }
