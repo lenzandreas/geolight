@@ -232,7 +232,7 @@
     "name": {"en": "Spectrometer", "de": "Spektrometer"},
     "about": {"en": "Prisms and gratings fan light into its colours; lenses and dishes gather each colour where it belongs.", "de": "Prismen und Gitter fächern Licht in seine Farben auf; Linsen und Schalen sammeln jede Farbe dort, wo sie hingehört."},
     "parents": ["haze", "dichroic"],
-    "levels": ["green-line", "bend-the-blue", "purple-again", "green-goes-its-way", "back-to-front", "line-spectrum", "three-lines", "green-twice"],
+    "levels": ["green-line", "bend-the-blue", "far-apart", "purple-again", "green-goes-its-way", "back-to-front", "line-spectrum", "three-lines", "green-twice"],
     "shadow": "shadow-spectrometer"
   },
   {
