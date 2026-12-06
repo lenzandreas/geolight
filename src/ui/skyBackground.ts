@@ -3,10 +3,10 @@
  * once onto canvases behind the worlds (so it costs nothing at rest), plus a few brighter stars
  * that twinkle for a little while after the map opens. Seeded, so the sky never changes.
  *
- * The clouds and the band are nothing but soft gradients, so they go on a canvas at half resolution that the
- * browser stretches: at full resolution their overlapping gradients cost hundreds of megapixels of
- * fill, which stalled the zoom into a galaxy. Only the stars, which must stay sharp, get a canvas
- * at screen resolution.
+ * The clouds and the band are nothing but soft gradients, so they are painted at half resolution
+ * and then stretched under the stars: at full resolution their overlapping gradients cost hundreds
+ * of megapixels of fill. Stars and clouds end up on one canvas, so a moving screen over the sky has
+ * one layer less to blend on every frame.
  */
 import { seeded } from '../core/random';
 import { h } from './dom';
@@ -103,22 +103,19 @@ export interface Nebula {
 const MAX_TWINKLES = 36;
 
 /**
- * Sky layers for a map of the given size: the painted haze and stars, a soft cloud in each
- * galaxy's colour (`nebulae`), and a few twinkling stars. `opaque` paints the page's own
- * background under them, for a sky that has to hide what lies behind it.
+ * Sky layers for an area of the given size: the painted haze and stars, and a few twinkling stars.
+ * `cloudiness` scales the random nebula clouds (lower where galaxies bring their own colours).
  */
-export function skyBackground(width: number, height: number, nebulae: Nebula[] = [], opaque = false): HTMLElement {
+export function skyBackground(width: number, height: number, cloudiness = 1): HTMLElement {
   // Stars sharp on high-DPI screens, but capped so a very large sky stays within canvas size limits (iOS: ~16.7 Mpx).
   const stars = canvasFor(width, height, Math.min(2, window.devicePixelRatio || 1, Math.sqrt(16e6 / (width * height))));
-  const haze = canvasFor(width, height, HAZE_SCALE);
-  if (stars.ctx && haze.ctx) {
-    if (opaque) paintBase(haze.ctx, width, height);
-    // Where galaxies bring their own nebulae, the random clouds between them stay faint.
-    paint(stars.ctx, haze.ctx, width, height, nebulae.length ? 0.4 : 1);
-    for (const n of nebulae) paintNebula(haze.ctx, n);
+  const haze = scratchCanvas(width, height, HAZE_SCALE);
+  if (stars.ctx && haze) {
+    paint(stars.ctx, haze.ctx, width, height, cloudiness);
+    stars.ctx.globalCompositeOperation = 'destination-over';
+    stars.ctx.drawImage(haze.canvas, 0, 0, width, height);
   }
   stars.done();
-  haze.done();
   const random = seeded(0x7a1e);
   const twinkles = Array.from({ length: Math.min(MAX_TWINKLES, Math.round((width * height) / 60000)) }, () =>
     h('span', {
@@ -126,21 +123,41 @@ export function skyBackground(width: number, height: number, nebulae: Nebula[] =
       style: `left:${(random() * width).toFixed(0)}px;top:${(random() * height).toFixed(0)}px;animation-delay:${(random() * 6).toFixed(2)}s;animation-duration:${(4 + random() * 4).toFixed(2)}s`,
     }),
   );
-  return h('div', { class: 'sky-backdrop', 'aria-hidden': 'true' }, haze.canvas, stars.canvas, ...twinkles);
+  return h('div', { class: 'sky-backdrop', 'aria-hidden': 'true' }, stars.canvas, ...twinkles);
 }
 
-/** The page background (`--bg-top` to `--bg-bottom`, as in the stylesheet), across the whole sky. */
-function paintBase(ctx: Ctx, width: number, height: number): void {
-  const css = getComputedStyle(document.documentElement);
-  // The stylesheet's gradient runs at 170deg: nearly straight down, leaning a little to the left.
-  const r = (170 * Math.PI) / 180;
-  const dir = { x: Math.sin(r), y: -Math.cos(r) };
-  const half = (Math.abs(width * dir.x) + Math.abs(height * dir.y)) / 2;
-  const g = ctx.createLinearGradient(width / 2 - dir.x * half, height / 2 - dir.y * half, width / 2 + dir.x * half, height / 2 + dir.y * half);
-  g.addColorStop(0, css.getPropertyValue('--bg-top').trim() || '#0d1230');
-  g.addColorStop(1, css.getPropertyValue('--bg-bottom').trim() || '#1a1238');
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, width, height);
+/** Nebula pictures already painted, by size and clouds (the map is rebuilt often, the picture rarely changes). */
+const nebulaPictures = new Map<string, Promise<string>>();
+
+/**
+ * The galaxies' own clouds over an area of the given size. They are painted once into a picture
+ * that becomes the area's background, not a canvas: a canvas would be a layer of its own, and lift
+ * every card and trail over it into layers too, which the browser then has to blend each frame
+ * whenever the view fades.
+ */
+export function nebulaLayer(width: number, height: number, nebulae: Nebula[]): HTMLElement {
+  const el = h('div', { class: 'sky-backdrop nebulae', 'aria-hidden': 'true' });
+  const key = JSON.stringify([width, height, nebulae]);
+  let picture = nebulaPictures.get(key);
+  if (!picture) {
+    const haze = scratchCanvas(width, height, HAZE_SCALE);
+    if (!haze) return el;
+    for (const n of nebulae) paintNebula(haze.ctx, n);
+    const c = haze.canvas;
+    const blob = 'convertToBlob' in c ? c.convertToBlob() : new Promise<Blob | null>((done) => c.toBlob(done));
+    picture = blob.then((b) => (b ? URL.createObjectURL(b) : ''));
+    // Keep the last few (one per screen size and card size the player has used).
+    if (nebulaPictures.size >= 4) {
+      const [oldest, url] = nebulaPictures.entries().next().value!;
+      nebulaPictures.delete(oldest);
+      void url.then((u) => u && URL.revokeObjectURL(u));
+    }
+    nebulaPictures.set(key, picture);
+  }
+  void picture.then((url) => {
+    if (url) el.style.backgroundImage = `url(${url})`;
+  });
+  return el;
 }
 
 /**
@@ -186,4 +203,15 @@ function canvasFor(width: number, height: number, scale: number): { canvas: HTML
   const ctx = off && still ? off.getContext('2d') : canvas.getContext('2d');
   ctx?.scale(canvas.width / width, canvas.height / height);
   return { canvas, ctx, done: () => off && still && still.transferFromImageBitmap(off.transferToImageBitmap()) };
+}
+
+/** A canvas off the page to paint on (in CSS pixels) at `scale` canvas pixels each, then copy from. */
+function scratchCanvas(width: number, height: number, scale: number): { canvas: OffscreenCanvas | HTMLCanvasElement; ctx: Ctx } | null {
+  const w = Math.max(1, Math.round(width * scale));
+  const ht = Math.max(1, Math.round(height * scale));
+  const canvas = typeof OffscreenCanvas === 'undefined' ? Object.assign(document.createElement('canvas'), { width: w, height: ht }) : new OffscreenCanvas(w, ht);
+  const ctx = canvas.getContext('2d') as Ctx | null;
+  if (!ctx) return null;
+  ctx.scale(w / width, ht / height);
+  return { canvas, ctx };
 }

@@ -640,6 +640,9 @@ button {
   overflow: hidden;
   pointer-events: none;
 }
+.sky-backdrop.nebulae {
+  background-size: 100% 100%;
+}
 .sky-canvas {
   position: absolute;
   inset: 0;
@@ -1218,7 +1221,12 @@ button {
   position: absolute;
   inset: 0;
 }
-/* The far view lies on top: moving in, it fades away over the near sky (its own sky is opaque). */
+/* The stars behind both views: they stay put while the camera moves (inset is set inline). */
+.universe-sky {
+  position: absolute;
+  pointer-events: none;
+}
+/* The far view lies on top: moving in, it fades away as the near view fades in under it. */
 .universe-far {
   z-index: 1;
 }
@@ -1235,10 +1243,6 @@ button {
 .universe-screen.moving > * {
   visibility: visible !important;
 }
-/* Moving in, the cards join late (their own animation then shows them). */
-.universe-screen.to-near .sky-worlds {
-  opacity: 0;
-}
 .universe-far-camera {
   position: absolute;
   inset: 0;
@@ -1248,17 +1252,18 @@ button {
   overflow: visible;
   text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
 }
+/* Bridges between galaxies, far away: barely there until open, then like the trails. */
 .far-bridge {
   fill: none;
-  stroke: rgba(190, 200, 255, 0.2);
-  stroke-width: 1.4;
-  stroke-linecap: round;
-  stroke-dasharray: 0.1 6;
+  stroke: rgba(190, 200, 255, 0.07);
+  stroke-width: 1;
   vector-effect: non-scaling-stroke;
 }
+.far-bridge.open {
+  stroke: rgba(190, 200, 255, 0.3);
+}
 .far-bridge.lit {
-  stroke: rgba(255, 220, 160, 0.6);
-  stroke-width: 2;
+  stroke: rgba(255, 220, 160, 0.55);
 }
 .far-trail {
   fill: none;
@@ -1306,11 +1311,9 @@ button {
   opacity: 0.85;
 }
 .galaxy-cluster:hover .haze,
+.galaxy-cluster.hot .haze,
 .galaxy-cluster:focus-visible .haze {
   opacity: 1;
-}
-.galaxy-cluster:focus-visible .galaxy-name {
-  text-decoration: underline;
 }
 .galaxy-cluster line {
   stroke: rgba(170, 180, 255, 0.28);
@@ -1333,13 +1336,39 @@ button {
 .galaxy-cluster.locked .haze {
   opacity: 0.4;
 }
-.galaxy-name {
-  fill: var(--text);
-  font-size: 22px;
-  text-anchor: middle;
+/* A galaxy's label in the far view: its name, and how many worlds are lit (or a lock). */
+.galaxy-label {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  cursor: pointer;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
+  white-space: nowrap;
 }
-.galaxy-progress {
-  fill: var(--text-dim);
-  font-size: 14px;
-  text-anchor: middle;
+.galaxy-label-name {
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 24px;
+  letter-spacing: 0.02em;
+  color: var(--text);
+}
+.galaxy-label-count {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+.galaxy-label-star {
+  color: var(--warm);
+}
+.galaxy-label .icon {
+  width: 14px;
+  height: 14px;
+  margin-top: 2px;
+  color: var(--text-dim);
+}
+.galaxy-label.locked .galaxy-label-name {
+  color: var(--text-dim);
 }
