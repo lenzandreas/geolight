@@ -4,57 +4,16 @@
 
 ## What players reported
 
-In December 2026 a player rated 21 levels they had played, from 1 (trivial) to 5 (very hard), and said what made them easy or hard. "Hard" meant: it took long to solve. The ratings are in `docs/difficulty-ratings.json`.
+One player rated 37 levels from 1 (trivial) to 5 (very hard) in December 2026, in two rounds; "hard" meant it took long. The ratings, with first-solve time, board changes and hints, are in `docs/difficulty-ratings.json` (`ratings`: the first 21, used by the test; `pending`: the second round). What they show is folded into the 12 points of `docs/LEVEL-DESIGN.md`. In short:
 
-The challenge score used before (a 0–8 checklist: par 3 or more, decoys, exactly one layout, a step without progress, a greedy player that fails, exact amounts, a sensor trap) did not match these ratings. Of the ten rated levels that met its bar, seven were rated easy (1–2), and Too Much Red, one of the hardest, scored 2/8. What the player said instead:
-
-- **Light you can't foresee makes a level hard.** All three rated grating levels, the prism level Blue Turns Back and the black-hole level Pulled Together were rated 4–5: "the angles in the grating are quite unpredictable". Mirrors, splitters, glass blocks, hot plates and polarizers were easy even when the solution used 30° or 60°: a slanted mirror is easy to picture.
-- **One piece that two beams meet** is hard (Too Much Red, Blue Turns Back), and so is a piece that **changes the colours** (colour mirrors, prisms, filters in the right place).
-- **An open board** is hard. Walls that leave a narrow way through make a level easy: The Long Way Up "was easy due to the blocks. There are only few ways it's possible to steer the laser through the hole." So niches and corridors, which close extra solutions, give the solution away.
-- **Decoys** in the tray barely matter: they were "obviously useless".
-
-## Second round: the app export of 4 December 2026
-
-The same player rated 21 more levels in the app: 16 new ones (Stained Glass, Colour Mirrors, the first levels of Curved Light) and 5 they had rated before and now replayed. The ratings, with each level's first-solve time, board changes and hints, are in `docs/difficulty-ratings.json` under `pending`. They are not used by the test yet (see "Where the model stands" below).
-
-| Level | Rating | First solve | Changes | Hints | Effort (model) |
-| --- | --- | --- | --- | --- | --- |
-| Close Company | 1 | 9 s | 3 | 0 | 27 |
-| Lancet Window (shadow) | 1 | 25 s | 15 | 0 | 59 |
-| Night Watch | 2 | 94 s | 41 | 0 | 3 |
-| Eclipse | 2 | 46 s | 21 | 0 | 7 |
-| Two for One | 2 | 109 s | 88 | 0 | 32 |
-| Two Cells, Two Jobs | 2 | 110 s | 27 | 0 | 73 |
-| Colour Separation (shadow) | 2 | 17 s | 4 | 0 | 13 |
-| Blue Key | 2 | 47 s | 13 | 0 | 153 |
-| Colour Trade | 2 | 50 s | 11 | 0 | 177 |
-| Projector | 2 | 68 s | 27 | 0 | 86 |
-| Green from Gold | 3 | 276 s | 70 | 0 | 7 |
-| Blue Toll | 3 | 65 s | 26 | 0 | 57 |
-| Pry Apart | 3 | 70 s | 26 | 0 | 43 |
-| Rose Window | 4 | 427 s | 683 | 0 | 17 |
-| Encore | 4 | 240 s | 76 | 0 | 70 |
-| Green Thread | 4 | 55 s, then 150 s and a hint for 3 stars | 33 | 0 | 63 |
-| Too Much Red (replay, was 4.5) | 2 | 94 s | 17 | 0 | 92 |
-| Blue Turns Back (replay, was 4.5) | 3 | 211 s | 111 | 0 | 45 |
-| Fine Tuned (replay, was 4.5) | 4 | 291 s | 231 | 1 | 236 |
-| Quarter Turn in Red (replay, was 4.5) | 4 | 620 s | 642 | 1 | 219 |
-| Pulled Together (replay, was 4.5) | 4 | 439 s | 191 | 2 | 189 |
-
-What they show:
-
-- **Colour mirrors are easy once the piece is known.** Five of the seven Colour Mirrors levels rated in the app were rated 2 and solved in about a minute, Colour Trade included, where two beams meet on one colour mirror. A colour mirror turns light by a 15° step and the player knows which colour goes which way: they reason it out instead of trying. The model rates these hard (Blue Key 153, Colour Trade 177) because it counts every colour change and every piece two beams meet as light that has to be seen. The colour rule should keep only what the player can't reason out (a prism or a grating, whose angles are unforeseen anyway).
-- **Two beams on one piece is not hard on its own.** The evidence for it came from Too Much Red and Blue Turns Back; on replay they were rated 2 and 3, and Colour Trade (two beams on a colour mirror) was rated 2 on first sight.
-- **Exact amounts made Encore hard.** Projector (2, 68 s) and Encore (4, 240 s) have the same lasers, mirror and colour mirrors. Encore adds half-power lasers, a gate held open by a solar cell and a splitter that has to share the light between the cell and the ring. The model rates Encore lower than Projector: it does not count working out amounts. A level that looks like one the player has just solved, where the known answer no longer delivers enough light, is a strong pattern.
-- **Glass blocks whose shifts must add up are hard; a single block is not.** Rose Window (4, 683 board changes) and Green from Gold (3, 276 s) need two to four glass blocks whose small sideways shifts add up to thread a slit; nothing shows progress until the sum is right. Shared Pane (1.5) and Two Cells, Two Jobs (2) need one block: twelve angles to try. The model calls all of them easy because a shifted beam keeps its heading. Treating every shifted beam as unforeseen lifted Rose Window to 36 but Shared Pane to 66, the wrong way round: what is hard is combining several shifts, not one.
-- **Unforeseen light is still the strongest.** Fine Tuned (grating), Quarter Turn in Red (grating), Pulled Together (black holes) and Green Thread (prism and black holes) stayed at 4 even on replay, with the longest times and the only hints.
-- **Ratings fall with familiarity.** Too Much Red went from 4.5 to 2 and Blue Turns Back from 4.5 to 3 on replay, while the grating and black-hole levels stayed hard. A player who knows a mechanic rates its levels lower, and the first level that uses a new piece feels harder than it is. Prefer first-sight ratings, and put a world's hard levels after the player has met its pieces.
-- **Close Company had an unintended solution.** It is meant to need a black hole, but turning one hot plate was enough, which is how it was solved in 9 seconds. Its rating describes that version. `check` reported par 1 with one layout: with an empty tray it does not try turning the pre-placed pieces. Since 5 December the hot plate those wins needed (h3) is fixed in place, so the level needs its black hole.
-- **Time measures difficulty better than the model.** Over these 21 levels the total active time ranks them like the ratings with a Spearman correlation of 0.83, and the first solve's board changes with 0.77.
+- **Hard:** light that can't be pictured (gratings, prisms, lenses in a laser beam, black holes; these stayed hard on replay), amounts to work out (Encore, 4, is Projector, 2, with half-power lasers and a gate), several glass shifts that must add up (Rose Window, 4), and open boards.
+- **Easy:** slanted mirrors, splitters, hot plates and polarizers (15° steps are easy to picture), walls or niches that outline the path, decoys, and colour mirrors, filters or two beams on one piece once the piece is known.
+- **Ratings fall with familiarity:** replays were rated up to 2.5 lower. Prefer first-sight ratings.
+- **Time is the better measure:** active time ranks the levels like the ratings (Spearman 0.83), the model only about 0.5.
 
 ### Where the model stands
 
-With all 37 rated levels the effort ranks them at a Spearman correlation of about 0.50, against 0.78 on the first 21; the test asks for 0.7. Removing the colour and two-beam rules puts no level rated 2 over the bar but leaves the agreement at about 0.5, and so does any single rule tried for glass shifts. The misses that remain are amounts (Encore), glass sums (Rose Window, Green from Gold) and an unintended solution (Close Company). The model builds the solution one move at a time and only judges whether each move looks better: it has no notion of a player reasoning about colours or amounts, nor of a move whose worth only shows once another move is made. Fixing that is a larger change than a constant. Until then, `ratings` holds the first 21 and `pending` the new ones.
+On the first 21 levels the effort agrees with the ratings at about 0.78 (the test asks for 0.7); with all 37 at about 0.5. It overrates colour changes and two beams on one piece, and it misses amounts, glass sums and wins that come from turning pre-placed pieces alone (Close Company, since fixed). The model builds the solution one move at a time and only judges whether each move looks better: it has no notion of reasoning about colours or amounts, nor of a move whose worth only shows after another one. Fixing that is a larger change than a constant.
 
 ## The model
 
@@ -66,7 +25,7 @@ The simulated player builds the reference solution one move at a time, in whiche
 - **Diffuse light** (bulbs, sunlight) has no beams to follow; a lens or a dish gathering the glow is easy to picture, so odd angles there count as slanted, not unforeseen.
 - **Open boards** need no rule of their own: every lit cell adds moves to try.
 
-On the 21 rated levels the effort ranks the levels with a Spearman correlation of about 0.78, and no level rated 1–2 reaches the bar. Its main miss is Blue Turns Back (rated 4–5, effort about 45). The player also found sending light backwards counter-intuitive; a rule for light turned back by more than 90° was tried, but it also made slanted mirror levels look hard and lowered the agreement.
+No level rated 1–2 in `ratings` reaches the bar. A rule for light turned back by more than 90° was tried and dropped: it made slanted mirror levels look hard.
 
 | Grade | Effort (tries) | Meaning |
 | --- | --- | --- |
