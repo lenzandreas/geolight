@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "id": "purple-again",
+  "name": {
+    "en": "Purple Again",
+    "de": "Wieder Purpur"
+  },
+  "intro": {
+    "en": "The grating tears red and blue apart. The ring wants them back together, in equal shares and without a trace of green.",
+    "de": "Das Gitter reißt Rot und Blau auseinander. Der Ring will sie wieder vereint, zu gleichen Teilen und ohne eine Spur Grün."
+  },
+  "grid": {
+    "w": 12,
+    "h": 8
+  },
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 6,
+      "angle": 0
+    },
+    {
+      "type": "sink",
+      "x": 8,
+      "y": 0,
+      "params": {
+        "color": "magenta",
+        "strict": true,
+        "each": true,
+        "required": 0.2
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "grating",
+      "count": 1
+    },
+    {
+      "type": "lens",
+      "count": 1,
+      "params": {
+        "f": 1
+      }
+    }
+  ],
+  "solution": [
+    {
+      "type": "grating",
+      "x": 1,
+      "y": 6,
+      "angle": 0
+    },
+    {
+      "type": "lens",
+      "x": 4,
+      "y": 4,
+      "angle": 165,
+      "params": {
+        "f": 1
+      }
+    }
+  ]
+}

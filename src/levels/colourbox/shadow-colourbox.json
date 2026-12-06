@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "id": "shadow-colourbox",
+  "name": {
+    "en": "Afterimage",
+    "de": "Nachbild"
+  },
+  "intro": {
+    "en": "Red between two cyan stripes. A colour mirror can lift the red out of a line, and the walls will put the rest back on the screen.",
+    "de": "Rot zwischen zwei cyanfarbenen Streifen. Ein Farbspiegel hebt das Rot aus einer Linie, und die Wände bringen den Rest zurück auf den Schirm."
+  },
+  "grid": {
+    "w": 9,
+    "h": 6
+  },
+  "edges": "mirror",
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 1,
+      "angle": 0
+    },
+    {
+      "type": "screen",
+      "x": 8,
+      "y": 0,
+      "angle": 180,
+      "params": {
+        "pattern": ".c.r.c",
+        "need": 0.12,
+        "limit": 0.01
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "dichroic",
+      "count": 1,
+      "params": {
+        "color": "red"
+      }
+    },
+    {
+      "type": "grating",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "grating",
+      "x": 2,
+      "y": 1,
+      "angle": 60
+    },
+    {
+      "type": "dichroic",
+      "x": 4,
+      "y": 1,
+      "angle": 105,
+      "params": {
+        "color": "red"
+      }
+    }
+  ]
+}

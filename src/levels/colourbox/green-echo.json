@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "id": "green-echo",
+  "name": {
+    "en": "Green Echo",
+    "de": "Grünes Echo"
+  },
+  "intro": {
+    "en": "The grating fans the beam out, the walls throw it back, and the colour mirror takes only green. The green ring fills from more than one echo.",
+    "de": "Das Gitter fächert den Strahl auf, die Wände werfen ihn zurück, und der Farbspiegel nimmt nur Grün. Der grüne Ring füllt sich aus mehr als einem Echo."
+  },
+  "grid": {
+    "w": 10,
+    "h": 7
+  },
+  "edges": "mirror",
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 3,
+      "angle": 0
+    },
+    {
+      "type": "sink",
+      "x": 8,
+      "y": 4,
+      "params": {
+        "color": "green",
+        "strict": true,
+        "required": 0.15
+      }
+    },
+    {
+      "type": "sink",
+      "x": 6,
+      "y": 2,
+      "params": {
+        "color": "red",
+        "strict": true,
+        "required": 0.075
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "dichroic",
+      "count": 1,
+      "params": {
+        "color": "green"
+      }
+    },
+    {
+      "type": "grating",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "dichroic",
+      "x": 6,
+      "y": 3,
+      "angle": 105,
+      "params": {
+        "color": "green"
+      }
+    },
+    {
+      "type": "grating",
+      "x": 5,
+      "y": 3,
+      "angle": 150
+    }
+  ]
+}

@@ -224,5 +224,25 @@
     "parents": ["funhouse", "concave", "diverging"],
     "levels": ["off-centre", "event-horizon", "spread-thin", "colour-dish", "blue-ceiling", "green-pull", "burning-mirror", "second-focus"],
     "shadow": "shadow-infinity"
+  },
+  {
+    "id": "spectrometer",
+    "galaxy": "glow",
+    "map": {"x": 3.3, "y": 2},
+    "name": {"en": "Spectrometer", "de": "Spektrometer"},
+    "about": {"en": "Prisms and gratings fan light into its colours; lenses and dishes gather each colour where it belongs.", "de": "Prismen und Gitter fächern Licht in seine Farben auf; Linsen und Schalen sammeln jede Farbe dort, wo sie hingehört."},
+    "parents": ["haze", "dichroic"],
+    "levels": ["green-line", "bend-the-blue", "far-apart", "purple-again", "green-goes-its-way", "back-to-front", "line-spectrum", "three-lines", "green-twice"],
+    "shadow": "shadow-spectrometer"
+  },
+  {
+    "id": "colourbox",
+    "galaxy": "echo",
+    "map": {"x": 2.4, "y": 2.4},
+    "name": {"en": "Colour Box", "de": "Farbkasten"},
+    "about": {"en": "Colour mirrors in a mirrored box: each colour takes its own way round, and every bounce off the edge halves it.", "de": "Farbspiegel in einem verspiegelten Kasten: Jede Farbe nimmt ihren eigenen Weg, und jeder Abprall vom Rand halbiert sie."},
+    "parents": ["infinity", "dichroic"],
+    "levels": ["red-aside", "three-ways", "into-the-corner", "no-walls", "green-echo", "magenta-echo", "pieced-together", "echo-chamber"],
+    "shadow": "shadow-colourbox"
   }
 ]

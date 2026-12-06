@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "id": "green-line",
+  "name": {"en": "Green Line", "de": "Grüne Linie"},
+  "intro": {"en": "The prism has fanned the laser into its colours. Catch the green line with the dish and throw it down to the ring.", "de": "Das Prisma hat den Laser in seine Farben aufgefächert. Fang die grüne Linie mit der Schale und wirf sie hinunter zum Ring."},
+  "grid": {"w": 11, "h": 8},
+  "entities": [
+    {"type": "laser", "x": 0, "y": 5, "angle": 0},
+    {"type": "prism", "x": 2, "y": 5, "angle": 90},
+    {"type": "sink", "x": 9, "y": 6, "params": {"color": "green", "strict": true, "required": 0.3}}
+  ],
+  "inventory": [{"type": "curvedMirror", "count": 1, "params": {"f": 1.5}}],
+  "solution": [{"type": "curvedMirror", "x": 5, "y": 2, "angle": 90, "params": {"f": 1.5}}]
+}

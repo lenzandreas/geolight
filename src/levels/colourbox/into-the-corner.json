@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "id": "into-the-corner",
+  "name": {
+    "en": "Into the Corner",
+    "de": "Ab in die Ecke"
+  },
+  "intro": {
+    "en": "The black hole bends the beam before the colour mirror sees it. Cyan only gets home by the far corner, with a quarter of its power: just enough.",
+    "de": "Das Schwarze Loch biegt den Strahl, bevor der Farbspiegel ihn sieht. Cyan kommt nur über die ferne Ecke heim, mit einem Viertel seiner Kraft: gerade genug."
+  },
+  "grid": {
+    "w": 10,
+    "h": 7
+  },
+  "edges": "mirror",
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 3,
+      "angle": 0
+    },
+    {
+      "type": "sink",
+      "x": 3,
+      "y": 1,
+      "params": {
+        "color": "red",
+        "strict": true,
+        "required": 0.15
+      }
+    },
+    {
+      "type": "sink",
+      "x": 1,
+      "y": 2,
+      "params": {
+        "color": "cyan",
+        "strict": true,
+        "each": true,
+        "required": 0.15
+      }
+    },
+    {
+      "type": "sensor",
+      "x": 9,
+      "y": 6
+    }
+  ],
+  "inventory": [
+    {
+      "type": "dichroic",
+      "count": 1,
+      "params": {
+        "color": "red"
+      }
+    },
+    {
+      "type": "blackHole",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "dichroic",
+      "x": 2,
+      "y": 3,
+      "angle": 0,
+      "params": {
+        "color": "red"
+      }
+    },
+    {
+      "type": "blackHole",
+      "x": 2,
+      "y": 2,
+      "angle": 0
+    }
+  ]
+}

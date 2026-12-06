@@ -1,0 +1,100 @@
+{
+  "schema": 1,
+  "id": "three-lines",
+  "name": {
+    "en": "Three Lines",
+    "de": "Drei Linien"
+  },
+  "intro": {
+    "en": "Red, green and blue, each to its own ring. One lens gathers, the other spreads; held close together they bend two lines at once.",
+    "de": "Rot, Grün und Blau, jedes zu seinem Ring. Eine Linse sammelt, die andere zerstreut; dicht beieinander knicken sie zwei Linien zugleich."
+  },
+  "grid": {
+    "w": 12,
+    "h": 8
+  },
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 6,
+      "angle": 0
+    },
+    {
+      "type": "sink",
+      "x": 3,
+      "y": 0,
+      "params": {
+        "color": "red",
+        "strict": true,
+        "required": 0.1
+      }
+    },
+    {
+      "type": "sink",
+      "x": 8,
+      "y": 2,
+      "params": {
+        "color": "green",
+        "strict": true,
+        "required": 0.1
+      }
+    },
+    {
+      "type": "sink",
+      "x": 11,
+      "y": 2,
+      "params": {
+        "color": "blue",
+        "strict": true,
+        "required": 0.1
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "grating",
+      "count": 1
+    },
+    {
+      "type": "lens",
+      "count": 1,
+      "params": {
+        "f": 1
+      }
+    },
+    {
+      "type": "lens",
+      "count": 1,
+      "params": {
+        "f": -1.5
+      }
+    }
+  ],
+  "solution": [
+    {
+      "type": "grating",
+      "x": 1,
+      "y": 6,
+      "angle": 15
+    },
+    {
+      "type": "lens",
+      "x": 2,
+      "y": 5,
+      "angle": 120,
+      "params": {
+        "f": -1.5
+      }
+    },
+    {
+      "type": "lens",
+      "x": 2,
+      "y": 4,
+      "angle": 120,
+      "params": {
+        "f": 1
+      }
+    }
+  ]
+}

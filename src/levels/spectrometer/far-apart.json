@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "id": "far-apart",
+  "name": {
+    "en": "Far Apart",
+    "de": "Weit auseinander"
+  },
+  "intro": {
+    "en": "Turned the right way, a prism throws blue back over its shoulder. Red has to go the other way, and a lens can tip it down.",
+    "de": "Richtig gedreht wirft ein Prisma Blau über die Schulter zurück. Rot muss in die andere Richtung, und eine Linse kann es nach unten kippen."
+  },
+  "grid": {
+    "w": 11,
+    "h": 8
+  },
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 6,
+      "angle": 0
+    },
+    {
+      "type": "sink",
+      "x": 10,
+      "y": 5,
+      "params": {
+        "color": "red",
+        "strict": true,
+        "required": 0.3
+      }
+    },
+    {
+      "type": "sink",
+      "x": 2,
+      "y": 0,
+      "params": {
+        "color": "blue",
+        "strict": true,
+        "required": 0.3
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "prism",
+      "count": 1
+    },
+    {
+      "type": "lens",
+      "count": 1,
+      "params": {
+        "f": 1
+      }
+    }
+  ],
+  "solution": [
+    {
+      "type": "prism",
+      "x": 5,
+      "y": 6,
+      "angle": 90
+    },
+    {
+      "type": "lens",
+      "x": 6,
+      "y": 6,
+      "angle": 135,
+      "params": {
+        "f": 1
+      }
+    }
+  ]
+}

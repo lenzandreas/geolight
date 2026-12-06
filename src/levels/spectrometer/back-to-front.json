@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "id": "back-to-front",
+  "name": {
+    "en": "Back to Front",
+    "de": "Verkehrt herum"
+  },
+  "intro": {
+    "en": "Both rings wait behind the laser. Turned the right way, a prism throws one colour straight back; the dish has to turn the other one round.",
+    "de": "Beide Ringe warten hinter dem Laser. Richtig gedreht wirft ein Prisma eine Farbe gerade zurück; die andere muss die Schale umdrehen."
+  },
+  "grid": {
+    "w": 12,
+    "h": 8
+  },
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 6,
+      "angle": 0
+    },
+    {
+      "type": "sink",
+      "x": 1,
+      "y": 5,
+      "params": {
+        "color": "red",
+        "strict": true,
+        "required": 0.3
+      }
+    },
+    {
+      "type": "sink",
+      "x": 2,
+      "y": 3,
+      "params": {
+        "color": "blue",
+        "strict": true,
+        "required": 0.3
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "prism",
+      "count": 1
+    },
+    {
+      "type": "curvedMirror",
+      "count": 1,
+      "params": {
+        "f": 1.5
+      }
+    }
+  ],
+  "solution": [
+    {
+      "type": "prism",
+      "x": 3,
+      "y": 6,
+      "angle": 90
+    },
+    {
+      "type": "curvedMirror",
+      "x": 5,
+      "y": 5,
+      "angle": 165,
+      "params": {
+        "f": 1.5
+      }
+    }
+  ]
+}
