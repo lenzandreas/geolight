@@ -289,9 +289,9 @@ export function mapScreen(o: MapScreenOptions): HTMLElement {
     galaxyBar(o),
     scroller,
   );
-  // The sky zooms, around the world the view centres on, while the screen fades in. Scaling the
-  // whole screen instead makes the browser repaint the scroller's content on every frame.
-  if (o.zoomIn) arrive(screen, 'in', `${target.x}px ${target.y}px`, sky);
+  // Only a fade: the overview's own zoom into the galaxy plays over it. Scaling the map as well
+  // made the browser repaint its large sky on every frame, which stuttered.
+  if (o.zoomIn) fadeIn(screen);
   return screen;
 }
 
@@ -303,21 +303,17 @@ function galaxyBar(o: MapScreenOptions): HTMLElement {
   return h('div', { class: 'galaxy-bar' }, out, hint ? h('p', { class: 'galaxy-banner' }, hint) : null);
 }
 
-/**
- * A short zoom as a screen appears: in from far away, or out from close up. `el` fades in while
- * `zoomed` (by default `el` itself) scales about `origin`. Skipped with reduced motion.
- */
-export function arrive(el: HTMLElement, how: 'in' | 'out', origin = '50% 50%', zoomed: HTMLElement = el): void {
+/** A short zoom as a screen appears: in from far away, or out from close up. Skipped with reduced motion. */
+export function arrive(el: HTMLElement, how: 'in' | 'out', origin = '50% 50%'): void {
   if (document.documentElement.classList.contains('reduce-motion') || !el.animate) return;
-  const timing = { duration: 420, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)' };
-  zoomed.style.transformOrigin = origin;
-  const from = how === 'in' ? 'scale(0.55)' : 'scale(2.6)';
-  if (zoomed === el) {
-    el.animate([{ transform: from, opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], timing);
-    return;
-  }
-  el.animate([{ opacity: 0 }, { opacity: 1 }], timing);
-  zoomed.animate([{ transform: from }, { transform: 'scale(1)' }], timing);
+  el.style.transformOrigin = origin;
+  el.animate(how === 'in' ? [{ transform: 'scale(0.55)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }] : [{ transform: 'scale(2.6)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)' });
+}
+
+/** A short fade as a screen appears. Skipped with reduced motion. */
+function fadeIn(el: HTMLElement): void {
+  if (document.documentElement.classList.contains('reduce-motion') || !el.animate) return;
+  el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)' });
 }
 
 export interface WorldScreenOptions {
