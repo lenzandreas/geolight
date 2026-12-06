@@ -2,8 +2,10 @@
  * The universe: every galaxy on one map. Two views of the same picture share one screen:
  * - near: the map at full size, world cards on a sky the player pans around, galaxy after galaxy;
  * - far: the whole map shrunk to fit the screen, each galaxy a glowing cluster of dots.
- * Switching between them is a camera move: both layers are transformed in lockstep, so each dot
- * lands exactly on its card. Nothing is rebuilt on the way, so the move never waits for the page.
+ * Both lie over one sky of stars, so far away that it hardly moves: it stays put while the camera
+ * flies and drifts only a little while the near view is panned. Switching views is a camera move
+ * on the far drawing alone (light to draw, so it runs smoothly): it zooms until each dot sits where
+ * its card is, and the cards fade in there at the end. Nothing is rebuilt on the way.
  */
 import type { Campaign } from '../game/campaign';
 import type { Progress } from '../game/progress';
@@ -12,8 +14,8 @@ import type { GalaxyDef, WorldDef } from '../level/worlds';
 import type { Point } from './constellation';
 import { h, icon, iconButton, svg } from './dom';
 import { dragToPan, galaxyLockedHint, miniSky } from './mapScreens';
-import { skyBackground } from './skyBackground';
-import { trailPath, type Trail } from './skyGeometry';
+import { nebulaLayer, skyBackground } from './skyBackground';
+import { bezierAt, trailPath, type Trail } from './skyGeometry';
 import { galaxyAt, universeGeometry, type Universe } from './universeGeometry';
 
 /** What the screen shows: one galaxy up close (centred on a world), or the whole universe from afar. */
@@ -50,8 +52,10 @@ const BORDER = 72;
 const FAR_MARGIN = { top: 64, side: 16, bottom: 60 };
 /** The camera move: its length, and its easing as a CSS cubic-bezier's control points. */
 const MOVE = { duration: 640, bezier: [0.45, 0.05, 0.25, 1] as const };
-/** Share of the move (in time) before the cards start to show; until then they need not be drawn at all. */
-const CARDS_FROM = 0.35;
+/** Sky beyond each edge of the screen, room for the stars to drift while the near view is panned. */
+const SKY_MARGIN = 96;
+/** How far the stars drift per pixel the near view is panned (at most SKY_MARGIN either way). */
+const PARALLAX = 0.08;
 
 export function universeScreen(o: UniverseOptions): UniverseScreen {
   const { campaign } = o;
@@ -72,7 +76,7 @@ export function universeScreen(o: UniverseOptions): UniverseScreen {
     colour: colour.get(r.galaxy)!,
   }));
   const worldsLayer = h('div', { class: 'sky-worlds', style: `left:${offset.x}px;top:${offset.y}px;width:${geo.width}px;height:${geo.height}px` });
-  const sky = h('div', { class: `sky-map ${compact ? 'compact' : ''}`, style: `width:${skyW}px;height:${skyH}px` }, skyBackground(skyW, skyH, nebulae), worldsLayer);
+  const sky = h('div', { class: `sky-map ${compact ? 'compact' : ''}`, style: `width:${skyW}px;height:${skyH}px` }, nebulaLayer(skyW, skyH, nebulae), worldsLayer);
   for (const r of geo.regions) {
     const g = campaign.galaxy(r.galaxy)!;
     const box = `left:${r.bounds.x0}px;top:${r.bounds.y0}px;width:${r.bounds.x1 - r.bounds.x0}px;height:${r.bounds.y1 - r.bounds.y0}px;--g:${g.colour}`;
@@ -135,11 +139,19 @@ export function universeScreen(o: UniverseOptions): UniverseScreen {
   const availH = window.innerHeight - FAR_MARGIN.top - FAR_MARGIN.bottom;
   const k = Math.min(availW / geo.width, availH / geo.height);
   const fo = { x: (window.innerWidth - geo.width * k) / 2, y: FAR_MARGIN.top + (availH - geo.height * k) / 2 };
-  const farMap = farDrawing(o, geo, k, colour);
-  farMap.setAttribute('style', `left:${fo.x}px;top:${fo.y}px;width:${geo.width * k}px;height:${geo.height * k}px`);
-  // Only the drawing moves with the camera; the far sky behind it just fades.
-  const farCamera = h('div', { class: 'universe-far-camera' }, farMap);
-  const far = h('div', { class: 'universe-far' }, skyBackground(window.innerWidth, window.innerHeight, [], true), farCamera);
+  const farMap = farDrawing(o, geo, k, fo, colour);
+  const farCamera = h('div', { class: 'universe-far-camera' }, ...farMap);
+  const far = h('div', { class: 'universe-far' }, farCamera);
+
+  /* ---------- The sky behind both ---------- */
+  const skyStars = skyBackground(window.innerWidth + 2 * SKY_MARGIN, window.innerHeight + 2 * SKY_MARGIN, 0.5);
+  const skyEl = h('div', { class: 'universe-sky', style: `inset:${-SKY_MARGIN}px` }, skyStars);
+  /** How far the stars have drifted for the near view's present scroll. */
+  const drift = (): Point => {
+    const along = (scroll: number, max: number) => Math.max(-SKY_MARGIN, Math.min(SKY_MARGIN, -(scroll - max / 2) * PARALLAX));
+    return { x: along(scroller.scrollLeft, scroller.scrollWidth - scroller.clientWidth), y: along(scroller.scrollTop, scroller.scrollHeight - scroller.clientHeight) };
+  };
+  const placeSky = (p: Point) => (skyEl.style.transform = p.x || p.y ? `translate(${p.x}px, ${p.y}px)` : '');
   const farHeader = h(
     'div',
     { class: 'universe-header far-header' },
@@ -154,7 +166,7 @@ export function universeScreen(o: UniverseOptions): UniverseScreen {
     ),
   );
 
-  const el = h('section', { class: 'screen universe-screen' }, far, near, farHeader, nearHeader);
+  const el = h('section', { class: 'screen universe-screen' }, skyEl, near, far, farHeader, nearHeader);
 
   /* ---------- Which galaxy the near view shows ---------- */
   let current = '';
@@ -178,6 +190,7 @@ export function universeScreen(o: UniverseOptions): UniverseScreen {
       if (pending || gone || !el.classList.contains('is-near')) return;
       pending = requestAnimationFrame(() => {
         pending = 0;
+        placeSky(drift());
         const id = galaxyAt(geo, middle());
         if (id !== current) {
           name(id);
@@ -203,6 +216,7 @@ export function universeScreen(o: UniverseOptions): UniverseScreen {
     nearHeader.inert = !isNear;
     far.inert = isNear;
     farHeader.inert = isNear;
+    placeSky(isNear ? drift() : { x: 0, y: 0 });
   };
   /** Where the move under way is heading. */
   let heading = false;
@@ -229,7 +243,7 @@ export function universeScreen(o: UniverseOptions): UniverseScreen {
     el.classList.toggle('to-near', toNear);
     near.inert = far.inert = nearHeader.inert = farHeader.inert = true;
     heading = toNear;
-    const move = cameraMove(toNear, { far, farCamera, farHeader, nearHeader, worlds: worldsLayer, k, fo, offset, scroll: { x: scroller.scrollLeft, y: scroller.scrollTop } });
+    const move = cameraMove(toNear, { far, farCamera, near, sky: skyEl, farHeader, nearHeader, k, fo, offset, scroll: { x: scroller.scrollLeft, y: scroller.scrollTop }, drift: drift() });
     running = move;
     Promise.all(move.map((a) => a.finished))
       .then(() => {
@@ -310,12 +324,13 @@ function worldCard(o: UniverseOptions, geo: Universe, w: WorldDef, galaxyOpen: b
 
 /**
  * The far view: the same map drawn small, each galaxy a cluster of dots (gold once lit, blue-white
- * while open, dim while locked) in its haze, with its name and progress below. `k` is the screen
- * pixels per map pixel, so sizes meant in screen pixels are divided by it.
+ * while open, dim while locked) in its haze, with a short label: its name and how many of its
+ * worlds are lit, or a lock. `k` is the screen pixels per map pixel and `fo` where the map's corner
+ * lies on screen; sizes meant in screen pixels are divided by `k`.
  */
-function farDrawing(o: UniverseOptions, geo: Universe, k: number, colour: Map<string, string>): SVGSVGElement {
+function farDrawing(o: UniverseOptions, geo: Universe, k: number, fo: Point, colour: Map<string, string>): Element[] {
   const { campaign } = o;
-  const map = svg('svg', { class: 'universe-far-map', viewBox: `0 0 ${geo.width} ${geo.height}` });
+  const map = svg('svg', { class: 'universe-far-map', viewBox: `0 0 ${geo.width} ${geo.height}`, style: `left:${fo.x}px;top:${fo.y}px;width:${geo.width * k}px;height:${geo.height * k}px` });
   const defs = svg('defs', {});
   map.append(defs);
   for (const g of campaign.galaxies) {
@@ -330,6 +345,8 @@ function farDrawing(o: UniverseOptions, geo: Universe, k: number, colour: Map<st
   const galaxyOf = new Map(campaign.worlds.map((w) => [w.id, w.galaxy]));
   // Bridges first, so the clusters sit on top of their ends.
   for (const trail of geo.trails.filter((tr) => tr.bridge)) map.append(svg('path', { d: trailPath(trail), class: `far-bridge ${trailState(campaign, trail)}` }));
+  const labels: HTMLElement[] = [];
+  const sizes = new Map<string, { w: number; h: number }>();
   for (const r of geo.regions) {
     const g = campaign.galaxy(r.galaxy)!;
     const open = campaign.galaxyOpen(g);
@@ -339,7 +356,8 @@ function farDrawing(o: UniverseOptions, geo: Universe, k: number, colour: Map<st
     const lit = campaign.litCount(g);
     const progress = open ? t('galaxyProgress', { lit, total: worlds.length }) : t('galaxyLocked', { have: before ? Math.min(campaign.litCount(before), g.opens!.worlds) : 0, n: g.opens!.worlds });
     const group = svg('g', { class: `galaxy-cluster ${open ? 'open' : 'locked'}`, role: 'button', tabindex: 0, 'aria-label': `${loc(g.name)}: ${progress}. ${loc(g.tagline)}${hint ? ` ${hint}` : ''}`, 'data-galaxy': g.id });
-    group.append(svg('title', {}, `${loc(g.name)}: ${loc(g.tagline)}${hint ? `\n${hint}` : ''}`));
+    const tip = `${loc(g.name)}: ${loc(g.tagline)}${hint ? `\n${hint}` : ''}`;
+    group.append(svg('title', {}, tip));
     const rx = (r.bounds.x1 - r.bounds.x0) / 2;
     const ry = (r.bounds.y1 - r.bounds.y0) / 2;
     group.append(svg('ellipse', { cx: r.centre.x, cy: r.centre.y, rx: rx * 1.08, ry: ry * 1.12, fill: `url(#haze-${g.id})`, class: 'haze' }));
@@ -349,9 +367,6 @@ function farDrawing(o: UniverseOptions, geo: Universe, k: number, colour: Map<st
       const state = campaign.lit(w) ? 'lit' : campaign.worldOpen(w) ? 'open' : 'locked';
       group.append(svg('circle', { cx: p.x, cy: p.y, r: (state === 'lit' ? 5 : 4) / k, class: state }));
     }
-    const y = r.bounds.y1;
-    group.append(svg('text', { x: r.centre.x, y: y + 4 / k, class: 'galaxy-name', style: `font-size:${22 / k}px` }, loc(g.name)));
-    group.append(svg('text', { x: r.centre.x, y: y + 24 / k, class: 'galaxy-progress', style: `font-size:${14 / k}px` }, progress));
     const enter = () => o.onView({ galaxy: g.id });
     group.addEventListener('click', enter);
     group.addEventListener('keydown', (e) => {
@@ -361,56 +376,119 @@ function farDrawing(o: UniverseOptions, geo: Universe, k: number, colour: Map<st
       }
     });
     map.append(group);
+
+    // The label: the name, and under it how many worlds are lit (or a lock). Hovering it lights the cluster.
+    const name = loc(g.name);
+    const count = `${lit}/${worlds.length}`;
+    const size = { w: Math.ceil(Math.max(textWidth(name, LABEL_FONT.name), open ? textWidth(`★ ${count}`, LABEL_FONT.count) : 14)) + 12, h: LABEL_HEIGHT };
+    sizes.set(g.id, size);
+    const label = h(
+      'div',
+      { class: `galaxy-label ${open ? 'open' : 'locked'}`, 'data-label': g.id, title: tip, 'aria-hidden': 'true', style: `width:${size.w}px;height:${size.h}px` },
+      h('span', { class: 'galaxy-label-name' }, name),
+      open ? h('span', { class: 'galaxy-label-count' }, h('span', { class: 'galaxy-label-star' }, '★'), ` ${count}`) : icon('lock'),
+    );
+    label.addEventListener('click', enter);
+    label.addEventListener('pointerenter', () => group.classList.add('hot'));
+    label.addEventListener('pointerleave', () => group.classList.remove('hot'));
+    labels.push(label);
   }
-  return map;
+  const spots = placeLabels(geo, k, fo, galaxyOf, sizes);
+  for (const label of labels) {
+    const at = spots.get(label.dataset.label!)!;
+    label.style.left = `${at.x}px`;
+    label.style.top = `${at.y}px`;
+  }
+  return [map, ...labels];
+}
+
+/** The far labels' type: the galaxy's name, and the count under it (in CSS font shorthand). */
+const LABEL_FONT = { name: '500 20px', count: '13px' };
+/** A far label's height: a line for the name and one for the count. */
+const LABEL_HEIGHT = 42;
+
+let measurer: CanvasRenderingContext2D | null = null;
+/** How wide a text is drawn in the page's font at the given weight and size (`'500 20px'`). */
+function textWidth(text: string, font: string): number {
+  measurer ??= document.createElement('canvas').getContext('2d');
+  if (!measurer) return text.length * 11;
+  measurer.font = `${font} ${getComputedStyle(document.body).fontFamily}`;
+  return measurer.measureText(text).width * 1.06;
+}
+
+/**
+ * Where each galaxy's label goes in the far view (its top-left corner, in screen pixels): next to
+ * its own cluster (below it if there is room), on screen and below the header, and off other
+ * labels, other galaxies' dots and every trail as far as it can.
+ */
+function placeLabels(geo: Universe, k: number, fo: Point, galaxyOf: Map<string, string>, sizes: Map<string, { w: number; h: number }>): Map<string, Point> {
+  const screen = (p: Point): Point => ({ x: fo.x + k * p.x, y: fo.y + k * p.y });
+  const dots = [...geo.centres].map(([id, p]) => ({ id, p: screen(p) }));
+  const trailPoints = geo.trails.flatMap((tr) => Array.from({ length: 17 }, (_, i) => screen(bezierAt(tr.curve, i / 16))));
+  const bounds = { x0: 6, y0: FAR_MARGIN.top - 8, x1: window.innerWidth - 6, y1: window.innerHeight - 6 };
+  const placed: Array<{ x0: number; y0: number; x1: number; y1: number }> = [];
+  const spots = new Map<string, Point>();
+  const gap = 12;
+  for (const r of geo.regions) {
+    const { w, h: ht } = sizes.get(r.galaxy)!;
+    const own = dots.filter((d) => galaxyOf.get(d.id) === r.galaxy).map((d) => d.p);
+    const d = { x0: Math.min(...own.map((p) => p.x)), y0: Math.min(...own.map((p) => p.y)), x1: Math.max(...own.map((p) => p.x)), y1: Math.max(...own.map((p) => p.y)) };
+    const cx = (d.x0 + d.x1) / 2;
+    const cy = (d.y0 + d.y1) / 2;
+    // In order of preference: below, above, beside, then below or above towards a side.
+    const candidates: Point[] = [
+      { x: cx - w / 2, y: d.y1 + gap },
+      { x: cx - w / 2, y: d.y0 - gap - ht },
+      { x: d.x1 + gap, y: cy - ht / 2 },
+      { x: d.x0 - gap - w, y: cy - ht / 2 },
+      { x: d.x0, y: d.y1 + gap },
+      { x: d.x1 - w, y: d.y1 + gap },
+      { x: d.x0, y: d.y0 - gap - ht },
+      { x: d.x1 - w, y: d.y0 - gap - ht },
+    ];
+    let best: { at: Point; score: number } | null = null;
+    candidates.forEach((at, i) => {
+      const box = { x0: at.x, y0: at.y, x1: at.x + w, y1: at.y + ht };
+      const inside = (p: Point, pad: number) => p.x > box.x0 - pad && p.x < box.x1 + pad && p.y > box.y0 - pad && p.y < box.y1 + pad;
+      const off = Math.max(0, bounds.x0 - box.x0) + Math.max(0, box.x1 - bounds.x1) + Math.max(0, bounds.y0 - box.y0) + Math.max(0, box.y1 - bounds.y1);
+      const overlaps = placed.filter((b) => b.x0 < box.x1 && box.x0 < b.x1 && b.y0 < box.y1 && box.y0 < b.y1).length;
+      const score = off * 100 + overlaps * 500 + dots.filter((q) => inside(q.p, 8)).length * 40 + trailPoints.filter((p) => inside(p, 2)).length * 4 + i * 3;
+      if (!best || score < best.score) best = { at, score };
+    });
+    const at = best!.at;
+    placed.push({ x0: at.x, y0: at.y, x1: at.x + w, y1: at.y + ht });
+    spots.set(r.galaxy, at);
+  }
+  return spots;
 }
 
 /**
  * The camera move between the views. A map point u sits at `fo + k·u` in the far view and at
- * `offset + u − scroll` in the near one. The far layer is scaled by `a` and shifted by `b`, with
- * `a` running from 1 to 1/k and `b` from 0 to where the near view puts the map; the near map gets
- * the matching transform, so each dot sits on its card all along.
- * The far view lies on top and fades out over the near sky; both skies stay still. The cards only
- * join in once they are large enough to read (CARDS_FROM): animated from the start, at their
- * smallest they would show the whole universe, which the browser would draw in full first.
- * The easing is sampled into the keyframes (each animation runs linearly), so the two animations,
- * though they start at different times, keep in step exactly.
+ * `offset + u − scroll` in the near one. The far drawing is scaled by `a` and shifted by `b`, with
+ * `a` running from 1 to 1/k and `b` from 0 to where the near view puts the map, so each dot ends
+ * where its card is. Only the drawing moves: the near view (sky clouds and cards) stays where it
+ * will be and fades in at the end as the drawing fades out, so the browser never has to redraw
+ * the cards at a new size. The stars drift to where the near view's panning puts them.
+ * The easing is sampled into the keyframes (each animation runs linearly), so the camera and the
+ * stars keep in step exactly.
  */
 function cameraMove(
   toNear: boolean,
-  m: { far: HTMLElement; farCamera: HTMLElement; farHeader: HTMLElement; nearHeader: HTMLElement; worlds: HTMLElement; k: number; fo: Point; offset: Point; scroll: Point },
+  m: { far: HTMLElement; farCamera: HTMLElement; near: HTMLElement; sky: HTMLElement; farHeader: HTMLElement; nearHeader: HTMLElement; k: number; fo: Point; offset: Point; scroll: Point; drift: Point },
 ): Animation[] {
-  const { k, fo, offset, scroll } = m;
+  const { k, fo, offset, scroll, drift } = m;
   const b1 = { x: offset.x - scroll.x - fo.x / k, y: offset.y - scroll.y - fo.y / k };
-  /** The far layer's scale and shift when the move has progressed `e` (0 far, 1 near). */
-  const farAt = (e: number) => ({ a: 1 + (1 / k - 1) * e, b: { x: b1.x * e, y: b1.y * e } });
-  const farT = (e: number) => {
-    const { a, b } = farAt(e);
-    return `translate(${b.x}px, ${b.y}px) scale(${a})`;
-  };
-  const nearT = (e: number) => {
-    const { a, b } = farAt(e);
-    return `translate(${a * fo.x + b.x - offset.x + scroll.x}px, ${a * fo.y + b.y - offset.y + scroll.y}px) scale(${a * k})`;
-  };
+  const farT = (e: number) => `translate(${b1.x * e}px, ${b1.y * e}px) scale(${1 + (1 / k - 1) * e})`;
   const ease = cubicBezier(...MOVE.bezier);
-  /** Keyframes over the stretch [from, 1] of the move's time, with the easing baked in. */
-  const sampled = (from: number, frame: (t: number, e: number) => Keyframe): Keyframe[] =>
-    Array.from({ length: 25 }, (_, i) => {
-      const t = from + ((1 - from) * i) / 24;
-      return { ...frame(t, ease(t)), offset: i / 24 };
-    });
-  const d = MOVE.duration;
-  const dir: PlaybackDirection = toNear ? 'normal' : 'reverse';
-  const whole: KeyframeAnimationOptions = { duration: d, easing: 'linear', direction: dir, fill: 'forwards' };
-  // Moving in, the cards start late; moving out, they end early.
-  const cards: KeyframeAnimationOptions = { ...whole, duration: d * (1 - CARDS_FROM), delay: toNear ? d * CARDS_FROM : 0 };
+  /** Keyframes over the whole move, with the easing baked in. */
+  const sampled = (frame: (e: number) => Keyframe): Keyframe[] => Array.from({ length: 25 }, (_, i) => ({ ...frame(ease(i / 24)), offset: i / 24 }));
+  const whole: KeyframeAnimationOptions = { duration: MOVE.duration, easing: 'linear', direction: toNear ? 'normal' : 'reverse', fill: 'forwards' };
   m.farCamera.style.transformOrigin = '0 0';
-  m.worlds.style.transformOrigin = '0 0';
-  const fade = (t: number, from: number, to: number) => Math.min(1, Math.max(0, (t - from) / (to - from)));
   return [
-    m.farCamera.animate(sampled(0, (_, e) => ({ transform: farT(e) })), whole),
-    m.far.animate([{ opacity: 1 }, { opacity: 1, offset: 0.3 }, { opacity: 0, offset: 0.8 }, { opacity: 0 }], whole),
-    m.worlds.animate(sampled(CARDS_FROM, (t, e) => ({ transform: nearT(e), opacity: fade(t, CARDS_FROM, 0.7) })), cards),
+    m.farCamera.animate(sampled((e) => ({ transform: farT(e) })), whole),
+    m.sky.animate(sampled((e) => ({ transform: `translate(${drift.x * e}px, ${drift.y * e}px)` })), whole),
+    m.far.animate([{ opacity: 1 }, { opacity: 1, offset: 0.62 }, { opacity: 0 }], whole),
+    m.near.animate([{ opacity: 0 }, { opacity: 0, offset: 0.55 }, { opacity: 1, offset: 0.92 }, { opacity: 1 }], whole),
     m.farHeader.animate([{ opacity: 1 }, { opacity: 0, offset: 0.4 }, { opacity: 0 }], whole),
     m.nearHeader.animate([{ opacity: 0 }, { opacity: 0, offset: 0.6 }, { opacity: 1 }], whole),
   ];

@@ -47,7 +47,7 @@ Tests use the solver to check that every level is unsolved at start, wins with 3
 - While nothing turns or is dragged, the game screen reuses the session's trace.
 - `drawers.ts` holds one drawer per entity type; `theme.ts` holds board and interface colours (a piece's own artwork keeps its colours in its drawer).
 - Portrait screens rotate the board 90°; input uses the same view transform.
-- Screens are plain DOM/SVG: the universe, one map of every galaxy seen up close (world cards) or from afar (dots), with a camera move between the two (`universeGeometry.ts` places the galaxies, `skyGeometry.ts` routes trails around worlds, both tested), world constellation, notebook (one page per piece, its scene drawn by the real tracer).
+- Screens are plain DOM/SVG: the universe, one map of every galaxy seen up close (world cards) or from afar (dots), with a camera move between the two (`universeGeometry.ts` places the galaxies, `skyGeometry.ts` routes trails around worlds, both tested). The move keeps the browser's work small: only the light far drawing zooms, the cards fade in where they already are, both views share one still star sky, and the galaxies' clouds are a background picture rather than a canvas, so the near view stays a single layer to fade; world constellation, notebook (one page per piece, its scene drawn by the real tracer).
 - Audio is synthesised (Web Audio): each lit ring holds a pentatonic note (`harmony.ts`). Strings in `i18n/en.ts` and `de.ts` (`en` is the fallback).
 
 ## Extension points
