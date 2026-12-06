@@ -10,11 +10,11 @@ import { footprint, getType, hasType } from '../core/registry';
 import { trace, type TraceResult } from '../core/tracer';
 import type { Entity } from '../core/types';
 import { Session, slotKey, starsFor } from '../game/session';
-import type { LevelDef, SolutionStep } from './schema';
+import { boardOf, type LevelDef, type SolutionStep } from './schema';
 import { EFFORT_BAR, playerEffort, type Effort } from './effort';
 import { litCells, solve } from './solver';
 import { parseLevel } from './validate';
-import { ancestors, featuredPieces, pieceKind, piecesUsed, type WorldDef } from './worlds';
+import { ancestors, featuredPieces, pieceKind, piecesUsed, type GalaxyDef, type WorldDef } from './worlds';
 
 /* ---------- Experiments: a level plus some moves ---------- */
 
@@ -164,10 +164,12 @@ function polText(pol: number | null): string {
 /** Everything a designer needs to know about one state of the board. */
 export function describe(level: LevelDef, moves: Moves = {}): string {
   const { entities, notes, placed } = setUp(level, moves);
-  const board = { width: level.grid.w, height: level.grid.h };
+  const board = boardOf(level);
   const t = trace(entities, board);
   const ev = evaluate(entities, t, level.goal);
-  const out: string[] = [`${level.id}: ${level.grid.w}x${level.grid.h} cells. x grows to the right, y grows DOWN. Angle 0 = right, 90 = down, 180 = left, 270 = up.`, ''];
+  const out: string[] = [`${level.id}: ${level.grid.w}x${level.grid.h} cells. x grows to the right, y grows DOWN. Angle 0 = right, 90 = down, 180 = left, 270 = up.`];
+  if (level.edges === 'mirror') out.push('The board edges are MIRRORS: light that reaches the border bounces back onto the board with HALF its power.');
+  out.push('');
   out.push(picture(level, entities, t, ev), '');
   for (const n of notes) out.push(`Note: ${n}`);
 
@@ -208,7 +210,7 @@ export function describe(level: LevelDef, moves: Moves = {}): string {
     out.push('Beams, in the order the light travels (a ring can be put where a beam ends or passes):');
     for (const s of beams) {
       const ang = ((Math.atan2(s.b.y - s.a.y, s.b.x - s.a.x) * 180) / Math.PI + 360) % 360;
-      const end = s.hit ? `${entities.find((e) => e.id === s.hit)?.type ?? '?'} ${s.hit}` : 'the edge (or bends on)';
+      const end = s.hit ? `${entities.find((e) => e.id === s.hit)?.type ?? '?'} ${s.hit}` : level.edges === 'mirror' ? 'the mirrored edge (bounces back, or bends on)' : 'the edge (or bends on)';
       out.push(`  from cell ${Math.floor(s.a.x)},${Math.floor(s.a.y)} heading ${fmt(ang, 1)}° to cell ${Math.min(level.grid.w - 1, Math.floor(s.b.x))},${Math.min(level.grid.h - 1, Math.floor(s.b.y))}: ${rgbText(s.c)}${polText(s.pol)}; ends on ${end}`);
     }
   } else out.push(`(${t.segments.length} light segments: too many to list. Diffuse light; read the Targets table.)`);
@@ -221,6 +223,8 @@ export interface CheckOptions {
   /** Folder name of the level's world, to check which pieces it may use. */
   world?: string;
   worlds?: WorldDef[];
+  /** The galaxies, to check that the level follows its galaxy's board rule (`edges`). */
+  galaxies?: GalaxyDef[];
   /** Ids already used by other levels. */
   takenIds?: string[];
   /** Time per search stage in milliseconds (default 15000). */
@@ -339,6 +343,8 @@ export function check(raw: unknown, opts: CheckOptions = {}): CheckResult {
       const used = piecesUsed(level);
       for (const p of featuredPieces(opts.worlds, world)) if (!used.has(p)) errors.push(`every level of world "${world.id}" must use a ${p} (in the tray or pre-placed)`);
       for (const p of used) if (!known.has(p)) errors.push(`world "${world.id}" may not use ${p}. Allowed pieces: ${[...known].join(', ')}`);
+      const edges = opts.galaxies?.find((g) => g.id === world.galaxy)?.edges;
+      if (opts.galaxies && level.edges !== edges) errors.push(edges ? `every level of galaxy "${world.galaxy}" needs "edges": "${edges}"` : `"edges" is only for levels in a galaxy with that rule`);
     }
   }
   if (errors.length) return done();

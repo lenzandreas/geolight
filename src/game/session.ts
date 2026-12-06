@@ -8,7 +8,7 @@ import { footprint, getType, turnStep } from '../core/registry';
 import { trace, type TraceResult } from '../core/tracer';
 import type { Entity } from '../core/types';
 import { wrapAngle } from '../core/math';
-import type { LevelDef, LockMode, SolutionStep } from '../level/schema';
+import { boardOf, type LevelDef, type LockMode, type SolutionStep } from '../level/schema';
 import { ActiveClock } from './activeClock';
 
 export type PieceLock = LockMode | 'tray';
@@ -120,7 +120,7 @@ export class Session {
   /** Trace and evaluate the current state (cached until the next change). */
   result(): { trace: TraceResult; evaluation: Evaluation } {
     if (!this.cache) {
-      const t = trace(this.pieces, { width: this.level.grid.w, height: this.level.grid.h });
+      const t = trace(this.pieces, boardOf(this.level));
       this.cache = { trace: t, evaluation: evaluate(this.pieces, t, this.level.goal) };
     }
     return this.cache;

@@ -18,6 +18,15 @@ describe('tracer', () => {
     expect(evaluate([sink], r).won).toBe(true);
   });
 
+  it('mirror edges send light back onto the board', () => {
+    const sink = ent('sink', 5, 6);
+    const scene = [ent('laser', 1, 3, 0), ent('splitter', 5, 3, 45), sink];
+    expect(trace(scene, opts).received.has(sink.id)).toBe(false);
+    const r = trace(scene, { ...opts, edges: 'mirror' });
+    // Both halves of the splitter come back off the border at half power, and half of each turns down into the sink.
+    expect(r.received.get(sink.id)!.reduce((s, v) => s + v, 0)).toBeCloseTo(0.25);
+  });
+
   it('a 45° mirror turns the beam by 90°', () => {
     const sink = ent('sink', 5, 7);
     // Beam travels +x, mirror normal at 135° faces back-down: reflect into +y.

@@ -14,5 +14,14 @@
     "signature": ["bulb", "sun"],
     "sky": {"x": 0.78, "y": 0.42},
     "colour": "#ffb27a"
+  },
+  {
+    "id": "echo",
+    "name": {"en": "Echo", "de": "Echo"},
+    "tagline": {"en": "Mirrored edges: light bounces back from the border, with half its power.", "de": "Spiegelnde Ränder: Licht prallt vom Rand zurück, mit halber Kraft."},
+    "opens": {"after": "beam", "worlds": 8},
+    "edges": "mirror",
+    "sky": {"x": 0.8, "y": 0.82},
+    "colour": "#c9d6ee"
   }
 ]

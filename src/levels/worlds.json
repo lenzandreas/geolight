@@ -194,5 +194,25 @@
     "parents": ["frosted", "shimmer"],
     "levels": ["scrambled", [["crossed-glow", "polar-haze"], ["bent-glow", "two-sided", "warm-crossing"]]],
     "shadow": "shadow-haze"
+  },
+  {
+    "id": "mirrorbox",
+    "galaxy": "echo",
+    "map": {"x": 1, "y": 2},
+    "name": {"en": "Mirror Box", "de": "Spiegelkasten"},
+    "about": {"en": "The edges of the board are mirrors that keep half the light: mirrors, splitters and filters in a closed box.", "de": "Die Ränder des Bretts sind Spiegel, die die Hälfte des Lichts behalten: Spiegel, Strahlteiler und Filter in einem geschlossenen Kasten."},
+    "parents": ["stained", "polarizer"],
+    "levels": ["off-the-wall", "boomerang", "green-door", "blue-hour-again", "deep-blue", "last-green"],
+    "shadow": "shadow-mirrorbox"
+  },
+  {
+    "id": "funhouse",
+    "galaxy": "echo",
+    "map": {"x": 2.6, "y": 2.6},
+    "name": {"en": "Hall of Mirrors", "de": "Spiegelkabinett"},
+    "about": {"en": "Mirrored edges meet prisms, gratings and black holes.", "de": "Spiegelnde Ränder treffen auf Prismen, Gitter und Schwarze Löcher."},
+    "parents": ["mirrorbox", "kaleidoscope", "curved"],
+    "levels": ["rainbow-box", "blue-echo", "gravity-well", "scattered-rainbow", "window-light", "second-window"],
+    "shadow": "shadow-funhouse"
   }
 ]

@@ -48,6 +48,16 @@ describe('world structure', () => {
     }
   });
 
+  it("plays every level on its galaxy's board, and only there", () => {
+    for (const w of WORLDS) {
+      const galaxy = GALAXIES.find((g) => g.id === w.galaxy)!;
+      for (const id of [...worldLevels(w), ...(w.shadow ? [w.shadow] : [])]) {
+        const level = LEVELS.find((l) => l.id === id)!;
+        expect(level.edges, `${id} (${galaxy.id}) edges`).toBe(galaxy.edges);
+      }
+    }
+  });
+
   it('only lets worlds with several parents go without a new piece', () => {
     for (const w of WORLDS.filter((w) => !w.object)) expect(w.parents.length, w.id).toBeGreaterThanOrEqual(2);
   });
@@ -88,6 +98,8 @@ describe('world structure', () => {
       if (bridge)
         it("carries its galaxy's idea into every level", () => {
           const galaxy = GALAXIES.find((g) => g.id === world.galaxy)!;
+          // A galaxy whose idea is a rule of the board carries it in every level by that rule (tested below).
+          if (galaxy.edges) return;
           const own = new Set(WORLDS.filter((w) => w.galaxy === galaxy.id && w.object && ancestors(WORLDS, world.id).has(w.id)).map((w) => w.object as string));
           expect(own.size, `${world.id} needs a parent from its own galaxy`).toBeGreaterThan(0);
           for (const id of [...worldLevels(world), ...(world.shadow ? [world.shadow] : [])]) {
