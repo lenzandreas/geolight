@@ -2,7 +2,7 @@
   {
     "id": "mirror",
     "galaxy": "beam",
-    "map": {"x": 0, "y": 3.5},
+    "map": {"x": 0.9, "y": 2.1},
     "name": {"en": "Reflections", "de": "Spiegelungen"},
     "object": "mirror",
     "parents": [],
@@ -12,7 +12,7 @@
   {
     "id": "splitter",
     "galaxy": "beam",
-    "map": {"x": 1.1, "y": 2.5},
+    "map": {"x": 1.1, "y": 3.3},
     "name": {"en": "Forks", "de": "Gabelungen"},
     "object": "splitter",
     "parents": ["mirror"],
@@ -22,7 +22,7 @@
   {
     "id": "lens",
     "galaxy": "glow",
-    "map": {"x": 1.2, "y": 3},
+    "map": {"x": 0, "y": 0.8},
     "name": {"en": "Gathering Light", "de": "Licht sammeln"},
     "object": "lens",
     "parents": ["splitter"],
@@ -32,7 +32,7 @@
   {
     "id": "concave",
     "galaxy": "glow",
-    "map": {"x": 2.4, "y": 4.3},
+    "map": {"x": 0.8, "y": 2.8},
     "name": {"en": "Dishes", "de": "Schalen"},
     "object": "curvedMirror",
     "parents": ["lens"],
@@ -42,7 +42,7 @@
   {
     "id": "diverging",
     "galaxy": "glow",
-    "map": {"x": 2.4, "y": 1.7},
+    "map": {"x": 1, "y": 1},
     "name": {"en": "Spreading Out", "de": "Zerstreuung"},
     "object": "divergingLens",
     "parents": ["lens"],
@@ -52,7 +52,7 @@
   {
     "id": "glass",
     "galaxy": "beam",
-    "map": {"x": 2.6, "y": 2.6},
+    "map": {"x": 3.3, "y": 0.6},
     "name": {"en": "Through the Glass", "de": "Durch das Glas"},
     "object": "block",
     "parents": ["splitter"],
@@ -62,7 +62,7 @@
   {
     "id": "mirage",
     "galaxy": "beam",
-    "map": {"x": 4.1, "y": 2.6},
+    "map": {"x": 3.9, "y": -0.6},
     "name": {"en": "Mirage", "de": "Fata Morgana"},
     "object": "heater",
     "parents": ["glass"],
@@ -72,7 +72,7 @@
   {
     "id": "filter",
     "galaxy": "beam",
-    "map": {"x": 2.4, "y": 4.3},
+    "map": {"x": 2.1, "y": 2.6},
     "name": {"en": "Colours", "de": "Farben"},
     "object": "filter",
     "parents": ["splitter"],
@@ -82,7 +82,7 @@
   {
     "id": "dichroic",
     "galaxy": "beam",
-    "map": {"x": 2.8, "y": 5.4},
+    "map": {"x": 2.2, "y": 3.7},
     "name": {"en": "Colour Mirrors", "de": "Farbspiegel"},
     "object": "dichroic",
     "parents": ["filter"],
@@ -92,7 +92,7 @@
   {
     "id": "prism",
     "galaxy": "beam",
-    "map": {"x": 3.7, "y": 4.8},
+    "map": {"x": 3.4, "y": 3},
     "name": {"en": "Rainbows", "de": "Regenbögen"},
     "object": "prism",
     "parents": ["filter"],
@@ -102,7 +102,7 @@
   {
     "id": "polarizer",
     "galaxy": "beam",
-    "map": {"x": 5, "y": 1.5},
+    "map": {"x": 5, "y": 1.1},
     "name": {"en": "Polarity", "de": "Polarität"},
     "object": "polarizer",
     "parents": ["prism", "glass"],
@@ -112,7 +112,7 @@
   {
     "id": "gravity",
     "galaxy": "beam",
-    "map": {"x": 4.8, "y": 6},
+    "map": {"x": 4.4, "y": 3.5},
     "name": {"en": "Event Horizon", "de": "Ereignishorizont"},
     "object": "blackHole",
     "parents": ["prism"],
@@ -122,7 +122,7 @@
   {
     "id": "grating",
     "galaxy": "beam",
-    "map": {"x": 5.4, "y": 3.9},
+    "map": {"x": 5.2, "y": 2.3},
     "name": {"en": "Spectra", "de": "Spektren"},
     "object": "grating",
     "parents": ["prism"],
@@ -132,7 +132,7 @@
   {
     "id": "stained",
     "galaxy": "beam",
-    "map": {"x": 3.5, "y": 3.6},
+    "map": {"x": 3.2, "y": 1.7},
     "name": {"en": "Stained Glass", "de": "Buntglas"},
     "parents": ["glass", "filter"],
     "levels": ["crossroads", "glass-lock", "night-watch", "two-cells-two-jobs", "green-from-gold", "two-for-one", "eclipse", "rose-window"],
@@ -141,7 +141,7 @@
   {
     "id": "kaleidoscope",
     "galaxy": "beam",
-    "map": {"x": 6.6, "y": 2.7},
+    "map": {"x": 6.2, "y": 2.5},
     "name": {"en": "Kaleido­scope", "de": "Kaleido­skop"},
     "parents": ["polarizer", "grating"],
     "levels": ["late-turn", "steep-light", "fold-the-rainbow", "golden-turn", "full-circle", "quarter-turn-red"],
@@ -150,7 +150,7 @@
   {
     "id": "curved",
     "galaxy": "beam",
-    "map": {"x": 6.2, "y": 5.4},
+    "map": {"x": 5.4, "y": 3.6},
     "name": {"en": "Curved Space", "de": "Gekrümmter Raum"},
     "parents": ["mirage", "gravity"],
     "levels": ["close-company", "green-thread", "pry-apart", "two-of-three", "odd-angle", "spectral-lines", "photon-sphere", "swallowed"],
@@ -159,7 +159,7 @@
   {
     "id": "shimmer",
     "galaxy": "beam",
-    "map": {"x": 6, "y": 0.5},
+    "map": {"x": 6, "y": 1.1},
     "name": {"en": "Shimmer", "de": "Flimmern"},
     "parents": ["mirage", "polarizer"],
     "levels": ["crossing-point", "slow-burn", "sixty-degrees", "turned-key", "side-step", "meeting-halfway", "slow-climb"],
@@ -168,7 +168,7 @@
   {
     "id": "observatory",
     "galaxy": "glow",
-    "map": {"x": 3.7, "y": 3},
+    "map": {"x": 2.1, "y": 0},
     "name": {"en": "Observatory", "de": "Sternwarte"},
     "about": {"en": "Lenses and dishes meet everything from the Beams galaxy.", "de": "Linsen und Schalen treffen auf alles aus der Galaxie Strahlen."},
     "parents": ["concave", "diverging", "stained", "curved", "kaleidoscope"],
@@ -178,7 +178,7 @@
   {
     "id": "frosted",
     "galaxy": "glow",
-    "map": {"x": 5, "y": 3},
+    "map": {"x": 3.5, "y": 0.2},
     "name": {"en": "Frosted Glass", "de": "Milchglas"},
     "object": "diffuser",
     "parents": ["observatory"],
@@ -188,7 +188,7 @@
   {
     "id": "haze",
     "galaxy": "glow",
-    "map": {"x": 6.3, "y": 3.6},
+    "map": {"x": 4.6, "y": 0.1},
     "name": {"en": "Haze", "de": "Dunst"},
     "about": {"en": "Frosted glass meets hot air and polarizers.", "de": "Milchglas trifft auf heiße Luft und Polarisatoren."},
     "parents": ["frosted", "shimmer"],
@@ -198,7 +198,7 @@
   {
     "id": "mirrorbox",
     "galaxy": "echo",
-    "map": {"x": 1, "y": 2},
+    "map": {"x": 0, "y": 0},
     "name": {"en": "Mirror Box", "de": "Spiegelkasten"},
     "about": {"en": "The edges of the board are mirrors that keep half the light: mirrors, splitters, glass, filters and polarizers in a closed box.", "de": "Die Ränder des Bretts sind Spiegel, die die Hälfte des Lichts behalten: Spiegel, Strahlteiler, Glas, Filter und Polarisatoren in einem geschlossenen Kasten."},
     "parents": ["stained", "polarizer"],
@@ -208,7 +208,7 @@
   {
     "id": "funhouse",
     "galaxy": "echo",
-    "map": {"x": 2.6, "y": 2.6},
+    "map": {"x": 0, "y": 1.7},
     "name": {"en": "Hall of Mirrors", "de": "Spiegelkabinett"},
     "about": {"en": "Mirrored edges meet prisms, gratings, black holes, glass and polarized light.", "de": "Spiegelnde Ränder treffen auf Prismen, Gitter, Schwarze Löcher, Glas und polarisiertes Licht."},
     "parents": ["mirrorbox", "kaleidoscope", "curved"],
@@ -218,7 +218,7 @@
   {
     "id": "infinity",
     "galaxy": "echo",
-    "map": {"x": 1, "y": 3.4},
+    "map": {"x": 1.2, "y": 2},
     "name": {"en": "Infinity Room", "de": "Unendlicher Raum"},
     "about": {"en": "Mirrored edges meet lenses and curved mirrors, behind prisms, gratings and black holes.", "de": "Spiegelnde Ränder treffen auf Linsen und Hohlspiegel, hinter Prismen, Gittern und Schwarzen Löchern."},
     "parents": ["funhouse", "concave", "diverging"],

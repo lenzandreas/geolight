@@ -25,7 +25,7 @@ Each layer uses only the layers below it. `level/` holds both the level data (be
 
 ## Levels (`src/level`, `src/levels`)
 
-Versioned JSON (`schema: 1`, format in `LEVELS.md`), validated by `parseLevel`; migrations go there. `worlds.json` is the world tree, `galaxies.json` groups worlds into star maps (Beams: lasers, Glow: diffuse light, Echo: mirrored edges). Shadow levels (screens) are named by a world's `shadow` and never drive progression.
+Versioned JSON (`schema: 1`, format in `LEVELS.md`), validated by `parseLevel`; migrations go there. `worlds.json` is the world tree, `galaxies.json` groups worlds into galaxies, each with its place on the universe map (Beams: lasers, Glow: diffuse light, Echo: mirrored edges). Shadow levels (screens) are named by a world's `shadow` and never drive progression.
 
 - **Solver** (`solver.ts`): exhaustive search over placements the light touches, each set once, with a last-piece bound; `hunt` trades proof for reach.
 - **Design tools** (`design.ts`, `npm run level`): text picture of a board and a `check` that rates a level (`LEVEL-DESIGN.md`).
@@ -47,7 +47,7 @@ Tests use the solver to check that every level is unsolved at start, wins with 3
 - While nothing turns or is dragged, the game screen reuses the session's trace.
 - `drawers.ts` holds one drawer per entity type; `theme.ts` holds board and interface colours (a piece's own artwork keeps its colours in its drawer).
 - Portrait screens rotate the board 90°; input uses the same view transform.
-- Screens are plain DOM/SVG: galaxy overview, star map per galaxy (`skyGeometry.ts` routes trails around worlds, tested), world constellation, notebook (one page per piece, its scene drawn by the real tracer).
+- Screens are plain DOM/SVG: the universe, one map of every galaxy seen up close (world cards) or from afar (dots), with a camera move between the two (`universeGeometry.ts` places the galaxies, `skyGeometry.ts` routes trails around worlds, both tested), world constellation, notebook (one page per piece, its scene drawn by the real tracer).
 - Audio is synthesised (Web Audio): each lit ring holds a pentatonic note (`harmony.ts`). Strings in `i18n/en.ts` and `de.ts` (`en` is the fallback).
 
 ## Extension points

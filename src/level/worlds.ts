@@ -69,9 +69,12 @@ export interface GalaxyDef {
     /** How many of its worlds must be lit (opened and `UNLOCK_AFTER` levels solved). */
     worlds: number;
   };
-  /** Where the galaxy sits on the galaxy overview, as fractions of its width and height. */
-  sky: { x: number; y: number };
-  /** The colour of its haze on the overview. */
+  /**
+   * Where the galaxy sits in the universe, the one map that holds every galaxy: its worlds' `map`
+   * positions are shifted by this, in the same units.
+   */
+  origin: { x: number; y: number };
+  /** Its colour: the nebula it sits in, its trails and its worlds' glow. */
   colour: string;
 }
 
@@ -170,40 +173,4 @@ export function ancestors(worlds: WorldDef[], id: string): Set<string> {
 /** The worlds of one galaxy, in the given (tree) order. */
 export function worldsOf(worlds: WorldDef[], galaxy: GalaxyDef): WorldDef[] {
   return worlds.filter((w) => w.galaxy === galaxy.id);
-}
-
-/**
- * A galaxy's links to worlds in other galaxies, one per world here and galaxy there: `in` when the
- * world here builds on them, `out` when they build on it. The star map draws each as a trail that
- * leaves the map, labelled with the worlds at the other end; the galaxy overview draws the whole link.
- */
-export interface GalaxyLink {
-  /** Stable key: world, direction and other galaxy. */
-  key: string;
-  /** The world in this galaxy. */
-  world: string;
-  dir: 'in' | 'out';
-  /** The other galaxy. */
-  galaxy: string;
-  /** The worlds at the other end, in tree order. */
-  others: string[];
-}
-
-export function galaxyLinks(worlds: WorldDef[], galaxy: GalaxyDef): GalaxyLink[] {
-  const byId = new Map(worlds.map((w) => [w.id, w]));
-  const links = new Map<string, GalaxyLink>();
-  const add = (world: string, dir: 'in' | 'out', other: WorldDef) => {
-    const key = `${world}:${dir}:${other.galaxy}`;
-    const link = links.get(key) ?? { key, world, dir, galaxy: other.galaxy, others: [] };
-    link.others.push(other.id);
-    links.set(key, link);
-  };
-  for (const w of worlds)
-    for (const p of w.parents) {
-      const parent = byId.get(p)!;
-      if (parent.galaxy === w.galaxy) continue;
-      if (w.galaxy === galaxy.id) add(w.id, 'in', parent);
-      else if (parent.galaxy === galaxy.id) add(parent.id, 'out', w);
-    }
-  return [...links.values()];
 }

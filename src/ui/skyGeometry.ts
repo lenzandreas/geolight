@@ -20,6 +20,8 @@ export interface Trail {
   curve: [Point, Point, Point, Point];
   /** Smallest distance from the curve to a card it does not connect (negative: it crosses one). */
   clearance: number;
+  /** Joins worlds of two different galaxies. */
+  bridge: boolean;
 }
 
 export interface MapGeometry {
@@ -30,33 +32,7 @@ export interface MapGeometry {
   centres: Map<string, Point>;
   rects: Map<string, Rect>;
   trails: Trail[];
-  /** Trails that leave the map towards worlds in other galaxies. */
-  exits: Exit[];
-  /** Room left free round the map, so exits of worlds at its edge have space for their labels (0 without exits). */
-  band: { x: number; y: number };
 }
-
-/** A link to another galaxy, to be drawn as a trail from a world off the map. */
-export interface ExitSpec {
-  key: string;
-  world: string;
-  /** Lines of text in its label. */
-  lines: number;
-}
-
-export type Side = 'left' | 'right' | 'top' | 'bottom';
-
-export interface Exit {
-  key: string;
-  world: string;
-  side: Side;
-  /** From the world's centre to the end of the trail, where its label starts. */
-  curve: Trail['curve'];
-  clearance: number;
-}
-
-/** Height of one line of an exit label, in pixels. */
-export const EXIT_LINE = 14;
 
 /** Space a trail keeps from cards it passes, in pixels. */
 export const TRAIL_CLEARANCE = 16;
@@ -117,14 +93,14 @@ function curve(a: Point, b: Point, s1: number, s2: number): Trail['curve'] {
 }
 
 /**
- * Card positions and trails for the given worlds (one galaxy), and exits for its links to other
- * galaxies. `compact` is the narrow-screen layout.
+ * Card positions and trails for the given worlds. `compact` is the narrow-screen layout.
+ * Trails inside a galaxy are placed first, so they get the calmest shapes; trails between galaxies
+ * (bridges) then find their way round them.
  * Each trail prefers a gentle S (its side picked from the world ids, so it never changes), and
- * bends further, or into an arc, only where it would otherwise pass over or near another world.
+ * bends further, or into an arc, only where it would otherwise pass over or near another world or
+ * leave the map.
  */
-export function mapGeometry(worlds: Array<Pick<WorldDef, 'id' | 'map' | 'parents'>>, compact: boolean, exitSpecs: ExitSpec[] = []): MapGeometry {
-  // Exits of worlds at the edge need room round the map for their labels.
-  const band = !exitSpecs.length ? { x: 0, y: 0 } : compact ? { x: 96, y: 56 } : { x: 132, y: 64 };
+export function mapGeometry(worlds: Array<Pick<WorldDef, 'id' | 'map' | 'parents'> & { galaxy?: string }>, compact: boolean): MapGeometry {
   const unit = compact ? { x: 136, y: 136 } : { x: 200, y: 172 };
   const nodeW = compact ? 92 : 128;
   const nodeH = compact ? 96 : 118;
@@ -135,12 +111,12 @@ export function mapGeometry(worlds: Array<Pick<WorldDef, 'id' | 'map' | 'parents
   const centres = new Map<string, Point>();
   const rects = new Map<string, Rect>();
   for (const w of worlds) {
-    const c = { x: band.x + margin + nodeW / 2 + (w.map.x - x0) * unit.x, y: band.y + margin + nodeH / 2 + (w.map.y - y0) * unit.y };
+    const c = { x: margin + nodeW / 2 + (w.map.x - x0) * unit.x, y: margin + nodeH / 2 + (w.map.y - y0) * unit.y };
     centres.set(w.id, c);
     rects.set(w.id, { x0: c.x - nodeW / 2, y0: c.y - nodeH / 2, x1: c.x + nodeW / 2, y1: c.y + nodeH / 2 });
   }
-  const width = 2 * band.x + margin * 2 + nodeW + (Math.max(...xs) - x0) * unit.x;
-  const height = 2 * band.y + margin * 2 + nodeH + (Math.max(...ys) - y0) * unit.y;
+  const width = margin * 2 + nodeW + (Math.max(...xs) - x0) * unit.x;
+  const height = margin * 2 + nodeH + (Math.max(...ys) - y0) * unit.y;
 
   // Candidate shapes: S curves of growing amplitude first, then arcs to either side.
   const shapes: [number, number][] = [];
@@ -148,107 +124,42 @@ export function mapGeometry(worlds: Array<Pick<WorldDef, 'id' | 'map' | 'parents
   for (const s of [0.15, 0.25, 0.35, 0.45, 0.55]) shapes.push([s, s], [-s, -s]);
   for (const s of [0.2, 0.35, 0.5]) shapes.push([s, 0], [0, s], [-s, 0], [0, -s]);
 
+  const galaxyOf = new Map(worlds.map((w) => [w.id, w.galaxy]));
+  const links = worlds.flatMap((w) => w.parents.filter((p) => centres.has(p)).map((p) => ({ from: p, to: w.id, bridge: galaxyOf.get(p) !== w.galaxy })));
+  links.sort((a, b) => Number(a.bridge) - Number(b.bridge));
+  const offMap = (c: Trail['curve']) => Array.from({ length: 41 }, (_, i) => bezierAt(c, i / 40)).some((p) => p.x < 0 || p.y < 0 || p.x > width || p.y > height);
   const trails: Trail[] = [];
-  for (const w of worlds) {
-    for (const parent of w.parents) {
-      // A parent in another galaxy is drawn as an exit instead.
-      if (!centres.has(parent)) continue;
-      const a = centres.get(parent)!;
-      const b = centres.get(w.id)!;
-      const obstacles = worlds.filter((o) => o.id !== parent && o.id !== w.id).map((o) => rects.get(o.id)!);
-      const side = hash(parent + w.id) & 1 ? 1 : -1;
-      let best: { trail: Trail; score: number } | null = null;
-      shapes.forEach(([s1, s2], i) => {
-        const c = curve(a, b, s1 * side, s2 * side);
-        const clearance = curveClearance(c, obstacles);
-        const cross = trails.reduce((n, t) => n + crossings(c, t.curve), 0);
-        // Clear of every card comes first, then few crossings with earlier trails, then the earliest (calmest) shape.
-        const score = (clearance >= TRAIL_CLEARANCE ? 0 : 1e6 - clearance * 1e3) + cross * 100 + i;
-        if (!best || score < best.score) best = { trail: { from: parent, to: w.id, curve: c, clearance }, score };
-      });
-      trails.push(best!.trail);
-    }
+  for (const { from, to, bridge } of links) {
+    const a = centres.get(from)!;
+    const b = centres.get(to)!;
+    const obstacles = worlds.filter((o) => o.id !== from && o.id !== to).map((o) => rects.get(o.id)!);
+    const side = hash(from + to) & 1 ? 1 : -1;
+    let best: { trail: Trail; score: number } | null = null;
+    shapes.forEach(([s1, s2], i) => {
+      const c = curve(a, b, s1 * side, s2 * side);
+      const clearance = curveClearance(c, obstacles);
+      const cross = trails.reduce((n, t) => n + crossings(c, t.curve), 0);
+      // Clear of every card comes first, then staying on the map, then few crossings with earlier
+      // trails, then the earliest (calmest) shape.
+      const score = (clearance >= TRAIL_CLEARANCE ? 0 : 1e7 - clearance * 1e4) + (offMap(c) ? 1e6 : 0) + cross * 100 + i;
+      if (!best || score < best.score) best = { trail: { from, to, curve: c, clearance, bridge }, score };
+    });
+    trails.push(best!.trail);
   }
-  const exits = placeExits(exitSpecs, compact, { width, height, nodeW, nodeH, centres, rects, trails, worlds: worlds.map((w) => w.id) });
-  return { width, height, nodeW, nodeH, centres, rects, trails, exits, band };
-}
-
-/** Width of an exit's label, in pixels. */
-export function exitLabelWidth(compact: boolean): number {
-  return compact ? 104 : 128;
-}
-
-/**
- * Where an exit's label sits: past the trail's end, on its `side` (to the left of the end for
- * `left`, and so on), centred across that direction.
- */
-export function exitLabelRect(exit: Pick<Exit, 'side' | 'curve'>, lines: number, compact: boolean): Rect {
-  const end = exit.curve[3];
-  const w = exitLabelWidth(compact);
-  const hgt = lines * EXIT_LINE;
-  const gap = 6;
-  switch (exit.side) {
-    case 'left':
-      return { x0: end.x - gap - w, y0: end.y - hgt / 2, x1: end.x - gap, y1: end.y + hgt / 2 };
-    case 'right':
-      return { x0: end.x + gap, y0: end.y - hgt / 2, x1: end.x + gap + w, y1: end.y + hgt / 2 };
-    case 'top':
-      return { x0: end.x - w / 2, y0: end.y - gap - hgt, x1: end.x + w / 2, y1: end.y - gap };
-    default:
-      return { x0: end.x - w / 2, y0: end.y + gap, x1: end.x + w / 2, y1: end.y + gap + hgt };
-  }
-}
-
-function overlaps(a: Rect, b: Rect, pad: number): boolean {
-  return a.x0 < b.x1 + pad && b.x0 < a.x1 + pad && a.y0 < b.y1 + pad && b.y0 < a.y1 + pad;
-}
-
-/**
- * Each exit is a short trail from its world into free sky, ending in its label. It leaves in
- * whichever direction keeps trail and label clear of every world, every trail and earlier labels,
- * preferring short trails and directions straight out of the card.
- */
-function placeExits(
-  specs: ExitSpec[],
-  compact: boolean,
-  m: { width: number; height: number; nodeW: number; nodeH: number; centres: Map<string, Point>; rects: Map<string, Rect>; trails: Trail[]; worlds: string[] },
-): Exit[] {
-  const exits: Exit[] = [];
-  const labels: Rect[] = [];
-  const trailPoints = m.trails.map((t) => Array.from({ length: 41 }, (_, i) => bezierAt(t.curve, i / 40)));
-  for (const spec of specs) {
-    const a = m.centres.get(spec.world)!;
-    const cards = m.worlds.map((id) => m.rects.get(id)!);
-    const obstacles = m.worlds.filter((id) => id !== spec.world).map((id) => m.rects.get(id)!);
-    let best: { exit: Exit; score: number } | null = null;
-    for (let deg = 0; deg < 360; deg += 15) {
-      const r = (deg * Math.PI) / 180;
-      const dir = { x: Math.cos(r), y: Math.sin(r) };
-      // Distance from the centre to the card's edge in this direction, then a stub beyond it.
-      const edge = Math.min(Math.abs(m.nodeW / 2 / (dir.x || 1e-9)), Math.abs(m.nodeH / 2 / (dir.y || 1e-9)));
-      const side: Side = Math.abs(dir.x) >= Math.abs(dir.y) ? (dir.x < 0 ? 'left' : 'right') : dir.y < 0 ? 'top' : 'bottom';
-      for (const stub of [40, 70, 100, 130]) {
-        const b = { x: a.x + dir.x * (edge + stub), y: a.y + dir.y * (edge + stub) };
-        const c: Trail['curve'] = [a, { x: a.x + (b.x - a.x) * 0.33, y: a.y + (b.y - a.y) * 0.33 }, { x: a.x + (b.x - a.x) * 0.67, y: a.y + (b.y - a.y) * 0.67 }, b];
-        const label = exitLabelRect({ side, curve: c }, spec.lines, compact);
-        if (label.x0 < 0 || label.y0 < 0 || label.x1 > m.width || label.y1 > m.height) continue;
-        if (cards.some((card) => overlaps(label, card, 8)) || labels.some((l) => overlaps(label, l, 6))) continue;
-        const clearance = curveClearance(c, obstacles, 40);
-        if (clearance < TRAIL_CLEARANCE) continue;
-        // Trails under a label make it hard to read; crossing a trail is untidy.
-        const under = trailPoints.reduce((n, pts) => n + pts.filter((p) => p.x > label.x0 - 4 && p.x < label.x1 + 4 && p.y > label.y0 - 4 && p.y < label.y1 + 4).length, 0);
-        const cross = [...m.trails.map((t) => t.curve), ...exits.map((e) => e.curve)].reduce((n, t) => n + crossings(c, t, 30), 0);
-        // Straight out of a card's side reads best: penalise directions far from the four sides.
-        const skew = Math.min(deg % 90, 90 - (deg % 90));
-        const score = under * 200 + cross * 300 + stub + skew * 2;
-        if (!best || score < best.score) best = { exit: { key: spec.key, world: spec.world, side, curve: c, clearance }, score };
-      }
-    }
-    if (!best) throw new Error(`No room for the exit ${spec.key}: move its world or the worlds around it`);
-    exits.push(best.exit);
-    labels.push(exitLabelRect(best.exit, spec.lines, compact));
-  }
-  return exits;
+  // A long trail may find no way round that stays on the map: then the map grows to hold it.
+  const pts = trails.flatMap((t) => Array.from({ length: 41 }, (_, i) => bezierAt(t.curve, i / 40)));
+  const pad = margin / 2;
+  const grow = {
+    left: Math.max(0, pad - Math.min(...pts.map((p) => p.x))),
+    top: Math.max(0, pad - Math.min(...pts.map((p) => p.y))),
+    right: Math.max(0, Math.max(...pts.map((p) => p.x)) + pad - width),
+    bottom: Math.max(0, Math.max(...pts.map((p) => p.y)) + pad - height),
+  };
+  const move = (p: Point): Point => ({ x: p.x + grow.left, y: p.y + grow.top });
+  for (const [id, c] of centres) centres.set(id, move(c));
+  for (const [id, r] of rects) rects.set(id, { x0: r.x0 + grow.left, y0: r.y0 + grow.top, x1: r.x1 + grow.left, y1: r.y1 + grow.top });
+  for (const t of trails) t.curve = t.curve.map(move) as Trail['curve'];
+  return { width: width + grow.left + grow.right, height: height + grow.top + grow.bottom, nodeW, nodeH, centres, rects, trails };
 }
 
 export function trailPath(t: Trail): string {
