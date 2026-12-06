@@ -4,7 +4,7 @@
  */
 import { power } from '../core/color';
 import { centre } from '../core/entities/shapes';
-import type { TargetStatus } from '../core/rules';
+import type { TargetStatus } from '../core/targets';
 import type { BeamSegment, TraceResult } from '../core/tracer';
 import { getType } from '../core/registry';
 import { param, type Entity } from '../core/types';

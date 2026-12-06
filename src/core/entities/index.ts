@@ -9,6 +9,7 @@ import { resolveColor, spectrum, type RGB } from '../color';
 import { absorb, dichroic, diffuse, filter, grating, mirror, polarize, receiver, refract, splitter, thinOptic } from '../interactions';
 import { add, fromAngle, perp, scale, type Vec } from '../math';
 import { registerType } from '../registry';
+import { photocellStatus, pixelId, screenStatus, sensorStatus, sinkStatus } from '../targets';
 import { param, type Entity, type EntityType, type Interaction, type Surface } from '../types';
 import { centre, pushPolygon, regularPolygon, rotatedRect, thinSegment } from './shapes';
 
@@ -91,6 +92,7 @@ export const Sink: EntityType = {
    */
   defaults: { required: 0.9, color: 'white', strict: false, each: false, radius: SINK_RADIUS, pol: null },
   symmetry: 360,
+  status: sinkStatus,
   surfaces(e, out) {
     out.push({ shape: { kind: 'circle', c: centre(e), r: param<number>(e, Sink, 'radius') }, entity: e, interact: receiver(e) });
   },
@@ -102,6 +104,7 @@ export const Sensor: EntityType = {
   category: 'target',
   defaults: { limit: 0.02 },
   symmetry: 360,
+  status: sensorStatus,
   surfaces(e, out) {
     out.push({ shape: { kind: 'circle', c: centre(e), r: SENSOR_RADIUS }, entity: e, interact: receiver(e) });
   },
@@ -116,9 +119,6 @@ export function screenRun(e: Entity): Vec {
   const f = fromAngle(e.angle);
   return Math.abs(f.x) > Math.abs(f.y) ? { x: 0, y: 1 } : { x: 1, y: 0 };
 }
-
-/** Receiver id of one pixel of a screen. */
-export const pixelId = (e: Entity, i: number): string => `${e.id}#${i}`;
 
 /**
  * A row of pixels that shows a silhouette to cast (shadow levels). `pattern` has one letter
@@ -137,6 +137,7 @@ export const Screen: EntityType = {
     const run = screenRun(e);
     return [...param<string>(e, Screen, 'pattern')].map((_, i) => [e.x + i * run.x, e.y + i * run.y] as [number, number]);
   },
+  status: screenStatus,
   surfaces(e, out) {
     const n = param<string>(e, Screen, 'pattern').length;
     const f = fromAngle(Math.round(e.angle / 90) * 90);
@@ -414,6 +415,7 @@ export const Photocell: EntityType = {
   category: 'structure',
   defaults: { required: 0.1 },
   symmetry: 360,
+  status: photocellStatus,
   surfaces(e, out) {
     pushPolygon(out, e, rotatedRect(e, PHOTOCELL_SIZE, PHOTOCELL_SIZE), receiver(e));
   },

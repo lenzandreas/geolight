@@ -6,7 +6,7 @@ import { resolveColor } from '../core/color';
 import { PHOTOCELL_SIZE, POLARIZER_RADIUS, HEATER_DEPTH, HEATER_LENGTH, SCREEN_DEPTH, SCREEN_PIXEL, screenRun, WARM_FAR, SHADOW_FACTOR, SLIT_THICKNESS, THIN_LEN } from '../core/entities';
 import { centre, regularPolygon, rotatedRect } from '../core/entities/shapes';
 import { getType } from '../core/registry';
-import type { TargetStatus } from '../core/rules';
+import type { TargetStatus } from '../core/targets';
 import { param, type Entity } from '../core/types';
 import { lightColor, maskColor, rgba, type Theme } from './theme';
 
