@@ -6,7 +6,8 @@ import { voicesFor } from '../audio/harmony';
 import { sound } from '../audio/sound';
 import { centre } from '../core/entities/shapes';
 import { angleDelta, wrapAngle } from '../core/math';
-import { evaluate, type TargetStatus } from '../core/rules';
+import { evaluate } from '../core/rules';
+import type { TargetStatus } from '../core/targets';
 import { trace, type TraceResult } from '../core/tracer';
 import type { Entity } from '../core/types';
 import type { Progress } from '../game/progress';
@@ -255,8 +256,11 @@ export class GameScreen {
 
     const { optics, floating } = this.displayEntities();
     if (this.displayDirty || !this.displayTrace) {
-      this.displayTrace = trace(optics, boardOf(this.session.level));
-      this.displayStatus = new Map(evaluate(optics, this.displayTrace).targets.map((s) => [s.id, s]));
+      // While nothing is turning or dragged the board shows the session's own state: reuse its trace.
+      const pieces = this.session.pieces;
+      const shown = optics.length === pieces.length && optics.every((e, i) => e === pieces[i]) ? this.session.result() : null;
+      this.displayTrace = shown?.trace ?? trace(optics, boardOf(this.session.level));
+      this.displayStatus = new Map((shown?.evaluation ?? evaluate(optics, this.displayTrace)).targets.map((s) => [s.id, s]));
       this.displayDirty = false;
     }
 

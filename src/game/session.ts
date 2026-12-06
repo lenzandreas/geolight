@@ -8,7 +8,7 @@ import { footprint, getType, turnStep } from '../core/registry';
 import { trace, type TraceResult } from '../core/tracer';
 import type { Entity } from '../core/types';
 import { wrapAngle } from '../core/math';
-import { boardOf, type LevelDef, type LockMode, type SolutionStep } from '../level/schema';
+import { boardOf, rotationStepOf, type LevelDef, type LockMode, type SolutionStep } from '../level/schema';
 import { ActiveClock } from './activeClock';
 
 export type PieceLock = LockMode | 'tray';
@@ -53,7 +53,7 @@ export class Session {
 
   constructor(level: LevelDef) {
     this.level = level;
-    this.rotationStep = level.rotationStep ?? 15;
+    this.rotationStep = rotationStepOf(level);
     this.slots = level.inventory.map((i) => ({ key: slotKey(i.type, i.params), type: i.type, params: { ...(i.params ?? {}) }, count: i.count }));
     this.pieces = this.initialPieces();
   }

@@ -6,19 +6,10 @@
 import type { Campaign } from '../game/campaign';
 import { loc, t } from '../i18n';
 import type { GalaxyDef } from '../level/worlds';
-import { h, iconButton } from './dom';
+import { h, iconButton, svg } from './dom';
 import { overviewGeometry } from './galaxyGeometry';
 import { arrive, galaxyLockedHint, prepareMap } from './mapScreens';
 import { skyBackground } from './skyBackground';
-
-const SVG = 'http://www.w3.org/2000/svg';
-
-function svg<K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string, string | number>, text?: string): SVGElementTagNameMap[K] {
-  const el = document.createElementNS(SVG, tag);
-  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
-  if (text !== undefined) el.textContent = text;
-  return el;
-}
 
 export interface OverviewOptions {
   campaign: Campaign;

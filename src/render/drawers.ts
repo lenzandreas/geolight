@@ -6,7 +6,7 @@ import { resolveColor } from '../core/color';
 import { PHOTOCELL_SIZE, POLARIZER_RADIUS, HEATER_DEPTH, HEATER_LENGTH, SCREEN_DEPTH, SCREEN_PIXEL, screenRun, WARM_FAR, SHADOW_FACTOR, SLIT_THICKNESS, THIN_LEN } from '../core/entities';
 import { centre, regularPolygon, rotatedRect } from '../core/entities/shapes';
 import { getType } from '../core/registry';
-import type { TargetStatus } from '../core/rules';
+import type { TargetStatus } from '../core/targets';
 import { param, type Entity } from '../core/types';
 import { lightColor, maskColor, rgba, type Theme } from './theme';
 
@@ -90,9 +90,6 @@ registerDrawer('wall', (e, { ctx, theme }) => {
   ctx.stroke();
 });
 
-/** Warm "powered" colour shared by photocells, their wires and gates, so the link reads at a glance. */
-export const POWER: [number, number, number] = [255, 200, 120];
-
 registerDrawer('gate', (e, { ctx, theme, open }) => {
   const w = param<number>(e, getType('gate'), 'w');
   const h = param<number>(e, getType('gate'), 'h');
@@ -100,7 +97,7 @@ registerDrawer('gate', (e, { ctx, theme, open }) => {
   roundRect(ctx, e.x + inset, e.y + inset, w - inset * 2, h - inset * 2, 0.14);
   if (open) {
     // Only a faint dashed outline remains where the gate was.
-    ctx.strokeStyle = rgba(POWER, 0.35);
+    ctx.strokeStyle = rgba(theme.power, 0.35);
     ctx.lineWidth = 0.025;
     ctx.setLineDash([0.07, 0.07]);
     ctx.stroke();
@@ -109,14 +106,14 @@ registerDrawer('gate', (e, { ctx, theme, open }) => {
   }
   ctx.fillStyle = theme.wall;
   ctx.fill();
-  ctx.strokeStyle = rgba(POWER, 0.45);
+  ctx.strokeStyle = rgba(theme.power, 0.45);
   ctx.lineWidth = 0.03;
   ctx.stroke();
   // Diagonal hazard stripes mark it as something that can open.
   ctx.save();
   roundRect(ctx, e.x + inset, e.y + inset, w - inset * 2, h - inset * 2, 0.14);
   ctx.clip();
-  ctx.strokeStyle = rgba(POWER, 0.16);
+  ctx.strokeStyle = rgba(theme.power, 0.16);
   ctx.lineWidth = 0.09;
   ctx.beginPath();
   for (let k = -h; k < w + h; k += 0.32) {
@@ -131,17 +128,17 @@ registerDrawer('photocell', (e, { ctx, theme, status }) => {
   const c = centre(e);
   const s = PHOTOCELL_SIZE;
   const on = (status?.progress ?? 0) > 0.995;
-  if (on) softGlow(ctx, c.x, c.y, 0.7, POWER, 0.45);
+  if (on) softGlow(ctx, c.x, c.y, 0.7, theme.power, 0.45);
   local(e, ctx, () => {
     roundRect(ctx, -s / 2, -s / 2, s, s, 0.05);
     ctx.fillStyle = theme.sinkWell;
     ctx.fill();
-    ctx.strokeStyle = on ? rgba(POWER, 0.95) : theme.wallEdge;
+    ctx.strokeStyle = on ? rgba(theme.power, 0.95) : theme.wallEdge;
     ctx.lineWidth = 0.03;
     ctx.stroke();
     // Solar-cell grid, filling with colour as light arrives.
     const p = status?.progress ?? 0;
-    ctx.fillStyle = rgba(POWER, 0.12 + 0.55 * p);
+    ctx.fillStyle = rgba(theme.power, 0.12 + 0.55 * p);
     const q = s / 2 - 0.05;
     for (const [x, y] of [[-q, -q], [0.01, -q], [-q, 0.01], [0.01, 0.01]]) {
       ctx.fillRect(x, y, q - 0.01, q - 0.01);
@@ -150,8 +147,8 @@ registerDrawer('photocell', (e, { ctx, theme, status }) => {
 });
 
 /** Dotted wire from a photocell to the gate it opens. */
-export function drawWire(ctx: CanvasRenderingContext2D, from: { x: number; y: number }, to: { x: number; y: number }, on: boolean): void {
-  ctx.strokeStyle = rgba(POWER, on ? 0.45 : 0.16);
+export function drawWire(ctx: CanvasRenderingContext2D, from: { x: number; y: number }, to: { x: number; y: number }, on: boolean, theme: Theme): void {
+  ctx.strokeStyle = rgba(theme.power, on ? 0.45 : 0.16);
   ctx.lineWidth = 0.025;
   ctx.lineCap = 'round';
   ctx.setLineDash([0.01, 0.09]);
@@ -182,7 +179,7 @@ registerDrawer('slit', (e, { ctx, theme }) => {
     bar(-0.5, offset - gap / 2);
     bar(offset + gap / 2, 0.5);
     // Soft markers on the lips of the opening, so the gap reads even when it is tiny.
-    ctx.fillStyle = 'rgba(200, 210, 255, 0.55)';
+    ctx.fillStyle = rgba(theme.hover, 0.55);
     for (const y of [offset - gap / 2, offset + gap / 2]) {
       ctx.beginPath();
       ctx.arc(0, y, 0.025, 0, Math.PI * 2);
@@ -242,8 +239,8 @@ registerDrawer('sun', (e, { ctx, theme }) => {
   const col = lightColor(theme, resolveColor(param(e, getType('sun'), 'color')));
   local(e, ctx, () => {
     const g = ctx.createLinearGradient(-0.2, 0, 0.4, 0);
-    g.addColorStop(0, rgba([255, 230, 170], 0.0));
-    g.addColorStop(0.4, rgba([255, 230, 170], 0.5));
+    g.addColorStop(0, rgba(theme.warm, 0));
+    g.addColorStop(0.4, rgba(theme.warm, 0.5));
     g.addColorStop(1, rgba(col, 0));
     ctx.fillStyle = g;
     ctx.fillRect(-0.2, -w / 2 - 0.05, 0.6, w + 0.1);
@@ -301,7 +298,7 @@ registerDrawer('screen', (e, { ctx, theme, time, status }) => {
     ctx.lineWidth = wrong ? 0.045 : 0.03;
     if (wrong) ctx.strokeStyle = theme.sensor;
     else if (wantsLight) ctx.strokeStyle = rgba(maskColor(theme, want), p?.ok ? 1 : 0.7);
-    else ctx.strokeStyle = 'rgba(170, 180, 255, 0.45)';
+    else ctx.strokeStyle = rgba(theme.tile, 0.45);
     if (!wantsLight && !wrong) ctx.setLineDash([0.06, 0.06]);
     ctx.stroke();
     ctx.setLineDash([]);

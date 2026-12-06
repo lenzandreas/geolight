@@ -1,7 +1,8 @@
-/** Visual tokens for the "soft night" look. A second theme only needs another object of this shape. */
+/**
+ * Visual tokens for the "soft night" look: the board and the interface drawn on it. A piece's own
+ * artwork (a prism's sheen, a hot plate's haze) keeps its colours in its drawer.
+ */
 export interface Theme {
-  bgTop: string;
-  bgBottom: string;
   board: string;
   boardEdge: string;
   gridDot: string;
@@ -14,25 +15,32 @@ export interface Theme {
   mirrorBack: string;
   glass: string;
   glassEdge: string;
-  sink: string;
   sinkWell: string;
   sensor: string;
   sensorCalm: string;
   accent: string;
   select: string;
-  invalid: string;
+  /** Colours drawn at varying strength: tiles and drop cells, hover and handle, an invalid drop, hints and the win, powered wires. */
+  tile: RGB3;
+  hover: RGB3;
+  invalid: RGB3;
+  warm: RGB3;
+  /** Powered photocells, their wires and gates share it, so the link reads at a glance. */
+  power: RGB3;
+  /** Fill of the rotation knob. */
+  knob: string;
   /** Display colours for the R, G, B light channels (soft pastels), used for rainbow sheens. */
-  channels: [[number, number, number], [number, number, number], [number, number, number]];
+  channels: [RGB3, RGB3, RGB3];
   /**
    * Display colour of each named light colour. Hand-picked rather than mixed from the
    * channels, so that white, yellow, cyan and magenta stay clearly apart.
    */
-  palette: Record<'white' | 'red' | 'green' | 'blue' | 'yellow' | 'cyan' | 'magenta', [number, number, number]>;
+  palette: Record<'white' | 'red' | 'green' | 'blue' | 'yellow' | 'cyan' | 'magenta', RGB3>;
 }
 
+type RGB3 = [number, number, number];
+
 export const NIGHT: Theme = {
-  bgTop: '#0d1230',
-  bgBottom: '#1a1238',
   board: 'rgba(28, 34, 74, 0.55)',
   boardEdge: 'rgba(140, 150, 255, 0.10)',
   gridDot: 'rgba(170, 180, 255, 0.16)',
@@ -45,13 +53,17 @@ export const NIGHT: Theme = {
   mirrorBack: '#6670a8',
   glass: 'rgba(150, 200, 255, 0.16)',
   glassEdge: 'rgba(190, 225, 255, 0.75)',
-  sink: '#ffd88f',
   sinkWell: '#141836',
   sensor: '#ff6f91',
   sensorCalm: '#8c7aa8',
   accent: '#a9b8ff',
   select: 'rgba(200, 210, 255, 0.85)',
-  invalid: 'rgba(255, 120, 150, 0.8)',
+  tile: [170, 185, 255],
+  hover: [200, 210, 255],
+  invalid: [255, 120, 150],
+  warm: [255, 230, 175],
+  power: [255, 200, 120],
+  knob: 'rgba(30, 36, 80, 0.95)',
   channels: [
     [255, 118, 140],
     [120, 255, 176],

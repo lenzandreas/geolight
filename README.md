@@ -2,8 +2,8 @@
 
 A calm, glowing puzzle game about light. Place and turn mirrors, lenses, prisms and filters to guide beams of light into rings, and keep the sensors dark.
 
-- **136 levels in 17 worlds** on a star map you explore. Almost every world brings a new piece: mirrors, beam splitters, lenses, colour filters, prisms, polarizers, black holes, hot plates and more. The later worlds combine them in hard puzzles.
-- **17 shadow levels,** one per world, where you sculpt light into a picture on a screen.
+- **Worlds on star maps** you explore. Almost every world brings a new piece: mirrors, beam splitters, lenses, colour filters, prisms, polarizers, black holes, hot plates and more. The later worlds combine them in hard puzzles.
+- **A shadow level per world,** where you sculpt light into a picture on a screen.
 - **A daily puzzle**, the same for everyone, with a streak counter.
 - **Light as music:** every lit ring holds a soft note, so a solved level sounds like a chord.
 - **A notebook** with the real physics behind each piece.

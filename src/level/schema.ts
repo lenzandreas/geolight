@@ -45,8 +45,6 @@ export interface SolutionStep {
 export interface LevelDef {
   schema: number;
   id: string;
-  /** Unused since worlds are defined in src/levels/worlds.json; kept optional for old files. */
-  world?: number;
   name: Localized;
   /** A short tip: the first hint (free), before any placement hints. */
   intro?: Localized;
@@ -64,6 +62,9 @@ export interface LevelDef {
   par?: number;
   solution?: SolutionStep[];
 }
+
+/** Degrees a piece turns per step in this level. */
+export const rotationStepOf = (level: Pick<LevelDef, 'rotationStep'>): number => level.rotationStep ?? 15;
 
 /** The board a level's light is traced on: its size and what its border does. */
 export function boardOf(level: Pick<LevelDef, 'grid' | 'edges'>): TraceOptions {

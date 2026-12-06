@@ -9,7 +9,8 @@ import { resolveColor, spectrum, type RGB } from '../color';
 import { absorb, dichroic, diffuse, filter, grating, mirror, polarize, receiver, refract, splitter, thinOptic } from '../interactions';
 import { add, fromAngle, perp, scale, type Vec } from '../math';
 import { registerType } from '../registry';
-import { param, type Entity, type EntityType } from '../types';
+import { photocellStatus, pixelId, screenStatus, sensorStatus, sinkStatus } from '../targets';
+import { param, type Entity, type EntityType, type Interaction, type Surface } from '../types';
 import { centre, pushPolygon, regularPolygon, rotatedRect, thinSegment } from './shapes';
 
 export const THIN_LEN = 0.9;
@@ -84,13 +85,14 @@ export const Sun: EntityType = {
 export const Sink: EntityType = {
   id: 'sink',
   category: 'target',
-  /** required: power needed (1 = one full laser). color: accepted channels. strict: off-colour light spoils it. */
   /**
+   * required: power needed (1 = one full laser). color: accepted channels. strict: off-colour light spoils it.
    * each: every channel in `color` must deliver its share (colour mixing, e.g. yellow = red + green).
    * pol: if set, only light polarized along this axis counts (and with `strict`, other light spoils it).
    */
   defaults: { required: 0.9, color: 'white', strict: false, each: false, radius: SINK_RADIUS, pol: null },
   symmetry: 360,
+  status: sinkStatus,
   surfaces(e, out) {
     out.push({ shape: { kind: 'circle', c: centre(e), r: param<number>(e, Sink, 'radius') }, entity: e, interact: receiver(e) });
   },
@@ -102,6 +104,7 @@ export const Sensor: EntityType = {
   category: 'target',
   defaults: { limit: 0.02 },
   symmetry: 360,
+  status: sensorStatus,
   surfaces(e, out) {
     out.push({ shape: { kind: 'circle', c: centre(e), r: SENSOR_RADIUS }, entity: e, interact: receiver(e) });
   },
@@ -116,9 +119,6 @@ export function screenRun(e: Entity): Vec {
   const f = fromAngle(e.angle);
   return Math.abs(f.x) > Math.abs(f.y) ? { x: 0, y: 1 } : { x: 1, y: 0 };
 }
-
-/** Receiver id of one pixel of a screen. */
-export const pixelId = (e: Entity, i: number): string => `${e.id}#${i}`;
 
 /**
  * A row of pixels that shows a silhouette to cast (shadow levels). `pattern` has one letter
@@ -137,6 +137,7 @@ export const Screen: EntityType = {
     const run = screenRun(e);
     return [...param<string>(e, Screen, 'pattern')].map((_, i) => [e.x + i * run.x, e.y + i * run.y] as [number, number]);
   },
+  status: screenStatus,
   surfaces(e, out) {
     const n = param<string>(e, Screen, 'pattern').length;
     const f = fromAngle(Math.round(e.angle / 90) * 90);
@@ -155,7 +156,7 @@ export const Screen: EntityType = {
 
 /* ---------- Optics ---------- */
 
-function thin(e: Entity, interact: ReturnType<typeof mirror>, out: Parameters<EntityType['surfaces']>[1]): void {
+function thin(e: Entity, interact: Interaction, out: Surface[]): void {
   const s = thinSegment(e, THIN_LEN);
   out.push({ shape: { kind: 'segment', a: s.a, b: s.b }, entity: e, interact, normal: s.n });
 }
@@ -220,7 +221,7 @@ export const Lens: EntityType = {
   symmetry: 180,
   surfaces(e, out) {
     const s = thinSegment(e, THIN_LEN);
-    out.push({ shape: { kind: 'segment', a: s.a, b: s.b }, entity: e, interact: thinOptic(s.c, s.t, s.n, param<number>(e, Lens, 'f'), false, false), normal: s.n });
+    thin(e, thinOptic(s.c, s.t, s.n, param<number>(e, Lens, 'f'), false, false), out);
   },
 };
 
@@ -231,7 +232,7 @@ export const CurvedMirror: EntityType = {
   defaults: { f: 1.5 },
   surfaces(e, out) {
     const s = thinSegment(e, THIN_LEN);
-    out.push({ shape: { kind: 'segment', a: s.a, b: s.b }, entity: e, interact: thinOptic(s.c, s.t, s.n, param<number>(e, CurvedMirror, 'f'), true, true), normal: s.n });
+    thin(e, thinOptic(s.c, s.t, s.n, param<number>(e, CurvedMirror, 'f'), true, true), out);
   },
 };
 
@@ -383,7 +384,7 @@ function blockCells(e: Entity, w: number, h: number): Array<[number, number]> {
   return cells;
 }
 
-function blockSurfaces(e: Entity, w: number, h: number, out: Parameters<EntityType['surfaces']>[1]): void {
+function blockSurfaces(e: Entity, w: number, h: number, out: Surface[]): void {
   pushPolygon(out, e, [
     { x: e.x, y: e.y },
     { x: e.x + w, y: e.y },
@@ -414,6 +415,7 @@ export const Photocell: EntityType = {
   category: 'structure',
   defaults: { required: 0.1 },
   symmetry: 360,
+  status: photocellStatus,
   surfaces(e, out) {
     pushPolygon(out, e, rotatedRect(e, PHOTOCELL_SIZE, PHOTOCELL_SIZE), receiver(e));
   },

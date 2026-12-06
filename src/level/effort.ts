@@ -30,7 +30,7 @@ import { seeded } from '../core/random';
 import { trace, type BeamSegment, type TraceResult } from '../core/tracer';
 import type { Entity } from '../core/types';
 import { Session, slotKey } from '../game/session';
-import { boardOf, type LevelDef, type SolutionStep } from './schema';
+import { boardOf, rotationStepOf, type LevelDef, type SolutionStep } from './schema';
 import { anglesFor, litCells } from './solver';
 
 /**
@@ -156,7 +156,7 @@ interface Move {
 function movesFrom(level: LevelDef, s: Session): Move[] {
   const { w, h } = level.grid;
   const board = boardOf(level);
-  const step = level.rotationStep ?? 15;
+  const step = rotationStepOf(level);
   const ents = s.pieces as Entity[];
   const t0 = trace(ents, board);
   const before = new Set(t0.segments.map(lineKey));

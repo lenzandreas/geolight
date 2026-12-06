@@ -4,7 +4,7 @@
  */
 import { resolveColor } from '../core/color';
 import { getType } from '../core/registry';
-import type { TargetStatus } from '../core/rules';
+import type { TargetStatus } from '../core/targets';
 import { param, type Entity } from '../core/types';
 
 export interface Voice {

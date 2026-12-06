@@ -1,6 +1,7 @@
 import type { RGB } from './color';
 import type { Shape } from './geometry';
 import type { Vec } from './math';
+import type { Light, TargetStatus } from './targets';
 
 /**
  * Everything on the board is an Entity: sources, targets, optics, walls.
@@ -138,6 +139,8 @@ export interface EntityType {
    * are powered. Open entities contribute no surfaces.
    */
   isOpen?(e: Entity, powered: (id: string) => boolean): boolean;
+  /** Targets (rings, sensors, screens, solar cells): what the received light amounts to. */
+  status?(e: Entity, light: Light): TargetStatus;
 }
 
 /** Read a typed parameter with registry defaults applied. */

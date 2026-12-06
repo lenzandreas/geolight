@@ -24,7 +24,7 @@
     "pulled-together": 4.5
   },
   "pending": {
-    "about": "Ratings from the app export of 4 December 2026 (one player, rated after solving). Not yet used by tests/effort.test.ts: with them the effort model ranks the levels at a Spearman correlation of only about 0.5, below the test's 0.7 (see docs/DIFFICULTY.md, 'Second round'). Entries marked replay are levels rated before; they were replayed, so the earlier rating in 'ratings' is the first impression.",
+    "about": "Ratings from the app export of 4 December 2026 (one player, rated after solving). Not yet used by tests/effort.test.ts: with them the effort model ranks the levels at a Spearman correlation of only about 0.5, below the test's 0.7 (see docs/DIFFICULTY.md, 'Where the model stands'). Entries marked replay are levels rated before; they were replayed, so the earlier rating in 'ratings' is the first impression.",
     "ratings": {
       "close-company": {
         "rating": 1,
