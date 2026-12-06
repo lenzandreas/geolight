@@ -9,21 +9,27 @@ import type { LevelDef } from '../level/schema';
 import { GALAXIES, LEVELS, WORLDS } from '../levels';
 import { h, iconButton } from './dom';
 import { GameScreen, type WinCard } from './gameScreen';
-import { mapScreen, worldScreen } from './mapScreens';
-import { overviewScreen } from './overviewScreen';
+import { worldScreen } from './mapScreens';
+import { universeScreen, type UniverseScreen, type UniverseView } from './universeScreen';
 import type { NotebookPage } from '../notebook/pages';
 import { hasNewPage, notebookScreen, pageCard, readablePages } from './notebookScreen';
 
 type Route =
   | { name: 'menu' }
-  | { name: 'map'; galaxy?: string; zoomIn?: boolean; focus?: string }
-  | { name: 'galaxies'; from?: string }
+  | { name: 'map'; galaxy?: string; focus?: string }
+  | { name: 'galaxies' }
   | { name: 'notebook' }
   | { name: 'world'; id: string }
   | { name: 'game'; id: string }
   | { name: 'daily'; key: string };
 
-type Screen = { el: HTMLElement; destroy?: () => void; refresh?: () => void };
+type Screen = {
+  el: HTMLElement;
+  destroy?: () => void;
+  refresh?: () => void;
+  /** Show another route in place, without rebuilding (the universe switching views); false if it can't. */
+  show?: (route: Route) => boolean;
+};
 
 /** Screen router and app-wide state. */
 export class App {
@@ -95,25 +101,18 @@ export class App {
     }
   }
 
-  /**
-   * Show a route. With `leaving`, the old screen stays underneath until it resolves (the end of its
-   * exit animation), so the new one is built and painted while the old one still animates.
-   */
-  private go(route: Route, push = true, leaving?: Promise<unknown>): void {
+  /** Show a route: in the current screen if it can show it in place, else on a new screen. */
+  private go(route: Route, push = true): void {
+    const same = JSON.stringify(route) === JSON.stringify(this.route);
     this.route = route;
     const hash = this.hashFor(route);
     if (push && location.hash !== hash) history.pushState(null, '', hash);
+    if (!same && this.current?.show?.(route)) return;
     this.current?.destroy?.();
-    const old = this.current?.el;
-    if (old && leaving) {
-      old.inert = true;
-      leaving.finally(() => old.remove());
-    } else old?.remove();
+    this.current?.el.remove();
     const screen =
-      route.name === 'map'
-        ? this.map(route.galaxy, route.zoomIn, route.focus)
-        : route.name === 'galaxies'
-          ? this.overview(route.from)
+      route.name === 'map' || route.name === 'galaxies'
+        ? this.universe()
         : route.name === 'notebook'
           ? this.notebook()
           : route.name === 'world'
@@ -179,55 +178,57 @@ export class App {
   }
 
   /**
-   * The star map of one galaxy: the one asked for, else the galaxy of the world last visited, else
-   * the latest open galaxy with work left.
+   * What the universe shows for a route: the whole universe for `galaxies`; for `map`, the galaxy
+   * asked for, else the galaxy of the world last visited, else the latest open galaxy with work left,
+   * centred on the world asked for or else the one last visited there.
    */
-  private map(galaxyId?: string, zoomIn = false, focus?: string): Screen {
+  private universeView(route: Route): UniverseView {
+    if (route.name !== 'map') return {};
     const campaign = this.campaign();
+    const last = campaign.world(this.lastWorld ?? '');
     const galaxy =
-      campaign.galaxy(galaxyId ?? '') ??
-      campaign.galaxy(campaign.world(this.lastWorld ?? '')?.galaxy ?? '') ??
+      campaign.galaxy(route.galaxy ?? '') ??
+      campaign.galaxy(last?.galaxy ?? '') ??
       [...GALAXIES].reverse().find((g) => campaign.galaxyOpen(g) && campaign.galaxyWorlds(g).some((w) => campaign.worldOpen(w) && campaign.solvedCount(w) < campaign.total(w))) ??
       GALAXIES[0];
-    // Zoom in only when arriving, not when a resize rebuilds the map.
-    let arriving = zoomIn;
-    return this.rebuildOnResize(() =>
-      mapScreen({
-        campaign: this.campaign(),
-        galaxy,
-        progress: this.progress,
-        // Back and the zoom-out button both lead up to the galaxy overview.
-        onBack: () => this.go({ name: 'galaxies', from: galaxy.id }),
-        onOverview: () => this.go({ name: 'galaxies', from: galaxy.id }),
-        onSettings: () => this.openSettings(),
-        zoomIn: (() => {
-          const z = arriving;
-          arriving = false;
-          return z;
-        })(),
-        onWorld: (w) => this.go({ name: 'world', id: w.id }),
-        onWorldMap: (w) => this.go({ name: 'map', galaxy: w.galaxy, zoomIn: true, focus: w.id }),
-        onNotebook: () => this.go({ name: 'notebook' }),
-        notebookNew: hasNewPage(this.campaign(), this.progress),
-        focus: focus ?? this.lastWorld,
-      }),
-    );
+    return { galaxy: galaxy.id, focus: route.focus ?? (last?.galaxy === galaxy.id ? last.id : undefined) };
   }
 
-  /** All galaxies and how they connect; picking one zooms into its star map. */
-  private overview(from?: string): Screen {
-    let arriving = from;
-    return this.rebuildOnResize(() => {
-      const z = arriving;
-      arriving = undefined;
-      return overviewScreen({
+  /** Every galaxy on one map, seen from afar or up close; switching between them moves the camera. */
+  private universe(): Screen {
+    let ui: UniverseScreen | null = null;
+    const build = () => {
+      ui?.destroy();
+      ui = universeScreen({
         campaign: this.campaign(),
-        from: z,
-        onBack: () => this.go({ name: 'menu' }),
+        progress: this.progress,
+        view: this.universeView(this.route),
+        onMenu: () => this.go({ name: 'menu' }),
+        onView: (view) => this.go(view.galaxy ? { name: 'map', galaxy: view.galaxy } : { name: 'galaxies' }),
+        onPan: (galaxy) => {
+          // Panning into another galaxy names it in the address, without a history entry of its own.
+          this.route = { name: 'map', galaxy };
+          history.replaceState(null, '', this.hashFor(this.route));
+        },
+        onWorld: (w) => this.go({ name: 'world', id: w.id }),
+        onNotebook: () => this.go({ name: 'notebook' }),
+        notebookNew: hasNewPage(this.campaign(), this.progress),
         onSettings: () => this.openSettings(),
-        onGalaxy: (g, leaving) => this.go({ name: 'map', galaxy: g.id, zoomIn: true }, true, leaving),
       });
-    });
+      return ui.el;
+    };
+    const screen = this.rebuildOnResize(build);
+    const destroy = screen.destroy;
+    screen.destroy = () => {
+      destroy?.();
+      ui?.destroy();
+    };
+    screen.show = (route) => {
+      if (route.name !== 'map' && route.name !== 'galaxies') return false;
+      ui!.show(this.universeView(route), true);
+      return true;
+    };
+    return screen;
   }
 
   private notebook(): Screen {

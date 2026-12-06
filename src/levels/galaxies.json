@@ -3,7 +3,8 @@
     "id": "beam",
     "name": {"en": "Beams", "de": "Strahlen"},
     "tagline": {"en": "Laser light: one thin beam you can follow.", "de": "Laserlicht: ein dünner Strahl, dem man folgen kann."},
-    "sky": {"x": 0.33, "y": 0.5},
+    "origin": {"x": 0, "y": 0},
+    "originTall": {"x": 0, "y": 0},
     "colour": "#8c9cff"
   },
   {
@@ -12,7 +13,8 @@
     "tagline": {"en": "Diffuse light: lamps and sunlight shine everywhere at once.", "de": "Diffuses Licht: Lampen und Sonne leuchten überallhin zugleich."},
     "opens": {"after": "beam", "worlds": 6},
     "signature": ["bulb", "sun"],
-    "sky": {"x": 0.78, "y": 0.42},
+    "origin": {"x": 7.8, "y": -0.5},
+    "originTall": {"x": -0.5, "y": 6.5},
     "colour": "#ffb27a"
   },
   {
@@ -21,7 +23,8 @@
     "tagline": {"en": "Mirrored edges: light bounces back from the border, with half its power.", "de": "Spiegelnde Ränder: Licht prallt vom Rand zurück, mit halber Kraft."},
     "opens": {"after": "beam", "worlds": 8},
     "edges": "mirror",
-    "sky": {"x": 0.8, "y": 0.8},
+    "origin": {"x": 7.8, "y": 4.6},
+    "originTall": {"x": 6.5, "y": 7},
     "colour": "#c9d6ee"
   }
 ]
