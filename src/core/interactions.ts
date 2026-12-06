@@ -195,7 +195,7 @@ export function diffuse(rays: number, spread: number): Interaction {
       const a = -half + (2 * half * (i + 0.5)) / rays;
       const cs = Math.cos(a);
       const sn = Math.sin(a);
-      ctx.emit(ray, hit.point, { x: out.x * cs + t.x * sn, y: out.y * cs + t.y * sn }, [...c] as RGB, null, true);
+      ctx.emit(ray, hit.point, { x: out.x * cs + t.x * sn, y: out.y * cs + t.y * sn }, [...c] as RGB, null, (2 * half) / rays);
     }
   };
 }

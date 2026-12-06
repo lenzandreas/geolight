@@ -228,35 +228,46 @@ export class Renderer {
       const cb = col[2] * m;
       const dx = (bx - ax) / n;
       const dy = (by - ay) / n;
+      // A ray straight out of frosted glass stands for the wedge of light up to its neighbours: spread each
+      // sample across that gap (it widens with the distance from the pane), so a fan reads as one soft glow.
+      const fan = seg.fan;
+      const fanStart = fan ? Math.hypot(seg.a.x - fan.from.x, seg.a.y - fan.from.y) : 0;
+      const fanEnd = fan ? Math.hypot(seg.b.x - fan.from.x, seg.b.y - fan.from.y) : 0;
+      const nx = len > 0 ? -(by - ay) / len : 0;
+      const ny = len > 0 ? (bx - ax) / len : 0;
+      if (fan) {
+        const half = (Math.max(fanStart, fanEnd) * fan.gap * s) / 2;
+        minX = Math.min(minX, ax - half, bx - half);
+        maxX = Math.max(maxX, ax + half, bx + half);
+        minY = Math.min(minY, ay - half, by - half);
+        maxY = Math.max(maxY, ay + half, by + half);
+      }
       let x = ax + dx / 2;
       let y = ay + dy / 2;
       for (let i = 0; i < n; i++, x += dx, y += dy) {
-        const x0 = Math.floor(x);
-        const y0 = Math.floor(y);
-        if (x0 < 0 || y0 < 0 || x0 >= W - 1 || y0 >= H - 1) continue;
-        const fx = x - x0;
-        const fy = y - y0;
-        const o = (y0 * W + x0) * 3;
-        const o2 = o + W * 3;
-        const w00 = (1 - fx) * (1 - fy);
-        const w10 = fx * (1 - fy);
-        const w01 = (1 - fx) * fy;
-        const w11 = fx * fy;
-        buf[o] += cr * w00;
-        buf[o + 1] += cg * w00;
-        buf[o + 2] += cb * w00;
-        buf[o + 3] += cr * w10;
-        buf[o + 4] += cg * w10;
-        buf[o + 5] += cb * w10;
-        buf[o2] += cr * w01;
-        buf[o2 + 1] += cg * w01;
-        buf[o2 + 2] += cb * w01;
-        buf[o2 + 3] += cr * w11;
-        buf[o2 + 4] += cg * w11;
-        buf[o2 + 5] += cb * w11;
+        if (fan) {
+          const across = (fanStart + ((fanEnd - fanStart) * (i + 0.5)) / n) * fan.gap * s;
+          if (across > 1) {
+            const parts = Math.min(64, Math.ceil(across));
+            for (let j = 0; j < parts; j++) {
+              const off = ((j + 0.5) / parts - 0.5) * across;
+              splat(buf, W, H, x + nx * off, y + ny * off, cr / parts, cg / parts, cb / parts);
+            }
+            continue;
+          }
+        }
+        splat(buf, W, H, x, y, cr, cg, cb);
       }
     }
-    const img = this.diffuseImg;
+    return this.toImage(minX, minY, maxX, maxY, width);
+  }
+
+  /** Blur the touched part of the diffuse buffer to the ray width and map it to pixels. */
+  private toImage(minX: number, minY: number, maxX: number, maxY: number, width: number): ImageData {
+    const W = this.glow.width;
+    const H = this.glow.height;
+    const buf = this.diffuseBuf;
+    const img = this.diffuseImg!;
     const d = img.data;
     d.fill(0);
     if (maxX < 0) return img;
@@ -501,4 +512,31 @@ function boxBlur(buf: Float32Array, W: number, x0: number, x1: number, y0: numbe
   };
   pass(y0, y1, x1 - x0 + 1, (y, x) => (y * W + x0 + x) * 3);
   pass(x0, x1, y1 - y0 + 1, (x, y) => ((y0 + y) * W + x) * 3);
+}
+
+/** Add one sample of light to the diffuse buffer, shared bilinearly among the four nearest glow pixels. */
+function splat(buf: Float32Array, W: number, H: number, x: number, y: number, cr: number, cg: number, cb: number): void {
+  const x0 = Math.floor(x);
+  const y0 = Math.floor(y);
+  if (x0 < 0 || y0 < 0 || x0 >= W - 1 || y0 >= H - 1) return;
+  const fx = x - x0;
+  const fy = y - y0;
+  const o = (y0 * W + x0) * 3;
+  const o2 = o + W * 3;
+  const w00 = (1 - fx) * (1 - fy);
+  const w10 = fx * (1 - fy);
+  const w01 = (1 - fx) * fy;
+  const w11 = fx * fy;
+  buf[o] += cr * w00;
+  buf[o + 1] += cg * w00;
+  buf[o + 2] += cb * w00;
+  buf[o + 3] += cr * w10;
+  buf[o + 4] += cg * w10;
+  buf[o + 5] += cb * w10;
+  buf[o2] += cr * w01;
+  buf[o2 + 1] += cg * w01;
+  buf[o2 + 2] += cb * w01;
+  buf[o2 + 3] += cr * w11;
+  buf[o2 + 4] += cg * w11;
+  buf[o2 + 5] += cb * w11;
 }
