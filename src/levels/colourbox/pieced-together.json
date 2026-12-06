@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "id": "pieced-together",
+  "name": {
+    "en": "Pieced Together",
+    "de": "Zusammengestückelt"
+  },
+  "intro": {
+    "en": "A prism fans the beam out and the walls bring it back again and again. Blue has a ring of its own; yellow is pieced together from echoes. Keep the corner guard dark.",
+    "de": "Ein Prisma fächert den Strahl auf, und die Wände bringen ihn immer wieder zurück. Blau hat einen eigenen Ring; Gelb wird aus Echos zusammengestückelt. Lass den Wächter in der Ecke dunkel."
+  },
+  "grid": {
+    "w": 10,
+    "h": 7
+  },
+  "edges": "mirror",
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 3,
+      "angle": 0
+    },
+    {
+      "type": "sink",
+      "x": 4,
+      "y": 2,
+      "params": {
+        "color": "blue",
+        "strict": true,
+        "required": 0.15
+      }
+    },
+    {
+      "type": "sink",
+      "x": 4,
+      "y": 5,
+      "params": {
+        "color": "yellow",
+        "strict": true,
+        "each": true,
+        "required": 0.15
+      }
+    },
+    {
+      "type": "sensor",
+      "x": 0,
+      "y": 0
+    }
+  ],
+  "inventory": [
+    {
+      "type": "dichroic",
+      "count": 1,
+      "params": {
+        "color": "blue"
+      }
+    },
+    {
+      "type": "prism",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "prism",
+      "x": 1,
+      "y": 3,
+      "angle": 0
+    },
+    {
+      "type": "dichroic",
+      "x": 3,
+      "y": 5,
+      "angle": 90,
+      "params": {
+        "color": "blue"
+      }
+    }
+  ]
+}

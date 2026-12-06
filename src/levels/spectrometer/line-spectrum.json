@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "id": "line-spectrum",
+  "name": {
+    "en": "Line Spectrum",
+    "de": "Linienspektrum"
+  },
+  "intro": {
+    "en": "A grating sends each colour off at its own odd angle. One lens, held close, can lay a single line flat.",
+    "de": "Ein Gitter schickt jede Farbe in ihrem eigenen schiefen Winkel los. Eine Linse, dicht daneben, kann eine einzelne Linie flach legen."
+  },
+  "grid": {
+    "w": 12,
+    "h": 8
+  },
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 6,
+      "angle": 0
+    },
+    {
+      "type": "sink",
+      "x": 10,
+      "y": 5,
+      "params": {
+        "color": "blue",
+        "strict": true,
+        "required": 0.1
+      }
+    },
+    {
+      "type": "sink",
+      "x": 10,
+      "y": 0,
+      "params": {
+        "color": "red",
+        "strict": true,
+        "required": 0.1
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "grating",
+      "count": 1
+    },
+    {
+      "type": "lens",
+      "count": 1,
+      "params": {
+        "f": 1
+      }
+    }
+  ],
+  "solution": [
+    {
+      "type": "grating",
+      "x": 2,
+      "y": 6,
+      "angle": 165
+    },
+    {
+      "type": "lens",
+      "x": 3,
+      "y": 6,
+      "angle": 150,
+      "params": {
+        "f": 1
+      }
+    }
+  ]
+}

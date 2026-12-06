@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "id": "no-walls",
+  "name": {
+    "en": "Hands Off the Walls",
+    "de": "Finger weg von den Wänden"
+  },
+  "intro": {
+    "en": "Yellow needs all of the red and green: one touch of a wall and it falls short. Bring everything back first, then sort it.",
+    "de": "Gelb braucht das ganze Rot und Grün: Eine Berührung der Wand, und es reicht nicht mehr. Hol erst alles zurück, dann sortiere."
+  },
+  "grid": {
+    "w": 10,
+    "h": 7
+  },
+  "edges": "mirror",
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 3,
+      "angle": 0
+    },
+    {
+      "type": "sink",
+      "x": 9,
+      "y": 5,
+      "params": {
+        "color": "blue",
+        "strict": true,
+        "required": 0.3
+      }
+    },
+    {
+      "type": "sink",
+      "x": 0,
+      "y": 5,
+      "params": {
+        "color": "yellow",
+        "strict": true,
+        "each": true,
+        "required": 0.6
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "dichroic",
+      "count": 1,
+      "params": {
+        "color": "blue"
+      }
+    },
+    {
+      "type": "curvedMirror",
+      "count": 1,
+      "params": {
+        "f": 1.5
+      }
+    }
+  ],
+  "solution": [
+    {
+      "type": "curvedMirror",
+      "x": 4,
+      "y": 3,
+      "angle": 165,
+      "params": {
+        "f": 1.5
+      }
+    },
+    {
+      "type": "dichroic",
+      "x": 1,
+      "y": 5,
+      "angle": 165,
+      "params": {
+        "color": "blue"
+      }
+    }
+  ]
+}

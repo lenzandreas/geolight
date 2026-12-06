@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "id": "red-aside",
+  "name": {
+    "en": "Red Aside",
+    "de": "Rot beiseite"
+  },
+  "intro": {
+    "en": "The ring on the beam takes cyan only. Lift the red out with a colour mirror; it reaches the corner off the wall, with half its power.",
+    "de": "Der Ring auf dem Strahl nimmt nur Cyan. Heb das Rot mit einem Farbspiegel heraus; es erreicht die Ecke über die Wand, mit halber Kraft."
+  },
+  "grid": {
+    "w": 9,
+    "h": 7
+  },
+  "edges": "mirror",
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 3,
+      "angle": 0
+    },
+    {
+      "type": "sink",
+      "x": 0,
+      "y": 0,
+      "params": {
+        "color": "red",
+        "strict": true,
+        "required": 0.15
+      }
+    },
+    {
+      "type": "sink",
+      "x": 4,
+      "y": 3,
+      "params": {
+        "color": "cyan",
+        "strict": true,
+        "each": true,
+        "required": 0.6
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "dichroic",
+      "count": 1,
+      "params": {
+        "color": "red"
+      }
+    }
+  ],
+  "solution": [
+    {
+      "type": "dichroic",
+      "x": 1,
+      "y": 3,
+      "angle": 30,
+      "params": {
+        "color": "red"
+      }
+    }
+  ]
+}

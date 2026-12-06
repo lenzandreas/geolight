@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "id": "three-ways",
+  "name": {
+    "en": "Three Ways",
+    "de": "Drei Wege"
+  },
+  "intro": {
+    "en": "Two colour mirrors part the beam three ways. Red and green need their full beam; blue is happy with half, so it may take a wall on the way.",
+    "de": "Zwei Farbspiegel teilen den Strahl dreifach. Rot und Grün brauchen ihren vollen Strahl; Blau genügt die Hälfte, es darf also unterwegs eine Wand nehmen."
+  },
+  "grid": {
+    "w": 9,
+    "h": 7
+  },
+  "edges": "mirror",
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 3,
+      "angle": 0
+    },
+    {
+      "type": "sink",
+      "x": 5,
+      "y": 5,
+      "params": {
+        "color": "red",
+        "strict": true,
+        "required": 0.3
+      }
+    },
+    {
+      "type": "sink",
+      "x": 0,
+      "y": 5,
+      "params": {
+        "color": "blue",
+        "strict": true,
+        "required": 0.15
+      }
+    },
+    {
+      "type": "sink",
+      "x": 3,
+      "y": 3,
+      "params": {
+        "color": "green",
+        "strict": true,
+        "required": 0.3
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "dichroic",
+      "count": 1,
+      "params": {
+        "color": "red"
+      }
+    },
+    {
+      "type": "dichroic",
+      "count": 1,
+      "params": {
+        "color": "blue"
+      }
+    }
+  ],
+  "solution": [
+    {
+      "type": "dichroic",
+      "x": 1,
+      "y": 3,
+      "angle": 105,
+      "params": {
+        "color": "red"
+      }
+    },
+    {
+      "type": "dichroic",
+      "x": 2,
+      "y": 3,
+      "angle": 165,
+      "params": {
+        "color": "blue"
+      }
+    }
+  ]
+}

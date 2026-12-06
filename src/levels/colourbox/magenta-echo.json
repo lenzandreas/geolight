@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "id": "magenta-echo",
+  "name": {
+    "en": "Magenta Echo",
+    "de": "Magenta-Echo"
+  },
+  "intro": {
+    "en": "Green goes straight to its ring. What the grating makes of the rest comes back off the walls in halves and quarters; magenta needs its share of both red and blue.",
+    "de": "Grün geht direkt zu seinem Ring. Was das Gitter aus dem Rest macht, kommt von den Wänden in Hälften und Vierteln zurück; Magenta braucht seinen Anteil an Rot und an Blau."
+  },
+  "grid": {
+    "w": 10,
+    "h": 7
+  },
+  "edges": "mirror",
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 3,
+      "angle": 0
+    },
+    {
+      "type": "sink",
+      "x": 1,
+      "y": 0,
+      "params": {
+        "color": "green",
+        "strict": true,
+        "required": 0.075
+      }
+    },
+    {
+      "type": "sink",
+      "x": 5,
+      "y": 6,
+      "params": {
+        "color": "magenta",
+        "strict": true,
+        "each": true,
+        "required": 0.075
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "dichroic",
+      "count": 1,
+      "params": {
+        "color": "green"
+      }
+    },
+    {
+      "type": "grating",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "dichroic",
+      "x": 1,
+      "y": 3,
+      "angle": 45,
+      "params": {
+        "color": "green"
+      }
+    },
+    {
+      "type": "grating",
+      "x": 2,
+      "y": 3,
+      "angle": 75
+    }
+  ]
+}

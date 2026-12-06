@@ -1,0 +1,88 @@
+{
+  "schema": 1,
+  "id": "green-twice",
+  "name": {
+    "en": "Green Twice",
+    "de": "Zweimal Grün"
+  },
+  "intro": {
+    "en": "Two rings, both for green and nothing else. A grating can make two green lines out of one; the prism decides what reaches it, and a lens decides where the lines land.",
+    "de": "Zwei Ringe, beide nur für Grün. Ein Gitter kann aus einer grünen Linie zwei machen; das Prisma entscheidet, was dort ankommt, und eine Linse, wo die Linien landen."
+  },
+  "grid": {
+    "w": 12,
+    "h": 9
+  },
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 7,
+      "angle": 0
+    },
+    {
+      "id": "p",
+      "type": "prism",
+      "x": 2,
+      "y": 7,
+      "angle": 0,
+      "lock": "rotate"
+    },
+    {
+      "type": "sink",
+      "x": 6,
+      "y": 5,
+      "params": {
+        "color": "green",
+        "strict": true,
+        "required": 0.1
+      }
+    },
+    {
+      "type": "sink",
+      "x": 6,
+      "y": 4,
+      "params": {
+        "color": "green",
+        "strict": true,
+        "required": 0.1
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "grating",
+      "count": 1
+    },
+    {
+      "type": "lens",
+      "count": 1,
+      "params": {
+        "f": 1
+      }
+    }
+  ],
+  "solution": [
+    {
+      "id": "p",
+      "x": 2,
+      "y": 7,
+      "angle": 75
+    },
+    {
+      "type": "grating",
+      "x": 4,
+      "y": 5,
+      "angle": 150
+    },
+    {
+      "type": "lens",
+      "x": 5,
+      "y": 5,
+      "angle": 0,
+      "params": {
+        "f": 1
+      }
+    }
+  ]
+}

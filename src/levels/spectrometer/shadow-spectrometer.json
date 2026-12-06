@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "id": "shadow-spectrometer",
+  "name": {
+    "en": "Readout",
+    "de": "Anzeige"
+  },
+  "intro": {
+    "en": "A grating writes its colours on the screen. Bend one line onto another so that red and blue share a pixel at the top.",
+    "de": "Ein Gitter schreibt seine Farben auf den Schirm. Biege eine Linie auf eine andere, sodass sich Rot und Blau oben ein Pixel teilen."
+  },
+  "grid": {
+    "w": 11,
+    "h": 9
+  },
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 4,
+      "angle": 0
+    },
+    {
+      "type": "screen",
+      "x": 10,
+      "y": 0,
+      "angle": 180,
+      "params": {
+        "pattern": "m...w...b",
+        "need": 0.3
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "grating",
+      "count": 1
+    },
+    {
+      "type": "lens",
+      "count": 1,
+      "params": {
+        "f": 1
+      }
+    }
+  ],
+  "solution": [
+    {
+      "type": "grating",
+      "x": 2,
+      "y": 4,
+      "angle": 0
+    },
+    {
+      "type": "lens",
+      "x": 5,
+      "y": 2,
+      "angle": 135,
+      "params": {
+        "f": 1
+      }
+    }
+  ]
+}

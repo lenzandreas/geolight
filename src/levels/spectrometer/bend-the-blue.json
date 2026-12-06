@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "id": "bend-the-blue",
+  "name": {
+    "en": "Bend the Blue",
+    "de": "Blau verbiegen"
+  },
+  "intro": {
+    "en": "A lens bends a laser line only where the line misses its middle: the further off-centre, the sharper the turn. Bend the blue line into the corner.",
+    "de": "Eine Linse knickt einen Laserstrahl nur, wo er ihre Mitte verfehlt: je weiter daneben, desto schärfer. Biege die blaue Linie in die Ecke."
+  },
+  "grid": {
+    "w": 11,
+    "h": 8
+  },
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 6,
+      "angle": 0
+    },
+    {
+      "type": "grating",
+      "x": 2,
+      "y": 6,
+      "angle": 0
+    },
+    {
+      "type": "sink",
+      "x": 10,
+      "y": 0,
+      "params": {
+        "color": "blue",
+        "strict": true,
+        "required": 0.1
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "lens",
+      "count": 1,
+      "params": {
+        "f": 1
+      }
+    }
+  ],
+  "solution": [
+    {
+      "type": "lens",
+      "x": 7,
+      "y": 3,
+      "angle": 150,
+      "params": {
+        "f": 1
+      }
+    }
+  ]
+}

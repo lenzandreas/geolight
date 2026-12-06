@@ -1,0 +1,94 @@
+{
+  "schema": 1,
+  "id": "green-goes-its-way",
+  "name": {
+    "en": "Green Goes Its Own Way",
+    "de": "Grün geht eigene Wege"
+  },
+  "intro": {
+    "en": "Red and green ride the same line out of the prism. Bend them together, then part them with a colour mirror.",
+    "de": "Rot und Grün verlassen das Prisma auf derselben Linie. Biege sie gemeinsam um und trenne sie dann mit einem Farbspiegel."
+  },
+  "grid": {
+    "w": 12,
+    "h": 8
+  },
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 6,
+      "angle": 0
+    },
+    {
+      "id": "p",
+      "type": "prism",
+      "x": 2,
+      "y": 6,
+      "angle": 90,
+      "lock": "rotate"
+    },
+    {
+      "type": "sink",
+      "x": 1,
+      "y": 1,
+      "params": {
+        "color": "red",
+        "strict": true,
+        "required": 0.3
+      }
+    },
+    {
+      "type": "sink",
+      "x": 8,
+      "y": 1,
+      "params": {
+        "color": "green",
+        "strict": true,
+        "required": 0.3
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "dichroic",
+      "count": 1,
+      "params": {
+        "color": "green"
+      }
+    },
+    {
+      "type": "lens",
+      "count": 1,
+      "params": {
+        "f": 1
+      }
+    }
+  ],
+  "solution": [
+    {
+      "id": "p",
+      "x": 2,
+      "y": 6,
+      "angle": 105
+    },
+    {
+      "type": "lens",
+      "x": 2,
+      "y": 5,
+      "angle": 60,
+      "params": {
+        "f": 1
+      }
+    },
+    {
+      "type": "dichroic",
+      "x": 1,
+      "y": 2,
+      "angle": 30,
+      "params": {
+        "color": "green"
+      }
+    }
+  ]
+}

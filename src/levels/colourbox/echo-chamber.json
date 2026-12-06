@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "id": "echo-chamber",
+  "name": {
+    "en": "Echo Chamber",
+    "de": "Echokammer"
+  },
+  "intro": {
+    "en": "Every line the grating throws comes back off the walls. Red has a ring of its own, and it must stay pure; cyan collects what is left, green and blue alike.",
+    "de": "Jede Linie, die das Gitter wirft, kommt von den Wänden zurück. Rot hat einen eigenen Ring, und der muss rein bleiben; Cyan sammelt den Rest, Grün wie Blau."
+  },
+  "grid": {
+    "w": 10,
+    "h": 7
+  },
+  "edges": "mirror",
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 3,
+      "angle": 0
+    },
+    {
+      "type": "sink",
+      "x": 2,
+      "y": 4,
+      "params": {
+        "color": "red",
+        "strict": true,
+        "required": 0.075
+      }
+    },
+    {
+      "type": "sink",
+      "x": 5,
+      "y": 0,
+      "params": {
+        "color": "cyan",
+        "strict": true,
+        "each": true,
+        "required": 0.075
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "dichroic",
+      "count": 1,
+      "params": {
+        "color": "red"
+      }
+    },
+    {
+      "type": "grating",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "grating",
+      "x": 1,
+      "y": 3,
+      "angle": 120
+    },
+    {
+      "type": "dichroic",
+      "x": 3,
+      "y": 1,
+      "angle": 120,
+      "params": {
+        "color": "red"
+      }
+    }
+  ]
+}
