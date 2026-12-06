@@ -325,7 +325,7 @@ export class Renderer {
 
     // Drop-cell highlight.
     if (s.dropCell) {
-      ctx.fillStyle = s.dropCell.valid ? 'rgba(170, 185, 255, 0.10)' : 'rgba(255, 120, 150, 0.10)';
+      ctx.fillStyle = rgba(s.dropCell.valid ? t.tile : t.invalid, 0.1);
       roundRect(ctx, s.dropCell.x + 0.06, s.dropCell.y + 0.06, 0.88, 0.88, 0.16);
       ctx.fill();
     }
@@ -336,12 +336,12 @@ export class Renderer {
       const c = centre(e);
       if (lock === 'tray' || lock === 'free') {
         roundRect(ctx, e.x + 0.08, e.y + 0.08, 0.84, 0.84, 0.2);
-        ctx.fillStyle = 'rgba(170, 185, 255, 0.07)';
+        ctx.fillStyle = rgba(t.tile, 0.07);
         ctx.fill();
       } else if (lock === 'rotate') {
         ctx.beginPath();
         ctx.arc(c.x, c.y, 0.44, 0, Math.PI * 2);
-        ctx.strokeStyle = 'rgba(170, 185, 255, 0.18)';
+        ctx.strokeStyle = rgba(t.tile, 0.18);
         ctx.lineWidth = 0.02;
         ctx.setLineDash([0.05, 0.07]);
         ctx.stroke();
@@ -358,7 +358,7 @@ export class Renderer {
       const gh = param<number>(g, getType('gate'), 'h');
       for (const id of gateInputs(g)) {
         const cell = s.pieces.find((p) => p.id === id);
-        if (cell) drawWire(ctx, centre(cell), { x: g.x + gw / 2, y: g.y + gh / 2 }, (s.statuses.get(id)?.progress ?? 0) > 0.995);
+        if (cell) drawWire(ctx, centre(cell), { x: g.x + gw / 2, y: g.y + gh / 2 }, (s.statuses.get(id)?.progress ?? 0) > 0.995, t);
       }
     }
     for (const e of s.pieces) if (e.type === 'wall' || e.type === 'gate') getDrawer(e.type)?.(e, { ctx, theme: t, time, open: s.trace.open?.has(e.id) });
@@ -374,7 +374,7 @@ export class Renderer {
       const c = centre(s.hint);
       ctx.beginPath();
       ctx.arc(c.x, c.y, 0.5, 0, Math.PI * 2);
-      ctx.strokeStyle = 'rgba(255, 230, 170, 0.55)';
+      ctx.strokeStyle = rgba(t.warm, 0.55);
       ctx.lineWidth = 0.03;
       ctx.setLineDash([0.08, 0.08]);
       ctx.stroke();
@@ -405,7 +405,7 @@ export class Renderer {
         const c = centre(h);
         ctx.beginPath();
         ctx.arc(c.x, c.y, 0.5, 0, Math.PI * 2);
-        ctx.strokeStyle = 'rgba(200, 210, 255, 0.25)';
+        ctx.strokeStyle = rgba(t.hover, 0.25);
         ctx.lineWidth = 0.025;
         ctx.stroke();
       }
@@ -433,12 +433,12 @@ export class Renderer {
     ctx.beginPath();
     ctx.moveTo(c.x + Math.cos(a) * 0.5, c.y + Math.sin(a) * 0.5);
     ctx.lineTo(hx, hy);
-    ctx.strokeStyle = 'rgba(200, 210, 255, 0.5)';
+    ctx.strokeStyle = rgba(this.theme.hover, 0.5);
     ctx.lineWidth = 0.025;
     ctx.stroke();
     ctx.beginPath();
     ctx.arc(hx, hy, 0.11, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(30, 36, 80, 0.95)';
+    ctx.fillStyle = this.theme.knob;
     ctx.fill();
     ctx.strokeStyle = this.theme.accent;
     ctx.lineWidth = 0.03;
@@ -460,7 +460,7 @@ export class Renderer {
         if (k < 0 || k > 1) continue;
         ctx.beginPath();
         ctx.arc(c.x, c.y, 0.35 + k * 2.4, 0, Math.PI * 2);
-        ctx.strokeStyle = rgba([255, 230, 180], 0.35 * (1 - k));
+        ctx.strokeStyle = rgba(this.theme.warm, 0.35 * (1 - k));
         ctx.lineWidth = 0.05 * (1 - k) + 0.01;
         ctx.stroke();
       }
