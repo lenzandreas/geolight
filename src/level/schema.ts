@@ -3,6 +3,7 @@
  * when the format grows (editor, user levels, new modes).
  */
 import type { GoalDef } from '../core/rules';
+import type { TraceOptions } from '../core/tracer';
 
 export const LEVEL_SCHEMA = 1;
 
@@ -52,6 +53,8 @@ export interface LevelDef {
   /** Show the intro as soon as the level starts (for tutorial levels that explain the controls). */
   introOnStart?: boolean;
   grid: { w: number; h: number };
+  /** `mirror`: the board's border reflects light instead of swallowing it (the Echo galaxy's rule). */
+  edges?: 'mirror';
   /** Rotation snap in degrees (default 15). */
   rotationStep?: number;
   entities: EntityDef[];
@@ -60,4 +63,9 @@ export interface LevelDef {
   /** Pieces needed for a perfect score; defaults to the solution length. */
   par?: number;
   solution?: SolutionStep[];
+}
+
+/** The board a level's light is traced on: its size and what its border does. */
+export function boardOf(level: Pick<LevelDef, 'grid' | 'edges'>): TraceOptions {
+  return { width: level.grid.w, height: level.grid.h, ...(level.edges ? { edges: level.edges } : {}) };
 }

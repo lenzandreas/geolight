@@ -194,5 +194,35 @@
     "parents": ["frosted", "shimmer"],
     "levels": ["scrambled", [["crossed-glow", "polar-haze"], ["bent-glow", "two-sided", "warm-crossing"]]],
     "shadow": "shadow-haze"
+  },
+  {
+    "id": "mirrorbox",
+    "galaxy": "echo",
+    "map": {"x": 1, "y": 2},
+    "name": {"en": "Mirror Box", "de": "Spiegelkasten"},
+    "about": {"en": "The edges of the board are mirrors that keep half the light: mirrors, splitters, glass, filters and polarizers in a closed box.", "de": "Die Ränder des Bretts sind Spiegel, die die Hälfte des Lichts behalten: Spiegel, Strahlteiler, Glas, Filter und Polarisatoren in einem geschlossenen Kasten."},
+    "parents": ["stained", "polarizer"],
+    "levels": ["off-the-wall", "three-panes", "last-green", "magenta-turn", "polar-box", "thirty-degrees"],
+    "shadow": "shadow-mirrorbox"
+  },
+  {
+    "id": "funhouse",
+    "galaxy": "echo",
+    "map": {"x": 2.6, "y": 2.6},
+    "name": {"en": "Hall of Mirrors", "de": "Spiegelkabinett"},
+    "about": {"en": "Mirrored edges meet prisms, gratings, black holes, glass and polarized light.", "de": "Spiegelnde Ränder treffen auf Prismen, Gitter, Schwarze Löcher, Glas und polarisiertes Licht."},
+    "parents": ["mirrorbox", "kaleidoscope", "curved"],
+    "levels": ["gravity-well", "scattered-rainbow", "prism-turn", "window-light", "second-window", "blue-glass", "polar-lights"],
+    "shadow": "shadow-funhouse"
+  },
+  {
+    "id": "infinity",
+    "galaxy": "echo",
+    "map": {"x": 1, "y": 3.4},
+    "name": {"en": "Infinity Room", "de": "Unendlicher Raum"},
+    "about": {"en": "Mirrored edges meet lenses and curved mirrors, behind prisms, gratings and black holes.", "de": "Spiegelnde Ränder treffen auf Linsen und Hohlspiegel, hinter Prismen, Gittern und Schwarzen Löchern."},
+    "parents": ["funhouse", "concave", "diverging"],
+    "levels": ["off-centre", "event-horizon", "spread-thin", "colour-dish", "blue-ceiling", "green-pull", "burning-mirror", "second-focus"],
+    "shadow": "shadow-infinity"
   }
 ]

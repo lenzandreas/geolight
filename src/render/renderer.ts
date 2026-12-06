@@ -65,7 +65,8 @@ export class Renderer {
     this.ctx = canvas.getContext('2d')!;
   }
 
-  resize(cssW: number, cssH: number, gridW: number, gridH: number): void {
+  /** `mirrorEdges`: the board's border reflects light (Echo levels), drawn as a silvered frame. */
+  resize(cssW: number, cssH: number, gridW: number, gridH: number, mirrorEdges = false): void {
     this.cssW = Math.max(1, cssW);
     this.cssH = Math.max(1, cssH);
     // Cap the pixel ratio: beyond 2 the glow looks the same but costs much more fill.
@@ -82,11 +83,11 @@ export class Renderer {
     this.canvas.style.height = `${this.cssH}px`;
     const pad = Math.min(this.cssW, this.cssH) < 500 ? 8 : 24;
     this.view.fit(this.cssW, this.cssH, gridW, gridH, pad);
-    this.drawBackground(gridW, gridH);
+    this.drawBackground(gridW, gridH, mirrorEdges);
     this.beamsFor = null;
   }
 
-  private drawBackground(gridW: number, gridH: number): void {
+  private drawBackground(gridW: number, gridH: number, mirrorEdges: boolean): void {
     const ctx = this.bg.getContext('2d')!;
     const t = this.theme;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -99,6 +100,17 @@ export class Renderer {
     ctx.strokeStyle = t.boardEdge;
     ctx.lineWidth = 0.03;
     ctx.stroke();
+    if (mirrorEdges) {
+      // A silvered frame on the border itself, where the light turns: a dark backing outside, a bright face inside.
+      ctx.strokeStyle = t.mirrorBack;
+      ctx.lineWidth = 0.09;
+      ctx.strokeRect(-0.045, -0.045, gridW + 0.09, gridH + 0.09);
+      ctx.strokeStyle = t.mirror;
+      ctx.globalAlpha = 0.85;
+      ctx.lineWidth = 0.035;
+      ctx.strokeRect(0.0175, 0.0175, gridW - 0.035, gridH - 0.035);
+      ctx.globalAlpha = 1;
+    }
     ctx.fillStyle = t.gridDot;
     for (let x = 1; x < gridW; x++) {
       for (let y = 1; y < gridH; y++) {

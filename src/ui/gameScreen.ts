@@ -13,7 +13,7 @@ import type { Progress } from '../game/progress';
 import { ASK_DIFFICULTY, DIFFICULTY_SCALE, playRecord } from '../game/playtest';
 import { Session, starsFor, type Piece } from '../game/session';
 import { loc, t } from '../i18n';
-import type { LevelDef, SolutionStep } from '../level/schema';
+import { boardOf, type LevelDef, type SolutionStep } from '../level/schema';
 import { Renderer } from '../render/renderer';
 import { NIGHT } from '../render/theme';
 import { h, icon, iconButton } from './dom';
@@ -175,7 +175,7 @@ export class GameScreen {
 
   private resize(): void {
     const r = this.board.getBoundingClientRect();
-    this.renderer.resize(r.width, r.height, this.session.level.grid.w, this.session.level.grid.h);
+    this.renderer.resize(r.width, r.height, this.session.level.grid.w, this.session.level.grid.h, this.session.level.edges === 'mirror');
     this.updateTrayFade();
     this.requestFrame();
   }
@@ -255,8 +255,7 @@ export class GameScreen {
 
     const { optics, floating } = this.displayEntities();
     if (this.displayDirty || !this.displayTrace) {
-      const grid = this.session.level.grid;
-      this.displayTrace = trace(optics, { width: grid.w, height: grid.h });
+      this.displayTrace = trace(optics, boardOf(this.session.level));
       this.displayStatus = new Map(evaluate(optics, this.displayTrace).targets.map((s) => [s.id, s]));
       this.displayDirty = false;
     }

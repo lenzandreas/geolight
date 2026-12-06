@@ -23,7 +23,7 @@ import { footprint, getType, turnStep } from '../core/registry';
 import { trace, type TraceResult } from '../core/tracer';
 import type { Entity, Surface } from '../core/types';
 import { Session, slotKey } from '../game/session';
-import type { LevelDef, SolutionStep } from './schema';
+import { boardOf, type LevelDef, type SolutionStep } from './schema';
 
 export interface SolveOptions {
   maxSolutions?: number;
@@ -217,7 +217,7 @@ export function solve(level: LevelDef, opts: SolveOptions = {}): SolveResult {
   const maxNodes = opts.maxNodes ?? 200000;
   const { w, h } = level.grid;
   const step = level.rotationStep ?? 15;
-  const board = { width: w, height: h };
+  const board = boardOf(level);
   const initial = new Session(level).pieces as Entity[];
   const lockOf = (i: number) => level.entities[i].lock;
   const free = initial.filter((_, i) => lockOf(i) === 'free');

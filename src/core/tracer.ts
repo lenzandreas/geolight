@@ -2,7 +2,7 @@ import { addInto, black, power, type RGB } from './color';
 import { rayCircle, raySegment, rayShape } from './geometry';
 import { addScaled, perp, type Vec } from './math';
 import { getType } from './registry';
-import { absorb } from './interactions';
+import { absorb, mirror } from './interactions';
 import { param, type Entity, type Field, type Hit, type Ray, type Surface, type TraceContext, type WarmField } from './types';
 
 export interface BeamSegment {
@@ -47,9 +47,11 @@ export interface TraceResult {
 }
 
 export interface TraceOptions {
-  /** Board size in cells; the border absorbs light. */
+  /** Board size in cells. */
   width: number;
   height: number;
+  /** What the board's border does with light: swallow it (the default) or reflect it like a mirror. */
+  edges?: BoardEdges;
   maxDepth?: number;
   /** Rays below this power are dropped. */
   minPower?: number;
@@ -73,18 +75,24 @@ const WARM_STEP = 0.05;
 /** A ray caught in orbit is given up after this many steps. */
 const MAX_FIELD_STEPS = 3000;
 
-function boundary(w: number, h: number): Surface[] {
+export type BoardEdges = 'absorb' | 'mirror';
+
+/** A mirrored edge keeps half the light at each bounce, so players can count bounces and stray light fades. */
+export const EDGE_REFLECTANCE = 0.5;
+const edgeMirror = mirror(EDGE_REFLECTANCE);
+
+function boundary(w: number, h: number, edges: BoardEdges = 'absorb'): Surface[] {
   const p = [
     { x: 0, y: 0 },
     { x: w, y: 0 },
     { x: w, y: h },
     { x: 0, y: h },
   ];
-  return p.map((a, i) => ({ shape: { kind: 'segment', a, b: p[(i + 1) % 4] }, entity: null, interact: absorb }));
+  return p.map((a, i) => ({ shape: { kind: 'segment', a, b: p[(i + 1) % 4] }, entity: null, interact: edges === 'mirror' ? edgeMirror : absorb }));
 }
 
-export function collectSurfaces(entities: Entity[], width: number, height: number, open: Set<string> = new Set()): Surface[] {
-  const out = boundary(width, height);
+export function collectSurfaces(entities: Entity[], width: number, height: number, open: Set<string> = new Set(), edges: BoardEdges = 'absorb'): Surface[] {
+  const out = boundary(width, height, edges);
   for (const e of entities) if (!open.has(e.id)) getType(e.type).surfaces(e, out);
   return out;
 }
@@ -191,7 +199,7 @@ function traceOnce(entities: Entity[], opts: TraceOptions, open: Set<string>): T
   const minPower = opts.minPower ?? 1e-5;
   const maxSegments = opts.maxSegments ?? 40000;
 
-  const surfaces = collectSurfaces(entities, opts.width, opts.height, open);
+  const surfaces = collectSurfaces(entities, opts.width, opts.height, open, opts.edges);
   const fields: Field[] = [];
   const fieldIds: string[] = [];
   for (const e of entities) {

@@ -30,7 +30,7 @@ import { seeded } from '../core/random';
 import { trace, type BeamSegment, type TraceResult } from '../core/tracer';
 import type { Entity } from '../core/types';
 import { Session, slotKey } from '../game/session';
-import type { LevelDef, SolutionStep } from './schema';
+import { boardOf, type LevelDef, type SolutionStep } from './schema';
 import { anglesFor, litCells } from './solver';
 
 /**
@@ -155,7 +155,7 @@ interface Move {
 /** Every move the player could make on this board, once per resulting light. */
 function movesFrom(level: LevelDef, s: Session): Move[] {
   const { w, h } = level.grid;
-  const board = { width: w, height: h };
+  const board = boardOf(level);
   const step = level.rotationStep ?? 15;
   const ents = s.pieces as Entity[];
   const t0 = trace(ents, board);
@@ -250,7 +250,7 @@ function sessionAfter(level: LevelDef, steps: SolutionStep[]): Session {
 
 /** Simulates a player solving the level and returns how many tries they are expected to need. */
 export function playerEffort(level: LevelDef): Effort {
-  const board = { width: level.grid.w, height: level.grid.h };
+  const board = boardOf(level);
   const done: SolutionStep[] = [];
   let rest = [...(level.solution ?? [])];
   const steps: EffortStep[] = [];

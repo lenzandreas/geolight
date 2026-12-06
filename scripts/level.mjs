@@ -41,7 +41,7 @@ if (!cmd || cmd === 'help' || (cmd !== 'list' && !target)) {
 const server = await createServer({ root, configFile: false, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, ws: false, hmr: false, watch: null }, optimizeDeps: { noDiscovery: true } });
 let code = 0;
 try {
-  const { LEVELS, WORLDS } = await server.ssrLoadModule('/src/levels/index.ts');
+  const { LEVELS, WORLDS, GALAXIES } = await server.ssrLoadModule('/src/levels/index.ts');
   const design = await server.ssrLoadModule('/src/level/design.ts');
   const { ancestors, featuredPieces, worldLevels } = await server.ssrLoadModule('/src/level/worlds.ts');
 
@@ -72,14 +72,16 @@ try {
     if (!w) throw new Error(`No world "${target}". Worlds: ${WORLDS.map((x) => x.id).join(', ')}`);
     const known = new Set(WORLDS.filter((x) => ancestors(WORLDS, w.id).has(x.id)).map((x) => x.object).filter(Boolean));
     if (w.object) known.add(w.object);
-    console.log(`World ${w.id}: every level MUST use ${featuredPieces(WORLDS, w).join(' and ')}.\nIt MAY also use: ${[...known].join(', ')}.\nA divergingLens is {"type":"lens","params":{"f":-2}}. Lasers, bulbs, sun, rings, sensors, walls, slits, solar cells and gates are allowed everywhere.`);
+    const edges = GALAXIES.find((g) => g.id === w.galaxy)?.edges;
+    const must = featuredPieces(WORLDS, w);
+    console.log(`World ${w.id}: ${must.length ? `every level MUST use ${must.join(' and ')}.` : 'every level may pick its pieces freely.'}${edges ? `\nEvery level MUST say "edges": "${edges}" (the galaxy's rule: the board edges are mirrors).` : ''}\nIt MAY also use: ${[...known].join(', ')}.\nA divergingLens is {"type":"lens","params":{"f":-2}}. Lasers, bulbs, sun, rings, sensors, walls, slits, solar cells and gates are allowed everywhere.`);
   } else if (cmd === 'show') {
     const { raw } = load();
     const { parseLevel } = await server.ssrLoadModule('/src/level/validate.ts');
     console.log(design.describe(parseLevel(raw), { solve: !!flags.solve, place: flags.place, turn: flags.turn, move: flags.move }));
   } else if (cmd === 'check') {
     const { raw, world, taken } = load();
-    const r = design.check(raw, { world, worlds: WORLDS, takenIds: taken, ms: flags.deep ? 120000 : 15000 });
+    const r = design.check(raw, { world, worlds: WORLDS, galaxies: GALAXIES, takenIds: taken, ms: flags.deep ? 120000 : 15000 });
     console.log(r.text);
     if (r.ok && world && !WORLDS.some((w) => worldLevels(w).includes(raw.id))) console.log(`\nNext: add "${raw.id}" to the "levels" list of world "${world}" in src/levels/worlds.json (ordered easy to hard), then run \`npm test\`.`);
     code = r.ok ? 0 : 2;
