@@ -320,27 +320,45 @@ export class Renderer {
       const fanEnd = fan ? Math.hypot(seg.b.x - fan.from.x, seg.b.y - fan.from.y) : 0;
       const nx = len > 0 ? -(by - ay) / len : 0;
       const ny = len > 0 ? (bx - ax) / len : 0;
+      // Where the fan ends on a flat face (a wall, the board's edge), cut its wedge along that face rather
+      // than square to the ray: a sample `off` to the side of the ray runs on for `off * slant` more.
+      let slant = 0;
+      let extra = 0;
       if (fan) {
         const half = (Math.max(fanStart, fanEnd) * fan.gap * s) / 2;
-        minX = Math.min(minX, ax - half, bx - half);
-        maxX = Math.max(maxX, ax + half, bx + half);
-        minY = Math.min(minY, ay - half, by - half);
-        maxY = Math.max(maxY, ay + half, by + half);
+        if (seg.wall && len > 0) {
+          const tx = rot ? -seg.wall.y : seg.wall.x;
+          const ty = rot ? seg.wall.x : seg.wall.y;
+          const ux = (bx - ax) / len;
+          const uy = (by - ay) / len;
+          const along = ux * ty - uy * tx;
+          // Hitting a face at a grazing angle would stretch the wedge without bound; keep it modest.
+          if (Math.abs(along) > 1e-6) slant = Math.max(-2, Math.min(2, -(nx * ty - ny * tx) / along));
+          extra = Math.ceil(half * 2 * Math.abs(slant) / Math.max(1e-9, len / n));
+        }
+        const reach = half + half * 2 * Math.abs(slant);
+        minX = Math.min(minX, ax - reach, bx - reach);
+        maxX = Math.max(maxX, ax + reach, bx + reach);
+        minY = Math.min(minY, ay - reach, by - reach);
+        maxY = Math.max(maxY, ay + reach, by + reach);
       }
       let x = ax + dx / 2;
       let y = ay + dy / 2;
-      for (let i = 0; i < n; i++, x += dx, y += dy) {
+      for (let i = 0; i < n + extra; i++, x += dx, y += dy) {
         if (fan) {
+          const at = ((i + 0.5) / n) * len;
           const across = (fanStart + ((fanEnd - fanStart) * (i + 0.5)) / n) * fan.gap * s;
           if (across > 1) {
             const parts = Math.min(64, Math.ceil(across));
             for (let j = 0; j < parts; j++) {
               const off = ((j + 0.5) / parts - 0.5) * across;
+              if (at > len + off * slant) continue;
               splat(buf, W, H, x + nx * off, y + ny * off, cr / parts, cg / parts, cb / parts);
             }
             continue;
           }
         }
+        if (i >= n) break;
         splat(buf, W, H, x, y, cr, cg, cb);
       }
     }

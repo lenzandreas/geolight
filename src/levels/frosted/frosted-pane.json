@@ -16,7 +16,7 @@
     {"id": "m1", "type": "mirror", "x": 5, "y": 4, "angle": 0, "lock": "rotate"},
     {"type": "sensor", "x": 7, "y": 4},
     {"type": "sink", "x": 9, "y": 0, "params": {"required": 0.12}},
-    {"type": "sink", "x": 11, "y": 2, "params": {"required": 0.16}}
+    {"type": "sink", "x": 11, "y": 2, "params": {"required": 0.15}}
   ],
   "inventory": [
     {"type": "diffuser", "count": 1},

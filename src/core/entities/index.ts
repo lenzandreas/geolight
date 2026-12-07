@@ -48,7 +48,7 @@ export const Bulb: EntityType = {
     const o = centre(e);
     // Half-step offset so no ray starts exactly axis-aligned (avoids grazing hits on grid-aligned walls).
     for (let i = 0; i < n; i++) {
-      const d = fromAngle(e.angle + (360 / n) * (i + 0.5));
+      const d = fromAngle((360 / n) * (i + 0.5));
       out.push({ o: add(o, scale(d, 0.21)), d, c: [...c] as RGB, depth: 0, source: e.id });
     }
   },
@@ -94,7 +94,7 @@ export const Sink: EntityType = {
   symmetry: 360,
   status: sinkStatus,
   surfaces(e, out) {
-    out.push({ shape: { kind: 'circle', c: centre(e), r: param<number>(e, Sink, 'radius') }, entity: e, interact: receiver(e) });
+    out.push({ shape: { kind: 'circle', c: centre(e), r: param<number>(e, Sink, 'radius') }, entity: e, interact: receiver(e), catches: true });
   },
 };
 
@@ -106,7 +106,7 @@ export const Sensor: EntityType = {
   symmetry: 360,
   status: sensorStatus,
   surfaces(e, out) {
-    out.push({ shape: { kind: 'circle', c: centre(e), r: SENSOR_RADIUS }, entity: e, interact: receiver(e) });
+    out.push({ shape: { kind: 'circle', c: centre(e), r: SENSOR_RADIUS }, entity: e, interact: receiver(e), catches: true });
   },
 };
 

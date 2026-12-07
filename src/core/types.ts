@@ -113,6 +113,11 @@ export interface Surface {
   interact: Interaction;
   /** For flat surfaces: a precomputed unit normal (outward, for closed bodies). */
   normal?: Vec;
+  /**
+   * A round receiver (ring, sensor). Light straight out of frosted glass stands for the wedge
+   * up to its neighbouring rays; such a receiver takes the share of each wedge it covers.
+   */
+  catches?: boolean;
 }
 
 export type EntityCategory = 'source' | 'target' | 'optic' | 'structure';
