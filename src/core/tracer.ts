@@ -208,21 +208,21 @@ function segment(ray: Ray, b: Vec, hit?: string): BeamSegment {
 
 /**
  * A ray straight out of frosted glass stands for the wedge of light between it and its neighbours.
- * Round receivers in that wedge, and not behind what the ray itself hits, take the share of it
- * they cover (so a far ring's light changes smoothly as the pane turns, instead of jumping as
- * single rays sweep past). The ray keeps the rest. Returns true if the ray's own hit is such a
- * receiver (its share is already delivered).
+ * It doesn't stop at round receivers (rings, sensors): each one in its wedge, short of `t`, takes the
+ * share of the wedge it covers, and the ray goes on with the rest. So a ring's light, and the glow
+ * around it, change smoothly as the pane turns instead of jumping as single rays sweep past.
+ * Returns where along the ray each share was taken, nearest first.
  */
-function catchWedge(ray: Ray, t: number, best: Surface, catchers: Surface[], ctx: TraceContext): boolean {
+function catchWedge(ray: Ray, t: number, catchers: Surface[], ctx: TraceContext, touched: Set<string>): { at: number; share: number }[] {
   const { from, gap } = ray.fan!;
   const reach = Math.hypot(ray.o.x - from.x, ray.o.y - from.y) + t;
-  let kept = 1;
+  const out: { at: number; share: number }[] = [];
   for (const s of catchers) {
     const shape = s.shape as { kind: 'circle'; c: Vec; r: number };
     const dx = shape.c.x - from.x;
     const dy = shape.c.y - from.y;
     const dist = Math.hypot(dx, dy);
-    if (dist <= shape.r || (s !== best && dist - shape.r >= reach)) continue;
+    if (dist <= shape.r || dist - shape.r >= reach) continue;
     const half = Math.asin(shape.r / dist);
     // Angle from the ray to the receiver's centre, as seen from where the fan starts.
     const off = Math.atan2(ray.d.x * dy - ray.d.y * dx, ray.d.x * dx + ray.d.y * dy);
@@ -230,11 +230,11 @@ function catchWedge(ray: Ray, t: number, best: Surface, catchers: Surface[], ctx
     if (cover <= 0) continue;
     const share = Math.min(1, cover / gap);
     ctx.receive(s.entity!, ray.c.map((v) => v * share) as RGB, ray);
-    kept -= share;
+    touched.add(s.entity!.id);
+    const at = (shape.c.x - ray.o.x) * ray.d.x + (shape.c.y - ray.o.y) * ray.d.y;
+    out.push({ at: Math.min(t, Math.max(0, at)), share });
   }
-  if (best.catches) return true;
-  if (kept < 1) ray.c = ray.c.map((v) => v * Math.max(0, kept)) as RGB;
-  return false;
+  return out.sort((p, q) => p.at - q.at);
 }
 
 function traceOnce(entities: Entity[], opts: TraceOptions, open: Set<string>): TraceResult {
@@ -318,9 +318,11 @@ function traceOnce(entities: Entity[], opts: TraceOptions, open: Set<string>): T
     const skip = parentSurface.get(ray);
     let bestT = Infinity;
     let best: Surface | null = null;
+    // Frosted light passes round receivers, leaving each its share (see catchWedge).
+    const wedge = !!ray.fan && !ray.steps && catchers.length > 0;
     for (let i = 0; i < surfaces.length; i++) {
       const s = surfaces[i];
-      if (s === skip) continue;
+      if (s === skip || (wedge && s.catches)) continue;
       const t = rayShape(ray.o, ray.d, s.shape);
       if (t < bestT) {
         bestT = t;
@@ -328,9 +330,22 @@ function traceOnce(entities: Entity[], opts: TraceOptions, open: Set<string>): T
       }
     }
     if (!best) continue; // Cannot happen with a closed boundary, but stay safe.
+    const step = fields.length ? fieldStep(ray, fields) : null;
+    const caught = wedge ? catchWedge(ray, step && step.t < bestT ? step.t : bestT, catchers, ctx, touched) : null;
+    /** Draw the ray up to `t`, dimming it after each receiver that took a share. */
+    const path = (t: number, hit?: string) => {
+      let o = ray.o;
+      if (caught) for (const { at, share } of caught) {
+        if (at >= t) break;
+        const p = addScaled(ray.o, ray.d, at);
+        if (at > 0) segments.push(segment({ ...ray, o }, p));
+        o = p;
+        ray.c = ray.c.map((v) => v * (1 - share)) as RGB;
+      }
+      segments.push(segment({ ...ray, o }, addScaled(ray.o, ray.d, t), hit));
+    };
     if (fields.length) {
       // Inside (or about to enter) a field the ray moves in short steps, turning after each.
-      const step = fieldStep(ray, fields);
       if (step && step.t < bestT) {
         if (step.inside) for (let i = 0; i < fields.length; i++) {
           const f = fields[i];
@@ -348,7 +363,7 @@ function traceOnce(entities: Entity[], opts: TraceOptions, open: Set<string>): T
           }
         }
         const point = addScaled(ray.o, ray.d, t);
-        if (t > 0) segments.push(segment(ray, point));
+        if (t > 0) path(t);
         if (swallowed) continue;
         const steps = (ray.steps ?? 0) + 1;
         if (steps > MAX_FIELD_STEPS) {
@@ -360,14 +375,8 @@ function traceOnce(entities: Entity[], opts: TraceOptions, open: Set<string>): T
         continue;
       }
     }
-    if (ray.fan && !ray.steps && catchers.length && catchWedge(ray, bestT, best, catchers, ctx)) {
-      // A receiver took this ray's own share already; the ray ends on it.
-      segments.push(segment(ray, addScaled(ray.o, ray.d, bestT), best.entity?.id));
-      touched.add(best.entity!.id);
-      continue;
-    }
     const point = addScaled(ray.o, ray.d, bestT);
-    segments.push(segment(ray, point, best.entity?.id));
+    path(bestT, best.entity?.id);
     if (ray.fan && best.shape.kind === 'segment') {
       const { a, b } = best.shape;
       const len = Math.hypot(b.x - a.x, b.y - a.y);
