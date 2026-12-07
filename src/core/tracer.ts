@@ -21,6 +21,8 @@ export interface BeamSegment {
   scattered?: boolean;
   /** For light straight out of frosted glass: where its fan starts and the angle between neighbouring rays. */
   fan?: { from: Vec; gap: number };
+  /** For such light ending on a flat face: a unit vector along that face, so its glow can be cut off along it. */
+  wall?: Vec;
 }
 
 /** One packet of light absorbed by a receiver. */
@@ -366,6 +368,11 @@ function traceOnce(entities: Entity[], opts: TraceOptions, open: Set<string>): T
     }
     const point = addScaled(ray.o, ray.d, bestT);
     segments.push(segment(ray, point, best.entity?.id));
+    if (ray.fan && best.shape.kind === 'segment') {
+      const { a, b } = best.shape;
+      const len = Math.hypot(b.x - a.x, b.y - a.y);
+      if (len > 0) segments[segments.length - 1].wall = { x: (b.x - a.x) / len, y: (b.y - a.y) / len };
+    }
     currentSegment = segments.length - 1;
     if (best.entity) touched.add(best.entity.id);
     if (best.entity && best.shape.kind === 'segment' && (near(point, best.shape.a) || near(point, best.shape.b))) {
