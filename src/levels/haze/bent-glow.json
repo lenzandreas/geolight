@@ -22,7 +22,7 @@
     {"type": "heater", "count": 1}
   ],
   "solution": [
-    {"type": "diffuser", "x": 1, "y": 1, "angle": 30},
+    {"type": "diffuser", "x": 1, "y": 1, "angle": 60},
     {"type": "heater", "x": 2, "y": 4, "angle": 0}
   ]
 }

@@ -204,12 +204,44 @@ function segment(ray: Ray, b: Vec, hit?: string): BeamSegment {
   return s;
 }
 
+/**
+ * A ray straight out of frosted glass stands for the wedge of light between it and its neighbours.
+ * Round receivers in that wedge, and not behind what the ray itself hits, take the share of it
+ * they cover (so a far ring's light changes smoothly as the pane turns, instead of jumping as
+ * single rays sweep past). The ray keeps the rest. Returns true if the ray's own hit is such a
+ * receiver (its share is already delivered).
+ */
+function catchWedge(ray: Ray, t: number, best: Surface, catchers: Surface[], ctx: TraceContext): boolean {
+  const { from, gap } = ray.fan!;
+  const reach = Math.hypot(ray.o.x - from.x, ray.o.y - from.y) + t;
+  let kept = 1;
+  for (const s of catchers) {
+    const shape = s.shape as { kind: 'circle'; c: Vec; r: number };
+    const dx = shape.c.x - from.x;
+    const dy = shape.c.y - from.y;
+    const dist = Math.hypot(dx, dy);
+    if (dist <= shape.r || (s !== best && dist - shape.r >= reach)) continue;
+    const half = Math.asin(shape.r / dist);
+    // Angle from the ray to the receiver's centre, as seen from where the fan starts.
+    const off = Math.atan2(ray.d.x * dy - ray.d.y * dx, ray.d.x * dx + ray.d.y * dy);
+    const cover = Math.min(off + half, gap / 2) - Math.max(off - half, -gap / 2);
+    if (cover <= 0) continue;
+    const share = Math.min(1, cover / gap);
+    ctx.receive(s.entity!, ray.c.map((v) => v * share) as RGB, ray);
+    kept -= share;
+  }
+  if (best.catches) return true;
+  if (kept < 1) ray.c = ray.c.map((v) => v * Math.max(0, kept)) as RGB;
+  return false;
+}
+
 function traceOnce(entities: Entity[], opts: TraceOptions, open: Set<string>): TraceResult {
   const maxDepth = opts.maxDepth ?? 48;
   const minPower = opts.minPower ?? 1e-5;
   const maxSegments = opts.maxSegments ?? 40000;
 
   const surfaces = collectSurfaces(entities, opts.width, opts.height, open, opts.edges);
+  const catchers = surfaces.filter((s) => s.catches && s.shape.kind === 'circle');
   const fields: Field[] = [];
   const fieldIds: string[] = [];
   for (const e of entities) {
@@ -325,6 +357,12 @@ function traceOnce(entities: Entity[], opts: TraceOptions, open: Set<string>): T
         stack.push({ ...ray, o: point, d, steps, from: t > 0 ? segments.length - 1 : ray.from });
         continue;
       }
+    }
+    if (ray.fan && !ray.steps && catchers.length && catchWedge(ray, bestT, best, catchers, ctx)) {
+      // A receiver took this ray's own share already; the ray ends on it.
+      segments.push(segment(ray, addScaled(ray.o, ray.d, bestT), best.entity?.id));
+      touched.add(best.entity!.id);
+      continue;
     }
     const point = addScaled(ray.o, ray.d, bestT);
     segments.push(segment(ray, point, best.entity?.id));

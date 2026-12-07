@@ -130,6 +130,11 @@ describe('tracer', () => {
     expect(out.sort()).toEqual([[-102, 0.5], [-75, 0.5]].sort());
   });
 
+  it("a bulb's rays don't turn with it, so neither do its shadows", () => {
+    const rays = (angle: number) => trace([ent('bulb', 5, 3, angle)], opts).segments.map((s) => [s.b.x, s.b.y]);
+    expect(rays(17)).toEqual(rays(0));
+  });
+
   it('a bulb emits its full power and walls absorb it', () => {
     const r = trace([ent('bulb', 5, 3)], opts);
     expect(r.emitted).toBeCloseTo(1);
@@ -425,6 +430,17 @@ describe('frosted glass', () => {
     const angles = out.map((s) => (Math.atan2(s.b.y - s.a.y, s.b.x - s.a.x) * 180) / Math.PI);
     const mean = angles.reduce((a, b) => a + b, 0) / angles.length;
     expect(mean).toBeCloseTo(0, 0);
+  });
+
+  it('lights a far ring by the share of the fan it covers, steadily as the pane turns', () => {
+    // A ring 10 cells away is narrower than the gap between two rays of the fan; it must still get
+    // its share (its angular size over the 80° fan) at every angle, not one ray or none.
+    const share = (2 * Math.asin(0.32 / 10)) / ((80 * Math.PI) / 180);
+    for (const angle of [-6, -3, -1, 0, 2, 5]) {
+      const ring = ent('sink', 12, 3);
+      const got = trace([ent('laser', 0, 3), ent('diffuser', 2, 3, angle), ring], { width: 14, height: 7 }).received.get(ring.id)!;
+      expect(got[0] + got[1] + got[2]).toBeCloseTo(share, 6);
+    }
   });
 
   it('scrambles polarization', () => {
