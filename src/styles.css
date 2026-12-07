@@ -289,6 +289,12 @@ button {
   touch-action: none;
   outline: none;
 }
+/* The board's lower layers (background, what lies under the light, the light), stacked under it (see renderer.ts). */
+.board-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
 .board-canvas:focus-visible {
   box-shadow: inset 0 0 0 2px rgba(200, 210, 255, 0.35);
 }

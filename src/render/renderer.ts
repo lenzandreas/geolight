@@ -1,6 +1,13 @@
 /**
  * Canvas 2D renderer. Draws only on request (no idle loop) and caches the static
  * background and the beam layer, so a still board costs nothing.
+ *
+ * The board is three layers: the base (the board itself, and what lies under the light: tiles,
+ * walls, gates, wires), the light, and the pieces on top. Each is redrawn only when it changes. On
+ * the game board (`layered`) they are three canvases stacked in the page, so a frame where only a
+ * piece turns redraws just the top one; copying full-screen layers onto one canvas every frame cost
+ * more than drawing the pieces (most in Firefox, which may draw canvases on the CPU). Elsewhere (a
+ * still picture) they are put together on the one canvas.
  */
 import { power } from '../core/color';
 import { centre } from '../core/entities/shapes';
@@ -35,6 +42,7 @@ export interface RenderState {
 
 export type Quality = 'high' | 'low';
 
+/** The glow layer has one pixel per this many CSS pixels (whatever the screen's pixel ratio: it is blurred anyway). */
 const GLOW_DOWNSCALE = 5;
 /** Paths emitted weaker than this (fractions of a diffuse source) are drawn as glow only. */
 const STRONG_RAY = 0.02;
@@ -42,16 +50,30 @@ const STRONG_RAY = 0.02;
 const DIFFUSE_GAIN = 18;
 /** Diffuse rays are smeared over this width (cells), so their density reads as a smooth glow. */
 const DIFFUSE_WIDTH = 0.08;
-/** Blur (CSS px) applied when the glow layer is scaled up, so halos fade out instead of stepping. */
-const GLOW_BLUR = 3;
+/*
+ * The glow layer is softened before it is scaled up, so halos fade out instead of showing the
+ * creases of a 5× upscale. It is blurred at its own low resolution, in script (see `soften`): the
+ * canvas `filter` blur this replaces worked on the full-size layer and cost about 50 ms per change
+ * of the light at 1920×1080 in Chrome (Firefox runs it on the CPU, slower still), which made
+ * turning a piece stutter.
+ */
 
 export class Renderer {
   readonly view = new View();
   private ctx: CanvasRenderingContext2D;
+  /** The board itself (drawn on resize), kept off the page. */
   private bg = document.createElement('canvas');
+  /** The base layer: the board and what lies under the light, and what it was drawn for (see `underKey`). */
+  private base = document.createElement('canvas');
+  private baseFor: string | null = null;
   private beams = document.createElement('canvas');
   /** Low-resolution layer: strokes drawn small and upscaled become a soft bloom almost for free. */
   private glow = document.createElement('canvas');
+  /** Read back on every change of the light to be softened, so it lives in memory rather than on the GPU. */
+  private glowCtx = this.glow.getContext('2d', { willReadFrequently: true })!;
+  /** Premultiplied float copy of the glow layer and a scratch copy, for softening it (reused between redraws). */
+  private glowBuf = new Float32Array(0);
+  private glowTmp = new Float32Array(0);
   /** Float accumulation buffer for diffuse light (RGB per glow pixel), reused between redraws. */
   private diffuseBuf = new Float32Array(0);
   private diffuseImg: ImageData | null = null;
@@ -61,8 +83,14 @@ export class Renderer {
   private cssH = 1;
   quality: Quality = 'high';
 
-  constructor(readonly canvas: HTMLCanvasElement, readonly theme: Theme) {
+  /** `layered`: show the layers as canvases stacked under `canvas` (which must be positioned in its parent). */
+  constructor(
+    readonly canvas: HTMLCanvasElement,
+    readonly theme: Theme,
+    private readonly layered = false,
+  ) {
     this.ctx = canvas.getContext('2d')!;
+    if (layered) for (const c of [this.base, this.beams]) c.className = 'board-layer';
   }
 
   /** `mirrorEdges`: the board's border reflects light (Echo levels), drawn as a silvered frame. */
@@ -73,18 +101,27 @@ export class Renderer {
     this.dpr = Math.min(window.devicePixelRatio || 1, this.quality === 'high' ? 2 : 1.25);
     const w = Math.round(this.cssW * this.dpr);
     const h = Math.round(this.cssH * this.dpr);
-    for (const c of [this.canvas, this.bg, this.beams]) {
+    for (const c of [this.canvas, this.bg, this.base, this.beams]) {
       c.width = w;
       c.height = h;
+      if (c === this.canvas || (this.layered && c !== this.bg)) {
+        c.style.width = `${this.cssW}px`;
+        c.style.height = `${this.cssH}px`;
+      }
     }
-    this.glow.width = Math.ceil(w / GLOW_DOWNSCALE);
-    this.glow.height = Math.ceil(h / GLOW_DOWNSCALE);
-    this.canvas.style.width = `${this.cssW}px`;
-    this.canvas.style.height = `${this.cssH}px`;
+    if (this.layered && this.canvas.parentElement && !this.base.isConnected) this.canvas.before(this.base, this.beams);
+    this.glow.width = Math.ceil(this.cssW / GLOW_DOWNSCALE);
+    this.glow.height = Math.ceil(this.cssH / GLOW_DOWNSCALE);
     const pad = Math.min(this.cssW, this.cssH) < 500 ? 8 : 24;
     this.view.fit(this.cssW, this.cssH, gridW, gridH, pad);
     this.drawBackground(gridW, gridH, mirrorEdges);
     this.beamsFor = null;
+    this.baseFor = null;
+  }
+
+  /** Canvas pixels of the glow layer per world unit's CSS pixel. */
+  private get glowScale(): number {
+    return 1 / GLOW_DOWNSCALE;
   }
 
   private drawBackground(gridW: number, gridH: number, mirrorEdges: boolean): void {
@@ -172,28 +209,64 @@ export class Renderer {
       ctx.lineJoin = 'round';
     };
 
-    const g = this.glow.getContext('2d')!;
+    const g = this.glowCtx;
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.clearRect(0, 0, this.glow.width, this.glow.height);
     if (weak.length) g.putImageData(this.diffuse(weak), 0, 0);
-    prep(g, this.dpr / GLOW_DOWNSCALE);
+    prep(g, this.glowScale);
     stroke(g, 0.5, 0.07, 0);
     stroke(g, 0.2, 0.12, 0);
+    this.softenGlow();
 
     const ctx = this.beams.getContext('2d')!;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, this.beams.width, this.beams.height);
     ctx.globalCompositeOperation = 'lighter';
+    // Already softened, so a plain (bilinear) upscale is smooth; 'high' cost far more for no visible gain.
     ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = 'high';
-    // Browsers without canvas filters (Safari before 18) ignore this and keep the plain upscale.
-    ctx.filter = `blur(${GLOW_BLUR * this.dpr}px)`;
-    ctx.drawImage(this.glow, 0, 0, this.beams.width, this.beams.height);
-    ctx.filter = 'none';
+    ctx.imageSmoothingQuality = 'low';
+    const up = GLOW_DOWNSCALE * this.dpr;
+    ctx.drawImage(this.glow, 0, 0, this.glow.width * up, this.glow.height * up);
     prep(ctx, this.dpr);
     if (this.quality === 'high') stroke(ctx, 0.1, 0.12, 0.15);
     stroke(ctx, 0.045, 0.85, 0.3);
     ctx.globalCompositeOperation = 'source-over';
+  }
+
+  /** Blur the glow layer in place (on premultiplied colour, so its edges don't darken). */
+  private softenGlow(): void {
+    const W = this.glow.width;
+    const H = this.glow.height;
+    const img = this.glowCtx.getImageData(0, 0, W, H);
+    const d = img.data;
+    if (this.glowBuf.length !== W * H * 4) {
+      this.glowBuf = new Float32Array(W * H * 4);
+      this.glowTmp = new Float32Array(W * H * 4);
+    }
+    const buf = this.glowBuf;
+    let any = false;
+    for (let i = 0; i < d.length; i += 4) {
+      const a = d[i + 3] / 255;
+      buf[i] = d[i] * a;
+      buf[i + 1] = d[i + 1] * a;
+      buf[i + 2] = d[i + 2] * a;
+      buf[i + 3] = a;
+      if (a) any = true;
+    }
+    if (!any) return;
+    soften(buf, this.glowTmp, W, H);
+    for (let i = 0; i < d.length; i += 4) {
+      const a = buf[i + 3];
+      if (a <= 1 / 512) {
+        d[i] = d[i + 1] = d[i + 2] = d[i + 3] = 0;
+        continue;
+      }
+      d[i] = buf[i] / a;
+      d[i + 1] = buf[i + 1] / a;
+      d[i + 2] = buf[i + 2] / a;
+      d[i + 3] = a * 255;
+    }
+    this.glowCtx.putImageData(img, 0, 0);
   }
 
   /**
@@ -208,7 +281,7 @@ export class Renderer {
     if (!this.diffuseImg || this.diffuseImg.width !== W || this.diffuseImg.height !== H) this.diffuseImg = new ImageData(W, H);
     const buf = this.diffuseBuf;
     buf.fill(0);
-    const k = this.dpr / GLOW_DOWNSCALE;
+    const k = this.glowScale;
     const s = this.view.scale * k;
     const ox = this.view.ox * k;
     const oy = this.view.oy * k;
@@ -312,60 +385,20 @@ export class Renderer {
   draw(s: RenderState): void {
     const ctx = this.ctx;
     const t = this.theme;
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
-    ctx.drawImage(this.bg, 0, 0);
-
     if (this.beamsFor !== s.trace) {
       this.drawBeams(s.trace);
       this.beamsFor = s.trace;
     }
-
-    this.view.apply(ctx, this.dpr);
-
-    // Drop-cell highlight.
-    if (s.dropCell) {
-      ctx.fillStyle = rgba(s.dropCell.valid ? t.tile : t.invalid, 0.1);
-      roundRect(ctx, s.dropCell.x + 0.06, s.dropCell.y + 0.06, 0.88, 0.88, 0.16);
-      ctx.fill();
+    const under = this.underKey(s);
+    if (under !== this.baseFor) {
+      this.drawBase(s);
+      this.baseFor = under;
     }
-
-    // Tiles under player pieces, pivots under rotatable ones.
-    for (const e of s.pieces) {
-      const lock = s.lockOf(e.id);
-      const c = centre(e);
-      if (lock === 'tray' || lock === 'free') {
-        roundRect(ctx, e.x + 0.08, e.y + 0.08, 0.84, 0.84, 0.2);
-        ctx.fillStyle = rgba(t.tile, 0.07);
-        ctx.fill();
-      } else if (lock === 'rotate') {
-        ctx.beginPath();
-        ctx.arc(c.x, c.y, 0.44, 0, Math.PI * 2);
-        ctx.strokeStyle = rgba(t.tile, 0.18);
-        ctx.lineWidth = 0.02;
-        ctx.setLineDash([0.05, 0.07]);
-        ctx.stroke();
-        ctx.setLineDash([]);
-      }
-    }
-
-    // Walls first, then the light, then everything else on top of the light.
-    const time = s.time;
-    // Wires from photocells to the gates they open, under everything else.
-    for (const g of s.pieces) {
-      if (g.type !== 'gate') continue;
-      const gw = param<number>(g, getType('gate'), 'w');
-      const gh = param<number>(g, getType('gate'), 'h');
-      for (const id of gateInputs(g)) {
-        const cell = s.pieces.find((p) => p.id === id);
-        if (cell) drawWire(ctx, centre(cell), { x: g.x + gw / 2, y: g.y + gh / 2 }, (s.statuses.get(id)?.progress ?? 0) > 0.995, t);
-      }
-    }
-    for (const e of s.pieces) if (e.type === 'wall' || e.type === 'gate') getDrawer(e.type)?.(e, { ctx, theme: t, time, open: s.trace.open?.has(e.id) });
-
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.drawImage(this.beams, 0, 0);
+    ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    if (!this.layered) for (const layer of [this.base, this.beams]) ctx.drawImage(layer, 0, 0);
     this.view.apply(ctx, this.dpr);
+    const time = s.time;
 
     if (s.hint) {
       ctx.globalAlpha = 0.35 + 0.15 * Math.sin(time * 3);
@@ -412,6 +445,67 @@ export class Renderer {
     }
 
     if (s.wonFor >= 0) this.drawCelebration(s);
+  }
+
+  /** Everything the base layer shows over the board; it is redrawn only when this changes. */
+  private underKey(s: RenderState): string {
+    const parts: string[] = [];
+    if (s.dropCell) parts.push(`d${s.dropCell.x},${s.dropCell.y},${s.dropCell.valid}`);
+    for (const e of s.pieces) {
+      const lock = s.lockOf(e.id);
+      if (lock === 'tray' || lock === 'free' || lock === 'rotate') parts.push(`${lock[0]}${e.x},${e.y}`);
+      if (e.type === 'wall' || e.type === 'gate') parts.push(`${e.type}${e.id},${e.x},${e.y},${e.angle},${!!s.trace.open?.has(e.id)}`);
+      if (e.type === 'gate') for (const id of gateInputs(e)) parts.push(`w${id},${(s.statuses.get(id)?.progress ?? 0) > 0.995}`);
+    }
+    return parts.join(';');
+  }
+
+  /** The base layer: the board, then under the light the drop-cell highlight, tiles and pivots, wires, walls and gates. */
+  private drawBase(s: RenderState): void {
+    const ctx = this.base.getContext('2d')!;
+    const t = this.theme;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, this.base.width, this.base.height);
+    ctx.drawImage(this.bg, 0, 0);
+    this.view.apply(ctx, this.dpr);
+
+    // Drop-cell highlight.
+    if (s.dropCell) {
+      ctx.fillStyle = rgba(s.dropCell.valid ? t.tile : t.invalid, 0.1);
+      roundRect(ctx, s.dropCell.x + 0.06, s.dropCell.y + 0.06, 0.88, 0.88, 0.16);
+      ctx.fill();
+    }
+
+    // Tiles under player pieces, pivots under rotatable ones.
+    for (const e of s.pieces) {
+      const lock = s.lockOf(e.id);
+      const c = centre(e);
+      if (lock === 'tray' || lock === 'free') {
+        roundRect(ctx, e.x + 0.08, e.y + 0.08, 0.84, 0.84, 0.2);
+        ctx.fillStyle = rgba(t.tile, 0.07);
+        ctx.fill();
+      } else if (lock === 'rotate') {
+        ctx.beginPath();
+        ctx.arc(c.x, c.y, 0.44, 0, Math.PI * 2);
+        ctx.strokeStyle = rgba(t.tile, 0.18);
+        ctx.lineWidth = 0.02;
+        ctx.setLineDash([0.05, 0.07]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+    }
+
+    // Wires from photocells to the gates they open, under everything else; then walls and gates.
+    for (const g of s.pieces) {
+      if (g.type !== 'gate') continue;
+      const gw = param<number>(g, getType('gate'), 'w');
+      const gh = param<number>(g, getType('gate'), 'h');
+      for (const id of gateInputs(g)) {
+        const cell = s.pieces.find((p) => p.id === id);
+        if (cell) drawWire(ctx, centre(cell), { x: g.x + gw / 2, y: g.y + gh / 2 }, (s.statuses.get(id)?.progress ?? 0) > 0.995, t);
+      }
+    }
+    for (const e of s.pieces) if (e.type === 'wall' || e.type === 'gate') getDrawer(e.type)?.(e, { ctx, theme: t, time: s.time, open: s.trace.open?.has(e.id) });
   }
 
   /** Radius of the rotation handle around a selected piece (world units). */
@@ -524,6 +618,38 @@ function boxBlur(buf: Float32Array, W: number, x0: number, x1: number, y0: numbe
   };
   pass(y0, y1, x1 - x0 + 1, (y, x) => (y * W + x0 + x) * 3);
   pass(x0, x1, y1 - y0 + 1, (x, y) => ((y0 + y) * W + x) * 3);
+}
+
+/**
+ * Blur an interleaved RGBA float image in place with the 5-tap kernel (1 2 3 2 1)/9 along rows,
+ * then along columns (two box blurs of radius 1), edges clamped. Both passes read memory in order.
+ */
+function soften(buf: Float32Array, tmp: Float32Array, W: number, H: number): void {
+  const k1 = 1 / 9;
+  const k2 = 2 / 9;
+  const k3 = 3 / 9;
+  // Along rows, into tmp.
+  for (let y = 0; y < H; y++) {
+    const row = y * W * 4;
+    for (let x = 0; x < W; x++) {
+      const a2 = row + Math.max(0, x - 2) * 4;
+      const a1 = row + Math.max(0, x - 1) * 4;
+      const o = row + x * 4;
+      const b1 = row + Math.min(W - 1, x + 1) * 4;
+      const b2 = row + Math.min(W - 1, x + 2) * 4;
+      for (let c = 0; c < 4; c++) tmp[o + c] = k1 * (buf[a2 + c] + buf[b2 + c]) + k2 * (buf[a1 + c] + buf[b1 + c]) + k3 * buf[o + c];
+    }
+  }
+  // Along columns, back into buf: row by row, so each reads five whole rows in order.
+  const line = W * 4;
+  for (let y = 0; y < H; y++) {
+    const a2 = Math.max(0, y - 2) * line;
+    const a1 = Math.max(0, y - 1) * line;
+    const o = y * line;
+    const b1 = Math.min(H - 1, y + 1) * line;
+    const b2 = Math.min(H - 1, y + 2) * line;
+    for (let i = 0; i < line; i++) buf[o + i] = k1 * (tmp[a2 + i] + tmp[b2 + i]) + k2 * (tmp[a1 + i] + tmp[b1 + i]) + k3 * tmp[o + i];
+  }
 }
 
 /** Add one sample of light to the diffuse buffer, shared bilinearly among the four nearest glow pixels. */
