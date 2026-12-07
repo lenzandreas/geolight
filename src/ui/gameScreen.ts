@@ -75,6 +75,8 @@ export class GameScreen {
   private displayTrace!: TraceResult;
   private displayStatus = new Map<string, TargetStatus>();
   private displayDirty = true;
+  /** The pieces `displayTrace` was traced for (see `opticsKey`). */
+  private displayFor = '';
   private gesture: Gesture | null = null;
   /** Pointer position in world units during drags. */
   private pointerWorld: { x: number; y: number } | null = null;
@@ -107,7 +109,7 @@ export class GameScreen {
     this.board = h('div', { class: 'board' }, this.canvas);
     this.toast = h('div', { class: 'toast', role: 'status', 'aria-live': 'polite' });
     this.board.append(this.toast);
-    this.renderer = new Renderer(this.canvas, NIGHT);
+    this.renderer = new Renderer(this.canvas, NIGHT, true);
     this.renderer.quality = opts.progress.data.settings.quality;
 
     this.undoBtn = iconButton('undo', t('undo'), () => this.session.undo());
@@ -255,14 +257,17 @@ export class GameScreen {
     }
 
     const { optics, floating } = this.displayEntities();
-    if (this.displayDirty || !this.displayTrace) {
+    // A pointer that moves within a cell asks again for the same pieces: keep the light as it is.
+    const key = this.displayDirty || !this.displayTrace ? opticsKey(optics) : this.displayFor;
+    if (key !== this.displayFor || !this.displayTrace) {
       // While nothing is turning or dragged the board shows the session's own state: reuse its trace.
       const pieces = this.session.pieces;
       const shown = optics.length === pieces.length && optics.every((e, i) => e === pieces[i]) ? this.session.result() : null;
       this.displayTrace = shown?.trace ?? trace(optics, boardOf(this.session.level));
       this.displayStatus = new Map((shown?.evaluation ?? evaluate(optics, this.displayTrace)).targets.map((s) => [s.id, s]));
-      this.displayDirty = false;
+      this.displayFor = key;
     }
+    this.displayDirty = false;
 
     // Smooth the meters.
     const shown = new Map<string, TargetStatus>();
@@ -890,4 +895,9 @@ export class GameScreen {
     } else return;
     ev.preventDefault();
   }
+}
+
+/** What the light depends on in a set of pieces: each one's kind, place, angle and settings. */
+function opticsKey(optics: Entity[]): string {
+  return optics.map((e) => `${e.id}|${e.type}|${e.x}|${e.y}|${e.angle}|${JSON.stringify(e.params ?? {})}`).join(';');
 }

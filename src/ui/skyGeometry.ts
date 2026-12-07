@@ -56,12 +56,36 @@ function rectDistance(p: Point, r: Rect): number {
 
 /** Smallest distance between a curve and a set of rectangles, sampled finely. */
 export function curveClearance(c: Trail['curve'], obstacles: Rect[], samples = 120): number {
+  const pts = Array.from({ length: samples + 1 }, (_, i) => bezierAt(c, i / samples));
+  const box = boundsOf(pts);
   let best = Infinity;
-  for (let i = 0; i <= samples; i++) {
-    const p = bezierAt(c, i / samples);
-    for (const r of obstacles) best = Math.min(best, rectDistance(p, r));
+  // A card further from the curve's bounding box than the nearest one so far cannot be nearer to
+  // the curve itself: skip it (the result is the same, most cards lie far away). Nearer cards first.
+  const near = obstacles.map((r) => ({ r, d: rectGap(box, r) })).sort((a, b) => a.d - b.d);
+  for (const { r, d } of near) {
+    if (d >= best) break;
+    for (const p of pts) best = Math.min(best, rectDistance(p, r));
   }
   return best;
+}
+
+function boundsOf(pts: Point[]): Rect {
+  let x0 = Infinity;
+  let y0 = Infinity;
+  let x1 = -Infinity;
+  let y1 = -Infinity;
+  for (const p of pts) {
+    x0 = Math.min(x0, p.x);
+    y0 = Math.min(y0, p.y);
+    x1 = Math.max(x1, p.x);
+    y1 = Math.max(y1, p.y);
+  }
+  return { x0, y0, x1, y1 };
+}
+
+/** Distance between two rectangles (0 when they touch or overlap): no point of one is nearer the other. */
+function rectGap(a: Rect, b: Rect): number {
+  return Math.hypot(Math.max(0, b.x0 - a.x1, a.x0 - b.x1), Math.max(0, b.y0 - a.y1, a.y0 - b.y1));
 }
 
 function segmentsCross(a: Point, b: Point, c: Point, d: Point): boolean {
@@ -69,10 +93,24 @@ function segmentsCross(a: Point, b: Point, c: Point, d: Point): boolean {
   return o(a, b, c) * o(a, b, d) < 0 && o(c, d, a) * o(c, d, b) < 0;
 }
 
+/** Points along a curve for counting crossings, and the box round the part that is counted. */
+const CROSS_SAMPLES = 40;
+interface Sampled {
+  pts: Point[];
+  box: Rect;
+}
+function sampled(c: Trail['curve']): Sampled {
+  const pts = Array.from({ length: CROSS_SAMPLES + 1 }, (_, i) => bezierAt(c, i / CROSS_SAMPLES));
+  return { pts, box: boundsOf(pts.slice(4, CROSS_SAMPLES - 3)) };
+}
+
 /** How often two curves cross, ignoring the cards at their ends (where shared worlds meet). */
-function crossings(p: Trail['curve'], q: Trail['curve'], n = 40): number {
-  const pa = Array.from({ length: n + 1 }, (_, i) => bezierAt(p, i / n));
-  const qa = Array.from({ length: n + 1 }, (_, i) => bezierAt(q, i / n));
+function crossings(p: Sampled, q: Sampled): number {
+  // Curves whose counted parts lie in boxes apart cannot cross (most pairs on the map).
+  if (p.box.x1 < q.box.x0 || q.box.x1 < p.box.x0 || p.box.y1 < q.box.y0 || q.box.y1 < p.box.y0) return 0;
+  const n = CROSS_SAMPLES;
+  const pa = p.pts;
+  const qa = q.pts;
   let count = 0;
   for (let i = 4; i < n - 4; i++) for (let j = 4; j < n - 4; j++) if (segmentsCross(pa[i], pa[i + 1], qa[j], qa[j + 1])) count++;
   return count;
@@ -129,6 +167,7 @@ export function mapGeometry(worlds: Array<Pick<WorldDef, 'id' | 'map' | 'parents
   links.sort((a, b) => Number(a.bridge) - Number(b.bridge));
   const offMap = (c: Trail['curve']) => Array.from({ length: 41 }, (_, i) => bezierAt(c, i / 40)).some((p) => p.x < 0 || p.y < 0 || p.x > width || p.y > height);
   const trails: Trail[] = [];
+  const placed: Sampled[] = [];
   for (const { from, to, bridge } of links) {
     const a = centres.get(from)!;
     const b = centres.get(to)!;
@@ -138,13 +177,15 @@ export function mapGeometry(worlds: Array<Pick<WorldDef, 'id' | 'map' | 'parents
     shapes.forEach(([s1, s2], i) => {
       const c = curve(a, b, s1 * side, s2 * side);
       const clearance = curveClearance(c, obstacles);
-      const cross = trails.reduce((n, t) => n + crossings(c, t.curve), 0);
+      const mine = sampled(c);
+      const cross = placed.reduce((n, t) => n + crossings(mine, t), 0);
       // Clear of every card comes first, then staying on the map, then few crossings with earlier
       // trails, then the earliest (calmest) shape.
       const score = (clearance >= TRAIL_CLEARANCE ? 0 : 1e7 - clearance * 1e4) + (offMap(c) ? 1e6 : 0) + cross * 100 + i;
       if (!best || score < best.score) best = { trail: { from, to, curve: c, clearance, bridge }, score };
     });
     trails.push(best!.trail);
+    placed.push(sampled(best!.trail.curve));
   }
   // A long trail may find no way round that stays on the map: then the map grows to hold it.
   const pts = trails.flatMap((t) => Array.from({ length: 41 }, (_, i) => bezierAt(t.curve, i / 40)));

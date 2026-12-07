@@ -99,6 +99,9 @@ export interface Nebula {
   colour: string;
 }
 
+/** The last sky painted, by size, scale and clouds, to copy instead of painting it again. */
+const skies = new Map<string, OffscreenCanvas | HTMLCanvasElement>();
+
 /** Twinkling stars at most, however large the sky. */
 const MAX_TWINKLES = 36;
 
@@ -108,12 +111,29 @@ const MAX_TWINKLES = 36;
  */
 export function skyBackground(width: number, height: number, cloudiness = 1): HTMLElement {
   // Stars sharp on high-DPI screens, but capped so a very large sky stays within canvas size limits (iOS: ~16.7 Mpx).
-  const stars = canvasFor(width, height, Math.min(2, window.devicePixelRatio || 1, Math.sqrt(16e6 / (width * height))));
-  const haze = scratchCanvas(width, height, HAZE_SCALE);
-  if (stars.ctx && haze) {
-    paint(stars.ctx, haze.ctx, width, height, cloudiness);
-    stars.ctx.globalCompositeOperation = 'destination-over';
-    stars.ctx.drawImage(haze.canvas, 0, 0, width, height);
+  const scale = Math.min(2, window.devicePixelRatio || 1, Math.sqrt(16e6 / (width * height)));
+  const stars = canvasFor(width, height, scale);
+  // The same sky again (the map is rebuilt each time it opens): copy the one already painted.
+  const key = `${width}x${height}@${scale}:${cloudiness}`;
+  const painted = skies.get(key);
+  if (stars.ctx && painted) {
+    stars.ctx.setTransform(1, 0, 0, 1, 0, 0);
+    stars.ctx.drawImage(painted, 0, 0);
+  } else if (stars.ctx) {
+    const haze = scratchCanvas(width, height, HAZE_SCALE);
+    if (haze) {
+      paint(stars.ctx, haze.ctx, width, height, cloudiness);
+      stars.ctx.globalCompositeOperation = 'destination-over';
+      stars.ctx.drawImage(haze.canvas, 0, 0, width, height);
+      stars.ctx.globalCompositeOperation = 'source-over';
+      const copy = scratchCanvas(stars.canvas.width, stars.canvas.height, 1);
+      if (copy) {
+        copy.ctx.drawImage(stars.ctx.canvas, 0, 0);
+        // Keep one sky: the screen size rarely changes.
+        skies.clear();
+        skies.set(key, copy.canvas);
+      }
+    }
   }
   stars.done();
   const random = seeded(0x7a1e);
