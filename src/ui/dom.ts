@@ -23,7 +23,7 @@ export function svg<K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<
 }
 
 /** Inline SVG icons (stroke-based, inherit currentColor). */
-const PATHS: Record<string, string> = {
+export const PATHS: Record<string, string> = {
   back: 'M15 5l-7 7 7 7',
   forward: 'M9 5l7 7-7 7',
   book: 'M5 4.5h11a3 3 0 013 3V20H8a3 3 0 01-3-3zM5 17a3 3 0 013-3h11M9 8.5h6',

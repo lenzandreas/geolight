@@ -15,6 +15,7 @@ import type { Point } from './constellation';
 import { h, icon, iconButton, svg } from './dom';
 import { dragToPan, galaxyLockedHint, miniSky } from './mapScreens';
 import { nebulaLayer, skyBackground } from './skyBackground';
+import { farCanvas, rgba, type FarCanvas, type FarItem, type FarScene } from './farCanvas';
 import { bezierAt, trailPath, type Trail } from './skyGeometry';
 import { galaxyAt, universeGeometry, type Universe } from './universeGeometry';
 
@@ -140,8 +141,10 @@ export function universeScreen(o: UniverseOptions): UniverseScreen {
   const k = Math.min(availW / geo.width, availH / geo.height);
   const fo = { x: (window.innerWidth - geo.width * k) / 2, y: FAR_MARGIN.top + (availH - geo.height * k) / 2 };
   const farMap = farDrawing(o, geo, k, fo, colour);
-  const farCamera = h('div', { class: 'universe-far-camera' }, ...farMap);
+  const farCamera = h('div', { class: 'universe-far-camera' }, ...farMap.nodes);
   const far = h('div', { class: 'universe-far' }, farCamera);
+  /** Stands in for the far drawing while the camera moves (made on the first move). */
+  let flight: FarCanvas | null = null;
 
   /* ---------- The sky behind both ---------- */
   const skyStars = skyBackground(window.innerWidth + 2 * SKY_MARGIN, window.innerHeight + 2 * SKY_MARGIN, 0.5);
@@ -166,7 +169,8 @@ export function universeScreen(o: UniverseOptions): UniverseScreen {
     ),
   );
 
-  const el = h('section', { class: 'screen universe-screen' }, skyEl, near, far, farHeader, nearHeader);
+  const shield = h('div', { class: 'universe-shield' });
+  const el = h('section', { class: 'screen universe-screen' }, skyEl, near, far, farHeader, nearHeader, shield);
 
   /* ---------- Which galaxy the near view shows ---------- */
   let current = '';
@@ -208,21 +212,53 @@ export function universeScreen(o: UniverseOptions): UniverseScreen {
 
   /* ---------- Switching views ---------- */
   let running: Animation[] = [];
+  /** Makes a part of the screen usable or not, only if that changes: on a touch screen the browser redraws all of it. */
+  const usable = (part: HTMLElement, on: boolean) => {
+    if (part.inert === on) part.inert = !on;
+  };
+  /** Whether the camera is moving. */
+  let flying = false;
+  /**
+   * Shows what a camera move needs (the canvas in place of the far drawing, the shield over the
+   * screen), or hides it again. Set on those few elements alone: a class on the screen
+   * would make the browser restyle, and so redraw, the whole near map just as the move starts,
+   * which is what made it stutter on phones.
+   */
+  const fly = (on: boolean) => {
+    flying = on;
+    shield.style.display = on ? 'block' : '';
+    farCamera.style.visibility = on ? 'hidden' : '';
+    if (flight) flight.el.style.display = on ? 'block' : '';
+  };
   const settle = (isNear: boolean) => {
     el.classList.toggle('is-near', isNear);
     el.classList.toggle('is-far', !isNear);
-    el.classList.remove('moving', 'to-near');
-    near.inert = !isNear;
-    nearHeader.inert = !isNear;
-    far.inert = isNear;
-    farHeader.inert = isNear;
+    fly(false);
+    usable(near, isNear);
+    usable(nearHeader, isNear);
+    usable(far, !isNear);
+    usable(farHeader, !isNear);
     placeSky(isNear ? drift() : { x: 0, y: 0 });
   };
+  // While the camera moves, the shield takes the pointer, and clicks from the keyboard are dropped.
+  // The views are not made inert for it: on a touch screen the browser would redraw the near map.
+  el.addEventListener(
+    'click',
+    (e) => {
+      if (!flying) return;
+      e.preventDefault();
+      e.stopPropagation();
+    },
+    true,
+  );
   /** Where the move under way is heading. */
   let heading = false;
+  /** Ends the canvas's frames for the move under way. */
+  let stopFlight = () => undefined as void;
   const show = (view: UniverseView, animate: boolean) => {
     // A move still under way ends at once, where it was heading.
     if (running.length) {
+      stopFlight();
       for (const a of running) a.cancel();
       running = [];
       settle(heading);
@@ -239,16 +275,20 @@ export function universeScreen(o: UniverseOptions): UniverseScreen {
     }
     const moving = animate && wasNear !== toNear && el.isConnected && !document.documentElement.classList.contains('reduce-motion') && !!el.animate;
     if (!moving) return settle(toNear);
-    el.classList.add('moving');
-    el.classList.toggle('to-near', toNear);
-    near.inert = far.inert = nearHeader.inert = farHeader.inert = true;
     heading = toNear;
-    const move = cameraMove(toNear, { far, farCamera, near, sky: skyEl, farHeader, nearHeader, k, fo, offset, scroll: { x: scroller.scrollLeft, y: scroller.scrollTop }, drift: drift() });
+    if (!flight) {
+      flight = farCanvas(farMap.scene);
+      far.append(flight.el);
+    }
+    fly(true);
+    const { animations: move, stop } = cameraMove(toNear, flight, { far, near, sky: skyEl, farHeader, nearHeader, k, fo, offset, scroll: { x: scroller.scrollLeft, y: scroller.scrollTop }, drift: drift() });
     running = move;
+    stopFlight = stop;
     Promise.all(move.map((a) => a.finished))
       .then(() => {
         // A newer move (asked for mid-way) has settled the screen itself.
         if (running !== move) return;
+        stop();
         settle(toNear);
         for (const a of move) a.cancel();
         running = [];
@@ -262,6 +302,7 @@ export function universeScreen(o: UniverseOptions): UniverseScreen {
     destroy: () => {
       gone = true;
       cancelAnimationFrame(pending);
+      stopFlight();
       for (const a of running) a.cancel();
     },
   };
@@ -328,8 +369,10 @@ function worldCard(o: UniverseOptions, geo: Universe, w: WorldDef, galaxyOpen: b
  * worlds are lit, or a lock. `k` is the screen pixels per map pixel and `fo` where the map's corner
  * lies on screen; sizes meant in screen pixels are divided by `k`.
  */
-function farDrawing(o: UniverseOptions, geo: Universe, k: number, fo: Point, colour: Map<string, string>): Element[] {
+function farDrawing(o: UniverseOptions, geo: Universe, k: number, fo: Point, colour: Map<string, string>): { nodes: Element[]; scene: FarScene } {
   const { campaign } = o;
+  // The same picture again, for the canvas that stands in for it while the camera moves.
+  const items: FarItem[] = [];
   const map = svg('svg', { class: 'universe-far-map', viewBox: `0 0 ${geo.width} ${geo.height}`, style: `left:${fo.x}px;top:${fo.y}px;width:${geo.width * k}px;height:${geo.height * k}px` });
   const defs = svg('defs', {});
   map.append(defs);
@@ -344,7 +387,11 @@ function farDrawing(o: UniverseOptions, geo: Universe, k: number, fo: Point, col
   }
   const galaxyOf = new Map(campaign.worlds.map((w) => [w.id, w.galaxy]));
   // Bridges first, so the clusters sit on top of their ends.
-  for (const trail of geo.trails.filter((tr) => tr.bridge)) map.append(svg('path', { d: trailPath(trail), class: `far-bridge ${trailState(campaign, trail)}` }));
+  for (const trail of geo.trails.filter((tr) => tr.bridge)) {
+    const state = trailState(campaign, trail);
+    map.append(svg('path', { d: trailPath(trail), class: `far-bridge ${state}` }));
+    items.push({ kind: 'line', path: trailPath(trail), colour: FAR_BRIDGE[state] ?? FAR_BRIDGE[''] });
+  }
   const labels: HTMLElement[] = [];
   const sizes = new Map<string, { w: number; h: number }>();
   for (const r of geo.regions) {
@@ -361,11 +408,17 @@ function farDrawing(o: UniverseOptions, geo: Universe, k: number, fo: Point, col
     const rx = (r.bounds.x1 - r.bounds.x0) / 2;
     const ry = (r.bounds.y1 - r.bounds.y0) / 2;
     group.append(svg('ellipse', { cx: r.centre.x, cy: r.centre.y, rx: rx * 1.08, ry: ry * 1.12, fill: `url(#haze-${g.id})`, class: 'haze' }));
-    for (const trail of geo.trails.filter((tr) => !tr.bridge && galaxyOf.get(tr.to) === g.id)) group.append(svg('path', { d: trailPath(trail), class: `far-trail ${trailState(campaign, trail)}`, style: `--g:${colour.get(g.id)}` }));
+    items.push({ kind: 'haze', cx: r.centre.x, cy: r.centre.y, rx: rx * 1.08, ry: ry * 1.12, colour: g.colour, alpha: open ? 0.85 : 0.4 });
+    for (const trail of geo.trails.filter((tr) => !tr.bridge && galaxyOf.get(tr.to) === g.id)) {
+      const state = trailState(campaign, trail);
+      group.append(svg('path', { d: trailPath(trail), class: `far-trail ${state}`, style: `--g:${colour.get(g.id)}` }));
+      items.push({ kind: 'line', path: trailPath(trail), colour: state === 'lit' ? FAR_TRAIL_LIT : rgba(g.colour, 0.4) });
+    }
     for (const w of worlds) {
       const p = geo.centres.get(w.id)!;
       const state = campaign.lit(w) ? 'lit' : campaign.worldOpen(w) ? 'open' : 'locked';
       group.append(svg('circle', { cx: p.x, cy: p.y, r: (state === 'lit' ? 5 : 4) / k, class: state }));
+      items.push({ kind: 'dot', x: p.x, y: p.y, state });
     }
     const enter = () => o.onView({ galaxy: g.id });
     group.addEventListener('click', enter);
@@ -382,6 +435,7 @@ function farDrawing(o: UniverseOptions, geo: Universe, k: number, fo: Point, col
     const count = `${lit}/${worlds.length}`;
     const size = { w: Math.ceil(Math.max(textWidth(name, LABEL_FONT.name), open ? textWidth(`★ ${count}`, LABEL_FONT.count) : 14)) + 12, h: LABEL_HEIGHT };
     sizes.set(g.id, size);
+    items.push({ kind: 'label', x: 0, y: 0, w: size.w, name, count: open ? count : null });
     const label = h(
       'div',
       { class: `galaxy-label ${open ? 'open' : 'locked'}`, 'data-label': g.id, title: tip, 'aria-hidden': 'true', style: `width:${size.w}px;height:${size.h}px` },
@@ -399,8 +453,15 @@ function farDrawing(o: UniverseOptions, geo: Universe, k: number, fo: Point, col
     label.style.left = `${at.x}px`;
     label.style.top = `${at.y}px`;
   }
-  return [map, ...labels];
+  // The labels lie over every cluster, as their HTML does.
+  const labelItems = items.filter((it) => it.kind === 'label');
+  labelItems.forEach((it, i) => Object.assign(it, spots.get(geo.regions[i].galaxy)!));
+  return { nodes: [map, ...labels], scene: { items: [...items.filter((it) => it.kind !== 'label'), ...labelItems], k, fo } };
 }
+
+/** The far view's bridges and lit trails, by state (as in its CSS). */
+const FAR_BRIDGE: Record<string, string> = { '': 'rgba(190, 200, 255, 0.07)', open: 'rgba(190, 200, 255, 0.3)', lit: 'rgba(255, 220, 160, 0.55)' };
+const FAR_TRAIL_LIT = 'rgba(255, 220, 160, 0.6)';
 
 /** The far labels' type: the galaxy's name, and the count under it (in CSS font shorthand). */
 const LABEL_FONT = { name: '500 20px', count: '13px' };
@@ -466,32 +527,46 @@ function placeLabels(geo: Universe, k: number, fo: Point, galaxyOf: Map<string, 
  * The camera move between the views. A map point u sits at `fo + k·u` in the far view and at
  * `offset + u − scroll` in the near one. The far drawing is scaled by `a` and shifted by `b`, with
  * `a` running from 1 to 1/k and `b` from 0 to where the near view puts the map, so each dot ends
- * where its card is. Only the drawing moves: the near view (sky clouds and cards) stays where it
- * will be and fades in at the end as the drawing fades out, so the browser never has to redraw
- * the cards at a new size. The stars drift to where the near view's panning puts them.
- * The easing is sampled into the keyframes (each animation runs linearly), so the camera and the
- * stars keep in step exactly.
+ * where its card is. The far drawing is painted on a canvas each frame at that camera (see
+ * farCanvas): the browser has nothing large to redraw at a new size. The near view (sky clouds and
+ * cards) stays where it will be and fades in at the end as the drawing fades out. The stars drift
+ * to where the near view's panning puts them. The fades and the stars run as animations; the
+ * canvas reads its time from them, so all keep in step.
  */
 function cameraMove(
   toNear: boolean,
-  m: { far: HTMLElement; farCamera: HTMLElement; near: HTMLElement; sky: HTMLElement; farHeader: HTMLElement; nearHeader: HTMLElement; k: number; fo: Point; offset: Point; scroll: Point; drift: Point },
-): Animation[] {
+  flight: FarCanvas,
+  m: { far: HTMLElement; near: HTMLElement; sky: HTMLElement; farHeader: HTMLElement; nearHeader: HTMLElement; k: number; fo: Point; offset: Point; scroll: Point; drift: Point },
+): { animations: Animation[]; stop(): void } {
   const { k, fo, offset, scroll, drift } = m;
   const b1 = { x: offset.x - scroll.x - fo.x / k, y: offset.y - scroll.y - fo.y / k };
-  const farT = (e: number) => `translate(${b1.x * e}px, ${b1.y * e}px) scale(${1 + (1 / k - 1) * e})`;
   const ease = cubicBezier(...MOVE.bezier);
   /** Keyframes over the whole move, with the easing baked in. */
   const sampled = (frame: (e: number) => Keyframe): Keyframe[] => Array.from({ length: 25 }, (_, i) => ({ ...frame(ease(i / 24)), offset: i / 24 }));
   const whole: KeyframeAnimationOptions = { duration: MOVE.duration, easing: 'linear', direction: toNear ? 'normal' : 'reverse', fill: 'forwards' };
-  m.farCamera.style.transformOrigin = '0 0';
-  return [
-    m.farCamera.animate(sampled((e) => ({ transform: farT(e) })), whole),
+  // The camera at eased progress e (0 far, 1 near), as the far drawing's transform would have it.
+  const draw = (e: number) => {
+    const a = 1 + (1 / k - 1) * e;
+    flight.draw({ a, b: { x: b1.x * e, y: b1.y * e } });
+  };
+  draw(toNear ? 0 : 1);
+  const animations = [
     m.sky.animate(sampled((e) => ({ transform: `translate(${drift.x * e}px, ${drift.y * e}px)` })), whole),
     m.far.animate([{ opacity: 1 }, { opacity: 1, offset: 0.62 }, { opacity: 0 }], whole),
     m.near.animate([{ opacity: 0 }, { opacity: 0, offset: 0.55 }, { opacity: 1, offset: 0.92 }, { opacity: 1 }], whole),
     m.farHeader.animate([{ opacity: 1 }, { opacity: 0, offset: 0.4 }, { opacity: 0 }], whole),
     m.nearHeader.animate([{ opacity: 0 }, { opacity: 0, offset: 0.6 }, { opacity: 1 }], whole),
   ];
+  const clock = animations[0];
+  let frame = 0;
+  const tick = () => {
+    const t = Math.min(1, Math.max(0, Number(clock.currentTime ?? 0) / MOVE.duration));
+    draw(ease(toNear ? t : 1 - t));
+    // Going in, the drawing has faded out by 0.62 of the way: nothing is left to paint after that.
+    frame = t < (toNear ? 0.62 : 1) ? requestAnimationFrame(tick) : 0;
+  };
+  frame = requestAnimationFrame(tick);
+  return { animations, stop: () => cancelAnimationFrame(frame) };
 }
 
 /** A CSS cubic-bezier easing as a function of time (0 to 1). */
