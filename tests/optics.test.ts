@@ -443,6 +443,21 @@ describe('frosted glass', () => {
     }
   });
 
+  it('passes rings, leaving each its share, so the glow near them stays steady as the pane turns', () => {
+    // A ring at the edge of a ray's wedge used to stop that ray on some angles and dim it from the
+    // pane on at others, so the whole slice of glow flickered while the pane turned.
+    for (let angle = 0; angle <= 4; angle += 0.25) {
+      const pane = ent('diffuser', 2, 3, angle);
+      const ring = ent('sink', 8, 6);
+      const segs = trace([ent('laser', 0, 3), pane, ring], { width: 12, height: 8 }).segments;
+      // The pieces leaving the pane (after a ring a ray goes on, dimmer, as a further piece).
+      const out = segs.filter((s) => s.parent !== undefined && segs[s.parent].hit === pane.id && Math.hypot(s.a.x - 2.5, s.a.y - 3.5) < 0.01);
+      expect(out.length).toBe(24);
+      for (const s of out) expect(s.c[0] + s.c[1] + s.c[2]).toBeCloseTo(1 / 24, 9);
+      expect(segs.some((s) => s.hit === ring.id)).toBe(false);
+    }
+  });
+
   it('scrambles polarization', () => {
     const pane = ent('diffuser', 3, 3, 0);
     const out = fan([ent('laser', 0, 3, 0, { pol: 0 }), pane], pane.id);
