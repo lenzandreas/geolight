@@ -319,8 +319,8 @@ export const PAGES: NotebookPage[] = [
   },
 ];
 
-/** A page becomes readable when the world that introduces its piece opens. */
+/** A page becomes readable when a world that brings in its piece (as its own or as an extra) opens. */
 export function openPages(worlds: WorldDef[], worldOpen: (w: WorldDef) => boolean): NotebookPage[] {
-  const open = new Set(worlds.filter((w) => w.object && worldOpen(w)).map((w) => w.object));
+  const open = new Set(worlds.filter((w) => worldOpen(w)).flatMap((w) => [w.object, w.extra]));
   return PAGES.filter((p) => open.has(p.piece));
 }
