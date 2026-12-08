@@ -19,6 +19,7 @@ import { drawWire, getDrawer, roundRect } from './drawers';
 import { gateInputs } from '../core/entities';
 import { lightColor, rgba, type Theme } from './theme';
 import { View } from './view';
+import { BandsGL } from './bands-gl';
 
 export interface RenderState {
   gridW: number;
@@ -49,6 +50,7 @@ const STRONG_RAY = 0.02;
 /** How bright a strong band of light is per square root of its power per cell across it, and its halo. */
 const BAND_ALPHA = 0.3;
 const BAND_HALO = 0.35;
+
 /** Diffuse light: brightness per unit of power and length (matches the old per-ray strokes). */
 const DIFFUSE_GAIN = 18;
 /** Diffuse rays are smeared over this width (cells), so their density reads as a smooth glow. */
@@ -206,6 +208,7 @@ export class Renderer {
     const buckets = new Map<string, Bucket>();
     const bands = new Map<string, Bucket>();
     const weak: BeamSegment[] = [];
+    const strips: { quad: NonNullable<BeamSegment['quad']>; col: readonly number[]; a: number }[] = [];
     for (const s of trace.segments) {
       const p = power(s.c);
       if (p <= 0) continue;
@@ -223,11 +226,15 @@ export class Renderer {
         const uy = (s.b.y - s.a.y) / len;
         const w = (Math.abs((a1.x - a0.x) * uy - (a1.y - a0.y) * ux) + Math.abs((b1.x - b0.x) * uy - (b1.y - b0.y) * ux)) / 2;
         const density = p / Math.max(w, 1e-5);
-        // The strips of one emitted ray between the same two pieces are filled as one shape (all turned
-        // the same way round, so they join without seams, and slivers thinner than a pixel don't each
-        // round up). Everything else is added ('lighter'): other rays, and the same ray after another
-        // piece (light and its own reflection in front of a mirror), so wherever light overlaps it brightens.
+        // Crisp on the beams layer: drawn by the GPU with exact coverage per pixel (see `BandsGL`), so
+        // strips that share an edge leave no line along it and wherever light overlaps (light and its own reflection in front of a
+        // mirror) it brightens.
         const col = lightColor(this.theme, s.c);
+        strips.push({ quad: s.quad, col, a: Math.min(1, BAND_ALPHA * Math.sqrt(density)) });
+        // The halo on the glow layer: strips of one emitted ray between the same two pieces are filled as
+        // one shape (all turned the same way round), everything else is added ('lighter'). Shapes filled
+        // one by one leave faint lines along shared edges, but this layer is blurred. The crisp bands are
+        // drawn that way too where WebGL is missing.
         const qc = col.map((v) => Math.round(v / 16) * 16) as [number, number, number];
         const qa = Math.max(1, Math.round(Math.min(1, BAND_ALPHA * Math.sqrt(density)) * 64));
         const key = `${s.root},${s.depth},${qc[0]},${qc[1]},${qc[2]},${qa}`;
@@ -298,11 +305,35 @@ export class Renderer {
     ctx.imageSmoothingQuality = 'low';
     const up = GLOW_DOWNSCALE * this.dpr;
     ctx.drawImage(this.glow, 0, 0, this.glow.width * up, this.glow.height * up);
+    if (strips.length && !this.drawBands(ctx, strips)) {
+      prep(ctx, this.dpr);
+      fill(ctx, 1);
+    }
     prep(ctx, this.dpr);
-    fill(ctx, 1);
     if (this.quality === 'high') stroke(ctx, 0.1, 0.12, 0.15);
     stroke(ctx, 0.045, 0.85, 0.3);
     ctx.globalCompositeOperation = 'source-over';
+  }
+
+  /** Draw the strips of strong bands of light onto the beams layer on the GPU; false if it can't. */
+  private drawBands(ctx: CanvasRenderingContext2D, strips: { quad: NonNullable<BeamSegment['quad']>; col: readonly number[]; a: number }[]): boolean {
+    const gl = BandsGL.get();
+    if (!gl) return false;
+    this.view.apply(ctx, this.dpr);
+    const m = ctx.getTransform();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    const xs = [0, 0, 0, 0];
+    const ys = [0, 0, 0, 0];
+    gl.begin();
+    for (const { quad, col, a } of strips) {
+      for (let i = 0; i < 4; i++) {
+        xs[i] = m.a * quad[i].x + m.c * quad[i].y + m.e;
+        ys[i] = m.b * quad[i].x + m.d * quad[i].y + m.f;
+      }
+      const k = a / 255;
+      gl.quad(xs, ys, col[0] * k, col[1] * k, col[2] * k, a);
+    }
+    return gl.drawOnto(ctx, this.beams.width, this.beams.height);
   }
 
   /** Blur the glow layer in place (on premultiplied colour, so its edges don't darken). */
