@@ -339,61 +339,44 @@ export class Renderer {
       minY = Math.min(minY, ay, by);
       maxY = Math.max(maxY, ay, by);
       const len = Math.hypot(bx - ax, by - ay);
-      const n = Math.max(1, Math.ceil(len));
+      // Frosted light stands for a tube of light (see Ray.tube): fill the quad between its edges, so
+      // neighbouring tubes join up into one soft glow wherever the light goes.
+      const quad = seg.quad?.map((q) => ({
+        x: (rot ? ox + (gh - q.y) * s : ox + q.x * s) - 0.5,
+        y: (rot ? oy + q.x * s : oy + q.y * s) - 0.5,
+      }));
+      if (quad) for (const q of quad) {
+        minX = Math.min(minX, q.x);
+        maxX = Math.max(maxX, q.x);
+        minY = Math.min(minY, q.y);
+        maxY = Math.max(maxY, q.y);
+      }
+      const n = Math.max(1, Math.ceil(quad ? Math.max(len, Math.hypot(quad[3].x - quad[0].x, quad[3].y - quad[0].y), Math.hypot(quad[2].x - quad[1].x, quad[2].y - quad[1].y)) : len));
       const m = (DIFFUSE_GAIN * p * width * len) / n / 255;
       const cr = col[0] * m;
       const cg = col[1] * m;
       const cb = col[2] * m;
-      const dx = (bx - ax) / n;
-      const dy = (by - ay) / n;
-      // A ray straight out of frosted glass stands for the wedge of light up to its neighbours: spread each
-      // sample across that gap (it widens with the distance from the pane), so a fan reads as one soft glow.
-      const fan = seg.fan;
-      const fanStart = fan ? Math.hypot(seg.a.x - fan.from.x, seg.a.y - fan.from.y) : 0;
-      const fanEnd = fan ? Math.hypot(seg.b.x - fan.from.x, seg.b.y - fan.from.y) : 0;
-      const nx = len > 0 ? -(by - ay) / len : 0;
-      const ny = len > 0 ? (bx - ax) / len : 0;
-      // Where the fan ends on a flat face (a wall, the board's edge), cut its wedge along that face rather
-      // than square to the ray: a sample `off` to the side of the ray runs on for `off * slant` more.
-      let slant = 0;
-      let extra = 0;
-      if (fan) {
-        const half = (Math.max(fanStart, fanEnd) * fan.gap * s) / 2;
-        if (seg.wall && len > 0) {
-          const tx = rot ? -seg.wall.y : seg.wall.x;
-          const ty = rot ? seg.wall.x : seg.wall.y;
-          const ux = (bx - ax) / len;
-          const uy = (by - ay) / len;
-          const along = ux * ty - uy * tx;
-          // Hitting a face at a grazing angle would stretch the wedge without bound; keep it modest.
-          if (Math.abs(along) > 1e-6) slant = Math.max(-2, Math.min(2, -(nx * ty - ny * tx) / along));
-          extra = Math.ceil(half * 2 * Math.abs(slant) / Math.max(1e-9, len / n));
-        }
-        const reach = half + half * 2 * Math.abs(slant);
-        minX = Math.min(minX, ax - reach, bx - reach);
-        maxX = Math.max(maxX, ax + reach, bx + reach);
-        minY = Math.min(minY, ay - reach, by - reach);
-        maxY = Math.max(maxY, ay + reach, by + reach);
-      }
-      let x = ax + dx / 2;
-      let y = ay + dy / 2;
-      for (let i = 0; i < n + extra; i++, x += dx, y += dy) {
-        if (fan) {
-          const at = ((i + 0.5) / n) * len;
-          const across = (fanStart + ((fanEnd - fanStart) * (i + 0.5)) / n) * fan.gap * s;
-          if (across > 1) {
-            const parts = Math.min(64, Math.ceil(across));
-            for (let j = 0; j < parts; j++) {
-              const off = ((j + 0.5) / parts - 0.5) * across;
-              if (at > len + off * slant) continue;
-              splat(buf, W, H, x + nx * off, y + ny * off, cr / parts, cg / parts, cb / parts);
-            }
-            continue;
+      if (quad) {
+        const [e1a, e2a, e2b, e1b] = quad;
+        for (let i = 0; i < n; i++) {
+          const f = (i + 0.5) / n;
+          const lx = e1a.x + (e1b.x - e1a.x) * f;
+          const ly = e1a.y + (e1b.y - e1a.y) * f;
+          const rx = e2a.x + (e2b.x - e2a.x) * f;
+          const ry = e2a.y + (e2b.y - e2a.y) * f;
+          const parts = Math.min(64, Math.max(1, Math.ceil(Math.hypot(rx - lx, ry - ly))));
+          for (let j = 0; j < parts; j++) {
+            const k = (j + 0.5) / parts;
+            splat(buf, W, H, lx + (rx - lx) * k, ly + (ry - ly) * k, cr / parts, cg / parts, cb / parts);
           }
         }
-        if (i >= n) break;
-        splat(buf, W, H, x, y, cr, cg, cb);
+        continue;
       }
+      const dx = (bx - ax) / n;
+      const dy = (by - ay) / n;
+      let x = ax + dx / 2;
+      let y = ay + dy / 2;
+      for (let i = 0; i < n; i++, x += dx, y += dy) splat(buf, W, H, x, y, cr, cg, cb);
     }
     return this.toImage(minX, minY, maxX, maxY, width);
   }
