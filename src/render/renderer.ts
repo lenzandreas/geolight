@@ -223,13 +223,14 @@ export class Renderer {
         const uy = (s.b.y - s.a.y) / len;
         const w = (Math.abs((a1.x - a0.x) * uy - (a1.y - a0.y) * ux) + Math.abs((b1.x - b0.x) * uy - (b1.y - b0.y) * ux)) / 2;
         const density = p / Math.max(w, 1e-5);
-        // The strips of one emitted ray are filled as one shape (all turned the same way round, so they
-        // join without seams, and slivers thinner than a pixel don't each round up); different rays
-        // are added ('lighter'), so where a band folds over itself it brightens.
+        // The strips of one emitted ray between the same two pieces are filled as one shape (all turned
+        // the same way round, so they join without seams, and slivers thinner than a pixel don't each
+        // round up). Everything else is added ('lighter'): other rays, and the same ray after another
+        // piece (light and its own reflection in front of a mirror), so wherever light overlaps it brightens.
         const col = lightColor(this.theme, s.c);
         const qc = col.map((v) => Math.round(v / 16) * 16) as [number, number, number];
         const qa = Math.max(1, Math.round(Math.min(1, BAND_ALPHA * Math.sqrt(density)) * 64));
-        const key = `${s.root},${qc[0]},${qc[1]},${qc[2]},${qa}`;
+        const key = `${s.root},${s.depth},${qc[0]},${qc[1]},${qc[2]},${qa}`;
         let b = bands.get(key);
         if (!b) {
           b = { col: qc, a: qa / 64, path: new Path2D() };
