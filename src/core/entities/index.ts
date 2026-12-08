@@ -37,7 +37,7 @@ export const Laser: EntityType = {
 export const Bulb: EntityType = {
   id: 'bulb',
   category: 'source',
-  defaults: { color: 'white', power: 1, rays: 720 },
+  defaults: { color: 'white', power: 1, rays: 90 },
   symmetry: 360,
   surfaces(e, out) {
     out.push({ shape: { kind: 'circle', c: centre(e), r: 0.2 }, entity: e, interact: absorb });
@@ -49,7 +49,9 @@ export const Bulb: EntityType = {
     // Half-step offset so no ray starts exactly axis-aligned (avoids grazing hits on grid-aligned walls).
     for (let i = 0; i < n; i++) {
       const d = fromAngle((360 / n) * (i + 0.5));
-      out.push({ o: add(o, scale(d, 0.21)), d, c: [...c] as RGB, depth: 0, source: e.id });
+      // Each ray stands for the wedge of light between it and its neighbours (see Ray.tube).
+      const t = perp(d);
+      out.push({ o: add(o, scale(d, 0.21)), d, c: [...c] as RGB, depth: 0, source: e.id, tube: { dp: scale(t, 0.21), dd: t, gap: (2 * Math.PI) / n } });
     }
   },
 };
@@ -75,7 +77,8 @@ export const Sun: EntityType = {
     const o = centre(e);
     for (let i = 0; i < n; i++) {
       const off = -w / 2 + (w * (i + 0.5)) / n;
-      out.push({ o: add(o, scale(t, off)), d, c: [...c] as RGB, depth: 0, source: e.id });
+      // Each ray stands for a strip of the band, w/n cells wide (see Ray.tube).
+      out.push({ o: add(o, scale(t, off)), d, c: [...c] as RGB, depth: 0, source: e.id, tube: { dp: t, dd: { x: 0, y: 0 }, gap: w / n } });
     }
   },
 };

@@ -14,7 +14,7 @@
     {"type": "sun", "x": 0, "y": 1.22, "angle": 0, "params": {"width": 0.4, "power": 0.4, "rays": 40}},
     {"type": "sun", "x": 0, "y": 2.22, "angle": 0, "params": {"width": 0.4, "power": 0.4, "rays": 40}},
     {"type": "sun", "x": 0, "y": 2.78, "angle": 0, "params": {"width": 0.4, "power": 0.4, "rays": 40}},
-    {"type": "screen", "x": 8, "y": 1, "angle": 180, "params": {"pattern": "w.w", "need": 0.25, "limit": 0.025}}
+    {"type": "screen", "x": 8, "y": 1, "angle": 180, "params": {"pattern": "w.w", "need": 0.25, "limit": 0.03}}
   ],
   "inventory": [
     {"type": "block", "count": 3}

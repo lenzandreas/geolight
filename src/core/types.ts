@@ -45,11 +45,12 @@ export interface Ray {
   /** Light scattered by frosted glass (or descended from it): drawn as glow, not as a beam. */
   scattered?: boolean;
   /**
-   * Light from frosted glass stands for a thin tube of light, not a line. Its edges are the rays half
-   * the tube's `gap` (radians of the fan it came from) to either side: one starts at o + dp·gap/2 and
-   * heads along d + dd·gap/2, the other the opposite way. `dp` and `dd` are how the ray's start and
-   * direction change per radian of the fan; the tracer carries them through every piece, splitting
-   * the tube where its edges part ways, so the light reads (and counts) the same at any number of rays.
+   * Diffuse light (bulbs, sunlight, frosted glass) stands for a thin tube of light, not a line. Its
+   * edges are the rays half the tube's `gap` to either side: one starts at o + dp·gap/2 and heads along
+   * d + dd·gap/2, the other the opposite way. `gap` is in radians of the fan the ray came from (a bulb,
+   * frosted glass) or in cells across a band of sunlight; `dp` and `dd` are how the ray's start and
+   * direction change per unit of it. The tracer carries them through every piece, splitting the tube
+   * where its edges part ways, so the light reads (and counts) the same at any number of rays.
    */
   tube?: Tube;
   /** The two edges of `tube`, followed alongside the ray while it bends in steps (set by the tracer). */
@@ -126,7 +127,7 @@ export interface Surface {
   /** For flat surfaces: a precomputed unit normal (outward, for closed bodies). */
   normal?: Vec;
   /**
-   * A round receiver (ring, sensor). Frosted light passes it, leaving it the share of each tube of
+   * A round receiver (ring, sensor). Diffuse light passes it, leaving it the share of each tube of
    * light it covers (see Ray.tube).
    */
   catches?: boolean;

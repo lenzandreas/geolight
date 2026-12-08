@@ -46,6 +46,9 @@ export type Quality = 'high' | 'low';
 const GLOW_DOWNSCALE = 5;
 /** Paths emitted weaker than this (fractions of a diffuse source) are drawn as glow only. */
 const STRONG_RAY = 0.02;
+/** How bright a strong band of light is per square root of its power per cell across it, and its halo. */
+const BAND_ALPHA = 0.3;
+const BAND_HALO = 0.35;
 /** Diffuse light: brightness per unit of power and length (matches the old per-ray strokes). */
 const DIFFUSE_GAIN = 18;
 /** Diffuse rays are smeared over this width (cells), so their density reads as a smooth glow. */
@@ -198,18 +201,45 @@ export class Renderer {
     // rounds every faint stroke differently depending on how it sits on the pixel grid,
     // which showed up as spikes, dark bars and moiré.
     // A path's look is decided by how its source emitted it (a few strong rays vs. many weak
-    // ones), so a beam keeps its style after filters or splitters dim it. The first segment
-    // of each root is the emitted ray itself.
+    // ones), so a beam keeps its style after filters or splitters dim it.
     type Bucket = { col: [number, number, number]; a: number; path: Path2D };
     const buckets = new Map<string, Bucket>();
+    const bands = new Map<string, Bucket>();
     const weak: BeamSegment[] = [];
-    const rootPower = new Map<number, number>();
     for (const s of trace.segments) {
       const p = power(s.c);
-      if (!rootPower.has(s.root)) rootPower.set(s.root, p);
       if (p <= 0) continue;
-      if (rootPower.get(s.root)! < STRONG_RAY || s.scattered) {
+      if ((trace.rootPower[s.root] ?? 0) < STRONG_RAY || s.scattered) {
         weak.push(s);
+        continue;
+      }
+      if (s.quad) {
+        // A strip of a strong band of light (sunlight as a floodlight): fill it, as bright as the light
+        // is dense across it, so the band is one even area with sharp edges and shadows.
+        const [a0, a1, b1, b0] = s.quad;
+        // Its width square to the light (its ends may lie slanted along a piece).
+        const len = Math.hypot(s.b.x - s.a.x, s.b.y - s.a.y) || 1;
+        const ux = (s.b.x - s.a.x) / len;
+        const uy = (s.b.y - s.a.y) / len;
+        const w = (Math.abs((a1.x - a0.x) * uy - (a1.y - a0.y) * ux) + Math.abs((b1.x - b0.x) * uy - (b1.y - b0.y) * ux)) / 2;
+        const density = p / Math.max(w, 1e-5);
+        // The strips of one emitted ray are filled as one shape (all turned the same way round, so they
+        // join without seams, and slivers thinner than a pixel don't each round up); different rays
+        // are added ('lighter'), so where a band folds over itself it brightens.
+        const col = lightColor(this.theme, s.c);
+        const qc = col.map((v) => Math.round(v / 16) * 16) as [number, number, number];
+        const qa = Math.max(1, Math.round(Math.min(1, BAND_ALPHA * Math.sqrt(density)) * 64));
+        const key = `${s.root},${qc[0]},${qc[1]},${qc[2]},${qa}`;
+        let b = bands.get(key);
+        if (!b) {
+          b = { col: qc, a: qa / 64, path: new Path2D() };
+          bands.set(key, b);
+        }
+        const cw = (b1.x - a0.x) * (a1.y - b0.y) - (b1.y - a0.y) * (a1.x - b0.x) > 0;
+        const ring = cw ? [a0, a1, b1, b0] : [a0, b0, b1, a1];
+        b.path.moveTo(ring[0].x, ring[0].y);
+        for (let i = 1; i < 4; i++) b.path.lineTo(ring[i].x, ring[i].y);
+        b.path.closePath();
         continue;
       }
       const col = lightColor(this.theme, s.c);
@@ -235,6 +265,12 @@ export class Renderer {
         ctx.stroke(b.path);
       }
     };
+    const fill = (ctx: CanvasRenderingContext2D, alpha: number) => {
+      for (const b of bands.values()) {
+        ctx.fillStyle = rgba(b.col, Math.min(1, alpha * b.a));
+        ctx.fill(b.path);
+      }
+    };
     const prep = (ctx: CanvasRenderingContext2D, dpr: number) => {
       this.view.apply(ctx, dpr);
       ctx.globalCompositeOperation = 'lighter';
@@ -247,6 +283,7 @@ export class Renderer {
     g.clearRect(0, 0, this.glow.width, this.glow.height);
     if (weak.length) g.putImageData(this.diffuse(weak), 0, 0);
     prep(g, this.glowScale);
+    fill(g, BAND_HALO);
     stroke(g, 0.5, 0.07, 0);
     stroke(g, 0.2, 0.12, 0);
     this.softenGlow();
@@ -261,6 +298,7 @@ export class Renderer {
     const up = GLOW_DOWNSCALE * this.dpr;
     ctx.drawImage(this.glow, 0, 0, this.glow.width * up, this.glow.height * up);
     prep(ctx, this.dpr);
+    fill(ctx, 1);
     if (this.quality === 'high') stroke(ctx, 0.1, 0.12, 0.15);
     stroke(ctx, 0.045, 0.85, 0.3);
     ctx.globalCompositeOperation = 'source-over';

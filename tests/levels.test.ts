@@ -42,17 +42,21 @@ describe('level pack', () => {
         }
       });
 
-      if (JSON.stringify(level).includes('"diffuser"')) {
-        it('is won the same way however many rays its frosted glass sends out', () => {
-          // Frosted light stands for tubes of light, so the result must not hang on the number of rays:
-          // a level must not be won (or lost) because a few rays happen to land on a ring.
+      const diffuse: Record<string, number> = { diffuser: 24, bulb: 720, sun: 90 };
+      if (Object.keys(diffuse).some((type) => JSON.stringify(level).includes(`"${type}"`))) {
+        it('is won the same way however many rays its diffuse light is traced with', () => {
+          // Light from bulbs, sunlight and frosted glass stands for tubes of light, so the result must not
+          // hang on the number of rays: a level must not be won (or lost) because a few rays happen to land
+          // on a ring or a pixel.
           const run = (times: number) => {
             const { entities } = setUp(level, { solve: true });
-            for (const e of entities) if (e.type === 'diffuser') e.params = { ...e.params, rays: ((e.params.rays as number | undefined) ?? 24) * times };
+            for (const e of entities) {
+              if (e.type in diffuse) e.params = { ...e.params, rays: Math.round(((e.params.rays as number | undefined) ?? diffuse[e.type]) * times) };
+            }
             return evaluate(entities, trace(entities, { width: level.grid.w, height: level.grid.h, edges: level.edges }), level.goal);
           };
           const base = run(1);
-          for (const times of [4, 16]) {
+          for (const times of [0.5, 4]) {
             const ev = run(times);
             expect(ev.won, `won at ${times}× the rays`).toBe(base.won);
             ev.targets.forEach((t, i) => {

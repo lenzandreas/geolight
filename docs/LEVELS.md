@@ -72,7 +72,7 @@ The test suite checks every level automatically.
 | type | params (defaults) |
 | --- | --- |
 | `laser` | `color` (`white`), `power` (1), `pol` (null = unpolarized, or an axis in degrees) |
-| `bulb` | `color`, `power` (1), `rays` (720) |
+| `bulb` | `color`, `power` (1), `rays` (90) |
 | `sun` | `color`, `power` (1), `width` (3 cells), `rays` (90) |
 | `sink` | `required` (0.9), `color` (`white`, i.e. accepts all), `strict` (false: off-colour light spoils it), `each` (false: every colour of `color` must bring an equal share, for mixing), `pol` (null, or an axis in degrees: only light polarized along it counts; with `strict` other light spoils it), `radius` (0.32) |
 | `sensor` | `limit` (0.02): more light than this blocks the win |
@@ -127,7 +127,7 @@ Early levels in a world can be loose. For the later ones, aim for one to three l
 
 A pixel is 0.4 cells wide, centred in its cell, so a shade (0.56) or a mirror at 45° (0.64) shadows exactly one pixel and leaves its neighbours alone.
 
-- **Flood light.** Give a `sun` as much `power` as its `width` and 30 `rays` per cell. A fully lit pixel then receives 0.4 (0.133 per colour), which the default `need` of 0.3 accepts and half-covered pixels fail. For an even `width`, put the sun on a half row (`"y": 2.5`) so that the band covers whole rows.
+- **Flood light.** Give a `sun` as much `power` as its `width` (and about 15 `rays` per cell: each ray stands for a strip of the band, so the number only sets how the work is split, not what the screen gets). A fully lit pixel then receives 0.4 (0.133 per colour), which the default `need` of 0.3 accepts and half-covered pixels fail. For an even `width`, put the sun on a half row (`"y": 2.5`) so that the band covers whole rows.
 - **Thresholds are the puzzle.** Lower `need` and dimmed light still counts (0.15 accepts half the light after a beam splitter or one polarizer, 0.045 an eighth). Raise it above 0.4 and the light has to be gathered by a lens or a concave mirror first.
 - **Ribbons.** A sun of `width` 0.4 is a ribbon as wide as a pixel. Shift it off its row (`"y": 1.22`) for levels about small sideways moves.
 - **Lines.** Lasers through a prism or a grating land on a screen as coloured dots. Only some distances and angles put every colour on a pixel centre, so find those by trying each cell and angle and write the pattern from what the screen shows. Lines that hit the frame between two pixels are simply absorbed.

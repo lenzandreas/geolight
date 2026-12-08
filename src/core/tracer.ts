@@ -20,7 +20,7 @@ export interface BeamSegment {
   /** Light scattered by frosted glass, drawn as glow. */
   scattered?: boolean;
   /**
-   * For frosted light, the tube of light the segment stands for (see Ray.tube): its corners, where its
+   * For diffuse light, the tube of light the segment stands for (see Ray.tube): its corners, where its
    * two edges start and end, in the order edge one at a, edge two at a, edge two at b, edge one at b.
    * The edges cross where the tube comes to a focus.
    */
@@ -42,6 +42,8 @@ export interface TraceResult {
   receptions: Map<string, Reception[]>;
   /** Total power emitted by all sources. */
   emitted: number;
+  /** The power of each ray the sources emitted, by its index (a segment's `root`). */
+  rootPower: number[];
   /** True if limits cut the trace short (useful for debugging levels). */
   truncated: boolean;
   /** Ids of switchable structures (gates) that ended up open. */
@@ -80,7 +82,7 @@ const WARM_STEP = 0.05;
 const MAX_FIELD_STEPS = 3000;
 
 /*
- * Tubes of frosted light (see Ray.tube). How a piece changes a tube is found by asking the piece what it
+ * Tubes of diffuse light: bulbs, sunlight and frosted glass (see Ray.tube). How a piece changes a tube is found by asking the piece what it
  * does with a ray shifted a hair across the tube, so every piece, present or future, carries tubes
  * without code of its own. A tube is split in two where its straight-line model stops holding: its edges
  * meet a different piece, the end of a piece lies inside it, or a piece sends its edges somewhere other
@@ -243,7 +245,7 @@ function warmLength(f: WarmField, o: Vec, d: Vec, t: number): number {
  * Direction after a step of length t: gravity pulls towards its centre (judged at the step's midpoint),
  * warm air pushes away from its plate. Warm air turns the ray only for the part of the step inside it,
  * so the turn changes smoothly with where the ray runs: that lets a tube of light (see Ray.tube) spread
- * as its edges leave the warm air at different places. Frosted light is pulled the same way by gravity.
+ * as its edges leave the warm air at different places. Diffuse light is pulled the same way by gravity.
  */
 function bend(ray: Ray, t: number, fields: Field[]): Vec {
   const m = addScaled(ray.o, ray.d, t / 2);
@@ -263,7 +265,7 @@ function bend(ray: Ray, t: number, fields: Field[]): Vec {
     const ry = m.y - f.c.y;
     const r = Math.hypot(rx, ry);
     if (r < 1e-9) continue;
-    // Frosted light counts only the part of the step within reach; a laser counts the whole step if
+    // Diffuse light counts only the part of the step within reach; a laser counts the whole step if
     // its midpoint is within reach (the rule its puzzles were built with: its paths stay exactly the same).
     const inside = ray.tube ? chordIn(ray.o, ray.d, t, f.c, f.reach) : r < f.reach ? t : 0;
     if (inside <= 0) continue;
@@ -343,7 +345,7 @@ function tubeProbe(ray: Ray): Ray {
   return { ...ray, o: addScaled(ray.o, dp, PROBE), d: normalize(addScaled(ray.d, dd, PROBE)) };
 }
 
-/** The nearest surface along a ray, leaving out `skip` and round receivers (frosted light passes those). */
+/** The nearest surface along a ray, leaving out `skip` and round receivers (diffuse light passes those). */
 function nearest(o: Vec, d: Vec, surfaces: Surface[], skip: Surface | undefined): { t: number; s: Surface | null } {
   let t = Infinity;
   let best: Surface | null = null;
@@ -386,15 +388,27 @@ function dryRun(s: Surface, ray: Ray, hit: Hit): Child[] {
 
 /** Is the end of some piece (or a small round piece) inside the tube between its start and `t`? */
 function somethingInside(ray: Ray, t: number, surfaces: Surface[], skip: Surface | undefined, best: Surface | null): boolean {
-  const n = perp(ray.d);
-  const inside = (p: Vec, r: number) => {
-    const a = dot(sub(p, ray.o), ray.d);
+  // Called at every hit of every tube: kept free of allocations.
+  const { dp, dd, gap } = ray.tube!;
+  const ox = ray.o.x;
+  const oy = ray.o.y;
+  const dx = ray.d.x;
+  const dy = ray.d.y;
+  // The tube's half-width a along the ray is |w0 + a·w1|.
+  const w0 = (gap / 2) * (-dy * dp.x + dx * dp.y);
+  const w1 = (gap / 2) * (-dy * dd.x + dx * dd.y);
+  const inside = (px: number, py: number, r: number) => {
+    const rx = px - ox;
+    const ry = py - oy;
+    const a = rx * dx + ry * dy;
     if (a <= 1e-6 || a >= t - 1e-6) return false;
-    return Math.abs(dot(sub(p, ray.o), n)) < Math.abs(halfWidth(ray, a)) + r;
+    return Math.abs(-ry * dx + rx * dy) < Math.abs(w0 + a * w1) + r;
   };
-  for (const s of surfaces) {
+  for (let i = 0; i < surfaces.length; i++) {
+    const s = surfaces[i];
     if (s === skip || s === best || s.catches) continue;
-    if (s.shape.kind === 'segment' ? inside(s.shape.a, 0) || inside(s.shape.b, 0) : inside(s.shape.c, s.shape.r)) return true;
+    const sh = s.shape;
+    if (sh.kind === 'segment' ? inside(sh.a.x, sh.a.y, 0) || inside(sh.b.x, sh.b.y, 0) : inside(sh.c.x, sh.c.y, sh.r)) return true;
   }
   return false;
 }
@@ -406,10 +420,10 @@ interface ChildTube {
 }
 
 /**
- * Frosted light passes round receivers (rings, sensors), leaving each the share of the tube it covers,
+ * Diffuse light passes round receivers (rings, sensors), leaving each the share of the tube it covers,
  * so a ring's light, and the glow around it, change smoothly as pieces turn instead of jumping as single
  * rays sweep past. The share is measured as an angle from the point the tube spreads from (its apex),
- * as light out of frosted glass spreads evenly by angle. Returns where along the ray each share was
+ * as light out of a bulb or frosted glass spreads evenly by angle (a band of sunlight: by width). Returns where along the ray each share was
  * taken, nearest first. `next` is the direction of the step that follows (for a ray bending in steps).
  */
 function catchTube(ray: Ray, t: number, catchers: Surface[], ctx: TraceContext, touched: Set<string>, next?: Vec): { at: number; share: number }[] {
@@ -503,6 +517,7 @@ function traceOnce(entities: Entity[], opts: TraceOptions, open: Set<string>): T
     for (let i = before; i < stack.length; i++) emitted += power(stack[i].c);
   }
   stack.forEach((r, i) => (r.root = i));
+  const rootPower = stack.map((r) => power(r.c));
 
   // The surface a child ray left from; flat surfaces can never be hit again at t≈0.
   let lastSurface: Surface | null = null;
@@ -616,7 +631,7 @@ function traceOnce(entities: Entity[], opts: TraceOptions, open: Set<string>): T
     const skip = parentSurface.get(ray);
     let bestT = Infinity;
     let best: Surface | null = null;
-    // Frosted light passes round receivers, leaving each its share (see catchTube).
+    // Diffuse light passes round receivers, leaving each its share (see catchTube).
     const tube = ray.tube;
     const wedge = !!tube && catchers.length > 0;
     for (let i = 0; i < surfaces.length; i++) {
@@ -670,7 +685,7 @@ function traceOnce(entities: Entity[], opts: TraceOptions, open: Set<string>): T
           t = sw;
           swallowed = true;
         }
-        // Frosted light is turned by the part of every step inside a field, so its tube's two sides can
+        // Diffuse light is turned by the part of every step inside a field, so its tube's two sides can
         // enter at different places; a laser only turns once it is inside.
         const d = (step.inside || tube) && !swallowed ? bend(ray, t, fields) : ray.d;
         let next: Tube | null = null;
@@ -773,5 +788,5 @@ function traceOnce(entities: Entity[], opts: TraceOptions, open: Set<string>): T
     lastSurface = null;
   }
 
-  return { segments, received, receptions, emitted, truncated, open, touched };
+  return { segments, received, receptions, emitted, rootPower, truncated, open, touched };
 }
