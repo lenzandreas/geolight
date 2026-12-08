@@ -87,11 +87,13 @@ export function universeScreen(o: UniverseOptions): UniverseScreen {
   worldsLayer.append(lines);
   const defs = svg('defs', {});
   lines.append(defs);
-  const bridges: SVGPathElement[] = [];
+  const trails: SVGPathElement[] = [];
   geo.trails.forEach((trail, i) => {
     const state = trailState(campaign, trail);
     if (!trail.bridge) {
-      lines.append(svg('path', { d: trailPath(trail), class: `trail ${state}`, style: `--g:${colour.get(galaxyOf.get(trail.to)!)}` }));
+      const path = svg('path', { d: trailPath(trail), class: `trail ${state}`, style: `--g:${colour.get(galaxyOf.get(trail.to)!)}`, 'data-from': trail.from, 'data-to': trail.to });
+      trails.push(path);
+      lines.append(path);
       return;
     }
     // A bridge between galaxies runs from one galaxy's colour into the other's.
@@ -101,11 +103,11 @@ export function universeScreen(o: UniverseOptions): UniverseScreen {
     grad.append(svg('stop', { offset: '0', 'stop-color': colour.get(galaxyOf.get(trail.from)!)! }), svg('stop', { offset: '1', 'stop-color': colour.get(galaxyOf.get(trail.to)!)! }));
     defs.append(grad);
     const path = svg('path', { d: trailPath(trail), class: `trail bridge ${state}`, style: `--bridge:url(#${id})`, 'data-from': trail.from, 'data-to': trail.to });
-    bridges.push(path);
+    trails.push(path);
     lines.append(path);
   });
   const galaxyOpen = new Map(campaign.galaxies.map((g) => [g.id, campaign.galaxyOpen(g)]));
-  for (const w of campaign.worlds) worldsLayer.append(worldCard(o, geo, w, galaxyOpen.get(w.galaxy)!, bridges));
+  for (const w of campaign.worlds) worldsLayer.append(worldCard(o, geo, w, galaxyOpen.get(w.galaxy)!, trails));
   // A closed galaxy lies under a darker veil (the banner under the title says what opens it).
   for (const r of geo.regions) {
     if (galaxyOpen.get(r.galaxy)) continue;
@@ -323,8 +325,8 @@ function focusWorld(campaign: Campaign, galaxy: GalaxyDef, focus?: string): Worl
   return asked ?? [...shown].reverse().find((w) => campaign.worldOpen(w) && campaign.solvedCount(w) < campaign.total(w)) ?? shown[0];
 }
 
-/** A world's card on the near map. Pointing at it lights the bridges that end in it. */
-function worldCard(o: UniverseOptions, geo: Universe, w: WorldDef, galaxyOpen: boolean, bridges: SVGPathElement[]): HTMLElement {
+/** A world's card on the near map. Pointing at it lights the trails and bridges that end in it. */
+function worldCard(o: UniverseOptions, geo: Universe, w: WorldDef, galaxyOpen: boolean, trails: SVGPathElement[]): HTMLElement {
   const { campaign } = o;
   const c = geo.centres.get(w.id)!;
   const open = campaign.worldOpen(w);
@@ -352,7 +354,7 @@ function worldCard(o: UniverseOptions, geo: Universe, w: WorldDef, galaxyOpen: b
   );
   if (open) node.addEventListener('click', () => o.onWorld(w));
   else node.setAttribute('aria-disabled', 'true');
-  const mine = bridges.filter((b) => b.dataset.from === w.id || b.dataset.to === w.id);
+  const mine = trails.filter((b) => b.dataset.from === w.id || b.dataset.to === w.id);
   if (mine.length) {
     const hot = (on: boolean) => () => mine.forEach((b) => b.classList.toggle('hot', on));
     node.addEventListener('pointerenter', hot(true));
