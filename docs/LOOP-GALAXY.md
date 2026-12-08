@@ -1,6 +1,6 @@
 # Loop: a galaxy with wrapped edges
 
-Proposal and build. The galaxy and its first two worlds, *Wraparound* and *Orbit*, are playable; the worlds after them are ideas.
+Proposal and build. The galaxy and its first three worlds, *Wraparound*, *Orbit* and *Lattice*, are playable; the worlds after them are ideas.
 
 ## The idea
 
@@ -47,6 +47,7 @@ Ordered from easy to hard. Effort and layouts from `npm run level -- check`.
 | 4 | Needle's Eye | A slit behind the laser, a little off the beam: two glass nudges, on either side of the seam, must add up. | 2 | 18 | trivial* |
 | 5 | Spectrum Loop | One prism, three strict colour rings, each on a wrapped lap of its colour (red on its second lap). | 1 | 1 | 37 (medium) |
 | 6 | Turn Your Back | The rings sit next to the light, but it has to arrive from the far side: a mirror sends it away, a prism behind the seam fans it onto them. | 2 | 1 | 103 (hard, **bar met** with `--deep`) |
+| 7 | Next Door | The blue ring sits right beside the laser; a prism sends blue the long way, and a pane of glass far off sets it on its course back. | 2 | 1 | 146 (hard, **bar met** with `--deep`) |
 | ☾ | Sunrise from Below (shadow) | The sun shines up, away from the screen; its light comes back in at the bottom. | 2 | – | easy |
 
 \* The effort model does not know about wrapping: it rates any 15° turn as foreseen, even when the beam then crosses one or two seams, and it misses glass sums (see `DIFFICULTY.md`). Levels 2–4 are meant as the gentle part of the world, but they are probably harder than "trivial" for real players. Their ratings in a playtest are the first thing to collect.
@@ -80,6 +81,22 @@ Ordered from easy to hard. Effort and layouts from `npm run level -- check --dee
 The black hole's pull reaches across a wrapped seam: on a wrapped board the tracer adds a copy of each hole's field one board over on every side whose reach overlaps the board (`core/tracer.ts`), so light near one edge is pulled by a hole by the opposite edge and can be swallowed there too. `tests/optics.test.ts` covers it. Wraparound has no black holes, so its levels are unchanged.
 
 As for Wraparound, the effort model knows nothing about wrapping; here most of the effort comes from the prism and the hole, which it already counts as light that can't be pictured. Ratings from a playtest are the next thing to collect.
+
+## Lattice: the levels
+
+Third world, `lattice`, parent **Wraparound**, bringing in the grating again as its own piece (it was introduced in *Spectra* in Beams, on another branch). A grating's side beams leave at angles nobody can picture, and on a wrapped board each colour crosses its own seams before it lands: points 1 and 2 at every step. Its levels may also use mirrors, splitters, filters, glass and prisms.
+
+Ordered from easy to hard. Effort and layouts from `npm run level -- check --deep` for the hard ones.
+
+| # | Level | Idea | Par | Layouts | Effort |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Rainbow Return | Tutorial: a green ring that only the grating's wrapped side beam reaches. | 1 | 1 | 35 (medium) |
+| 2 | Off by a Hair | A green side beam passes the ring by a hair; a pane of glass in another beam shifts it there. | 2 | 2 | 46 (medium; the model misses glass shifts) |
+| 3 | Two Laps of Red | A yellow laser; the ring needs red on two laps (⅙ + 1⁄12), which only one mirror and grating give. Point 8. | 2 | 1 | 108 (hard, **bar met**) |
+| 4 | Over Your Shoulder | The blue ring is right behind the laser: a mirror at the far end sends the light away, the grating brings blue round. | 2 | 3 | 112 (hard, **bar met**) |
+| 5 | Four Corners | Two strict rings, green and red, served by a grating and a mirror in the corner where light from two seams meets. | 2 | 1 | 174 (very hard, **bar met**) |
+| 6 | Nothing but Blue | A prism brings all the blue but spoils the ring with green; a grating just before it throws the green away. Points 1, 2 and 9. | 2 | 1 | 213 (very hard, **bar met**) |
+| ☾ | Cyan Twins (shadow) | The screen faces away from the laser; two cyan dots come round the board, and a shade keeps the white beam off. | 2 | 1 | 43 (medium) |
 
 ## What comes next in Loop
 

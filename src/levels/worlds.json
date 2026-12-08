@@ -126,7 +126,7 @@
     "name": {"en": "Event Horizon", "de": "Ereignishorizont"},
     "object": "blackHole",
     "parents": ["prism"],
-    "levels": ["gentle-pull", "two-jobs", "slingshot", "sorting-the-rainbow", "chain-reaction", "pulled-together"],
+    "levels": ["gentle-pull", "two-jobs", "close-shave", "slingshot", "sorting-the-rainbow", "chain-reaction", "pulled-together"],
     "shadow": "shadow-gravity"
   },
   {
@@ -269,7 +269,7 @@
     "about": {"en": "The board has no end: light that leaves one side comes back in on the other. Mirrors, splitters, filters, glass and prisms on a board that wraps round.", "de": "Das Brett hat kein Ende: Licht, das eine Seite verlässt, kommt auf der anderen wieder herein. Spiegel, Strahlteiler, Filter, Glas und Prismen auf einem Brett, das sich schließt."},
     "extra": "block",
     "parents": ["prism"],
-    "levels": ["round-the-back", "corner-pocket", "two-seams", "needles-eye", "spectrum-loop", "turn-your-back"],
+    "levels": ["round-the-back", "corner-pocket", "two-seams", "needles-eye", "spectrum-loop", "turn-your-back", "next-door"],
     "shadow": "shadow-wraparound"
   },
   {
@@ -282,5 +282,16 @@
     "parents": ["wraparound"],
     "levels": ["over-the-edge", "three-lights", "shared-pull", "parting-ways", "homecoming", "long-shot", "unmixed", "double-star"],
     "shadow": "shadow-orbit"
+  },
+  {
+    "id": "lattice",
+    "galaxy": "loop",
+    "map": {"x": -1.3, "y": -0.7},
+    "name": {"en": "Lattice", "de": "Gitter"},
+    "about": {"en": "Gratings on a board that wraps round: the colours fan out, leave over every edge and come back in, each on its own lap.", "de": "Gitter auf einem Brett, das sich schließt: Die Farben fächern auf, verlassen das Brett über jeden Rand und kommen wieder herein, jede auf ihrer eigenen Runde."},
+    "object": "grating",
+    "parents": ["wraparound"],
+    "levels": ["rainbow-return", "off-by-a-hair", "two-laps-of-red", "over-your-shoulder", "four-corners", "nothing-but-blue"],
+    "shadow": "shadow-lattice"
   }
 ]

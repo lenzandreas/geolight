@@ -22,7 +22,7 @@ The rules, all enforced by `npm test`:
 
 - **Which pieces a world may use.** A world opens when each of its `parents` has 4 solved levels. Its levels may use the union of the pieces its parents may use, plus at most one piece more, which its parents don't know:
   - `object`: the piece the world is about (a `PieceKind` in `src/level/worlds.ts`). Every level uses it.
-  - or `extra`: a piece the levels may use without it being the theme (not every level has to). Bridge and board-rule worlds use this to take a piece from another branch instead of adding a parent for it (*Orbit* would otherwise need *Event Horizon* as a second parent).
+  - or `extra`: a piece the levels may use without it being the theme (not every level has to). Bridge and board-rule worlds use this to take a piece from another branch instead of adding a parent for it (*Wraparound* takes glass this way instead of having *Through the Glass* as a second parent).
 
   The piece may already have been introduced on another branch of the tree: a world may bring it in again for players who come its way, so its levels must then explain it as if it were new. Only the parents count, not the rest of the tree. Prefer that to a second parent when the parent would bring only that one piece. Sources, targets, sensors, walls, slits, photocells and gates are level features and can be used anywhere.
 - **Map position.** `map` places the world within its galaxy, in units of about one world box (x to the right, y down). Put it near its parents so the trails stay short and don't cross. Trails bend around other worlds by themselves, and `tests/skymap.test.ts` fails if a trail still passes over or too close to a world: then move the world.
