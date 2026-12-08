@@ -23,5 +23,14 @@
     "edges": "mirror",
     "origin": {"x": 7.6, "y": 1.2},
     "colour": "#c9d6ee"
+  },
+  {
+    "id": "loop",
+    "name": {"en": "Loop", "de": "Schleife"},
+    "tagline": {"en": "Wrapped edges: light that leaves one side comes back in on the other, with half its power.", "de": "Verbundene Ränder: Licht, das eine Seite verlässt, kommt auf der gegenüberliegenden wieder herein, mit halber Kraft."},
+    "opens": {"after": "beam", "worlds": 7},
+    "edges": "wrap",
+    "origin": {"x": 2.2, "y": -2.6},
+    "colour": "#7fe8d8"
   }
 ]

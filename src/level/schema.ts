@@ -52,7 +52,7 @@ export interface LevelDef {
   introOnStart?: boolean;
   grid: { w: number; h: number };
   /** `mirror`: the board's border reflects light instead of swallowing it (the Echo galaxy's rule). */
-  edges?: 'mirror';
+  edges?: 'mirror' | 'wrap';
   /** Rotation snap in degrees (default 15). */
   rotationStep?: number;
   entities: EntityDef[];

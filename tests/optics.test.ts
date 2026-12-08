@@ -27,6 +27,30 @@ describe('tracer', () => {
     expect(r.received.get(sink.id)!.reduce((s, v) => s + v, 0)).toBeCloseTo(0.25);
   });
 
+  it('wrapped edges send light on from the opposite side, with half its power', () => {
+    const sink = ent('sink', 2, 3);
+    const scene = [ent('laser', 6, 3, 0), sink];
+    expect(trace(scene, opts).received.has(sink.id)).toBe(false);
+    const r = trace(scene, { ...opts, edges: 'wrap' });
+    expect(r.received.get(sink.id)!.reduce((s, v) => s + v, 0)).toBeCloseTo(0.5);
+    // Down through the bottom edge, back in at the top of the same column.
+    const below = ent('sink', 4, 1);
+    const r2 = trace([ent('laser', 4, 5, 90), below], { ...opts, edges: 'wrap' });
+    expect(r2.received.get(below.id)!.reduce((s, v) => s + v, 0)).toBeCloseTo(0.5);
+  });
+
+  it('light through a wrapped corner comes back through the opposite corner', () => {
+    // From the centre of cell 9,5 at 45°, the beam meets the corner 12,8 exactly and comes back in at 0,0.
+    const sink = ent('sink', 1, 1);
+    const r = trace([ent('laser', 9, 5, 45), sink], { ...opts, height: 8, width: 12, edges: 'wrap' });
+    expect(r.received.get(sink.id)!.reduce((s, v) => s + v, 0)).toBeCloseTo(0.5);
+  });
+
+  it('light going round a wrapped board for ever fades out', () => {
+    const r = trace([ent('laser', 0, 3, 15)], { ...opts, edges: 'wrap' });
+    expect(r.truncated).toBe(false);
+  });
+
   it('a 45° mirror turns the beam by 90°', () => {
     const sink = ent('sink', 5, 7);
     // Beam travels +x, mirror normal at 135° faces back-down: reflect into +y.

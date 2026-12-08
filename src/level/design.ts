@@ -169,6 +169,7 @@ export function describe(level: LevelDef, moves: Moves = {}): string {
   const ev = evaluate(entities, t, level.goal);
   const out: string[] = [`${level.id}: ${level.grid.w}x${level.grid.h} cells. x grows to the right, y grows DOWN. Angle 0 = right, 90 = down, 180 = left, 270 = up.`];
   if (level.edges === 'mirror') out.push('The board edges are MIRRORS: light that reaches the border bounces back onto the board with HALF its power.');
+  if (level.edges === 'wrap') out.push('The board edges WRAP: light that leaves one side comes back in at the same place on the opposite side, going the same way, with HALF its power.');
   out.push('');
   out.push(picture(level, entities, t, ev), '');
   for (const n of notes) out.push(`Note: ${n}`);
@@ -210,7 +211,7 @@ export function describe(level: LevelDef, moves: Moves = {}): string {
     out.push('Beams, in the order the light travels (a ring can be put where a beam ends or passes):');
     for (const s of beams) {
       const ang = ((Math.atan2(s.b.y - s.a.y, s.b.x - s.a.x) * 180) / Math.PI + 360) % 360;
-      const end = s.hit ? `${entities.find((e) => e.id === s.hit)?.type ?? '?'} ${s.hit}` : level.edges === 'mirror' ? 'the mirrored edge (bounces back, or bends on)' : 'the edge (or bends on)';
+      const end = s.hit ? `${entities.find((e) => e.id === s.hit)?.type ?? '?'} ${s.hit}` : level.edges === 'mirror' ? 'the mirrored edge (bounces back, or bends on)' : level.edges === 'wrap' ? 'the wrapped edge (comes back in on the opposite side, or bends on)' : 'the edge (or bends on)';
       out.push(`  from cell ${Math.floor(s.a.x)},${Math.floor(s.a.y)} heading ${fmt(ang, 1)}° to cell ${Math.min(level.grid.w - 1, Math.floor(s.b.x))},${Math.min(level.grid.h - 1, Math.floor(s.b.y))}: ${rgbText(s.c)}${polText(s.pol)}; ends on ${end}`);
     }
   } else out.push(`(${t.segments.length} light segments: too many to list. Diffuse light; read the Targets table.)`);

@@ -69,7 +69,7 @@ try {
     if (w.object) known.add(w.object);
     const edges = GALAXIES.find((g) => g.id === w.galaxy)?.edges;
     const must = featuredPieces(WORLDS, w);
-    console.log(`World ${w.id}: ${must.length ? `every level MUST use ${must.join(' and ')}.` : 'every level may pick its pieces freely.'}${edges ? `\nEvery level MUST say "edges": "${edges}" (the galaxy's rule: the board edges are mirrors).` : ''}\nIt MAY also use: ${[...known].join(', ')}.\nA divergingLens is {"type":"lens","params":{"f":-2}}. Lasers, bulbs, sun, rings, sensors, walls, slits, solar cells and gates are allowed everywhere.`);
+    console.log(`World ${w.id}: ${must.length ? `every level MUST use ${must.join(' and ')}.` : 'every level may pick its pieces freely.'}${edges ? `\nEvery level MUST say "edges": "${edges}" (the galaxy's rule: the board edges are ${edges === 'wrap' ? 'wrapped: light leaving one side comes back in on the other' : 'mirrors'}).` : ''}\nIt MAY also use: ${[...known].join(', ')}.\nA divergingLens is {"type":"lens","params":{"f":-2}}. Lasers, bulbs, sun, rings, sensors, walls, slits, solar cells and gates are allowed everywhere.`);
   } else if (cmd === 'show') {
     const { raw } = load();
     const { parseLevel } = await server.ssrLoadModule('/src/level/validate.ts');

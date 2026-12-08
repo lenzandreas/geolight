@@ -244,5 +244,15 @@
     "parents": ["infinity", "dichroic"],
     "levels": ["red-aside", "three-ways", "into-the-corner", "no-walls", "green-echo", "magenta-echo", "pieced-together", "echo-chamber"],
     "shadow": "shadow-colourbox"
+  },
+  {
+    "id": "wraparound",
+    "galaxy": "loop",
+    "map": {"x": 0, "y": 0},
+    "name": {"en": "Wraparound", "de": "Rundherum"},
+    "about": {"en": "The board has no end: light that leaves one side comes back in on the other. Mirrors, splitters, filters, glass and prisms on a board that wraps round.", "de": "Das Brett hat kein Ende: Licht, das eine Seite verlässt, kommt auf der anderen wieder herein. Spiegel, Strahlteiler, Filter, Glas und Prismen auf einem Brett, das sich schließt."},
+    "parents": ["prism", "glass"],
+    "levels": ["round-the-back", "corner-pocket", "two-seams", "needles-eye", "spectrum-loop", "turn-your-back"],
+    "shadow": "shadow-wraparound"
   }
 ]

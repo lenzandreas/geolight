@@ -58,10 +58,10 @@ export interface GalaxyDef {
   signature?: string[];
   /**
    * A rule of the board itself that every level of the galaxy follows, instead of a piece or a light
-   * (Echo: `mirror`, the border reflects). Each level file says it too (`edges`), so it stays
+   * (Echo: `mirror`, the border reflects; Loop: `wrap`, light leaving one side comes back in on the other). Each level file says it too (`edges`), so it stays
    * self-contained for the tools; a test keeps the two in step.
    */
-  edges?: 'mirror';
+  edges?: 'mirror' | 'wrap';
   /** Absent for the first galaxy. */
   opens?: {
     /** The galaxy whose worlds count. */
