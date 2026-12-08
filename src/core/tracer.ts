@@ -273,6 +273,21 @@ function traceOnce(entities: Entity[], opts: TraceOptions, open: Set<string>): T
     if (f) {
       fields.push(f);
       fieldIds.push(e.id);
+      if (opts.edges === 'wrap' && f.kind === 'gravity') {
+        // On a wrapped board a black hole pulls across the seam too: its copies one board over on
+        // every side act on light that is within their reach.
+        for (const dx of [-opts.width, 0, opts.width]) {
+          for (const dy of [-opts.height, 0, opts.height]) {
+            if (dx === 0 && dy === 0) continue;
+            const c = { x: f.c.x + dx, y: f.c.y + dy };
+            const nx = Math.max(0, Math.min(opts.width, c.x));
+            const ny = Math.max(0, Math.min(opts.height, c.y));
+            if (Math.hypot(c.x - nx, c.y - ny) >= f.reach) continue;
+            fields.push({ ...f, c });
+            fieldIds.push(e.id);
+          }
+        }
+      }
     }
   }
   const touched = new Set<string>();

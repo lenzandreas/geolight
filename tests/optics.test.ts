@@ -46,6 +46,18 @@ describe('tracer', () => {
     expect(r.received.get(sink.id)!.reduce((s, v) => s + v, 0)).toBeCloseTo(0.5);
   });
 
+  it('a black hole by a wrapped edge pulls light on the far side of the seam', () => {
+    // The beam runs down column 0; the hole sits in column 11, one cell away across the seam.
+    const sink = ent('sink', 0, 7);
+    const scene = [ent('laser', 0, 0, 90), ent('blackHole', 11, 4, 0, { rs: 0.4 }), sink];
+    expect(trace(scene, opts).received.get(sink.id)![0]).toBeCloseTo(1 / 3);
+    const r = trace(scene, { ...opts, edges: 'wrap' });
+    expect(r.received.has(sink.id)).toBe(false);
+    const bent = trace([ent('laser', 0, 0, 90), ent('blackHole', 11, 4), sink], { ...opts, edges: 'wrap' });
+    expect(bent.received.has(sink.id)).toBe(false);
+    expect(bent.segments.some((s) => s.b.x < 0.45)).toBe(true);
+  });
+
   it('light going round a wrapped board for ever fades out', () => {
     const r = trace([ent('laser', 0, 3, 15)], { ...opts, edges: 'wrap' });
     expect(r.truncated).toBe(false);

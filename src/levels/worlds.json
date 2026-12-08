@@ -254,5 +254,15 @@
     "parents": ["prism", "glass"],
     "levels": ["round-the-back", "corner-pocket", "two-seams", "needles-eye", "spectrum-loop", "turn-your-back"],
     "shadow": "shadow-wraparound"
+  },
+  {
+    "id": "orbit",
+    "galaxy": "loop",
+    "map": {"x": 1.3, "y": -0.7},
+    "name": {"en": "Orbit", "de": "Umlaufbahn"},
+    "about": {"en": "Black holes on a board that wraps round: a hole by the edge pulls on both sides of the seam, and a beam comes back on its next lap to be pulled again.", "de": "Schwarze Löcher auf einem Brett, das sich schließt: Ein Loch am Rand zieht auf beiden Seiten der Naht, und ein Strahl kommt auf seiner nächsten Runde wieder, um erneut abgelenkt zu werden."},
+    "parents": ["wraparound", "gravity"],
+    "levels": ["over-the-edge", "three-lights", "shared-pull", "parting-ways", "homecoming", "long-shot", "unmixed", "double-star"],
+    "shadow": "shadow-orbit"
   }
 ]
