@@ -1,9 +1,9 @@
-import { addInto, black, power, type RGB } from './color';
+import { addInto, black, power, scaleRGB, type RGB } from './color';
 import { rayCircle, raySegment, rayShape } from './geometry';
 import { addScaled, perp, type Vec } from './math';
 import { getType } from './registry';
 import { absorb, mirror } from './interactions';
-import { param, type Entity, type Field, type Hit, type Ray, type Surface, type TraceContext, type WarmField } from './types';
+import { param, type Entity, type Field, type Hit, type Interaction, type Ray, type Surface, type TraceContext, type WarmField } from './types';
 
 export interface BeamSegment {
   a: Vec;
@@ -52,7 +52,7 @@ export interface TraceOptions {
   /** Board size in cells. */
   width: number;
   height: number;
-  /** What the board's border does with light: swallow it (the default) or reflect it like a mirror. */
+  /** What the board's border does with light: swallow it (the default), reflect it like a mirror, or send it on from the opposite side. */
   edges?: BoardEdges;
   maxDepth?: number;
   /** Rays below this power are dropped. */
@@ -77,20 +77,42 @@ const WARM_STEP = 0.05;
 /** A ray caught in orbit is given up after this many steps. */
 const MAX_FIELD_STEPS = 3000;
 
-export type BoardEdges = 'absorb' | 'mirror';
+export type BoardEdges = 'absorb' | 'mirror' | 'wrap';
 
 /** A mirrored edge keeps half the light at each bounce, so players can count bounces and stray light fades. */
 export const EDGE_REFLECTANCE = 0.5;
 const edgeMirror = mirror(EDGE_REFLECTANCE);
 
+/** A wrapped edge passes on the same share as a mirrored one, so light that goes round and round fades. */
+export const WRAP_TRANSMITTANCE = 0.5;
+/** A hit this close to an edge counts as being on it (for light that leaves through a corner). */
+const WRAP_EPS = 1e-6;
+
+/**
+ * A wrapped edge: the board is a torus. Light that leaves through one side comes back in at the same
+ * place on the opposite side, still going the same way, with half its power. Light that leaves through
+ * a corner comes back through the opposite corner.
+ */
+function edgeWrap(w: number, h: number): Interaction {
+  return (ray, hit, ctx) => {
+    let { x, y } = hit.point;
+    if (x >= w - WRAP_EPS && ray.d.x > 0) x -= w;
+    else if (x <= WRAP_EPS && ray.d.x < 0) x += w;
+    if (y >= h - WRAP_EPS && ray.d.y > 0) y -= h;
+    else if (y <= WRAP_EPS && ray.d.y < 0) y += h;
+    ctx.emit(ray, { x, y }, ray.d, scaleRGB(ray.c, WRAP_TRANSMITTANCE));
+  };
+}
+
 function boundary(w: number, h: number, edges: BoardEdges = 'absorb'): Surface[] {
+  const wrap = edgeWrap(w, h);
   const p = [
     { x: 0, y: 0 },
     { x: w, y: 0 },
     { x: w, y: h },
     { x: 0, y: h },
   ];
-  return p.map((a, i) => ({ shape: { kind: 'segment', a, b: p[(i + 1) % 4] }, entity: null, interact: edges === 'mirror' ? edgeMirror : absorb }));
+  return p.map((a, i) => ({ shape: { kind: 'segment', a, b: p[(i + 1) % 4] }, entity: null, interact: edges === 'mirror' ? edgeMirror : edges === 'wrap' ? wrap : absorb }));
 }
 
 export function collectSurfaces(entities: Entity[], width: number, height: number, open: Set<string> = new Set(), edges: BoardEdges = 'absorb'): Surface[] {

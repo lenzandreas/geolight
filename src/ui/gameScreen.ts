@@ -178,7 +178,7 @@ export class GameScreen {
 
   private resize(): void {
     const r = this.board.getBoundingClientRect();
-    this.renderer.resize(r.width, r.height, this.session.level.grid.w, this.session.level.grid.h, this.session.level.edges === 'mirror');
+    this.renderer.resize(r.width, r.height, this.session.level.grid.w, this.session.level.grid.h, this.session.level.edges);
     this.updateTrayFade();
     this.requestFrame();
   }

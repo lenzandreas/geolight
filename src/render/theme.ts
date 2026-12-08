@@ -13,6 +13,8 @@ export interface Theme {
   metalDark: string;
   mirror: string;
   mirrorBack: string;
+  /** The seam of a wrapped border (Loop levels), where light leaves and comes back in on the other side. */
+  wrapEdge: string;
   glass: string;
   glassEdge: string;
   sinkWell: string;
@@ -51,6 +53,7 @@ export const NIGHT: Theme = {
   metalDark: '#2b3060',
   mirror: '#e9edff',
   mirrorBack: '#6670a8',
+  wrapEdge: '#7fe8d8',
   glass: 'rgba(150, 200, 255, 0.16)',
   glassEdge: 'rgba(190, 225, 255, 0.75)',
   sinkWell: '#141836',

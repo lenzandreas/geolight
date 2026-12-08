@@ -14,7 +14,7 @@ export function parseLevel(raw: unknown): LevelDef {
   if (typeof l.id !== 'string') fail('missing id');
   if (!l.name?.en) fail('missing English name');
   if (!(l.grid?.w > 0 && l.grid?.h > 0)) fail('invalid grid');
-  if (l.edges !== undefined && l.edges !== 'mirror') fail(`unknown edges ${l.edges}`);
+  if (l.edges !== undefined && l.edges !== 'mirror' && l.edges !== 'wrap') fail(`unknown edges ${l.edges}`);
   if (!Array.isArray(l.entities)) fail('entities must be an array');
   if (!Array.isArray(l.inventory)) fail('inventory must be an array');
   const ids = new Set<string>();

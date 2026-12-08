@@ -10,5 +10,5 @@
 
 ## Repository basics
 
-- Level files: `src/levels/<world>/<id>.json`, registered in `src/levels/worlds.json`; worlds belong to galaxies in `src/levels/galaxies.json`. Regular levels with diffuse light (bulbs, sunlight) belong in the Glow galaxy, laser levels in Beams, levels on boards with mirrored edges (`"edges": "mirror"`, each bounce halves the light) in Echo. Format in `docs/LEVELS.md`.
+- Level files: `src/levels/<world>/<id>.json`, registered in `src/levels/worlds.json`; worlds belong to galaxies in `src/levels/galaxies.json`. Regular levels with diffuse light (bulbs, sunlight) belong in the Glow galaxy, laser levels in Beams, levels on boards with mirrored edges (`"edges": "mirror"`, each bounce halves the light) in Echo, levels on boards with wrapped edges (`"edges": "wrap"`, light leaving one side comes back in on the other at half power) in Loop. The effort model does not know that wrapped light is hard to picture: it rates slanted shots across the seam as easy. Format in `docs/LEVELS.md`.
 - `npm test` must pass (it also checks world structure and star-map trails).

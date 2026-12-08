@@ -12,7 +12,7 @@
 import { power } from '../core/color';
 import { centre } from '../core/entities/shapes';
 import type { TargetStatus } from '../core/targets';
-import type { BeamSegment, TraceResult } from '../core/tracer';
+import type { BeamSegment, BoardEdges, TraceResult } from '../core/tracer';
 import { getType } from '../core/registry';
 import { param, type Entity } from '../core/types';
 import { drawWire, getDrawer, roundRect } from './drawers';
@@ -93,8 +93,11 @@ export class Renderer {
     if (layered) for (const c of [this.base, this.beams]) c.className = 'board-layer';
   }
 
-  /** `mirrorEdges`: the board's border reflects light (Echo levels), drawn as a silvered frame. */
-  resize(cssW: number, cssH: number, gridW: number, gridH: number, mirrorEdges = false): void {
+  /**
+   * `edges`: what the board's border does. Mirrored edges (Echo) are drawn as a silvered frame,
+   * wrapped edges (Loop) as a dashed seam with matching notches on opposite sides.
+   */
+  resize(cssW: number, cssH: number, gridW: number, gridH: number, edges: BoardEdges = 'absorb'): void {
     this.cssW = Math.max(1, cssW);
     this.cssH = Math.max(1, cssH);
     // Cap the pixel ratio: beyond 2 the glow looks the same but costs much more fill.
@@ -114,7 +117,7 @@ export class Renderer {
     this.glow.height = Math.ceil(this.cssH / GLOW_DOWNSCALE);
     const pad = Math.min(this.cssW, this.cssH) < 500 ? 8 : 24;
     this.view.fit(this.cssW, this.cssH, gridW, gridH, pad);
-    this.drawBackground(gridW, gridH, mirrorEdges);
+    this.drawBackground(gridW, gridH, edges);
     this.beamsFor = null;
     this.baseFor = null;
   }
@@ -124,7 +127,7 @@ export class Renderer {
     return 1 / GLOW_DOWNSCALE;
   }
 
-  private drawBackground(gridW: number, gridH: number, mirrorEdges: boolean): void {
+  private drawBackground(gridW: number, gridH: number, edges: BoardEdges): void {
     const ctx = this.bg.getContext('2d')!;
     const t = this.theme;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -137,7 +140,37 @@ export class Renderer {
     ctx.strokeStyle = t.boardEdge;
     ctx.lineWidth = 0.03;
     ctx.stroke();
-    if (mirrorEdges) {
+    if (edges === 'wrap') {
+      // A dashed seam on the border, and a notch at every row and column on both sides of it, so the
+      // eye can carry a beam across: it leaves through one notch and comes back through its twin.
+      ctx.strokeStyle = t.wrapEdge;
+      ctx.lineCap = 'round';
+      ctx.globalAlpha = 0.55;
+      ctx.lineWidth = 0.03;
+      ctx.setLineDash([0.12, 0.12]);
+      ctx.strokeRect(0, 0, gridW, gridH);
+      ctx.setLineDash([]);
+      ctx.globalAlpha = 0.8;
+      ctx.lineWidth = 0.045;
+      const notch = 0.12;
+      ctx.beginPath();
+      for (let x = 0; x < gridW; x++) {
+        ctx.moveTo(x + 0.5, -notch / 2);
+        ctx.lineTo(x + 0.5, notch / 2);
+        ctx.moveTo(x + 0.5, gridH - notch / 2);
+        ctx.lineTo(x + 0.5, gridH + notch / 2);
+      }
+      for (let y = 0; y < gridH; y++) {
+        ctx.moveTo(-notch / 2, y + 0.5);
+        ctx.lineTo(notch / 2, y + 0.5);
+        ctx.moveTo(gridW - notch / 2, y + 0.5);
+        ctx.lineTo(gridW + notch / 2, y + 0.5);
+      }
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+      ctx.lineCap = 'butt';
+    }
+    if (edges === 'mirror') {
       // A silvered frame on the border itself, where the light turns: a dark backing outside, a bright face inside.
       ctx.strokeStyle = t.mirrorBack;
       ctx.lineWidth = 0.09;
