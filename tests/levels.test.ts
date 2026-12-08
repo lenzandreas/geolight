@@ -3,6 +3,9 @@ import { LEVELS } from '../src/levels';
 import { Session, starsFor } from '../src/game/session';
 import { solve } from '../src/level/solver';
 import { turnStep } from '../src/core/registry';
+import { trace } from '../src/core/tracer';
+import { evaluate } from '../src/core/rules';
+import { setUp } from '../src/level/design';
 
 describe('level pack', () => {
   it('has unique ids', () => {
@@ -38,6 +41,31 @@ describe('level pack', () => {
           expect(((p.angle % step) + step) % step, `${type} at ${p.x},${p.y}: ${p.angle}°`).toBe(0);
         }
       });
+
+      const diffuse: Record<string, number> = { diffuser: 24, bulb: 720, sun: 90 };
+      if (Object.keys(diffuse).some((type) => JSON.stringify(level).includes(`"${type}"`))) {
+        it('is won the same way however many rays its diffuse light is traced with', () => {
+          // Light from bulbs, sunlight and frosted glass stands for tubes of light, so the result must not
+          // hang on the number of rays: a level must not be won (or lost) because a few rays happen to land
+          // on a ring or a pixel.
+          const run = (times: number) => {
+            const { entities } = setUp(level, { solve: true });
+            for (const e of entities) {
+              if (e.type in diffuse) e.params = { ...e.params, rays: Math.round(((e.params.rays as number | undefined) ?? diffuse[e.type]) * times) };
+            }
+            return evaluate(entities, trace(entities, { width: level.grid.w, height: level.grid.h, edges: level.edges }), level.goal);
+          };
+          const base = run(1);
+          for (const times of [0.5, 4]) {
+            const ev = run(times);
+            expect(ev.won, `won at ${times}× the rays`).toBe(base.won);
+            ev.targets.forEach((t, i) => {
+              const v = base.targets[i].value;
+              expect(Math.abs(t.value - v), `${t.id} at ${times}× the rays: ${t.value} vs ${v}`).toBeLessThanOrEqual(0.002 + 0.02 * Math.abs(v));
+            });
+          }
+        });
+      }
 
       it('cannot be solved with a single tray piece unless it is a tutorial', () => {
         const pieces = level.solution?.filter((s) => s.type).length ?? 0;

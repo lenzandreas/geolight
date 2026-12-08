@@ -20,6 +20,13 @@ export interface Entity {
   params: Record<string, unknown>;
 }
 
+/** See Ray.tube. */
+export interface Tube {
+  dp: Vec;
+  dd: Vec;
+  gap: number;
+}
+
 export interface Ray {
   o: Vec;
   /** Unit direction. */
@@ -38,10 +45,16 @@ export interface Ray {
   /** Light scattered by frosted glass (or descended from it): drawn as glow, not as a beam. */
   scattered?: boolean;
   /**
-   * Set on a ray straight out of frosted glass: where its fan starts and the angle (radians) between
-   * neighbouring rays, so the glow can be drawn filling the gaps. Light that is bent again loses it.
+   * Diffuse light (bulbs, sunlight, frosted glass) stands for a thin tube of light, not a line. Its
+   * edges are the rays half the tube's `gap` to either side: one starts at o + dp·gap/2 and heads along
+   * d + dd·gap/2, the other the opposite way. `gap` is in radians of the fan the ray came from (a bulb,
+   * frosted glass) or in cells across a band of sunlight; `dp` and `dd` are how the ray's start and
+   * direction change per unit of it. The tracer carries them through every piece, splitting the tube
+   * where its edges part ways, so the light reads (and counts) the same at any number of rays.
    */
-  fan?: { from: Vec; gap: number };
+  tube?: Tube;
+  /** The two edges of `tube`, followed alongside the ray while it bends in steps (set by the tracer). */
+  edges?: [{ o: Vec; d: Vec }, { o: Vec; d: Vec }];
   /** Curved-path steps taken so far inside fields (set by the tracer). */
   steps?: number;
 }
@@ -96,8 +109,8 @@ export interface TraceContext {
   /**
    * Spawn a new ray (reflected, refracted, split...). Depth is handled by the tracer.
    * The child keeps the parent's polarization unless `pol` is given (null = unpolarized).
-   * `fanGap` marks light spread by frosted glass (the angle between neighbouring rays of its fan);
-   * children of scattered light stay scattered.
+   * `fanGap` marks light spread by frosted glass (the angle between neighbouring rays of its fan): each
+   * such ray starts a tube (see Ray.tube). Children of scattered light stay scattered.
    */
   emit(parent: Ray, o: Vec, d: Vec, c: RGB, pol?: number | null, fanGap?: number): void;
   /** Register light absorbed by a receiver entity. */
@@ -114,8 +127,8 @@ export interface Surface {
   /** For flat surfaces: a precomputed unit normal (outward, for closed bodies). */
   normal?: Vec;
   /**
-   * A round receiver (ring, sensor). Light straight out of frosted glass stands for the wedge
-   * up to its neighbouring rays; such a receiver takes the share of each wedge it covers.
+   * A round receiver (ring, sensor). Diffuse light passes it, leaving it the share of each tube of
+   * light it covers (see Ray.tube).
    */
   catches?: boolean;
 }

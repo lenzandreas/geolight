@@ -13,7 +13,7 @@
   "entities": [
     {"type": "laser", "x": 0, "y": 3, "angle": 0},
     {"type": "sensor", "x": 11, "y": 3},
-    {"type": "sink", "x": 10, "y": 6, "params": {"required": 0.28}}
+    {"type": "sink", "x": 10, "y": 6, "params": {"required": 0.25}}
   ],
   "inventory": [
     {"type": "diffuser", "count": 1},

@@ -450,7 +450,8 @@ describe('frosted glass', () => {
   it('spreads a beam into an even fan around the way the pane faces, keeping all the light', () => {
     const pane = ent('diffuser', 4, 3, 0);
     const out = fan([ent('laser', 0, 3), pane], pane.id);
-    expect(out.length).toBe(24);
+    // 24 tubes of light, some split where they straddle a corner of the board.
+    expect(out.length).toBeGreaterThanOrEqual(24);
     const total = out.reduce((sum, s) => sum + s.c[0] + s.c[1] + s.c[2], 0);
     expect(total).toBeCloseTo(1, 6);
     const angles = out.map((s) => (Math.atan2(s.b.y - s.a.y, s.b.x - s.a.x) * 180) / Math.PI);
@@ -463,9 +464,9 @@ describe('frosted glass', () => {
     // A beam arriving at 30° through a pane facing 0° still fans out around 0°.
     const pane = ent('diffuser', 5, 4, 0);
     const out = fan([ent('laser', 1, 2, 30), pane], pane.id);
-    const angles = out.map((s) => (Math.atan2(s.b.y - s.a.y, s.b.x - s.a.x) * 180) / Math.PI);
-    const mean = angles.reduce((a, b) => a + b, 0) / angles.length;
-    expect(mean).toBeCloseTo(0, 0);
+    const weight = (s: (typeof out)[number]) => s.c[0] + s.c[1] + s.c[2];
+    const mean = out.reduce((sum, s) => sum + weight(s) * Math.atan2(s.b.y - s.a.y, s.b.x - s.a.x), 0) / out.reduce((sum, s) => sum + weight(s), 0);
+    expect((mean * 180) / Math.PI).toBeCloseTo(0, 0);
   });
 
   it('lights a far ring by the share of the fan it covers, steadily as the pane turns', () => {
@@ -486,12 +487,55 @@ describe('frosted glass', () => {
       const pane = ent('diffuser', 2, 3, angle);
       const ring = ent('sink', 8, 6);
       const segs = trace([ent('laser', 0, 3), pane, ring], { width: 12, height: 8 }).segments;
-      // The pieces leaving the pane (after a ring a ray goes on, dimmer, as a further piece).
+      // The pieces leaving the pane (after a ring a ray goes on, dimmer, as a further piece) carry all the light.
       const out = segs.filter((s) => s.parent !== undefined && segs[s.parent].hit === pane.id && Math.hypot(s.a.x - 2.5, s.a.y - 3.5) < 0.01);
-      expect(out.length).toBe(24);
-      for (const s of out) expect(s.c[0] + s.c[1] + s.c[2]).toBeCloseTo(1 / 24, 9);
+      expect(out.reduce((sum, s) => sum + s.c[0] + s.c[1] + s.c[2], 0)).toBeCloseTo(1, 9);
       expect(segs.some((s) => s.hit === ring.id)).toBe(false);
     }
+  });
+
+  const got = (entities: Entity[], id: string, o: Partial<typeof opts> & { edges?: 'mirror' | 'wrap' } = {}) => {
+    const c = trace(entities, { ...opts, ...o }).received.get(id);
+    return c ? c[0] + c[1] + c[2] : 0;
+  };
+
+  it('keeps its glow a glow after a lens, focusing it onto a ring', () => {
+    // The pane, 2 cells before a lens of focal length 1, is pictured 2 cells behind it: the ring there
+    // gets the whole share of the glow that went through the lens, whatever the number of rays.
+    const lens = ent('lens', 4, 3, 0, { f: 1 });
+    const ring = ent('sink', 6, 3);
+    const values = [24, 96, 384].map((rays) => got([ent('laser', 0, 3), ent('diffuser', 2, 3, 0, { rays }), lens, ring], ring.id));
+    // The lens (0.9 cells) seen from 2 cells away covers about 25° of the 80° fan.
+    expect(values[0]).toBeCloseTo((2 * Math.atan(0.45 / 2)) / ((80 * Math.PI) / 180), 2);
+    for (const v of values) expect(v).toBeCloseTo(values[0], 6);
+  });
+
+  it('lights a ring after a mirror by its share, steadily as the pane turns', () => {
+    // Glow bounced off a mirror used to reach rings as single rays, so a ring's light jumped as the pane turned.
+    const share = (angle: number, rays: number) => {
+      // The ring is outside the fan: only light off the mirror reaches it.
+      const ring = ent('sink', 2, 8);
+      return got([ent('laser', 0, 4), ent('diffuser', 2, 4, angle, { rays }), ent('mirror', 6, 4, 157.5), ring], ring.id, { width: 12, height: 9 });
+    };
+    let last = share(-4, 24);
+    expect(last).toBeGreaterThan(0);
+    for (let angle = -3.5; angle <= 4; angle += 0.5) {
+      const v = share(angle, 24);
+      expect(v).toBeCloseTo(share(angle, 384), 6);
+      expect(Math.abs(v - last)).toBeLessThan(0.15 * last);
+      last = v;
+    }
+  });
+
+  it('bends round a black hole the same at any number of rays', () => {
+    const scene = (rays: number) => {
+      const ring = ent('sink', 9, 6);
+      return got([ent('laser', 0, 1), ent('diffuser', 2, 1, 45, { rays }), ent('blackHole', 6, 4), ring], ring.id);
+    };
+    const coarse = scene(24);
+    expect(coarse).toBeGreaterThan(0);
+    expect(coarse).toBeCloseTo(scene(96), 3);
+    expect(coarse).toBeCloseTo(scene(384), 3);
   });
 
   it('scrambles polarization', () => {

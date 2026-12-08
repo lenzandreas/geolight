@@ -14,7 +14,7 @@
   "entities": [
     {"type": "laser", "x": 2, "y": 7, "angle": 270, "params": {"pol": 0}},
     {"type": "sensor", "x": 11, "y": 2},
-    {"type": "sink", "x": 9, "y": 6, "params": {"required": 0.06, "pol": 90, "strict": true}},
+    {"type": "sink", "x": 9, "y": 6, "params": {"required": 0.044, "pol": 90, "strict": true}},
     {"type": "sink", "x": 4, "y": 7, "params": {"required": 0.08}},
     {"id": "m1", "type": "mirror", "x": 2, "y": 2, "angle": 135, "lock": "rotate"}
   ],

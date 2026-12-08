@@ -46,6 +46,9 @@ export type Quality = 'high' | 'low';
 const GLOW_DOWNSCALE = 5;
 /** Paths emitted weaker than this (fractions of a diffuse source) are drawn as glow only. */
 const STRONG_RAY = 0.02;
+/** How bright a strong band of light is per square root of its power per cell across it, and its halo. */
+const BAND_ALPHA = 0.3;
+const BAND_HALO = 0.35;
 /** Diffuse light: brightness per unit of power and length (matches the old per-ray strokes). */
 const DIFFUSE_GAIN = 18;
 /** Diffuse rays are smeared over this width (cells), so their density reads as a smooth glow. */
@@ -198,18 +201,45 @@ export class Renderer {
     // rounds every faint stroke differently depending on how it sits on the pixel grid,
     // which showed up as spikes, dark bars and moiré.
     // A path's look is decided by how its source emitted it (a few strong rays vs. many weak
-    // ones), so a beam keeps its style after filters or splitters dim it. The first segment
-    // of each root is the emitted ray itself.
+    // ones), so a beam keeps its style after filters or splitters dim it.
     type Bucket = { col: [number, number, number]; a: number; path: Path2D };
     const buckets = new Map<string, Bucket>();
+    const bands = new Map<string, Bucket>();
     const weak: BeamSegment[] = [];
-    const rootPower = new Map<number, number>();
     for (const s of trace.segments) {
       const p = power(s.c);
-      if (!rootPower.has(s.root)) rootPower.set(s.root, p);
       if (p <= 0) continue;
-      if (rootPower.get(s.root)! < STRONG_RAY || s.scattered) {
+      if ((trace.rootPower[s.root] ?? 0) < STRONG_RAY || s.scattered) {
         weak.push(s);
+        continue;
+      }
+      if (s.quad) {
+        // A strip of a strong band of light (sunlight as a floodlight): fill it, as bright as the light
+        // is dense across it, so the band is one even area with sharp edges and shadows.
+        const [a0, a1, b1, b0] = s.quad;
+        // Its width square to the light (its ends may lie slanted along a piece).
+        const len = Math.hypot(s.b.x - s.a.x, s.b.y - s.a.y) || 1;
+        const ux = (s.b.x - s.a.x) / len;
+        const uy = (s.b.y - s.a.y) / len;
+        const w = (Math.abs((a1.x - a0.x) * uy - (a1.y - a0.y) * ux) + Math.abs((b1.x - b0.x) * uy - (b1.y - b0.y) * ux)) / 2;
+        const density = p / Math.max(w, 1e-5);
+        // The strips of one emitted ray are filled as one shape (all turned the same way round, so they
+        // join without seams, and slivers thinner than a pixel don't each round up); different rays
+        // are added ('lighter'), so where a band folds over itself it brightens.
+        const col = lightColor(this.theme, s.c);
+        const qc = col.map((v) => Math.round(v / 16) * 16) as [number, number, number];
+        const qa = Math.max(1, Math.round(Math.min(1, BAND_ALPHA * Math.sqrt(density)) * 64));
+        const key = `${s.root},${qc[0]},${qc[1]},${qc[2]},${qa}`;
+        let b = bands.get(key);
+        if (!b) {
+          b = { col: qc, a: qa / 64, path: new Path2D() };
+          bands.set(key, b);
+        }
+        const cw = (b1.x - a0.x) * (a1.y - b0.y) - (b1.y - a0.y) * (a1.x - b0.x) > 0;
+        const ring = cw ? [a0, a1, b1, b0] : [a0, b0, b1, a1];
+        b.path.moveTo(ring[0].x, ring[0].y);
+        for (let i = 1; i < 4; i++) b.path.lineTo(ring[i].x, ring[i].y);
+        b.path.closePath();
         continue;
       }
       const col = lightColor(this.theme, s.c);
@@ -235,6 +265,12 @@ export class Renderer {
         ctx.stroke(b.path);
       }
     };
+    const fill = (ctx: CanvasRenderingContext2D, alpha: number) => {
+      for (const b of bands.values()) {
+        ctx.fillStyle = rgba(b.col, Math.min(1, alpha * b.a));
+        ctx.fill(b.path);
+      }
+    };
     const prep = (ctx: CanvasRenderingContext2D, dpr: number) => {
       this.view.apply(ctx, dpr);
       ctx.globalCompositeOperation = 'lighter';
@@ -247,6 +283,7 @@ export class Renderer {
     g.clearRect(0, 0, this.glow.width, this.glow.height);
     if (weak.length) g.putImageData(this.diffuse(weak), 0, 0);
     prep(g, this.glowScale);
+    fill(g, BAND_HALO);
     stroke(g, 0.5, 0.07, 0);
     stroke(g, 0.2, 0.12, 0);
     this.softenGlow();
@@ -261,6 +298,7 @@ export class Renderer {
     const up = GLOW_DOWNSCALE * this.dpr;
     ctx.drawImage(this.glow, 0, 0, this.glow.width * up, this.glow.height * up);
     prep(ctx, this.dpr);
+    fill(ctx, 1);
     if (this.quality === 'high') stroke(ctx, 0.1, 0.12, 0.15);
     stroke(ctx, 0.045, 0.85, 0.3);
     ctx.globalCompositeOperation = 'source-over';
@@ -339,61 +377,44 @@ export class Renderer {
       minY = Math.min(minY, ay, by);
       maxY = Math.max(maxY, ay, by);
       const len = Math.hypot(bx - ax, by - ay);
-      const n = Math.max(1, Math.ceil(len));
+      // Frosted light stands for a tube of light (see Ray.tube): fill the quad between its edges, so
+      // neighbouring tubes join up into one soft glow wherever the light goes.
+      const quad = seg.quad?.map((q) => ({
+        x: (rot ? ox + (gh - q.y) * s : ox + q.x * s) - 0.5,
+        y: (rot ? oy + q.x * s : oy + q.y * s) - 0.5,
+      }));
+      if (quad) for (const q of quad) {
+        minX = Math.min(minX, q.x);
+        maxX = Math.max(maxX, q.x);
+        minY = Math.min(minY, q.y);
+        maxY = Math.max(maxY, q.y);
+      }
+      const n = Math.max(1, Math.ceil(quad ? Math.max(len, Math.hypot(quad[3].x - quad[0].x, quad[3].y - quad[0].y), Math.hypot(quad[2].x - quad[1].x, quad[2].y - quad[1].y)) : len));
       const m = (DIFFUSE_GAIN * p * width * len) / n / 255;
       const cr = col[0] * m;
       const cg = col[1] * m;
       const cb = col[2] * m;
-      const dx = (bx - ax) / n;
-      const dy = (by - ay) / n;
-      // A ray straight out of frosted glass stands for the wedge of light up to its neighbours: spread each
-      // sample across that gap (it widens with the distance from the pane), so a fan reads as one soft glow.
-      const fan = seg.fan;
-      const fanStart = fan ? Math.hypot(seg.a.x - fan.from.x, seg.a.y - fan.from.y) : 0;
-      const fanEnd = fan ? Math.hypot(seg.b.x - fan.from.x, seg.b.y - fan.from.y) : 0;
-      const nx = len > 0 ? -(by - ay) / len : 0;
-      const ny = len > 0 ? (bx - ax) / len : 0;
-      // Where the fan ends on a flat face (a wall, the board's edge), cut its wedge along that face rather
-      // than square to the ray: a sample `off` to the side of the ray runs on for `off * slant` more.
-      let slant = 0;
-      let extra = 0;
-      if (fan) {
-        const half = (Math.max(fanStart, fanEnd) * fan.gap * s) / 2;
-        if (seg.wall && len > 0) {
-          const tx = rot ? -seg.wall.y : seg.wall.x;
-          const ty = rot ? seg.wall.x : seg.wall.y;
-          const ux = (bx - ax) / len;
-          const uy = (by - ay) / len;
-          const along = ux * ty - uy * tx;
-          // Hitting a face at a grazing angle would stretch the wedge without bound; keep it modest.
-          if (Math.abs(along) > 1e-6) slant = Math.max(-2, Math.min(2, -(nx * ty - ny * tx) / along));
-          extra = Math.ceil(half * 2 * Math.abs(slant) / Math.max(1e-9, len / n));
-        }
-        const reach = half + half * 2 * Math.abs(slant);
-        minX = Math.min(minX, ax - reach, bx - reach);
-        maxX = Math.max(maxX, ax + reach, bx + reach);
-        minY = Math.min(minY, ay - reach, by - reach);
-        maxY = Math.max(maxY, ay + reach, by + reach);
-      }
-      let x = ax + dx / 2;
-      let y = ay + dy / 2;
-      for (let i = 0; i < n + extra; i++, x += dx, y += dy) {
-        if (fan) {
-          const at = ((i + 0.5) / n) * len;
-          const across = (fanStart + ((fanEnd - fanStart) * (i + 0.5)) / n) * fan.gap * s;
-          if (across > 1) {
-            const parts = Math.min(64, Math.ceil(across));
-            for (let j = 0; j < parts; j++) {
-              const off = ((j + 0.5) / parts - 0.5) * across;
-              if (at > len + off * slant) continue;
-              splat(buf, W, H, x + nx * off, y + ny * off, cr / parts, cg / parts, cb / parts);
-            }
-            continue;
+      if (quad) {
+        const [e1a, e2a, e2b, e1b] = quad;
+        for (let i = 0; i < n; i++) {
+          const f = (i + 0.5) / n;
+          const lx = e1a.x + (e1b.x - e1a.x) * f;
+          const ly = e1a.y + (e1b.y - e1a.y) * f;
+          const rx = e2a.x + (e2b.x - e2a.x) * f;
+          const ry = e2a.y + (e2b.y - e2a.y) * f;
+          const parts = Math.min(64, Math.max(1, Math.ceil(Math.hypot(rx - lx, ry - ly))));
+          for (let j = 0; j < parts; j++) {
+            const k = (j + 0.5) / parts;
+            splat(buf, W, H, lx + (rx - lx) * k, ly + (ry - ly) * k, cr / parts, cg / parts, cb / parts);
           }
         }
-        if (i >= n) break;
-        splat(buf, W, H, x, y, cr, cg, cb);
+        continue;
       }
+      const dx = (bx - ax) / n;
+      const dy = (by - ay) / n;
+      let x = ax + dx / 2;
+      let y = ay + dy / 2;
+      for (let i = 0; i < n; i++, x += dx, y += dy) splat(buf, W, H, x, y, cr, cg, cb);
     }
     return this.toImage(minX, minY, maxX, maxY, width);
   }

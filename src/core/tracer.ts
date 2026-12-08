@@ -1,9 +1,9 @@
 import { addInto, black, power, scaleRGB, type RGB } from './color';
 import { rayCircle, raySegment, rayShape } from './geometry';
-import { addScaled, perp, type Vec } from './math';
+import { addScaled, dot, normalize, perp, sub, type Vec } from './math';
 import { getType } from './registry';
-import { absorb, mirror } from './interactions';
-import { param, type Entity, type Field, type Hit, type Interaction, type Ray, type Surface, type TraceContext, type WarmField } from './types';
+import { absorb, mirror, surfaceNormal } from './interactions';
+import { param, type Entity, type Field, type Hit, type Interaction, type Ray, type Surface, type TraceContext, type Tube, type WarmField } from './types';
 
 export interface BeamSegment {
   a: Vec;
@@ -19,10 +19,12 @@ export interface BeamSegment {
   parent?: number;
   /** Light scattered by frosted glass, drawn as glow. */
   scattered?: boolean;
-  /** For light straight out of frosted glass: where its fan starts and the angle between neighbouring rays. */
-  fan?: { from: Vec; gap: number };
-  /** For such light ending on a flat face: a unit vector along that face, so its glow can be cut off along it. */
-  wall?: Vec;
+  /**
+   * For diffuse light, the tube of light the segment stands for (see Ray.tube): its corners, where its
+   * two edges start and end, in the order edge one at a, edge two at a, edge two at b, edge one at b.
+   * The edges cross where the tube comes to a focus.
+   */
+  quad?: [Vec, Vec, Vec, Vec];
 }
 
 /** One packet of light absorbed by a receiver. */
@@ -40,6 +42,8 @@ export interface TraceResult {
   receptions: Map<string, Reception[]>;
   /** Total power emitted by all sources. */
   emitted: number;
+  /** The power of each ray the sources emitted, by its index (a segment's `root`). */
+  rootPower: number[];
   /** True if limits cut the trace short (useful for debugging levels). */
   truncated: boolean;
   /** Ids of switchable structures (gates) that ended up open. */
@@ -76,6 +80,30 @@ const FIELD_STEP_MAX = 0.25;
 const WARM_STEP = 0.05;
 /** A ray caught in orbit is given up after this many steps. */
 const MAX_FIELD_STEPS = 3000;
+
+/*
+ * Tubes of diffuse light: bulbs, sunlight and frosted glass (see Ray.tube). How a piece changes a tube is found by asking the piece what it
+ * does with a ray shifted a hair across the tube, so every piece, present or future, carries tubes
+ * without code of its own. A tube is split in two where its straight-line model stops holding: its edges
+ * meet a different piece, the end of a piece lies inside it, or a piece sends its edges somewhere other
+ * than the model says (a lens's rim, total internal reflection, the pull of a black hole).
+ */
+/** How far (in radians of the fan) the probe ray is shifted across a tube. */
+const PROBE = 1e-6;
+/** Tubes are not split below this width (radians of the fan they came from). */
+export const MIN_TUBE = 0.0012;
+/** How far a tube's edge may stray from the straight-line model before the tube is split (radians, cells). */
+const EDGE_TURN_TOL = 1.5e-3;
+const EDGE_SHIFT_TOL = 4e-3;
+/**
+ * A tube is split while it is wider (each side) than this share of a black hole's reach as it heads into
+ * it, and than this share of its distance from the centre within it. Splitting is exact in straight
+ * flight but only nearly so on a curving path, so tubes are made narrow before the pull takes them.
+ */
+const TUBE_INTO_GRAVITY = 0.01;
+const TUBE_IN_GRAVITY = 0.1;
+/** A probed change larger than this per radian is a jump (a piece's edge, a different path), not a slope. */
+const PROBE_JUMP = 1e4;
 
 export type BoardEdges = 'absorb' | 'mirror' | 'wrap';
 
@@ -191,72 +219,273 @@ function fieldStep(ray: Ray, fields: Field[]): { t: number; inside: boolean } | 
   return null;
 }
 
-/** Direction after a step of length t, judged at the step's midpoint: gravity pulls towards its centre, warm air pushes away from its plate. */
-function bend(ray: Ray, t: number, fields: Field[]): Vec {
-  const m = addScaled(ray.o, ray.d, t / 2);
-  let dx = ray.d.x;
-  let dy = ray.d.y;
-  for (const f of fields) {
-    if (f.kind === 'warm') {
-      if (!inWarm(f, m)) continue;
-      // Only the part of the push across the ray turns it.
-      const across = f.facing.x * ray.d.x + f.facing.y * ray.d.y;
-      dx += f.turn * t * (f.facing.x - across * ray.d.x);
-      dy += f.turn * t * (f.facing.y - across * ray.d.y);
+/** How much of the straight piece from `o` along `d` for `t` lies in a patch of warm air. */
+function warmLength(f: WarmField, o: Vec, d: Vec, t: number): number {
+  // In the patch's own frame: x along the plate, y away from it.
+  const ox = (o.x - f.c.x) * f.along.x + (o.y - f.c.y) * f.along.y;
+  const oy = (o.x - f.c.x) * f.facing.x + (o.y - f.c.y) * f.facing.y;
+  const dx = d.x * f.along.x + d.y * f.along.y;
+  const dy = d.x * f.facing.x + d.y * f.facing.y;
+  let lo = 0;
+  let hi = t;
+  for (const [p, v, min, max] of [[ox, dx, -f.half, f.half], [oy, dy, f.near, f.far]]) {
+    if (Math.abs(v) < 1e-12) {
+      if (p <= min || p >= max) return 0;
       continue;
     }
-    const rx = m.x - f.c.x;
-    const ry = m.y - f.c.y;
+    const a = (min - p) / v;
+    const b = (max - p) / v;
+    lo = Math.max(lo, Math.min(a, b));
+    hi = Math.min(hi, Math.max(a, b));
+  }
+  return Math.max(0, hi - lo);
+}
+
+/**
+ * Direction after a step of length t: gravity pulls towards its centre (judged at the step's midpoint),
+ * warm air pushes away from its plate. Warm air turns the ray only for the part of the step inside it,
+ * so the turn changes smoothly with where the ray runs: that lets a tube of light (see Ray.tube) spread
+ * as its edges leave the warm air at different places. Diffuse light is pulled the same way by gravity.
+ */
+function bend(ray: Ray, t: number, fields: Field[]): Vec {
+  return bendAt(ray.o, ray.d, !!ray.tube, t, fields);
+}
+
+/** `bend` for light starting at `o` along `d` (`diffuse`: light that stands for a tube). */
+function bendAt(o: Vec, d: Vec, diffuse: boolean, t: number, fields: Field[]): Vec {
+  const mx = o.x + (d.x * t) / 2;
+  const my = o.y + (d.y * t) / 2;
+  let dx = d.x;
+  let dy = d.y;
+  for (const f of fields) {
+    if (f.kind === 'warm') {
+      const inside = warmLength(f, o, d, t);
+      if (inside <= 0) continue;
+      // Only the part of the push across the ray turns it.
+      const across = f.facing.x * d.x + f.facing.y * d.y;
+      dx += f.turn * inside * (f.facing.x - across * d.x);
+      dy += f.turn * inside * (f.facing.y - across * d.y);
+      continue;
+    }
+    const rx = mx - f.c.x;
+    const ry = my - f.c.y;
     const r = Math.hypot(rx, ry);
-    if (r >= f.reach || r < 1e-9) continue;
+    if (r < 1e-9) continue;
+    // Diffuse light counts only the part of the step within reach; a laser counts the whole step if
+    // its midpoint is within reach (the rule its puzzles were built with: its paths stay exactly the same).
+    const inside = diffuse ? chordIn(o, d, t, f.c, f.reach) : r < f.reach ? t : 0;
+    if (inside <= 0) continue;
     // Only the part of the offset across the ray turns it; over a straight pass this sums to 2·rs/b.
-    const along = rx * ray.d.x + ry * ray.d.y;
-    const k = (f.rs * t) / (r * r * r);
-    dx -= k * (rx - along * ray.d.x);
-    dy -= k * (ry - along * ray.d.y);
+    const along = rx * d.x + ry * d.y;
+    const k = (f.rs * inside) / (r * r * r);
+    dx -= k * (rx - along * d.x);
+    dy -= k * (ry - along * d.y);
   }
   const len = Math.hypot(dx, dy);
   return { x: dx / len, y: dy / len };
 }
 
+/** How much of the straight piece from `o` along `d` for `t` lies within `r` of `c`. */
+function chordIn(o: Vec, d: Vec, t: number, c: Vec, r: number): number {
+  const fx = o.x - c.x;
+  const fy = o.y - c.y;
+  const b = fx * d.x + fy * d.y;
+  const disc = b * b - (fx * fx + fy * fy - r * r);
+  if (disc <= 0) return 0;
+  const sq = Math.sqrt(disc);
+  return Math.max(0, Math.min(t, -b + sq) - Math.max(0, -b - sq));
+}
+
+/** Where within `t` light from `o` along `d` is swallowed by a black hole (0 if it starts inside one), or null. */
+function swallowWithin(o: Vec, d: Vec, t: number, fields: Field[]): number | null {
+  let at: number | null = null;
+  for (const f of fields) {
+    if (f.kind !== 'gravity') continue;
+    const tc = rayCircle(o, d, f.c, f.capture);
+    if (Math.hypot(o.x - f.c.x, o.y - f.c.y) < f.capture) return 0;
+    if (tc <= t) at = Math.min(at ?? Infinity, tc);
+  }
+  return at;
+}
+
+/** Are two points in the same air: on the same side of the edge of every field? */
+function sameAir(fields: Field[], a: Vec, b: Vec): boolean {
+  for (const f of fields) {
+    if (f.kind === 'warm' ? inWarm(f, a) !== inWarm(f, b) : Math.hypot(a.x - f.c.x, a.y - f.c.y) < f.reach !== Math.hypot(b.x - f.c.x, b.y - f.c.y) < f.reach) return false;
+  }
+  return true;
+}
+
 /** The traced piece of a ray from its origin to `b`. */
-function segment(ray: Ray, b: Vec, hit?: string): BeamSegment {
-  const s: BeamSegment = { a: ray.o, b, c: ray.c, root: ray.root ?? 0, pol: ray.pol ?? null, parent: ray.from };
+function segment(ray: Ray, b: Vec, hit?: string, quad?: [Vec, Vec, Vec, Vec], a: Vec = ray.o): BeamSegment {
+  const s: BeamSegment = { a, b, c: ray.c, root: ray.root ?? 0, pol: ray.pol ?? null, parent: ray.from };
   if (hit !== undefined) s.hit = hit;
   if (ray.scattered) s.scattered = true;
-  if (ray.fan) s.fan = ray.fan;
+  if (quad) s.quad = quad;
   return s;
 }
 
+/** Signed half-width of a tube, `a` along its ray, across the ray. */
+function halfWidth(ray: Ray, a: number): number {
+  const { dp, dd, gap } = ray.tube!;
+  const n = perp(ray.d);
+  return (gap / 2) * (dot(dp, n) + a * dot(dd, n));
+}
+
+/** The ray `k` radians of the fan across its tube (turned by the tube's spread, not just tilted). */
+function across(ray: Ray, k: number): { o: Vec; d: Vec } {
+  const { dp, dd } = ray.tube!;
+  const n = perp(ray.d);
+  const a = k * dot(dd, n);
+  const c = Math.cos(a);
+  const s = Math.sin(a);
+  return { o: addScaled(ray.o, dp, k), d: { x: ray.d.x * c + n.x * s, y: ray.d.y * c + n.y * s } };
+}
+
+/** The two halves of a tube, each a tube of its own. */
+function splitTube(ray: Ray): Ray[] {
+  const { dp, dd, gap } = ray.tube!;
+  return [-1, 1].map((sign) => {
+    const { o, d } = across(ray, (sign * gap) / 4);
+    const n = perp(d);
+    return { ...ray, o, d, edges: undefined, c: ray.c.map((v) => v / 2) as RGB, tube: { dp, dd: { x: n.x * dot(dd, perp(ray.d)), y: n.y * dot(dd, perp(ray.d)) }, gap: gap / 2 } };
+  });
+}
+
+/** The edge of a tube on side `sign` (±1), as a ray. */
+function tubeEdge(ray: Ray, sign: number): Ray {
+  return { ...ray, ...across(ray, (sign * ray.tube!.gap) / 2) };
+}
+
+/** The same ray shifted a hair across its tube. */
+function tubeProbe(ray: Ray): Ray {
+  const { dp, dd } = ray.tube!;
+  return { ...ray, o: addScaled(ray.o, dp, PROBE), d: normalize(addScaled(ray.d, dd, PROBE)) };
+}
+
+/** The nearest surface along a ray, leaving out `skip` and round receivers (diffuse light passes those). */
+function nearest(o: Vec, d: Vec, surfaces: Surface[], skip: Surface | undefined): { t: number; s: Surface | null } {
+  let t = Infinity;
+  let best: Surface | null = null;
+  for (const s of surfaces) {
+    if (s === skip || s.catches) continue;
+    const u = rayShape(o, d, s.shape);
+    if (u < t) {
+      t = u;
+      best = s;
+    }
+  }
+  return { t, s: best };
+}
+
+/** Where a tube's offset `w` (per radian, at the ray's point `p`) lands on a surface crossed there along `d`. */
+function onSurface(w: Vec, d: Vec, s: Surface, p: Vec): Vec {
+  const n = s.shape.kind === 'segment' ? surfaceNormal(s) : normalize(sub(p, s.shape.c));
+  const dn = dot(d, n);
+  if (Math.abs(dn) < 1e-3) return w;
+  return addScaled(w, d, -dot(w, n) / dn);
+}
+
+interface Child {
+  o: Vec;
+  d: Vec;
+  fan: boolean;
+}
+
+/** What a surface would emit for a ray, without tracing anything. */
+function dryRun(s: Surface, ray: Ray, hit: Hit): Child[] {
+  const out: Child[] = [];
+  s.interact(ray, hit, {
+    emit(_parent, o, d, _c, _pol, fanGap) {
+      out.push({ o, d, fan: !!fanGap });
+    },
+    receive() {},
+  });
+  return out;
+}
+
+/** Is the end of some piece (or a small round piece) inside the tube between its start and `t`? */
+function somethingInside(ray: Ray, t: number, surfaces: Surface[], skip: Surface | undefined, best: Surface | null): boolean {
+  // Called at every hit of every tube: kept free of allocations.
+  const { dp, dd, gap } = ray.tube!;
+  const ox = ray.o.x;
+  const oy = ray.o.y;
+  const dx = ray.d.x;
+  const dy = ray.d.y;
+  // The tube's half-width a along the ray is |w0 + a·w1|.
+  const w0 = (gap / 2) * (-dy * dp.x + dx * dp.y);
+  const w1 = (gap / 2) * (-dy * dd.x + dx * dd.y);
+  const inside = (px: number, py: number, r: number) => {
+    const rx = px - ox;
+    const ry = py - oy;
+    const a = rx * dx + ry * dy;
+    if (a <= 1e-6 || a >= t - 1e-6) return false;
+    return Math.abs(-ry * dx + rx * dy) < Math.abs(w0 + a * w1) + r;
+  };
+  for (let i = 0; i < surfaces.length; i++) {
+    const s = surfaces[i];
+    if (s === skip || s === best || s.catches) continue;
+    const sh = s.shape;
+    if (sh.kind === 'segment' ? inside(sh.a.x, sh.a.y, 0) || inside(sh.b.x, sh.b.y, 0) : inside(sh.c.x, sh.c.y, sh.r)) return true;
+  }
+  return false;
+}
+
+/** How each child of a tube's ray changes per radian of the tube, or null where a child jumps. */
+interface ChildTube {
+  dp: Vec;
+  dd: Vec;
+}
+
 /**
- * A ray straight out of frosted glass stands for the wedge of light between it and its neighbours.
- * It doesn't stop at round receivers (rings, sensors): each one in its wedge, short of `t`, takes the
- * share of the wedge it covers, and the ray goes on with the rest. So a ring's light, and the glow
- * around it, change smoothly as the pane turns instead of jumping as single rays sweep past.
- * Returns where along the ray each share was taken, nearest first.
+ * Diffuse light passes round receivers (rings, sensors), leaving each the share of the tube it covers,
+ * so a ring's light, and the glow around it, change smoothly as pieces turn instead of jumping as single
+ * rays sweep past. The share is measured as an angle from the point the tube spreads from (its apex),
+ * as light out of a bulb or frosted glass spreads evenly by angle (a band of sunlight: by width). Returns where along the ray each share was
+ * taken, nearest first. `next` is the direction of the step that follows (for a ray bending in steps).
  */
-function catchWedge(ray: Ray, t: number, catchers: Surface[], ctx: TraceContext, touched: Set<string>): { at: number; share: number }[] {
-  const { from, gap } = ray.fan!;
-  const reach = Math.hypot(ray.o.x - from.x, ray.o.y - from.y) + t;
+function catchTube(ray: Ray, t: number, catchers: Surface[], ctx: TraceContext, touched: Set<string>, next?: Vec): { at: number; share: number }[] {
+  const { dp, dd, gap } = ray.tube!;
+  const n = perp(ray.d);
+  const p = dot(dp, n);
+  const q = dot(dd, n);
   const out: { at: number; share: number }[] = [];
   for (const s of catchers) {
     const shape = s.shape as { kind: 'circle'; c: Vec; r: number };
-    const dx = shape.c.x - from.x;
-    const dy = shape.c.y - from.y;
-    const dist = Math.hypot(dx, dy);
-    if (dist <= shape.r || dist - shape.r >= reach) continue;
-    const half = Math.asin(shape.r / dist);
-    // Angle from the ray to the receiver's centre, as seen from where the fan starts.
-    const off = Math.atan2(ray.d.x * dy - ray.d.y * dx, ray.d.x * dx + ray.d.y * dy);
-    const cover = Math.min(off + half, gap / 2) - Math.max(off - half, -gap / 2);
-    if (cover <= 0) continue;
-    const share = Math.min(1, cover / gap);
+    const rel = sub(shape.c, ray.o);
+    const at = dot(rel, ray.d);
+    // A ray bending in steps: each step ends on the line square to the next step's direction, where
+    // that step starts, so every receiver falls in exactly one step.
+    if (at < 0 || (next ? dot(rel, next) - t * dot(ray.d, next) >= 0 : at >= t)) continue;
+    const u = dot(rel, n);
+    let share: number;
+    const half = Math.abs((gap / 2) * q);
+    if (half < 1e-9) {
+      // A tube with parallel edges: compare widths across it.
+      const w = Math.abs((gap / 2) * p);
+      share = w < 1e-12 ? (Math.abs(u) < shape.r ? 1 : 0) : Math.max(0, Math.min(u + shape.r, w) - Math.max(u - shape.r, -w)) / (2 * w);
+    } else {
+      // Angles seen from the apex, where the tube's width is zero (behind the ray's start for a
+      // spreading tube, ahead of it for one coming to a focus).
+      const apex = -p / q;
+      const dx = at - apex;
+      const dist = Math.hypot(dx, u);
+      if (dist <= shape.r) share = 1;
+      else {
+        const edge = half;
+        const sub = Math.asin(shape.r / dist);
+        // Beyond a focus the tube is mirrored, which doesn't change the share.
+        const off = Math.atan2(u, Math.abs(dx));
+        share = Math.max(0, Math.min(off + sub, edge) - Math.max(off - sub, -edge)) / (2 * edge);
+      }
+    }
+    if (share <= 0) continue;
+    share = Math.min(1, share);
     ctx.receive(s.entity!, ray.c.map((v) => v * share) as RGB, ray);
     touched.add(s.entity!.id);
-    const at = (shape.c.x - ray.o.x) * ray.d.x + (shape.c.y - ray.o.y) * ray.d.y;
-    out.push({ at: Math.min(t, Math.max(0, at)), share });
+    out.push({ at, share });
   }
-  return out.sort((p, q) => p.at - q.at);
+  return out.sort((a, b) => a.at - b.at);
 }
 
 function traceOnce(entities: Entity[], opts: TraceOptions, open: Set<string>): TraceResult {
@@ -306,14 +535,21 @@ function traceOnce(entities: Entity[], opts: TraceOptions, open: Set<string>): T
     for (let i = before; i < stack.length; i++) emitted += power(stack[i].c);
   }
   stack.forEach((r, i) => (r.root = i));
+  const rootPower = stack.map((r) => power(r.c));
 
   // The surface a child ray left from; flat surfaces can never be hit again at t≈0.
   let lastSurface: Surface | null = null;
   let currentSegment = 0;
   const parentSurface = new Map<Ray, Surface>();
+  // While a tube's ray meets a piece: how each child the piece emits changes across the tube (by the
+  // order the piece emits them), and the tube's offset where it met the piece (for children it lacks).
+  let childTubes: (ChildTube | null)[] | null = null;
+  let childIndex = 0;
+  let tubeAtHit: Vec | null = null;
 
   const ctx: TraceContext = {
     emit(parent, o, d, c, pol, fanGap) {
+      const k = childIndex++;
       if (parent.depth + 1 > maxDepth) {
         truncated = true;
         return;
@@ -330,7 +566,13 @@ function traceOnce(entities: Entity[], opts: TraceOptions, open: Set<string>): T
         from: currentSegment,
       };
       if (fanGap || parent.scattered) ray.scattered = true;
-      if (fanGap) ray.fan = { from: o, gap: fanGap };
+      if (fanGap) ray.tube = { dp: { x: 0, y: 0 }, dd: perp(d), gap: fanGap };
+      else if (parent.tube) {
+        const ct = childTubes?.[k];
+        const n = perp(d);
+        const dd = ct ? dot(ct.dd, n) : dot(parent.tube.dd, perp(parent.d));
+        ray.tube = { dp: ct ? ct.dp : tubeAtHit ?? parent.tube.dp, dd: { x: n.x * dd, y: n.y * dd }, gap: parent.tube.gap };
+      }
       if (lastSurface && lastSurface.shape.kind === 'segment') parentSurface.set(ray, lastSurface);
       stack.push(ray);
     },
@@ -346,6 +588,58 @@ function traceOnce(entities: Entity[], opts: TraceOptions, open: Set<string>): T
     },
   };
 
+  /** Split a tube that can still be split; true if it was. */
+  const trySplit = (ray: Ray, skip: Surface | undefined): boolean => {
+    if (ray.tube!.gap / 2 < MIN_TUBE) return false;
+    for (const half of splitTube(ray)) {
+      if (skip) parentSurface.set(half, skip);
+      stack.push(half);
+    }
+    return true;
+  };
+
+  /**
+   * A tube's ray meets `best` at `t`: check the tube's edges do the same as its model says, and work
+   * out how the piece changes the tube. Null if the tube must be split first.
+   */
+  const meet = (ray: Ray, best: Surface, t: number, point: Vec, skip: Surface | undefined, mustHold: boolean): { at: Vec; kids: (ChildTube | null)[] } | null => {
+    const { dp, dd, gap } = ray.tube!;
+    const at = onSurface(addScaled(dp, dd, t), ray.d, best, point);
+    const hit: Hit = { point, t, surface: best };
+    const kids = dryRun(best, ray, hit);
+    const pr = tubeProbe(ray);
+    const probed = dryRun(best, pr, { point: addScaled(point, at, PROBE), t, surface: best });
+    const same = probed.length === kids.length;
+    const tubes = kids.map((kid, i): ChildTube | null => {
+      if (!same || kid.fan) return null;
+      const dpk = { x: (probed[i].o.x - kid.o.x) / PROBE, y: (probed[i].o.y - kid.o.y) / PROBE };
+      const ddk = { x: (probed[i].d.x - kid.d.x) / PROBE, y: (probed[i].d.y - kid.d.y) / PROBE };
+      if (Math.hypot(dpk.x, dpk.y) > PROBE_JUMP || Math.hypot(ddk.x, ddk.y) > PROBE_JUMP) return null;
+      return { dp: dpk, dd: ddk };
+    });
+    if (mustHold || gap / 2 < MIN_TUBE) return { at, kids: tubes };
+    if (!same || tubes.some((c, i) => !c && !kids[i].fan)) return null;
+    if (somethingInside(ray, t, surfaces, skip, best)) return null;
+    for (const sign of [-1, 1]) {
+      const edge = tubeEdge(ray, sign);
+      const near = nearest(edge.o, edge.d, surfaces, skip);
+      if (near.s !== best) return null;
+      const eKids = dryRun(best, edge, { point: addScaled(edge.o, edge.d, near.t), t: near.t, surface: best });
+      if (eKids.length !== kids.length) return null;
+      for (let i = 0; i < kids.length; i++) {
+        const c = tubes[i];
+        if (!c) continue;
+        const g = (sign * gap) / 2;
+        const want = addScaled(kids[i].o, c.dp, g);
+        if (Math.hypot(eKids[i].o.x - want.x, eKids[i].o.y - want.y) > EDGE_SHIFT_TOL) return null;
+        const turn = dot(c.dd, perp(kids[i].d)) * g;
+        const got = Math.atan2(kids[i].d.x * eKids[i].d.y - kids[i].d.y * eKids[i].d.x, dot(kids[i].d, eKids[i].d));
+        if (Math.abs(got - turn) > EDGE_TURN_TOL) return null;
+      }
+    }
+    return { at, kids: tubes };
+  };
+
   while (stack.length) {
     const ray = stack.pop()!;
     if (segments.length >= maxSegments) {
@@ -355,11 +649,12 @@ function traceOnce(entities: Entity[], opts: TraceOptions, open: Set<string>): T
     const skip = parentSurface.get(ray);
     let bestT = Infinity;
     let best: Surface | null = null;
-    // Frosted light passes round receivers, leaving each its share (see catchWedge).
-    const wedge = !!ray.fan && !ray.steps && catchers.length > 0;
+    // Diffuse light passes round receivers, leaving each its share (see catchTube).
+    const tube = ray.tube;
+    const wedge = !!tube && catchers.length > 0;
     for (let i = 0; i < surfaces.length; i++) {
       const s = surfaces[i];
-      if (s === skip || (wedge && s.catches)) continue;
+      if (s === skip || (tube && s.catches)) continue;
       const t = rayShape(ray.o, ray.d, s.shape);
       if (t < bestT) {
         bestT = t;
@@ -368,57 +663,112 @@ function traceOnce(entities: Entity[], opts: TraceOptions, open: Set<string>): T
     }
     if (!best) continue; // Cannot happen with a closed boundary, but stay safe.
     const step = fields.length ? fieldStep(ray, fields) : null;
-    const caught = wedge ? catchWedge(ray, step && step.t < bestT ? step.t : bestT, catchers, ctx, touched) : null;
-    /** Draw the ray up to `t`, dimming it after each receiver that took a share. */
-    const path = (t: number, hit?: string) => {
+    const g = tube ? tube.gap / 2 : 0;
+    /** Where the tube's edges are, `a` along the ray (or `w` across it, per radian). */
+    const corners = (p: Vec, w: Vec): [Vec, Vec] => [addScaled(p, w, -g), addScaled(p, w, g)];
+    /** Draw the ray up to `t`, dimming it after each receiver that took a share; `end` is the tube's offset there. */
+    const path = (t: number, hit?: string, end?: Vec, next?: Vec) => {
+      const caught = wedge ? catchTube(ray, t, catchers, ctx, touched, next) : null;
       let o = ray.o;
+      let from = tube ? corners(ray.o, tube.dp) : null;
+      const piece = (b: Vec, a: number, w: Vec | null, h?: string) => {
+        const to = tube ? corners(b, w ?? addScaled(tube.dp, tube.dd, a)) : null;
+        segments.push(segment(ray, b, h, from && to ? [from[0], from[1], to[1], to[0]] : undefined, o));
+        o = b;
+        from = to;
+      };
       if (caught) for (const { at, share } of caught) {
-        if (at >= t) break;
-        const p = addScaled(ray.o, ray.d, at);
-        if (at > 0) segments.push(segment({ ...ray, o }, p));
-        o = p;
+        if (at > 0 && at < t) piece(addScaled(ray.o, ray.d, at), at, null);
         ray.c = ray.c.map((v) => v * (1 - share)) as RGB;
       }
-      segments.push(segment({ ...ray, o }, addScaled(ray.o, ray.d, t), hit));
+      piece(addScaled(ray.o, ray.d, t), t, end ?? null, hit);
     };
     if (fields.length) {
       // Inside (or about to enter) a field the ray moves in short steps, turning after each.
       if (step && step.t < bestT) {
+        let t = step.t;
+        let swallowed = false;
+        const sw = swallowWithin(ray.o, ray.d, t, fields);
+        if (sw !== null) {
+          t = sw;
+          swallowed = true;
+        }
+        // Diffuse light is turned by the part of every step inside a field, so its tube's two sides can
+        // enter at different places; a laser only turns once it is inside.
+        const d = (step.inside || tube) && !swallowed ? bend(ray, t, fields) : ray.d;
+        let next: Tube | null = null;
+        if (tube && !swallowed) {
+          // Carry the tube through the step: its offset grows along the way; the bend may turn its edges apart.
+          const dp = bendAt(addScaled(ray.o, tube.dp, PROBE), normalize(addScaled(ray.d, tube.dd, PROBE)), true, t, fields);
+          const ddv = { x: (dp.x - d.x) / PROBE, y: (dp.y - d.y) / PROBE };
+          const n = perp(d);
+          next = { dp: addScaled(tube.dp, tube.dd, t), dd: { x: n.x * dot(ddv, n), y: n.y * dot(ddv, n) }, gap: tube.gap };
+        }
+        let edges: Ray['edges'];
+        if (tube && tube.gap / 2 >= MIN_TUBE) {
+          // Follow the tube's two edges alongside the ray. Split where they meet something within the step,
+          // are swallowed unlike the ray, or have strayed from where the tube's model puts them. They are
+          // compared only where no edge of a field lies between them and the ray: while a tube straddles the
+          // edge of warm air, one side turns before the other, which evens out once all of it is inside.
+          let ok = true;
+          // Near a black hole the pull changes fast across a wide tube: keep tubes narrow next to its distance.
+          for (const f of fields) {
+            if (f.kind !== 'gravity') continue;
+            const r = Math.hypot(ray.o.x - f.c.x, ray.o.y - f.c.y);
+            const wide = Math.max(Math.abs(halfWidth(ray, 0)), Math.abs(halfWidth(ray, t)));
+            if (step.inside ? r < f.reach && wide > TUBE_IN_GRAVITY * r : wide > TUBE_INTO_GRAVITY * f.reach) ok = false;
+          }
+          const was = ray.edges ?? [across(ray, -g), across(ray, g)];
+          const now: { o: Vec; d: Vec }[] = [];
+          if (ok) for (const e of was) {
+            if (nearest(e.o, e.d, surfaces, skip).t < t || (swallowWithin(e.o, e.d, t, fields) !== null) !== swallowed) {
+              ok = false;
+              break;
+            }
+            now.push({ o: addScaled(e.o, e.d, t), d: bendAt(e.o, e.d, true, t, fields) });
+          }
+          if (ok && next) {
+            const at = addScaled(ray.o, ray.d, t);
+            const q = dot(next.dd, perp(d));
+            now.forEach((e, i) => {
+              if (!ok || !sameAir(fields, at, e.o)) return;
+              const g2 = (i ? 1 : -1) * g;
+              const want = addScaled(at, next!.dp, g2);
+              const got = Math.atan2(d.x * e.d.y - d.y * e.d.x, dot(d, e.d));
+              if (Math.hypot(e.o.x - want.x, e.o.y - want.y) > EDGE_SHIFT_TOL || Math.abs(got - q * g2) > EDGE_TURN_TOL) ok = false;
+            });
+          }
+          if (!ok && trySplit(ray, skip)) continue;
+          if (ok) edges = [now[0], now[1]];
+        }
         if (step.inside) for (let i = 0; i < fields.length; i++) {
           const f = fields[i];
           if (f.kind === 'warm' ? inWarm(f, ray.o) : Math.hypot(ray.o.x - f.c.x, ray.o.y - f.c.y) < f.reach) touched.add(fieldIds[i]);
         }
-        let t = step.t;
-        let swallowed = false;
-        for (const f of fields) {
-          if (f.kind !== 'gravity') continue;
-          const tc = rayCircle(ray.o, ray.d, f.c, f.capture);
-          const inside = Math.hypot(ray.o.x - f.c.x, ray.o.y - f.c.y) < f.capture;
-          if (inside || tc <= t) {
-            t = inside ? 0 : Math.min(t, tc);
-            swallowed = true;
-          }
-        }
         const point = addScaled(ray.o, ray.d, t);
-        if (t > 0) path(t);
+        if (t > 0) path(t, undefined, undefined, swallowed ? undefined : d);
         if (swallowed) continue;
         const steps = (ray.steps ?? 0) + 1;
         if (steps > MAX_FIELD_STEPS) {
           truncated = true;
           continue;
         }
-        const d = step.inside ? bend(ray, t, fields) : ray.d;
-        stack.push({ ...ray, o: point, d, steps, from: t > 0 ? segments.length - 1 : ray.from });
+        const moved: Ray = { ...ray, o: point, d, steps, from: t > 0 ? segments.length - 1 : ray.from, edges };
+        if (next) moved.tube = next;
+        stack.push(moved);
         continue;
       }
     }
     const point = addScaled(ray.o, ray.d, bestT);
-    path(bestT, best.entity?.id);
-    if (ray.fan && best.shape.kind === 'segment') {
-      const { a, b } = best.shape;
-      const len = Math.hypot(b.x - a.x, b.y - a.y);
-      if (len > 0) segments[segments.length - 1].wall = { x: (b.x - a.x) / len, y: (b.y - a.y) / len };
+    let met: { at: Vec; kids: (ChildTube | null)[] } | null = null;
+    if (tube) {
+      met = meet(ray, best, bestT, point, skip, false);
+      if (!met) {
+        if (trySplit(ray, skip)) continue;
+        met = meet(ray, best, bestT, point, skip, true);
+      }
     }
+    path(bestT, best.entity?.id, met?.at);
     currentSegment = segments.length - 1;
     if (best.entity) touched.add(best.entity.id);
     if (best.entity && best.shape.kind === 'segment' && (near(point, best.shape.a) || near(point, best.shape.b))) {
@@ -436,9 +786,14 @@ function traceOnce(entities: Entity[], opts: TraceOptions, open: Set<string>): T
     }
     const hit: Hit = { point, t: bestT, surface: best };
     lastSurface = best;
+    childTubes = met ? met.kids : null;
+    tubeAtHit = met ? met.at : null;
+    childIndex = 0;
     best.interact(ray, hit, ctx);
+    childTubes = null;
+    tubeAtHit = null;
     lastSurface = null;
   }
 
-  return { segments, received, receptions, emitted, truncated, open, touched };
+  return { segments, received, receptions, emitted, rootPower, truncated, open, touched };
 }

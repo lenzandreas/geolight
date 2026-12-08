@@ -14,8 +14,8 @@
     {"type": "laser", "x": 11, "y": 7, "angle": 270},
     {"type": "sensor", "x": 0, "y": 1},
     {"id": "p1", "type": "polarizer", "x": 6, "y": 5, "angle": 45, "lock": "rotate"},
-    {"type": "sink", "x": 4, "y": 7, "params": {"required": 0.04, "pol": 0, "strict": true}},
-    {"type": "sink", "x": 9, "y": 7, "params": {"required": 0.06, "pol": 90, "strict": true}},
+    {"type": "sink", "x": 4, "y": 7, "params": {"required": 0.03, "pol": 0, "strict": true}},
+    {"type": "sink", "x": 9, "y": 7, "params": {"required": 0.044, "pol": 90, "strict": true}},
     {"id": "m1", "type": "mirror", "x": 11, "y": 1, "angle": 90, "lock": "rotate"}
   ],
   "inventory": [

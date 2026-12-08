@@ -15,8 +15,8 @@
     {"type": "wall", "x": 8, "y": 0, "params": {"w": 1, "h": 4}},
     {"type": "wall", "x": 8, "y": 6, "params": {"w": 1, "h": 2}},
     {"id": "g1", "type": "gate", "x": 8, "y": 4, "params": {"w": 1, "h": 2, "by": "c1"}},
-    {"id": "c1", "type": "photocell", "x": 2, "y": 7, "params": {"required": 0.08}},
-    {"type": "sink", "x": 10, "y": 6, "params": {"required": 0.2}}
+    {"id": "c1", "type": "photocell", "x": 2, "y": 7, "params": {"required": 0.07}},
+    {"type": "sink", "x": 10, "y": 6, "params": {"required": 0.18}}
   ],
   "inventory": [
     {"type": "diffuser", "count": 1},
