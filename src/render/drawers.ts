@@ -666,7 +666,7 @@ registerDrawer('polarizer', (e, { ctx, theme }) => {
 });
 
 /** A hot plate with its warm air: the haze shows exactly where light gets bent. */
-registerDrawer('heater', (e, { ctx, theme, time }) => {
+registerDrawer('heater', (e, { ctx, theme }) => {
   local(e, ctx, () => {
     const d = HEATER_DEPTH / 2;
     // Warm air, fading with distance from the plate.
@@ -676,17 +676,18 @@ registerDrawer('heater', (e, { ctx, theme, time }) => {
     haze.addColorStop(1, 'rgba(255, 150, 95, 0)');
     ctx.fillStyle = haze;
     ctx.fillRect(d, -0.5, WARM_FAR - d, 1);
-    // Shimmer: a few wavy lines drifting away from the plate.
+    // Shimmer: a few still wavy lines, fading away from the plate (not animated: on phones moving
+    // lines over the haze flickered more than they shimmered).
     ctx.lineWidth = 0.018;
     ctx.lineCap = 'round';
     for (let i = 0; i < 4; i++) {
-      const x = d + 0.12 + ((i * 0.33 + time * 0.12) % 1.32);
+      const x = d + 0.12 + i * 0.33;
       const fade = 1 - (x - d) / (WARM_FAR - d);
       ctx.strokeStyle = `rgba(255, 190, 140, ${(0.3 * fade).toFixed(3)})`;
       ctx.beginPath();
       for (let k = 0; k <= 12; k++) {
         const y = -0.44 + (0.88 * k) / 12;
-        const wx = x + 0.03 * Math.sin(k * 1.3 + i * 2.1 + time * 1.4);
+        const wx = x + 0.03 * Math.sin(k * 1.3 + i * 2.1);
         if (k) ctx.lineTo(wx, y);
         else ctx.moveTo(wx, y);
       }
