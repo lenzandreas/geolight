@@ -6,8 +6,8 @@
     "de": "Hitzestreifen"
   },
   "intro": {
-    "en": "One fan of glow, and the wall wants it in stripes. Only where two rays land together is it bright enough.",
-    "de": "Ein Lichtfächer, und die Wand will ihn in Streifen. Nur wo zwei Strahlen zusammen landen, ist es hell genug."
+    "en": "One fan of glow, and the wall wants it in stripes. Glow on its own is one soft patch: the gaps have to be cast.",
+    "de": "Ein Lichtfächer, und die Wand will ihn in Streifen. Schein allein ist ein weicher Fleck: Die Lücken müssen geworfen werden."
   },
   "grid": {"w": 10, "h": 7},
   "entities": [
@@ -20,7 +20,8 @@
     {"type": "blocker", "count": 1}
   ],
   "solution": [
-    {"id": "h1", "x": 7, "y": 2, "angle": 270},
-    {"type": "diffuser", "x": 5, "y": 3, "angle": 15}
+    {"id": "h1", "x": 7, "y": 2, "angle": 90},
+    {"type": "diffuser", "x": 6, "y": 3, "angle": 0},
+    {"type": "blocker", "x": 8, "y": 3, "angle": 0}
   ]
 }

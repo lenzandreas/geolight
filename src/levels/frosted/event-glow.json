@@ -6,23 +6,25 @@
     "de": "Dunkler Stern"
   },
   "intro": {
-    "en": "The glow reaches both rings, but also the sensor between them. Something has to swallow just the wrong rays.",
-    "de": "Der Schein erreicht beide Ringe, aber auch den Sensor dazwischen. Etwas muss genau die falschen Strahlen verschlucken."
+    "en": "The glow reaches both rings, but the sensors too. A black hole casts a shadow, though not quite where you would expect.",
+    "de": "Der Schein erreicht beide Ringe, aber auch die Sensoren. Ein Schwarzes Loch wirft einen Schatten, nur nicht ganz dort, wo man ihn erwartet."
   },
   "grid": {"w": 12, "h": 8},
   "entities": [
-    {"type": "laser", "x": 0, "y": 1, "angle": 0},
-    {"type": "sensor", "x": 11, "y": 1},
-    {"type": "sensor", "x": 9, "y": 6},
-    {"type": "sink", "x": 10, "y": 7, "params": {"required": 0.08}},
-    {"type": "sink", "x": 7, "y": 6, "params": {"required": 0.08}}
+    {"type": "laser", "x": 4, "y": 0, "angle": 90},
+    {"type": "sensor", "x": 8, "y": 2},
+    {"type": "sensor", "x": 4, "y": 6},
+    {"type": "sensor", "x": 11, "y": 2},
+    {"type": "sensor", "x": 11, "y": 4},
+    {"type": "sink", "x": 7, "y": 2, "params": {"required": 0.046}},
+    {"type": "sink", "x": 8, "y": 5, "params": {"required": 0.048}}
   ],
   "inventory": [
     {"type": "diffuser", "count": 1},
     {"type": "blackHole", "count": 1}
   ],
   "solution": [
-    {"type": "diffuser", "x": 4, "y": 1, "angle": 60},
-    {"type": "blackHole", "x": 7, "y": 4, "angle": 0}
+    {"type": "diffuser", "x": 4, "y": 1, "angle": 45},
+    {"type": "blackHole", "x": 6, "y": 2, "angle": 0}
   ]
 }

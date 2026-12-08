@@ -288,6 +288,14 @@ function chordIn(o: Vec, d: Vec, t: number, c: Vec, r: number): number {
   return Math.max(0, Math.min(t, -b + sq) - Math.max(0, -b - sq));
 }
 
+/** Are two points in the same air: on the same side of the edge of every field? */
+function sameAir(fields: Field[], a: Vec, b: Vec): boolean {
+  for (const f of fields) {
+    if (f.kind === 'warm' ? inWarm(f, a) !== inWarm(f, b) : Math.hypot(a.x - f.c.x, a.y - f.c.y) < f.reach !== Math.hypot(b.x - f.c.x, b.y - f.c.y) < f.reach) return false;
+  }
+  return true;
+}
+
 /** The traced piece of a ray from its origin to `b`. */
 function segment(ray: Ray, b: Vec, hit?: string, quad?: [Vec, Vec, Vec, Vec]): BeamSegment {
   const s: BeamSegment = { a: ray.o, b, c: ray.c, root: ray.root ?? 0, pol: ray.pol ?? null, parent: ray.from };
@@ -320,7 +328,7 @@ function splitTube(ray: Ray): Ray[] {
   return [-1, 1].map((sign) => {
     const { o, d } = across(ray, (sign * gap) / 4);
     const n = perp(d);
-    return { ...ray, o, d, c: ray.c.map((v) => v / 2) as RGB, tube: { dp, dd: { x: n.x * dot(dd, perp(ray.d)), y: n.y * dot(dd, perp(ray.d)) }, gap: gap / 2 } };
+    return { ...ray, o, d, edges: undefined, c: ray.c.map((v) => v / 2) as RGB, tube: { dp, dd: { x: n.x * dot(dd, perp(ray.d)), y: n.y * dot(dd, perp(ray.d)) }, gap: gap / 2 } };
   });
 }
 
@@ -662,18 +670,24 @@ function traceOnce(entities: Entity[], opts: TraceOptions, open: Set<string>): T
           t = sw;
           swallowed = true;
         }
-        const d = step.inside && !swallowed ? bend(ray, t, fields) : ray.d;
+        // Frosted light is turned by the part of every step inside a field, so its tube's two sides can
+        // enter at different places; a laser only turns once it is inside.
+        const d = (step.inside || tube) && !swallowed ? bend(ray, t, fields) : ray.d;
         let next: Tube | null = null;
         if (tube && !swallowed) {
           // Carry the tube through the step: its offset grows along the way; the bend may turn its edges apart.
           const pr = tubeProbe(ray);
-          const dp = step.inside ? bend(pr, t, fields) : pr.d;
+          const dp = bend(pr, t, fields);
           const ddv = { x: (dp.x - d.x) / PROBE, y: (dp.y - d.y) / PROBE };
           const n = perp(d);
           next = { dp: addScaled(tube.dp, tube.dd, t), dd: { x: n.x * dot(ddv, n), y: n.y * dot(ddv, n) }, gap: tube.gap };
         }
+        let edges: Ray['edges'];
         if (tube && tube.gap / 2 >= MIN_TUBE) {
-          // Split where the edges meet something within the step, are swallowed unlike the ray, or turn otherwise.
+          // Follow the tube's two edges alongside the ray. Split where they meet something within the step,
+          // are swallowed unlike the ray, or have strayed from where the tube's model puts them. They are
+          // compared only where no edge of a field lies between them and the ray: while a tube straddles the
+          // edge of warm air, one side turns before the other, which evens out once all of it is inside.
           let ok = true;
           // Near a black hole the pull changes fast across a wide tube: keep tubes narrow next to its distance.
           for (const f of fields) {
@@ -682,18 +696,28 @@ function traceOnce(entities: Entity[], opts: TraceOptions, open: Set<string>): T
             const wide = Math.max(Math.abs(halfWidth(ray, 0)), Math.abs(halfWidth(ray, t)));
             if (step.inside ? r < f.reach && wide > TUBE_IN_GRAVITY * r : wide > TUBE_INTO_GRAVITY * f.reach) ok = false;
           }
-          if (ok) for (const sign of [-1, 1]) {
-            const edge = tubeEdge(ray, sign);
-            if (nearest(edge.o, edge.d, surfaces, skip).t < t || (swallow(edge.o, edge.d) !== null) !== swallowed) ok = false;
-            else if (next) {
-              const ed = bend(edge, t, fields);
-              const turn = dot(next.dd, perp(d)) * sign * g;
-              const got = Math.atan2(d.x * ed.y - d.y * ed.x, dot(d, ed));
-              if (Math.abs(got - turn) > EDGE_TURN_TOL) ok = false;
+          const was = ray.edges ?? [tubeEdge(ray, -1), tubeEdge(ray, 1)];
+          const now: { o: Vec; d: Vec }[] = [];
+          if (ok) for (const e of was) {
+            if (nearest(e.o, e.d, surfaces, skip).t < t || (swallow(e.o, e.d) !== null) !== swallowed) {
+              ok = false;
+              break;
             }
-            if (!ok) break;
+            now.push({ o: addScaled(e.o, e.d, t), d: bend({ ...ray, o: e.o, d: e.d }, t, fields) });
+          }
+          if (ok && next) {
+            const at = addScaled(ray.o, ray.d, t);
+            const q = dot(next.dd, perp(d));
+            now.forEach((e, i) => {
+              if (!ok || !sameAir(fields, at, e.o)) return;
+              const g2 = (i ? 1 : -1) * g;
+              const want = addScaled(at, next!.dp, g2);
+              const got = Math.atan2(d.x * e.d.y - d.y * e.d.x, dot(d, e.d));
+              if (Math.hypot(e.o.x - want.x, e.o.y - want.y) > EDGE_SHIFT_TOL || Math.abs(got - q * g2) > EDGE_TURN_TOL) ok = false;
+            });
           }
           if (!ok && trySplit(ray, skip)) continue;
+          if (ok) edges = [now[0], now[1]];
         }
         if (step.inside) for (let i = 0; i < fields.length; i++) {
           const f = fields[i];
@@ -707,7 +731,7 @@ function traceOnce(entities: Entity[], opts: TraceOptions, open: Set<string>): T
           truncated = true;
           continue;
         }
-        const moved: Ray = { ...ray, o: point, d, steps, from: t > 0 ? segments.length - 1 : ray.from };
+        const moved: Ray = { ...ray, o: point, d, steps, from: t > 0 ? segments.length - 1 : ray.from, edges };
         if (next) moved.tube = next;
         stack.push(moved);
         continue;

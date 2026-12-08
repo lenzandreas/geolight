@@ -13,7 +13,7 @@
   "entities": [
     {"type": "laser", "x": 0, "y": 3, "angle": 0, "params": {"pol": 0}},
     {"type": "sensor", "x": 11, "y": 3},
-    {"type": "sink", "x": 10, "y": 6, "params": {"required": 0.12, "pol": 90, "strict": true}},
+    {"type": "sink", "x": 10, "y": 6, "params": {"required": 0.11, "pol": 90, "strict": true}},
     {"id": "h1", "type": "heater", "x": 8, "y": 6, "angle": 270, "lock": "rotate"},
     {"id": "p1", "type": "polarizer", "x": 8, "y": 5, "angle": 0, "lock": "rotate"}
   ],

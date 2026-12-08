@@ -14,7 +14,7 @@
     {"type": "laser", "x": 0, "y": 2, "angle": 0},
     {"type": "laser", "x": 6, "y": 7, "angle": 270},
     {"type": "sink", "x": 10, "y": 6, "params": {"required": 0.08}},
-    {"type": "sink", "x": 2, "y": 0, "params": {"required": 0.06, "pol": 0, "strict": true}}
+    {"type": "sink", "x": 2, "y": 0, "params": {"required": 0.048, "pol": 0, "strict": true}}
   ],
   "inventory": [
     {"type": "diffuser", "count": 1},

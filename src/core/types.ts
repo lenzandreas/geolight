@@ -52,6 +52,8 @@ export interface Ray {
    * the tube where its edges part ways, so the light reads (and counts) the same at any number of rays.
    */
   tube?: Tube;
+  /** The two edges of `tube`, followed alongside the ray while it bends in steps (set by the tracer). */
+  edges?: [{ o: Vec; d: Vec }, { o: Vec; d: Vec }];
   /** Curved-path steps taken so far inside fields (set by the tracer). */
   steps?: number;
 }
