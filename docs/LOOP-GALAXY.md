@@ -1,6 +1,6 @@
 # Loop: a galaxy with wrapped edges
 
-Proposal and first build. The galaxy and its first world, *Wraparound*, are playable; the worlds after it are ideas.
+Proposal and build. The galaxy and its first two worlds, *Wraparound* and *Orbit*, are playable; the worlds after them are ideas.
 
 ## The idea
 
@@ -59,11 +59,32 @@ Ordered from easy to hard. Effort and layouts from `npm run level -- check`.
 - `render/renderer.ts`, `theme.ts`: a wrapped border is drawn as a dashed teal seam with a notch at every row and column on both sides, so the eye can carry a beam across. `ui/gameScreen.ts` passes the board's edge rule instead of a mirror flag.
 - `tests/optics.test.ts`: light wraps through a side and through a corner at half power, and light going round for ever fades out.
 
+## Orbit: the levels
+
+Second world, `orbit`, parents **Wraparound** and **Event Horizon**: black holes on a wrapped board. It may also use mirrors, splitters, filters, glass and prisms. Its idea in one sentence: a black hole by the seam pulls light on both sides of it, and wrapped light comes back on its next lap to be pulled again, so neither the bend nor the lap can be pictured (points 1 and 2, often 3).
+
+Ordered from easy to hard. Effort and layouts from `npm run level -- check --deep`.
+
+| # | Level | Idea | Par | Layouts | Effort |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Over the Edge | Tutorial: the ring needs light that crossed a seam; a hole on the far side of the seam bends the beam onto it. | 1 | 2 | 9 (easy) |
+| 2 | Three Lights | Red, green and blue lasers; one mirror where the green and blue beams cross serves both, and a hole in the corner pulls red across two seams. Glass and a filter are decoys. | 2 | 1 | 79 (medium, just below the bar) |
+| 3 | Shared Pull | One hole bends a red and a blue beam, each across a seam. A sensor spoils a route with glass instead of the hole. | 2 | 3 | 83 (hard, **bar met**) |
+| 4 | Parting Ways | A yellow laser: the prism parts red and green, and each colour goes round a different seam to its ring; the hole bends both. | 2 | 2 | 82 (hard, **bar met**) |
+| 5 | Homecoming | The red ring sits right beside the prism, but red reaches it only after two seams and the pull of a hole in the corner. | 2 | 1 | 110 (hard, **bar met**) |
+| 6 | Long Shot | The laser fires at a slant and its beam crosses the whole board; the prism has to catch it on a later lap, behind the laser. | 2 | 1 | 127 (hard, **bar met**) |
+| 7 | Unmixed | A magenta laser on a tall board: red goes round to the far side, blue reaches its ring only on a late, faint lap. | 2 | 2 | 155 (hard, **bar met**) |
+| 8 | Double Star | A fixed hole by the seam and a second one from the tray share the prism's rainbow; without either hole, no ring gets its clean colour. | 2 | 1 | 94 (hard, **bar met**) |
+| ☾ | Lens Behind the Seam (shadow) | The screen is behind the two suns; their light goes round the board and a heavy hole focuses it on the way. | 1 | 1 | easy |
+
+The black hole's pull reaches across a wrapped seam: on a wrapped board the tracer adds a copy of each hole's field one board over on every side whose reach overlaps the board (`core/tracer.ts`), so light near one edge is pulled by a hole by the opposite edge and can be swallowed there too. `tests/optics.test.ts` covers it. Wraparound has no black holes, so its levels are unchanged.
+
+As for Wraparound, the effort model knows nothing about wrapping; here most of the effort comes from the prism and the hole, which it already counts as light that can't be pictured. Ratings from a playtest are the next thing to collect.
+
 ## What comes next in Loop
 
 Ideas for the following worlds, each a combination like Echo's:
 
-- **Orbit** (wrap + black holes): a black hole near the seam pulls a beam that has already wrapped; a beam can circle a hole and leave on another lap. Strong on points 1 and 11.
 - **Interference of laps** (wrap + splitters): a splitter on a closed loop sends part of the light round again and again; rings that need ¾ or ⅝ of the light ask the player to add up laps. Point 8.
 - **Polar loop** (wrap + polarizers): each lap passes the same polarizer again, so amounts follow cos² twice. Points 3 and 8.
 - **Mixed borders** (a later rule): some sides wrap and some reflect, shown by the seam or the silver frame. Only once players know both rules well.
