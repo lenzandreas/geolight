@@ -1,0 +1,111 @@
+{
+  "schema": 1,
+  "id": "shadow-shares",
+  "name": {
+    "en": "Fair Shares",
+    "de": "Gerechte Teile"
+  },
+  "intro": {
+    "en": "Each splitter has half to give, and the solar cell and the screens all want more than half. Let the splitters share with each other first.",
+    "de": "Jeder Strahlteiler hat die Hälfte zu verschenken, und die Solarzelle und die Schirme wollen alle mehr als die Hälfte. Lass die Strahlteiler zuerst miteinander teilen."
+  },
+  "grid": {
+    "w": 10,
+    "h": 7
+  },
+  "par": 1,
+  "entities": [
+    {
+      "type": "sun",
+      "x": 0,
+      "y": 2.5,
+      "angle": 0,
+      "params": {
+        "width": 2,
+        "power": 2,
+        "rays": 60
+      }
+    },
+    {
+      "id": "s1",
+      "type": "splitter",
+      "x": 3,
+      "y": 2,
+      "angle": 0,
+      "lock": "rotate"
+    },
+    {
+      "id": "s2",
+      "type": "splitter",
+      "x": 3,
+      "y": 3,
+      "angle": 0,
+      "lock": "rotate"
+    },
+    {
+      "id": "p",
+      "type": "photocell",
+      "x": 3,
+      "y": 6,
+      "params": {
+        "required": 0.2
+      }
+    },
+    {
+      "type": "gate",
+      "x": 7,
+      "y": 2,
+      "params": {
+        "w": 1,
+        "h": 2,
+        "by": "p"
+      }
+    },
+    {
+      "type": "screen",
+      "x": 9,
+      "y": 2,
+      "angle": 180,
+      "params": {
+        "pattern": "w.",
+        "need": 0.15
+      }
+    },
+    {
+      "type": "screen",
+      "x": 1,
+      "y": 0,
+      "angle": 90,
+      "params": {
+        "pattern": "..w.",
+        "need": 0.15
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "blocker",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "id": "s1",
+      "x": 3,
+      "y": 2,
+      "angle": 45
+    },
+    {
+      "id": "s2",
+      "x": 3,
+      "y": 3,
+      "angle": 135
+    },
+    {
+      "type": "blocker",
+      "x": 5,
+      "y": 3,
+      "angle": 0
+    }
+  ]
+}

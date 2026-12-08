@@ -14,7 +14,7 @@ import { boardOf, type LevelDef, type SolutionStep } from './schema';
 import { EFFORT_BAR, playerEffort, type Effort } from './effort';
 import { litCells, solve } from './solver';
 import { parseLevel } from './validate';
-import { ancestors, featuredPieces, pieceKind, piecesUsed, type GalaxyDef, type WorldDef } from './worlds';
+import { featuredPieces, knownPieces, pieceKind, piecesUsed, type GalaxyDef, type WorldDef } from './worlds';
 
 /* ---------- Experiments: a level plus some moves ---------- */
 
@@ -337,8 +337,7 @@ export function check(raw: unknown, opts: CheckOptions = {}): CheckResult {
     const world = opts.worlds.find((x) => x.id === opts.world);
     if (!world) errors.push(`the folder "${opts.world}" is not a world in src/levels/worlds.json`);
     else {
-      const known = new Set(opts.worlds.filter((x) => ancestors(opts.worlds!, world.id).has(x.id)).map((x) => x.object));
-      if (world.object) known.add(world.object);
+      const known: Set<string> = new Set(knownPieces(opts.worlds, world));
       // A shade is the one extra piece shadow levels (levels with a screen) may use.
       if (level.entities.some((e) => e.type === 'screen')) known.add('blocker');
       const used = piecesUsed(level);

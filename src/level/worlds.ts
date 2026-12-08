@@ -85,8 +85,19 @@ export interface WorldDef {
   galaxy: string;
   /** For a combining world whose parents' pieces don't say it all: what it is about, shown on its screen. */
   about?: Localized;
-  /** The one new piece this world introduces; absent for a world that combines its parents' pieces. */
+  /**
+   * The one new piece this world is about: every level uses it. Its parents must not know it yet, but
+   * another branch of the tree may have introduced it already (the world brings it in again for players
+   * who come this way). Absent for a world that combines its parents' pieces or has another common aspect.
+   */
   object?: PieceKind;
+  /**
+   * For a world without an `object`: one more piece its levels may use that its parents don't know,
+   * without being its theme (not every level has to use it). Usually a piece from another branch,
+   * brought in instead of a second parent.
+   */
+  extra?: PieceKind;
+  /** A world may use the union of the pieces its parents know, plus its `object` or `extra`. */
   parents: string[];
   /**
    * Where the world sits on the star map, in map units (about one world box apart; x grows to
@@ -124,7 +135,8 @@ export function piecesUsed(level: LevelDef): Set<PieceKind> {
 }
 
 /**
- * The pieces a world is about: its own, or for a combining world, each parent's. A world that reaches
+ * The pieces a world is about: its own, or for a world without one, each parent's (a single parent's
+ * piece for a world that deepens it). A world that reaches
  * into another galaxy for parents (a bridge) is about its galaxy's idea instead, so it features nothing.
  */
 export function featuredPieces(worlds: WorldDef[], world: WorldDef): PieceKind[] {
@@ -133,7 +145,7 @@ export function featuredPieces(worlds: WorldDef[], world: WorldDef): PieceKind[]
   return world.parents.map((id) => worlds.find((w) => w.id === id)?.object).filter((o): o is PieceKind => !!o);
 }
 
-/** A combining world with a parent in another galaxy: it brings that galaxy's pieces into its own. */
+/** A world without its own piece with a parent in another galaxy: it brings that galaxy's pieces into its own. */
 export function isBridge(worlds: WorldDef[], world: WorldDef): boolean {
   return !world.object && world.parents.some((p) => worlds.find((w) => w.id === p)?.galaxy !== world.galaxy);
 }
@@ -152,6 +164,39 @@ export function topoOrder(worlds: WorldDef[]): WorldDef[] {
     if (!next) throw new Error('World graph has a cycle or an unknown parent');
     out.push(next);
     done.add(next.id);
+  }
+  return out;
+}
+
+/**
+ * The pieces a world's levels may use: everything its parents may use, plus its own `object` or
+ * `extra`. (Shadow levels may also use a shade.)
+ */
+export function knownPieces(worlds: WorldDef[], world: WorldDef): Set<PieceKind> {
+  const byId = new Map(worlds.map((w) => [w.id, w]));
+  const memo = new Map<string, Set<PieceKind>>();
+  const known = (w: WorldDef): Set<PieceKind> => {
+    let out = memo.get(w.id);
+    if (out) return out;
+    out = new Set<PieceKind>();
+    for (const p of w.parents) {
+      const parent = byId.get(p);
+      if (parent) for (const k of known(parent)) out.add(k);
+    }
+    if (w.object) out.add(w.object);
+    if (w.extra) out.add(w.extra);
+    memo.set(w.id, out);
+    return out;
+  };
+  return known(world);
+}
+
+/** The pieces a world's parents know, which it can take for granted. */
+export function parentPieces(worlds: WorldDef[], world: WorldDef): Set<PieceKind> {
+  const out = new Set<PieceKind>();
+  for (const p of world.parents) {
+    const parent = worlds.find((w) => w.id === p);
+    if (parent) for (const k of knownPieces(worlds, parent)) out.add(k);
   }
   return out;
 }

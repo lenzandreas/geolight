@@ -38,7 +38,7 @@ let code = 0;
 try {
   const { LEVELS, WORLDS, GALAXIES } = await server.ssrLoadModule('/src/levels/index.ts');
   const design = await server.ssrLoadModule('/src/level/design.ts');
-  const { ancestors, featuredPieces, worldLevels } = await server.ssrLoadModule('/src/level/worlds.ts');
+  const { featuredPieces, knownPieces, worldLevels } = await server.ssrLoadModule('/src/level/worlds.ts');
 
   const load = () => {
     if (target.endsWith('.json')) {
@@ -61,12 +61,11 @@ try {
   // A path that splits is shown as "a, b, [c, d | e, f]".
   const showPath = (path) => path.map((item) => (typeof item === 'string' ? item : `[${item.map(showPath).join(' | ')}]`)).join(', ');
   if (cmd === 'list') {
-    for (const w of WORLDS) console.log(`${w.id}  (new piece: ${w.object ?? 'none, combines ' + w.parents.join(' + ')})\n    ${showPath(w.levels)}`);
+    for (const w of WORLDS) console.log(`${w.id}  (${w.object ? `new piece: ${w.object}` : `${w.parents.length > 1 ? 'combines ' + w.parents.join(' + ') : 'deepens ' + w.parents[0]}${w.extra ? `, extra piece: ${w.extra}` : ''}`})\n    ${showPath(w.levels)}`);
   } else if (cmd === 'pieces') {
     const w = WORLDS.find((x) => x.id === target);
     if (!w) throw new Error(`No world "${target}". Worlds: ${WORLDS.map((x) => x.id).join(', ')}`);
-    const known = new Set(WORLDS.filter((x) => ancestors(WORLDS, w.id).has(x.id)).map((x) => x.object).filter(Boolean));
-    if (w.object) known.add(w.object);
+    const known = knownPieces(WORLDS, w);
     const edges = GALAXIES.find((g) => g.id === w.galaxy)?.edges;
     const must = featuredPieces(WORLDS, w);
     console.log(`World ${w.id}: ${must.length ? `every level MUST use ${must.join(' and ')}.` : 'every level may pick its pieces freely.'}${edges ? `\nEvery level MUST say "edges": "${edges}" (the galaxy's rule: the board edges are ${edges === 'wrap' ? 'wrapped: light leaving one side comes back in on the other' : 'mirrors'}).` : ''}\nIt MAY also use: ${[...known].join(', ')}.\nA divergingLens is {"type":"lens","params":{"f":-2}}. Lasers, bulbs, sun, rings, sensors, walls, slits, solar cells and gates are allowed everywhere.`);

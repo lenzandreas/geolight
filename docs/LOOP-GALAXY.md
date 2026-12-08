@@ -33,7 +33,7 @@ Without a loss, a slanted beam on a torus goes round for ever and passes near al
 ## Where it sits
 
 - `galaxies.json`: `loop`, colour `#7fe8d8` (teal), opens after **7** lit worlds of Beams, placed above Beams on the universe map.
-- First world **Wraparound** (`wraparound`), parents **Prisms** and **Through the Glass**. It may use mirrors, splitters, filters, glass and prisms. It is a bridge world like Echo's Mirror Box: its galaxy's idea is the board rule, so each level only has to use pieces it knows.
+- First world **Wraparound** (`wraparound`), parent **Prisms**, with glass as its extra piece. It may use mirrors, splitters, filters, glass and prisms. It is a bridge world like Echo's Mirror Box: its galaxy's idea is the board rule, so each level only has to use pieces it knows.
 
 ## Wraparound: the levels
 
@@ -61,7 +61,7 @@ Ordered from easy to hard. Effort and layouts from `npm run level -- check`.
 
 ## Orbit: the levels
 
-Second world, `orbit`, parents **Wraparound** and **Event Horizon**: black holes on a wrapped board. It may also use mirrors, splitters, filters, glass and prisms. Its idea in one sentence: a black hole by the seam pulls light on both sides of it, and wrapped light comes back on its next lap to be pulled again, so neither the bend nor the lap can be pictured (points 1 and 2, often 3).
+Second world, `orbit`, parent **Wraparound**, bringing in the black hole again as its own piece: black holes on a wrapped board. It may also use mirrors, splitters, filters, glass and prisms. Its idea in one sentence: a black hole by the seam pulls light on both sides of it, and wrapped light comes back on its next lap to be pulled again, so neither the bend nor the lap can be pictured (points 1 and 2, often 3).
 
 Ordered from easy to hard. Effort and layouts from `npm run level -- check --deep`.
 

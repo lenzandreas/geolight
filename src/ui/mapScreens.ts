@@ -192,7 +192,7 @@ export function worldScreen(o: WorldScreenOptions): HTMLElement {
           : t('worldCombines', { pieces: names.slice(0, -1).join(', '), last: names[names.length - 1] }),
     ),
   );
-  const page = PAGES.find((p) => p.piece === world.object);
+  const page = PAGES.find((p) => p.piece === (world.object ?? world.extra));
   if (page) {
     const read = iconButton('book', t('notebookRead'), () => {
       read.classList.remove('has-new');

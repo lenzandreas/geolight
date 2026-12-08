@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { GALAXIES, LEVELS, UNLISTED, WORLDS } from '../src/levels';
-import { ancestors, featuredPieces, isBridge, levelRoutes, piecesUsed, worldLevels, worldsOf, type LevelPath } from '../src/level/worlds';
+import { ancestors, featuredPieces, isBridge, knownPieces, levelRoutes, parentPieces, piecesUsed, worldLevels, worldsOf, type LevelPath } from '../src/level/worlds';
 import { Campaign, OPEN_LEVELS, UNLOCK_AFTER } from '../src/game/campaign';
 
 describe('world structure', () => {
@@ -10,10 +10,14 @@ describe('world structure', () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 
-  it('has one root and a unique new piece per world', () => {
+  it('has one root, and at most one piece per world that its parents do not know', () => {
     expect(WORLDS.filter((w) => w.parents.length === 0).length).toBe(1);
-    const objects = WORLDS.filter((w) => w.object).map((w) => w.object);
-    expect(new Set(objects).size).toBe(objects.length);
+    for (const w of WORLDS) {
+      // A piece may be brought in again on another branch, but never twice on the same way.
+      expect(w.object && w.extra, `${w.id} has both an object and an extra piece`).toBeFalsy();
+      const added = w.object ?? w.extra;
+      if (added) expect(parentPieces(WORLDS, w).has(added), `${w.id}: its parents already know ${added}`).toBe(false);
+    }
   });
 
   it('puts every world in a galaxy, and every galaxy after the one it opens from', () => {
@@ -58,8 +62,9 @@ describe('world structure', () => {
     }
   });
 
-  it('only lets worlds with several parents go without a new piece', () => {
-    for (const w of WORLDS.filter((w) => !w.object)) expect(w.parents.length, w.id).toBeGreaterThanOrEqual(2);
+  it('lets a world without its own piece either combine several parents or name what holds it together', () => {
+    for (const w of WORLDS.filter((w) => !w.object && w.parents.length > 0))
+      if (w.parents.length === 1) expect(w.about, `${w.id} has one parent and no piece of its own, so it needs an "about"`).toBeDefined();
   });
 
   it('bridges galaxies only with worlds that combine', () => {
@@ -100,7 +105,8 @@ describe('world structure', () => {
           const galaxy = GALAXIES.find((g) => g.id === world.galaxy)!;
           // A galaxy whose idea is a rule of the board carries it in every level by that rule (tested below).
           if (galaxy.edges) return;
-          const own = new Set(WORLDS.filter((w) => w.galaxy === galaxy.id && w.object && ancestors(WORLDS, world.id).has(w.id)).map((w) => w.object as string));
+          const introducedHere = new Set(WORLDS.filter((w) => w.galaxy === galaxy.id && w.object).map((w) => w.object as string));
+          const own = new Set([...knownPieces(WORLDS, world)].filter((p) => introducedHere.has(p)));
           expect(own.size, `${world.id} needs a parent from its own galaxy`).toBeGreaterThan(0);
           for (const id of [...worldLevels(world), ...(world.shadow ? [world.shadow] : [])]) {
             const level = LEVELS.find((l) => l.id === id)!;
@@ -109,11 +115,11 @@ describe('world structure', () => {
           }
         });
 
-      it(world.object ? 'introduces exactly one new piece, which every level uses' : bridge ? 'uses only pieces it knows' : "combines its parents' pieces in every level", () => {
-        const known = new Set(WORLDS.filter((w) => ancestors(WORLDS, world.id).has(w.id)).map((w) => w.object));
-        if (world.object) known.add(world.object);
+      it(world.object ? 'introduces one piece, which every level uses' : bridge ? 'uses only pieces it knows' : "uses its parents' pieces in every level", () => {
+        const known: Set<string> = knownPieces(WORLDS, world);
         const featured = featuredPieces(WORLDS, world);
-        expect(featured.length).toBe(world.object ? 1 : bridge ? 0 : world.parents.length);
+        if (world.object) expect(featured).toEqual([world.object]);
+        if (bridge) expect(featured).toEqual([]);
         for (const id of worldLevels(world)) {
           const used = piecesUsed(LEVELS.find((l) => l.id === id)!);
           for (const piece of featured) expect(used.has(piece), `${id} should use ${piece}`).toBe(true);
@@ -131,8 +137,7 @@ describe('shadow levels', () => {
       expect(level, `${world.id} needs a shadow level`).toBeDefined();
       expect(level!.entities.some((e) => e.type === 'screen')).toBe(true);
       expect(level!.entities.some((e) => e.type === 'sink')).toBe(false);
-      const known = new Set<string | undefined>(WORLDS.filter((w) => ancestors(WORLDS, world.id).has(w.id)).map((w) => w.object));
-      if (world.object) known.add(world.object);
+      const known = new Set<string>(knownPieces(WORLDS, world));
       // A shade is the one piece every shadow level may use.
       known.add('blocker');
       const used = piecesUsed(level!);

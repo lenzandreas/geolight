@@ -20,7 +20,8 @@ const entity = (type: string, x: number, y: number, params: Record<string, unkno
 
 describe('notebook', () => {
   it('has exactly one page for every piece a world introduces', () => {
-    const introduced = WORLDS.map((w) => w.object).filter(Boolean).sort();
+    // A piece may be brought in by several worlds (on different branches); it still has one page.
+    const introduced = [...new Set(WORLDS.flatMap((w) => [w.object, w.extra]).filter(Boolean))].sort();
     expect(PAGES.map((p) => p.piece).sort()).toEqual(introduced);
   });
 

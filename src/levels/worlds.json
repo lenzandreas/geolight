@@ -16,8 +16,18 @@
     "name": {"en": "Forks", "de": "Gabelungen"},
     "object": "splitter",
     "parents": ["mirror"],
-    "levels": ["half-and-half", "fork", "merge", "both-halves", [["twin-forks", "chandelier", "power-grid", "slanted-blend"], ["pay-the-toll", "quarter-shares", "meeting-point", "nothing-to-spare", "second-helping", "colour-accounts", "overdrawn"]]],
+    "levels": ["half-and-half", "fork", "merge", "both-halves", "twin-forks", "chandelier", "power-grid", "slanted-blend"],
     "shadow": "shadow-splitter"
+  },
+  {
+    "id": "shares",
+    "galaxy": "beam",
+    "map": {"x": 0, "y": 3.3},
+    "name": {"en": "Shares", "de": "Anteile"},
+    "about": {"en": "Every ring wants its own share of the light. Split it, count the halves, and pay the gates first.", "de": "Jeder Ring will seinen Anteil am Licht. Teile es auf, zähle die Hälften und bezahle zuerst die Tore."},
+    "parents": ["splitter"],
+    "levels": ["pay-the-toll", "quarter-shares", "meeting-point", "nothing-to-spare", "second-helping", "colour-accounts", "overdrawn"],
+    "shadow": "shadow-shares"
   },
   {
     "id": "lens",
@@ -105,7 +115,7 @@
     "map": {"x": 5, "y": 1.1},
     "name": {"en": "Polarity", "de": "Polarität"},
     "object": "polarizer",
-    "parents": ["prism", "glass"],
+    "parents": ["prism"],
     "levels": ["crossed", "paradox", "slow-turn", "crossed-corridor", "sort-the-light", "small-steps", "polarized-rainbow", "shared-twist", "optical-bench", "double-rainbow"],
     "shadow": "shadow-polarizer"
   },
@@ -171,7 +181,8 @@
     "map": {"x": 2.1, "y": 0},
     "name": {"en": "Observatory", "de": "Sternwarte"},
     "about": {"en": "Lenses and dishes meet everything from the Beams galaxy.", "de": "Linsen und Schalen treffen auf alles aus der Galaxie Strahlen."},
-    "parents": ["concave", "diverging", "stained", "curved", "kaleidoscope"],
+    "extra": "curvedMirror",
+    "parents": ["diverging", "curved", "kaleidoscope"],
     "shadow": "shadow-observatory",
     "levels": ["summer-road", [["observatory", "crossed-panes", "burning-glass", "heat-haze", "leaded-light"], ["einstein-ring", "squeeze-and-turn", "binary", "elbow-room"]]]
   },
@@ -191,7 +202,7 @@
     "map": {"x": 4.6, "y": 0.1},
     "name": {"en": "Haze", "de": "Dunst"},
     "about": {"en": "Frosted glass meets hot air and polarizers.", "de": "Milchglas trifft auf heiße Luft und Polarisatoren."},
-    "parents": ["frosted", "shimmer"],
+    "parents": ["frosted"],
     "levels": ["scrambled", [["crossed-glow", "polar-haze"], ["bent-glow", "two-sided", "warm-crossing"]]],
     "shadow": "shadow-haze"
   },
@@ -201,7 +212,8 @@
     "map": {"x": 0, "y": 0},
     "name": {"en": "Mirror Box", "de": "Spiegelkasten"},
     "about": {"en": "The edges of the board are mirrors that keep half the light: mirrors, splitters, glass, filters and polarizers in a closed box.", "de": "Die Ränder des Bretts sind Spiegel, die die Hälfte des Lichts behalten: Spiegel, Strahlteiler, Glas, Filter und Polarisatoren in einem geschlossenen Kasten."},
-    "parents": ["stained", "polarizer"],
+    "extra": "block",
+    "parents": ["polarizer"],
     "levels": ["off-the-wall", "three-panes", "last-green", "magenta-turn", "polar-box", "thirty-degrees"],
     "shadow": "shadow-mirrorbox"
   },
@@ -211,7 +223,8 @@
     "map": {"x": 0, "y": 1.7},
     "name": {"en": "Hall of Mirrors", "de": "Spiegelkabinett"},
     "about": {"en": "Mirrored edges meet prisms, gratings, black holes, glass and polarized light.", "de": "Spiegelnde Ränder treffen auf Prismen, Gitter, Schwarze Löcher, Glas und polarisiertes Licht."},
-    "parents": ["mirrorbox", "kaleidoscope", "curved"],
+    "extra": "blackHole",
+    "parents": ["mirrorbox", "kaleidoscope"],
     "levels": ["gravity-well", "scattered-rainbow", "prism-turn", "window-light", "second-window", "blue-glass", "polar-lights"],
     "shadow": "shadow-funhouse"
   },
@@ -221,7 +234,8 @@
     "map": {"x": 1.2, "y": 2},
     "name": {"en": "Infinity Room", "de": "Unendlicher Raum"},
     "about": {"en": "Mirrored edges meet lenses and curved mirrors, behind prisms, gratings and black holes.", "de": "Spiegelnde Ränder treffen auf Linsen und Hohlspiegel, hinter Prismen, Gittern und Schwarzen Löchern."},
-    "parents": ["funhouse", "concave", "diverging"],
+    "extra": "divergingLens",
+    "parents": ["funhouse", "concave"],
     "levels": ["off-centre", "event-horizon", "spread-thin", "colour-dish", "blue-ceiling", "green-pull", "burning-mirror", "second-focus"],
     "shadow": "shadow-infinity"
   },
@@ -231,7 +245,8 @@
     "map": {"x": 3.3, "y": 2},
     "name": {"en": "Spectrometer", "de": "Spektrometer"},
     "about": {"en": "Prisms and gratings fan light into its colours; lenses and dishes gather each colour where it belongs.", "de": "Prismen und Gitter fächern Licht in seine Farben auf; Linsen und Schalen sammeln jede Farbe dort, wo sie hingehört."},
-    "parents": ["haze", "dichroic"],
+    "extra": "dichroic",
+    "parents": ["haze"],
     "levels": ["green-line", "bend-the-blue", "far-apart", "purple-again", "green-goes-its-way", "back-to-front", "line-spectrum", "three-lines", "green-twice"],
     "shadow": "shadow-spectrometer"
   },
@@ -241,7 +256,8 @@
     "map": {"x": 2.4, "y": 2.4},
     "name": {"en": "Colour Box", "de": "Farbkasten"},
     "about": {"en": "Colour mirrors in a mirrored box: each colour takes its own way round, and every bounce off the edge halves it.", "de": "Farbspiegel in einem verspiegelten Kasten: Jede Farbe nimmt ihren eigenen Weg, und jeder Abprall vom Rand halbiert sie."},
-    "parents": ["infinity", "dichroic"],
+    "object": "dichroic",
+    "parents": ["infinity"],
     "levels": ["red-aside", "three-ways", "into-the-corner", "no-walls", "green-echo", "magenta-echo", "pieced-together", "echo-chamber"],
     "shadow": "shadow-colourbox"
   },
@@ -251,7 +267,8 @@
     "map": {"x": 0, "y": 0},
     "name": {"en": "Wraparound", "de": "Rundherum"},
     "about": {"en": "The board has no end: light that leaves one side comes back in on the other. Mirrors, splitters, filters, glass and prisms on a board that wraps round.", "de": "Das Brett hat kein Ende: Licht, das eine Seite verlässt, kommt auf der anderen wieder herein. Spiegel, Strahlteiler, Filter, Glas und Prismen auf einem Brett, das sich schließt."},
-    "parents": ["prism", "glass"],
+    "extra": "block",
+    "parents": ["prism"],
     "levels": ["round-the-back", "corner-pocket", "two-seams", "needles-eye", "spectrum-loop", "turn-your-back"],
     "shadow": "shadow-wraparound"
   },
@@ -261,7 +278,8 @@
     "map": {"x": 1.3, "y": -0.7},
     "name": {"en": "Orbit", "de": "Umlaufbahn"},
     "about": {"en": "Black holes on a board that wraps round: a hole by the edge pulls on both sides of the seam, and a beam comes back on its next lap to be pulled again.", "de": "Schwarze Löcher auf einem Brett, das sich schließt: Ein Loch am Rand zieht auf beiden Seiten der Naht, und ein Strahl kommt auf seiner nächsten Runde wieder, um erneut abgelenkt zu werden."},
-    "parents": ["wraparound", "gravity"],
+    "object": "blackHole",
+    "parents": ["wraparound"],
     "levels": ["over-the-edge", "three-lights", "shared-pull", "parting-ways", "homecoming", "long-shot", "unmixed", "double-star"],
     "shadow": "shadow-orbit"
   }
