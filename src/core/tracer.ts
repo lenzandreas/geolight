@@ -17,6 +17,8 @@ export interface BeamSegment {
   hit?: string;
   /** Index of the segment this light came from (absent for light straight from a source). */
   parent?: number;
+  /** How many pieces (or mirrored and wrapped edges) the light met on its way here. */
+  depth: number;
   /** Light scattered by frosted glass, drawn as glow. */
   scattered?: boolean;
   /**
@@ -318,7 +320,7 @@ function sameAir(fields: Field[], a: Vec, b: Vec): boolean {
 
 /** The traced piece of a ray from its origin to `b`. */
 function segment(ray: Ray, b: Vec, hit?: string, quad?: [Vec, Vec, Vec, Vec], a: Vec = ray.o): BeamSegment {
-  const s: BeamSegment = { a, b, c: ray.c, root: ray.root ?? 0, pol: ray.pol ?? null, parent: ray.from };
+  const s: BeamSegment = { a, b, c: ray.c, root: ray.root ?? 0, pol: ray.pol ?? null, parent: ray.from, depth: ray.depth };
   if (hit !== undefined) s.hit = hit;
   if (ray.scattered) s.scattered = true;
   if (quad) s.quad = quad;
