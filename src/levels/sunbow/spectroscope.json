@@ -1,0 +1,113 @@
+{
+  "schema": 1,
+  "id": "spectroscope",
+  "name": {
+    "en": "Spectroscope",
+    "de": "Spektroskop"
+  },
+  "intro": {
+    "en": "A lamp shines through a narrow slit. A prism sorts colours cleanly only if the light reaching it is not still spreading out.",
+    "de": "Eine Lampe scheint durch einen schmalen Spalt. Ein Prisma trennt die Farben nur dann sauber, wenn das Licht, das es erreicht, nicht mehr auseinanderläuft."
+  },
+  "grid": {
+    "w": 12,
+    "h": 8
+  },
+  "entities": [
+    {
+      "type": "bulb",
+      "x": 0,
+      "y": 3,
+      "params": {
+        "power": 3
+      }
+    },
+    {
+      "type": "wall",
+      "x": 1,
+      "y": 0,
+      "params": {
+        "w": 1,
+        "h": 3
+      }
+    },
+    {
+      "type": "wall",
+      "x": 1,
+      "y": 4,
+      "params": {
+        "w": 1,
+        "h": 4
+      }
+    },
+    {
+      "type": "slit",
+      "x": 1,
+      "y": 3,
+      "angle": 0,
+      "params": {
+        "gap": 0.2
+      }
+    },
+    {
+      "type": "sink",
+      "x": 4,
+      "y": 7,
+      "params": {
+        "required": 0.02,
+        "color": "blue",
+        "strict": true
+      }
+    },
+    {
+      "type": "sink",
+      "x": 8,
+      "y": 5,
+      "params": {
+        "required": 0.019,
+        "color": "green",
+        "strict": true
+      }
+    },
+    {
+      "type": "sink",
+      "x": 11,
+      "y": 6,
+      "params": {
+        "required": 0.019,
+        "color": "red",
+        "strict": true
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "lens",
+      "count": 1,
+      "params": {
+        "f": 2
+      }
+    },
+    {
+      "type": "prism",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "lens",
+      "x": 3,
+      "y": 3,
+      "angle": 0,
+      "params": {
+        "f": 2
+      }
+    },
+    {
+      "type": "prism",
+      "x": 6,
+      "y": 3,
+      "angle": 30
+    }
+  ]
+}

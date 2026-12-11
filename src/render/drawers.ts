@@ -23,6 +23,8 @@ export interface DrawContext {
   demand?: number;
   /** Gates: currently open. */
   open?: boolean;
+  /** Glow stones: the light they caught. */
+  caught?: readonly number[];
 }
 
 export type Drawer = (e: Entity, d: DrawContext) => void;
@@ -527,6 +529,33 @@ registerDrawer('diffuser', (e, { ctx, theme }) => {
       ctx.fill();
     }
   });
+});
+
+registerDrawer('phosphor', (e, { ctx, theme, time, caught }) => {
+  // A rounded pebble of luminous stone in its glow colour, with a pale core: it reads as a light
+  // that is off until something shines on it. The light it gives out is drawn as glow by the renderer.
+  const col = lightColor(theme, resolveColor(param(e, getType('phosphor'), 'color')));
+  const c = centre(e);
+  const type = getType('phosphor');
+  const lit = caught && type.glowFrom ? type.glowFrom(e, [caught[0], caught[1], caught[2]]) : null;
+  const on = lit ? Math.min(1, Math.sqrt((lit[0] + lit[1] + lit[2]) * 10)) : 0;
+  if (on > 0) softGlow(ctx, c.x, c.y, 0.6 * (1 + Math.sin(time * 1.2) * 0.03), col, 0.3 * on);
+  const sides = 7;
+  const pts = Array.from({ length: sides }, (_, i) => {
+    const a = (i / sides) * Math.PI * 2 + 0.3;
+    const r = 0.26 + ((i * 0.618) % 1) * 0.04;
+    return { x: c.x + Math.cos(a) * r, y: c.y + Math.sin(a) * r };
+  });
+  poly(ctx, pts);
+  ctx.fillStyle = rgba(col, 0.35 + 0.45 * on);
+  ctx.fill();
+  ctx.strokeStyle = rgba(col, 0.9);
+  ctx.lineWidth = 0.03;
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(c.x - 0.04, c.y - 0.04, 0.08, 0, Math.PI * 2);
+  ctx.fillStyle = `rgba(255, 255, 255, ${0.25 + 0.4 * on})`;
+  ctx.fill();
 });
 
 /**

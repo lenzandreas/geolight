@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "id": "window-rainbow",
+  "name": {
+    "en": "Window Rainbow",
+    "de": "Fensterregenbogen"
+  },
+  "intro": {
+    "en": "Sunlight through a grating leaves as a rainbow on each side. The ring wants only blue.",
+    "de": "Sonnenlicht durch ein Gitter tritt zu beiden Seiten als Regenbogen aus. Der Ring will nur Blau."
+  },
+  "grid": {
+    "w": 10,
+    "h": 7
+  },
+  "entities": [
+    {
+      "type": "sun",
+      "x": 0,
+      "y": 3,
+      "angle": 0,
+      "params": {
+        "width": 2
+      }
+    },
+    {
+      "type": "sink",
+      "x": 9,
+      "y": 6,
+      "params": {
+        "required": 0.02,
+        "color": "blue",
+        "strict": true
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "grating",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "grating",
+      "x": 3,
+      "y": 3,
+      "angle": 0
+    }
+  ]
+}

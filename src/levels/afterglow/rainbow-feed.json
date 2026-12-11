@@ -1,0 +1,83 @@
+{
+  "schema": 1,
+  "id": "rainbow-feed",
+  "name": {
+    "en": "Rainbow Feed",
+    "de": "Regenbogenfutter"
+  },
+  "intro": {
+    "en": "The ring wants more green than plain sunlight can make a stone give. Feed the stone pure blue, close to the ring.",
+    "de": "Der Ring will mehr Grün, als ein Stein aus einfachem Sonnenlicht machen kann. Füttere den Stein mit reinem Blau, nah am Ring."
+  },
+  "grid": {
+    "w": 11,
+    "h": 8
+  },
+  "entities": [
+    {
+      "type": "sun",
+      "x": 0,
+      "y": 6,
+      "angle": 0,
+      "params": {
+        "width": 1
+      }
+    },
+    {
+      "type": "sink",
+      "x": 10,
+      "y": 0,
+      "params": {
+        "required": 0.015,
+        "color": "green",
+        "strict": true
+      }
+    },
+    {
+      "type": "sensor",
+      "x": 9,
+      "y": 0,
+      "params": {
+        "limit": 0.05
+      }
+    },
+    {
+      "type": "sensor",
+      "x": 9,
+      "y": 1,
+      "params": {
+        "limit": 0.05
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "prism",
+      "count": 1
+    },
+    {
+      "type": "phosphor",
+      "count": 1,
+      "params": {
+        "color": "green"
+      }
+    }
+  ],
+  "solution": [
+    {
+      "type": "prism",
+      "x": 6,
+      "y": 6,
+      "angle": 75
+    },
+    {
+      "type": "phosphor",
+      "x": 10,
+      "y": 1,
+      "angle": 0,
+      "params": {
+        "color": "green"
+      }
+    }
+  ]
+}

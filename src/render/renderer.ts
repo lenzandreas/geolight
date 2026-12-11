@@ -525,7 +525,7 @@ export class Renderer {
     for (const e of s.pieces) {
       if (e.type === 'wall' || e.type === 'gate') continue;
       const demand = e.type === 'sink' && varied ? need(e) / hungriest : undefined;
-      getDrawer(e.type)?.(e, { ctx, theme: t, time, status: s.statuses.get(e.id), demand });
+      getDrawer(e.type)?.(e, { ctx, theme: t, time, status: s.statuses.get(e.id), demand, caught: s.trace.received.get(e.id) });
     }
 
     if (s.floating) {

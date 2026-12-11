@@ -159,31 +159,59 @@ export function collectSurfaces(entities: Entity[], width: number, height: numbe
  * light, so starting with every gate shut and opening the powered ones until
  * nothing changes finds the one consistent state (a gate can't hold itself open
  * with light that only gets through once it is open).
+ *
+ * Glow stones work the same way: each pass lights them with what they caught in the pass before.
  */
 export function trace(entities: Entity[], opts: TraceOptions): TraceResult {
   const switchable = entities.filter((e) => getType(e.type).isOpen);
+  const glowing = entities.filter((e) => getType(e.type).glowFrom);
   const open = new Set<string>();
   const byId = switchable.length ? new Map(entities.map((e) => [e.id, e])) : null;
-  for (;;) {
-    const result = traceOnce(entities, opts, open);
+  let scene = entities;
+  let glow = new Map<string, RGB>();
+  for (let pass = 0; ; pass++) {
+    const result = traceOnce(scene, opts, open);
     result.open = new Set(open);
-    if (!switchable.length) return result;
-    const powered = (id: string) => {
-      const e = byId!.get(id);
-      const got = result.received.get(id);
-      if (!e || !got) return false;
-      return power(got) + 1e-9 >= (param<number>(e, getType(e.type), 'required') ?? 0);
-    };
     let changed = false;
-    for (const g of switchable) {
-      if (!open.has(g.id) && getType(g.type).isOpen!(g, powered)) {
-        open.add(g.id);
+    if (switchable.length) {
+      const powered = (id: string) => {
+        const e = byId!.get(id);
+        const got = result.received.get(id);
+        if (!e || !got) return false;
+        return power(got) + 1e-9 >= (param<number>(e, getType(e.type), 'required') ?? 0);
+      };
+      for (const g of switchable) {
+        if (!open.has(g.id) && getType(g.type).isOpen!(g, powered)) {
+          open.add(g.id);
+          changed = true;
+        }
+      }
+    }
+    if (glowing.length && pass < MAX_GLOW_PASSES) {
+      // Glow stones shine with the light they caught in this pass. Light from one stone can feed
+      // another (or come back to itself round a mirror), so trace again until the glow settles.
+      const next = new Map<string, RGB>();
+      let moved = false;
+      for (const g of glowing) {
+        const out = getType(g.type).glowFrom!(g, result.received.get(g.id) ?? black());
+        const was = glow.get(g.id) ?? black();
+        if (out.some((v, i) => Math.abs(v - was[i]) > GLOW_SETTLED)) moved = true;
+        next.set(g.id, out);
+      }
+      if (moved) {
+        glow = next;
+        scene = entities.map((e) => (next.has(e.id) ? { ...e, params: { ...e.params, glow: next.get(e.id) } } : e));
         changed = true;
       }
     }
     if (!changed) return result;
   }
 }
+
+/** Glow stones are traced again until their glow changes by less than this (power per channel)... */
+const GLOW_SETTLED = 1e-6;
+/** ...or this many times (light going round between stones fades by at least half each lap). */
+const MAX_GLOW_PASSES = 12;
 
 /** Is a point in a patch of warm air? */
 function inWarm(f: WarmField, p: Vec): boolean {
@@ -451,7 +479,7 @@ function catchTube(ray: Ray, t: number, catchers: Surface[], ctx: TraceContext, 
   const n = perp(ray.d);
   const p = dot(dp, n);
   const q = dot(dd, n);
-  const out: { at: number; share: number }[] = [];
+  const out: { at: number; share: number; s: Surface }[] = [];
   for (const s of catchers) {
     const shape = s.shape as { kind: 'circle'; c: Vec; r: number };
     const rel = sub(shape.c, ray.o);
@@ -482,12 +510,17 @@ function catchTube(ray: Ray, t: number, catchers: Surface[], ctx: TraceContext, 
       }
     }
     if (share <= 0) continue;
-    share = Math.min(1, share);
-    ctx.receive(s.entity!, ray.c.map((v) => v * share) as RGB, ray);
-    touched.add(s.entity!.id);
-    out.push({ at, share });
+    out.push({ at, share: Math.min(1, share), s });
   }
-  return out.sort((a, b) => a.at - b.at);
+  out.sort((a, b) => a.at - b.at);
+  // Nearer receivers shade the ones behind them: each takes its share of what the ones before it left.
+  let left = 1;
+  for (const { share, s } of out) {
+    ctx.receive(s.entity!, ray.c.map((v) => v * share * left) as RGB, ray);
+    touched.add(s.entity!.id);
+    left *= 1 - share;
+  }
+  return out;
 }
 
 function traceOnce(entities: Entity[], opts: TraceOptions, open: Set<string>): TraceResult {

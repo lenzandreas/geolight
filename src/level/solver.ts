@@ -214,8 +214,9 @@ export function solve(level: LevelDef, opts: SolveOptions = {}): SolveResult {
   const initial = new Session(level).pieces as Entity[];
   const lockOf = (i: number) => level.entities[i].lock;
   const free = initial.filter((_, i) => lockOf(i) === 'free');
-  // A gate can let through light that never crossed the new piece, so the last-piece bound is off.
-  const gated = initial.some((e) => getType(e.type).isOpen);
+  // A gate can let through light that never crossed the new piece, and a glow stone shines with light
+  // that crossed other cells, so for both the last-piece bound is off.
+  const gated = initial.some((e) => getType(e.type).isOpen || getType(e.type).glowFrom) || level.inventory.some((i) => getType(i.type).glowFrom);
 
   const reachOf = (type: string, params: Record<string, unknown>) => {
     const field = getType(type).field;

@@ -448,7 +448,54 @@ export const Gate: EntityType = {
   },
 };
 
-export const BUILTIN_TYPES: EntityType[] = [Laser, Bulb, Sun, Sink, Sensor, Mirror, Splitter, Filter, Dichroic, Lens, CurvedMirror, Prism, GlassBlock, Blocker, Wall, Slit, Polarizer, BlackHole, Photocell, Gate, Grating, Screen, Heater, Diffuser];
+export const PHOSPHOR_RADIUS = 0.3;
+
+/**
+ * Which channels a glow stone turns into its own colour: only light bluer than its glow
+ * (blue for a green stone; blue and green for a red one). Light of its own colour or redder
+ * is caught and lost.
+ */
+export function phosphorFeeds(glow: RGB): RGB {
+  // The reddest channel of the glow colour sets the line: everything strictly bluer feeds it.
+  const reddest = glow[0] > 0 ? 0 : glow[1] > 0 ? 1 : 2;
+  return [0, 1, 2].map((ch) => (ch > reddest ? 1 : 0)) as RGB;
+}
+
+/**
+ * A glow stone (phosphor). It catches light like a ring, and then shines like a bulb in its own
+ * colour with the light it caught that is bluer than that colour (times `eff`, 1 by default). The tracer finds how
+ * brightly each stone shines by tracing again with the stones lit (see `trace`); it passes the
+ * result in as the `glow` parameter, power per channel.
+ */
+export const Phosphor: EntityType = {
+  id: 'phosphor',
+  category: 'optic',
+  defaults: { color: 'green', eff: 1, rays: 90, glow: null },
+  symmetry: 360,
+  surfaces(e, out) {
+    out.push({ shape: { kind: 'circle', c: centre(e), r: PHOSPHOR_RADIUS }, entity: e, interact: receiver(e), catches: true });
+  },
+  glowFrom(e, caught) {
+    const mask = resolveColor(param(e, Phosphor, 'color'));
+    const feeds = phosphorFeeds(mask);
+    const fed = caught[0] * feeds[0] + caught[1] * feeds[1] + caught[2] * feeds[2];
+    return spectrum(mask, fed * param<number>(e, Phosphor, 'eff'));
+  },
+  emit(e, out) {
+    const glow = param<RGB | null>(e, Phosphor, 'glow');
+    if (!glow || glow[0] + glow[1] + glow[2] <= 0) return;
+    const n = param<number>(e, Phosphor, 'rays');
+    const o = centre(e);
+    const r = PHOSPHOR_RADIUS + 0.01;
+    for (let i = 0; i < n; i++) {
+      const d = fromAngle((360 / n) * (i + 0.5));
+      const t = perp(d);
+      out.push({ o: add(o, scale(d, r)), d, c: [glow[0] / n, glow[1] / n, glow[2] / n], depth: 0, source: e.id, tube: { dp: scale(t, r), dd: t, gap: (2 * Math.PI) / n } });
+    }
+  },
+};
+
+export const BUILTIN_TYPES: EntityType[] = [Laser, Bulb, Sun, Sink, Sensor, Mirror, Splitter, Filter, Dichroic, Lens, CurvedMirror, Prism, GlassBlock, Blocker, Wall, Slit, Polarizer, BlackHole, Photocell, Gate, Grating, Screen, Heater, Diffuser, Phosphor];
 
 let registered = false;
 /** Idempotent registration of the built-in types. */

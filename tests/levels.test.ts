@@ -42,7 +42,7 @@ describe('level pack', () => {
         }
       });
 
-      const diffuse: Record<string, number> = { diffuser: 24, bulb: 720, sun: 90 };
+      const diffuse: Record<string, number> = { diffuser: 24, bulb: 720, sun: 90, phosphor: 90 };
       if (Object.keys(diffuse).some((type) => JSON.stringify(level).includes(`"${type}"`))) {
         it('is won the same way however many rays its diffuse light is traced with', () => {
           // Light from bulbs, sunlight and frosted glass stands for tubes of light, so the result must not
