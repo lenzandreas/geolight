@@ -241,8 +241,8 @@
   },
   {
     "id": "spectrometer",
-    "galaxy": "glow",
-    "map": {"x": 3.3, "y": 2},
+    "galaxy": "beam",
+    "map": {"x": 6.8, "y": 3.6},
     "name": {"en": "Spectrometer", "de": "Spektrometer"},
     "about": {"en": "Prisms and gratings fan light into its colours; lenses and dishes gather each colour where it belongs.", "de": "Prismen und Gitter fächern Licht in seine Farben auf; Linsen und Schalen sammeln jede Farbe dort, wo sie hingehört."},
     "extra": "dichroic",

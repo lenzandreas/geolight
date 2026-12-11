@@ -37,7 +37,7 @@ Tests use the solver to check that every level is unsolved at start, wins with 3
 ## Game (`src/game`)
 
 - **Session**: headless state of one attempt: pieces, tray, snapshot undo/redo, hints from the reference solution, stars. UI, solver and tests share it.
-- **Campaign**: progression over "is this level solved?": a world is lit after `UNLOCK_AFTER` (4) solves, opens when its galaxy is open and its parents are lit; a galaxy opens after `opens.worlds` lit worlds of the galaxy before; at most `OPEN_LEVELS` (2) unsolved levels are open per world.
+- **Campaign**: progression over "is this level solved?": a world is lit after `UNLOCK_AFTER` (4) solves, opens when its parents are lit; a galaxy only groups worlds and counts as open once one of its worlds is; at most `OPEN_LEVELS` (2) unsolved levels are open per world.
 - **Progress**: the save, behind `KeyValueStore` (localStorage now).
 
 ## Rendering and UI

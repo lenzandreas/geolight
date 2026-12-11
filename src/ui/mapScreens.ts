@@ -2,16 +2,14 @@
  * A world's screen (its sky of level stars), and pieces the universe map shares: the small
  * constellation on each world's card and panning the sky with a mouse.
  */
-import { NIGHT } from '../render/theme';
 import type { Campaign } from '../game/campaign';
 import type { Progress } from '../game/progress';
 import { loc, t } from '../i18n';
 import type { LevelDef } from '../level/schema';
-import { featuredPieces, worldLevels, worldsOf, type GalaxyDef, type WorldDef } from '../level/worlds';
+import { worldLevels, type GalaxyDef, type WorldDef } from '../level/worlds';
 import { constellation, pathLayout, type Point } from './constellation';
 import { h, icon, iconButton, svg } from './dom';
 import { PAGES, type NotebookPage } from '../notebook/pages';
-import { pieceIcon } from './pieceIcon';
 
 /** Small constellation drawing for a world on the map. */
 export function miniSky(world: WorldDef, solved: (id: string) => boolean): SVGSVGElement {
@@ -96,10 +94,11 @@ export function dragToPan(scroller: HTMLElement): void {
 
 /** While a galaxy is closed, what opens it (null once it is open). */
 export function galaxyLockedHint(campaign: Campaign, galaxy: GalaxyDef): string | null {
-  const before = galaxy.opens && campaign.galaxy(galaxy.opens.after);
-  if (!before || campaign.galaxyOpen(galaxy)) return null;
-  const n = galaxy.opens!.worlds;
-  return t('galaxyLockedHint', { need: campaign.needed(worldsOf(campaign.worlds, before)[0]), n, galaxy: loc(before.name), total: n, have: Math.min(campaign.litCount(before), n) });
+  if (campaign.galaxyOpen(galaxy)) return null;
+  const doors = campaign.galaxyDoors(galaxy);
+  if (!doors.length) return null;
+  const names = doors.map((parents) => parents.map((p) => loc(p.name)).join(` ${t('and')} `));
+  return t('galaxyLockedHint', { n: campaign.needed(doors[0][0]), worlds: [...new Set(names)].join(` ${t('or')} `) });
 }
 
 export interface WorldScreenOptions {
@@ -176,30 +175,13 @@ export function worldScreen(o: WorldScreenOptions): HTMLElement {
     sky.append(btn);
   });
 
-  const pieces = featuredPieces(campaign.worlds, world);
-  const names = pieces.map((p) => t(`piece_${p}` as Parameters<typeof t>[0]));
-  const intro = h(
-    'p',
-    { class: 'world-intro' },
-    ...pieces.map((p) => pieceIcon(p === 'divergingLens' ? 'lens' : p, p === 'divergingLens' ? { f: -1 } : {}, NIGHT, 28)),
-    h(
-      'span',
-      {},
-      world.object
-        ? t('worldIntroduces', { piece: names[0] })
-        : world.about
-          ? loc(world.about)
-          : t('worldCombines', { pieces: names.slice(0, -1).join(', '), last: names[names.length - 1] }),
-    ),
-  );
   const page = PAGES.find((p) => p.piece === (world.object ?? world.extra));
-  if (page) {
-    const read = iconButton('book', t('notebookRead'), () => {
-      read.classList.remove('has-new');
-      o.onPage(page);
-    }, o.progress.pageSeen(page.piece) ? '' : 'has-new');
-    intro.append(read);
-  }
+  const read = page
+    ? iconButton('book', t('notebookRead'), () => {
+        read.classList.remove('has-new');
+        o.onPage(page);
+      }, o.progress.pageSeen(page.piece) ? '' : 'has-new')
+    : h('span', { class: 'icon-slot', 'aria-hidden': 'true' });
   return h(
     'section',
     { class: 'screen world-screen' },
@@ -207,9 +189,11 @@ export function worldScreen(o: WorldScreenOptions): HTMLElement {
       'header',
       { class: 'page-header' },
       iconButton('back', t('starMap'), o.onBack),
+      h('span', { class: 'icon-slot', 'aria-hidden': 'true' }),
       h('h1', {}, loc(world.name), h('small', {}, `${campaign.solvedCount(world)}/${campaign.total(world)}`)),
+      read,
       iconButton('settings', t('settings'), o.onSettings),
     ),
-    h('div', { class: 'world-body' }, intro, shadowButton(o), sky),
+    h('div', { class: 'world-body' }, shadowButton(o), sky),
   );
 }

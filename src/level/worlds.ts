@@ -43,8 +43,8 @@ export type LevelPath = Array<string | LevelPath[]>;
 
 /**
  * A galaxy is a star map of its own, with one idea that sets it apart (Beams: lasers; Glow: diffuse
- * light). Worlds inside it open from their parents as always, which may sit in another galaxy; the
- * galaxy itself opens once enough worlds of an earlier one are lit.
+ * light). It only groups worlds and has no say in progress: worlds open from their parents alone,
+ * which may sit in any galaxy.
  */
 export interface GalaxyDef {
   id: string;
@@ -62,13 +62,6 @@ export interface GalaxyDef {
    * self-contained for the tools; a test keeps the two in step.
    */
   edges?: 'mirror' | 'wrap';
-  /** Absent for the first galaxy. */
-  opens?: {
-    /** The galaxy whose worlds count. */
-    after: string;
-    /** How many of its worlds must be lit (opened and `UNLOCK_AFTER` levels solved). */
-    worlds: number;
-  };
   /**
    * Where the galaxy sits in the universe, the one map that holds every galaxy: its worlds' `map`
    * positions are shifted by this, in the same units.
@@ -83,7 +76,7 @@ export interface WorldDef {
   name: Localized;
   /** The galaxy (star map) the world belongs to. */
   galaxy: string;
-  /** For a combining world whose parents' pieces don't say it all: what it is about, shown on its screen. */
+  /** For a combining world whose parents' pieces don't say it all: what it is about. A design note for level makers; the game does not show it. */
   about?: Localized;
   /**
    * The one new piece this world is about: every level uses it. Its parents must not know it yet, but

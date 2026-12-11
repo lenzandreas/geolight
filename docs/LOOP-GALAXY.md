@@ -32,7 +32,7 @@ Without a loss, a slanted beam on a torus goes round for ever and passes near al
 
 ## Where it sits
 
-- `galaxies.json`: `loop`, colour `#7fe8d8` (teal), opens after **7** lit worlds of Beams, placed above Beams on the universe map.
+- `galaxies.json`: `loop`, colour `#7fe8d8` (teal), placed above Beams on the universe map.
 - First world **Wraparound** (`wraparound`), parent **Prisms**, with glass as its extra piece. It may use mirrors, splitters, filters, glass and prisms. It is a bridge world like Echo's Mirror Box: its galaxy's idea is the board rule, so each level only has to use pieces it knows.
 
 ## Wraparound: the levels

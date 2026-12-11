@@ -10,7 +10,6 @@
     "id": "glow",
     "name": {"en": "Glow", "de": "Schein"},
     "tagline": {"en": "Diffuse light: lamps and sunlight shine everywhere at once.", "de": "Diffuses Licht: Lampen und Sonne leuchten überallhin zugleich."},
-    "opens": {"after": "beam", "worlds": 6},
     "signature": ["bulb", "sun"],
     "origin": {"x": 2.4, "y": 5.2},
     "colour": "#ffb27a"
@@ -19,16 +18,14 @@
     "id": "echo",
     "name": {"en": "Echo", "de": "Echo"},
     "tagline": {"en": "Mirrored edges: light bounces back from the border, with half its power.", "de": "Spiegelnde Ränder: Licht prallt vom Rand zurück, mit halber Kraft."},
-    "opens": {"after": "beam", "worlds": 8},
     "edges": "mirror",
-    "origin": {"x": 7.6, "y": 1.2},
+    "origin": {"x": 8.2, "y": 1.2},
     "colour": "#c9d6ee"
   },
   {
     "id": "loop",
     "name": {"en": "Loop", "de": "Schleife"},
     "tagline": {"en": "Wrapped edges: light that leaves one side comes back in on the other, with half its power.", "de": "Verbundene Ränder: Licht, das eine Seite verlässt, kommt auf der gegenüberliegenden wieder herein, mit halber Kraft."},
-    "opens": {"after": "beam", "worlds": 7},
     "edges": "wrap",
     "origin": {"x": 2.2, "y": -2.6},
     "colour": "#7fe8d8"
