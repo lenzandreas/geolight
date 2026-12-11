@@ -11,8 +11,6 @@ export const en = {
   dailyDone: 'Come back tomorrow for a new puzzle.',
   starMap: 'Star map',
   worldLockedHint: 'Solve {n} levels in {world} to open it',
-  worldIntroduces: 'New here: {piece}',
-  worldCombines: 'Nothing new: {pieces} meets {last}',
   worldOpened: 'New constellation open: {world}',
   galaxies: 'Galaxies',
   galaxyOpened: 'New galaxy open: {galaxy}!',

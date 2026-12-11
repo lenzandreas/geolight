@@ -83,7 +83,7 @@ export interface WorldDef {
   name: Localized;
   /** The galaxy (star map) the world belongs to. */
   galaxy: string;
-  /** For a combining world whose parents' pieces don't say it all: what it is about, shown on its screen. */
+  /** For a combining world whose parents' pieces don't say it all: what it is about. A design note for level makers; the game does not show it. */
   about?: Localized;
   /**
    * The one new piece this world is about: every level uses it. Its parents must not know it yet, but

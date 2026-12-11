@@ -13,8 +13,6 @@ export const de: Strings = {
   dailyDone: 'Morgen wartet ein neues Rätsel.',
   starMap: 'Sternkarte',
   worldLockedHint: 'Löse {n} Level in {world}, um es zu öffnen',
-  worldIntroduces: 'Neu hier: {piece}',
-  worldCombines: 'Nichts Neues: {pieces} trifft {last}',
   worldOpened: 'Neues Sternbild offen: {world}',
   galaxies: 'Galaxien',
   galaxyOpened: 'Neue Galaxie offen: {galaxy}!',
