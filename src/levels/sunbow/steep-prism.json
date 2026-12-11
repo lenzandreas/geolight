@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "id": "steep-prism",
+  "name": {
+    "en": "Steep Prism",
+    "de": "Steiles Prisma"
+  },
+  "intro": {
+    "en": "Red and green wait far apart, and the sunlight passes neither. A prism need not split light: turned steeply, it mostly bends it.",
+    "de": "Rot und Grün warten weit auseinander, und das Sonnenlicht erreicht keinen der beiden. Ein Prisma muss Licht nicht zerlegen: steil gedreht, lenkt es es vor allem um."
+  },
+  "grid": {
+    "w": 13,
+    "h": 10
+  },
+  "entities": [
+    {
+      "type": "sun",
+      "x": 0,
+      "y": 3,
+      "angle": 0,
+      "params": {
+        "width": 1
+      }
+    },
+    {
+      "type": "sink",
+      "x": 5,
+      "y": 6,
+      "params": {
+        "required": 0.05,
+        "color": "red",
+        "strict": true
+      }
+    },
+    {
+      "type": "sink",
+      "x": 0,
+      "y": 9,
+      "params": {
+        "required": 0.05,
+        "color": "green",
+        "strict": true
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "prism",
+      "count": 1
+    },
+    {
+      "type": "grating",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "prism",
+      "x": 3,
+      "y": 3,
+      "angle": 15
+    },
+    {
+      "type": "grating",
+      "x": 3,
+      "y": 4,
+      "angle": 90
+    }
+  ]
+}

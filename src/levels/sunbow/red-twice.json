@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "id": "red-twice",
+  "name": {
+    "en": "Red Twice",
+    "de": "Doppelt Rot"
+  },
+  "intro": {
+    "en": "Both sides again. This time one red ring wants more red than a single rainbow holds.",
+    "de": "Wieder beide Seiten. Diesmal will ein roter Ring mehr Rot, als ein einzelner Regenbogen hat."
+  },
+  "grid": {
+    "w": 10,
+    "h": 7
+  },
+  "entities": [
+    {
+      "type": "sun",
+      "x": 0,
+      "y": 3,
+      "angle": 0,
+      "params": {
+        "width": 2
+      }
+    },
+    {
+      "type": "sink",
+      "x": 7,
+      "y": 6,
+      "params": {
+        "required": 0.076,
+        "color": "red",
+        "strict": true
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "grating",
+      "count": 1
+    },
+    {
+      "type": "mirror",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "grating",
+      "x": 3,
+      "y": 3,
+      "angle": 15
+    },
+    {
+      "type": "mirror",
+      "x": 4,
+      "y": 2,
+      "angle": 90
+    }
+  ]
+}

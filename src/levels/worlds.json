@@ -301,7 +301,7 @@
     "name": {"en": "Sunbow", "de": "Sonnenbogen"},
     "about": {"en": "Sunlight and lamps meet prisms and gratings: diffuse light fans out into its colours, and mirrors and lenses send each colour where it belongs.", "de": "Sonnenlicht und Lampen treffen auf Prismen und Gitter: Diffuses Licht fächert in seine Farben auf, und Spiegel und Linsen schicken jede Farbe dorthin, wo sie hingehört."},
     "parents": ["grating", "concave"],
-    "levels": ["window-rainbow", "prism-window", "green-detour", "spectroscope", "both-sides", "green-splinters"],
+    "levels": ["window-rainbow", "green-detour", "spectroscope", "both-sides", "red-twice", "green-splinters", "steep-prism"],
     "shadow": "shadow-sunbow"
   },
   {
@@ -311,7 +311,7 @@
     "name": {"en": "Afterglow", "de": "Nachglühen"},
     "object": "phosphor",
     "parents": ["sunbow"],
-    "levels": ["glow-stone", "downhill", "glowing-shade", "lamp-shades", "glow-beam", "rainbow-feed", "split-supper"],
+    "levels": ["glow-stone", "glow-beam", "blue-runs-far", "sun-eater", "rainbow-feed", "split-supper"],
     "shadow": "shadow-afterglow"
   }
 ]

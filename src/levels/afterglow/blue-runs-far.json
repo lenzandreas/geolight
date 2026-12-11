@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "id": "blue-runs-far",
+  "name": {
+    "en": "Blue Runs Far",
+    "de": "Blau läuft weit"
+  },
+  "intro": {
+    "en": "The green ring is far from the sunlight. Only the blue part of it can make a green stone glow.",
+    "de": "Der grüne Ring liegt weit weg vom Sonnenlicht. Nur dessen blauer Anteil bringt einen grünen Stein zum Leuchten."
+  },
+  "grid": {
+    "w": 12,
+    "h": 9
+  },
+  "entities": [
+    {
+      "type": "sun",
+      "x": 0,
+      "y": 1,
+      "angle": 0,
+      "params": {
+        "width": 1
+      }
+    },
+    {
+      "type": "sink",
+      "x": 0,
+      "y": 5,
+      "params": {
+        "required": 0.016,
+        "color": "green",
+        "strict": true
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "prism",
+      "count": 1
+    },
+    {
+      "type": "phosphor",
+      "count": 1,
+      "params": {
+        "color": "green"
+      }
+    }
+  ],
+  "solution": [
+    {
+      "type": "prism",
+      "x": 3,
+      "y": 1,
+      "angle": 30
+    },
+    {
+      "type": "phosphor",
+      "x": 1,
+      "y": 5,
+      "angle": 0,
+      "params": {
+        "color": "green"
+      }
+    }
+  ]
+}
