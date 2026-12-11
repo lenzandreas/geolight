@@ -20,25 +20,16 @@ describe('world structure', () => {
     }
   });
 
-  it('puts every world in a galaxy, and every galaxy after the one it opens from', () => {
+  it('puts every world in a galaxy', () => {
     for (const w of WORLDS) expect(GALAXIES.some((g) => g.id === w.galaxy), `${w.id}: unknown galaxy ${w.galaxy}`).toBe(true);
-    expect(GALAXIES[0].opens).toBeUndefined();
-    GALAXIES.slice(1).forEach((g, i) => {
-      expect(g.opens, `${g.id} needs an opening rule`).toBeDefined();
-      expect(GALAXIES.slice(0, i + 1).some((e) => e.id === g.opens!.after), `${g.id} opens after an earlier galaxy`).toBe(true);
-      const before = GALAXIES.find((e) => e.id === g.opens!.after)!;
-      expect(g.opens!.worlds).toBeGreaterThan(0);
-      expect(g.opens!.worlds).toBeLessThanOrEqual(worldsOf(WORLDS, before).length);
-    });
   });
 
-  it('builds every galaxy on earlier ones only', () => {
-    const rank = (id: string) => GALAXIES.findIndex((g) => g.id === id);
-    for (const w of WORLDS)
-      for (const p of w.parents) {
-        const parent = WORLDS.find((o) => o.id === p)!;
-        expect(rank(parent.galaxy), `${w.id} builds on ${p} from a later galaxy`).toBeLessThanOrEqual(rank(w.galaxy));
-      }
+  it('lists every world after its parents', () => {
+    const seen = new Set<string>();
+    for (const w of WORLDS) {
+      for (const p of w.parents) expect(seen.has(p), `${w.id} is listed before its parent ${p}`).toBe(true);
+      seen.add(w.id);
+    }
   });
 
   it('places every world on its star map without overlapping another', () => {
@@ -172,30 +163,21 @@ describe('shadow levels', () => {
 
 describe('galaxies', () => {
   const make = (solved: string[]) => new Campaign(WORLDS, LEVELS, (id) => solved.includes(id), false, GALAXIES);
-  const later = GALAXIES.filter((g) => g.opens);
   const lit = (worlds: typeof WORLDS) => worlds.flatMap((w) => worldLevels(w).slice(0, UNLOCK_AFTER));
 
-  for (const galaxy of later) {
-    const before = GALAXIES.find((g) => g.id === galaxy.opens!.after)!;
-    // Light the earlier galaxy's worlds in tree order, which always keeps them open.
-    const order = worldsOf(WORLDS, before);
+  it('opens only the first galaxy at the start', () => {
+    const c = make([]);
+    expect(GALAXIES.filter((g) => c.galaxyOpen(g)).map((g) => g.id)).toEqual([WORLDS[0].galaxy]);
+  });
 
-    it(`${galaxy.id} opens once ${galaxy.opens!.worlds} worlds of ${before.id} are lit`, () => {
-      const short = make(lit(order.slice(0, galaxy.opens!.worlds - 1)));
-      expect(short.litCount(before)).toBe(galaxy.opens!.worlds - 1);
-      expect(short.galaxyOpen(galaxy)).toBe(false);
-      expect(worldsOf(WORLDS, galaxy).some((w) => short.worldOpen(w))).toBe(false);
-      const enough = make(lit(order.slice(0, galaxy.opens!.worlds)));
-      expect(enough.galaxyOpen(galaxy)).toBe(true);
-    });
-
-    it(`${galaxy.id}'s worlds still need their parents once it is open`, () => {
-      const c = make(lit(order));
-      expect(c.galaxyOpen(galaxy)).toBe(true);
-      const worlds = worldsOf(WORLDS, galaxy);
-      // The way in opens (its parent is lit); worlds that build on it don't yet.
-      expect(worlds.filter((w) => c.worldOpen(w)).map((w) => w.id)).toEqual(worlds.filter((w) => w.parents.every((p) => !worlds.some((o) => o.id === p))).map((w) => w.id));
-      expect(worlds.some((w) => c.worldOpen(w))).toBe(true);
+  for (const galaxy of GALAXIES) {
+    it(`${galaxy.id} has no say in progress: it is open exactly when one of its worlds is`, () => {
+      // Light the worlds one by one in list order (parents first); the galaxy follows its worlds.
+      for (let i = 0; i <= WORLDS.length; i++) {
+        const c = make(lit(WORLDS.slice(0, i)));
+        expect(c.galaxyOpen(galaxy)).toBe(worldsOf(WORLDS, galaxy).some((w) => c.worldOpen(w)));
+        for (const w of WORLDS) expect(c.worldOpen(w), w.id).toBe(w.parents.every((p) => c.lit(WORLDS.find((o) => o.id === p)!)));
+      }
     });
   }
 

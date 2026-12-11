@@ -75,8 +75,6 @@ export class Campaign {
 
   worldOpen(world: WorldDef): boolean {
     if (this.unlockAll) return true;
-    const galaxy = this.galaxy(world.galaxy);
-    if (galaxy && !this.galaxyOpen(galaxy)) return false;
     return world.parents.every((p) => this.lit(this.byWorld.get(p)!));
   }
 
@@ -99,12 +97,16 @@ export class Campaign {
     return this.galaxyWorlds(galaxy).filter((w) => this.lit(w)).length;
   }
 
-  /** A galaxy opens once enough worlds of the galaxy before it are lit. Its worlds still need their parents. */
+  /** A galaxy only groups worlds: it counts as open once any of its worlds is open. */
   galaxyOpen(galaxy: GalaxyDef): boolean {
-    if (this.unlockAll || !galaxy.opens) return true;
-    const before = this.galaxy(galaxy.opens.after);
-    if (!before) return true;
-    return this.galaxyOpen(before) && this.litCount(before) >= galaxy.opens.worlds;
+    return this.unlockAll || this.galaxyWorlds(galaxy).some((w) => this.worldOpen(w));
+  }
+
+  /** The worlds outside a galaxy that lead into it: the parents of its worlds whose parents all lie outside. */
+  galaxyDoors(galaxy: GalaxyDef): WorldDef[][] {
+    return this.galaxyWorlds(galaxy)
+      .filter((w) => w.parents.length > 0 && w.parents.every((p) => this.byWorld.get(p)!.galaxy !== galaxy.id))
+      .map((w) => w.parents.map((p) => this.byWorld.get(p)!));
   }
 
   /** Galaxies that are open now (compare with a later snapshot to announce new ones). */

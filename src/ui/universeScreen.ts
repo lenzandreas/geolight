@@ -401,9 +401,8 @@ function farDrawing(o: UniverseOptions, geo: Universe, k: number, fo: Point, col
     const open = campaign.galaxyOpen(g);
     const worlds = campaign.galaxyWorlds(g);
     const hint = galaxyLockedHint(campaign, g);
-    const before = g.opens && campaign.galaxy(g.opens.after);
     const lit = campaign.litCount(g);
-    const progress = open ? t('galaxyProgress', { lit, total: worlds.length }) : t('galaxyLocked', { have: before ? Math.min(campaign.litCount(before), g.opens!.worlds) : 0, n: g.opens!.worlds });
+    const progress = open ? t('galaxyProgress', { lit, total: worlds.length }) : t('locked');
     const group = svg('g', { class: `galaxy-cluster ${open ? 'open' : 'locked'}`, role: 'button', tabindex: 0, 'aria-label': `${loc(g.name)}: ${progress}. ${loc(g.tagline)}${hint ? ` ${hint}` : ''}`, 'data-galaxy': g.id });
     const tip = `${loc(g.name)}: ${loc(g.tagline)}${hint ? `\n${hint}` : ''}`;
     group.append(svg('title', {}, tip));

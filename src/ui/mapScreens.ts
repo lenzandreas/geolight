@@ -6,7 +6,7 @@ import type { Campaign } from '../game/campaign';
 import type { Progress } from '../game/progress';
 import { loc, t } from '../i18n';
 import type { LevelDef } from '../level/schema';
-import { worldLevels, worldsOf, type GalaxyDef, type WorldDef } from '../level/worlds';
+import { worldLevels, type GalaxyDef, type WorldDef } from '../level/worlds';
 import { constellation, pathLayout, type Point } from './constellation';
 import { h, icon, iconButton, svg } from './dom';
 import { PAGES, type NotebookPage } from '../notebook/pages';
@@ -94,10 +94,11 @@ export function dragToPan(scroller: HTMLElement): void {
 
 /** While a galaxy is closed, what opens it (null once it is open). */
 export function galaxyLockedHint(campaign: Campaign, galaxy: GalaxyDef): string | null {
-  const before = galaxy.opens && campaign.galaxy(galaxy.opens.after);
-  if (!before || campaign.galaxyOpen(galaxy)) return null;
-  const n = galaxy.opens!.worlds;
-  return t('galaxyLockedHint', { need: campaign.needed(worldsOf(campaign.worlds, before)[0]), n, galaxy: loc(before.name), total: n, have: Math.min(campaign.litCount(before), n) });
+  if (campaign.galaxyOpen(galaxy)) return null;
+  const doors = campaign.galaxyDoors(galaxy);
+  if (!doors.length) return null;
+  const names = doors.map((parents) => parents.map((p) => loc(p.name)).join(` ${t('and')} `));
+  return t('galaxyLockedHint', { n: campaign.needed(doors[0][0]), worlds: [...new Set(names)].join(` ${t('or')} `) });
 }
 
 export interface WorldScreenOptions {
