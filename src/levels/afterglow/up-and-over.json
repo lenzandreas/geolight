@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "name": {
+    "en": "Up and Over",
+    "de": "Hoch und hinüber"
+  },
+  "intro": {
+    "en": "One ring sits just above the sunlight, the other in the far corner. A single prism has to serve both.",
+    "de": "Ein Ring liegt knapp über dem Sonnenlicht, der andere in der fernen Ecke. Ein einziges Prisma muss beide bedienen."
+  },
+  "grid": {
+    "w": 12,
+    "h": 9
+  },
+  "inventory": [
+    {
+      "type": "prism",
+      "count": 1
+    },
+    {
+      "type": "phosphor",
+      "count": 1,
+      "params": {
+        "color": "green"
+      }
+    }
+  ],
+  "id": "up-and-over",
+  "entities": [
+    {
+      "type": "sun",
+      "x": 0,
+      "y": 1,
+      "angle": 0,
+      "params": {
+        "width": 1
+      }
+    },
+    {
+      "type": "sink",
+      "x": 10,
+      "y": 8,
+      "params": {
+        "required": 0.021,
+        "color": "red",
+        "strict": true
+      }
+    },
+    {
+      "type": "sink",
+      "x": 1,
+      "y": 0,
+      "params": {
+        "required": 0.017,
+        "color": "green",
+        "strict": true
+      }
+    }
+  ],
+  "solution": [
+    {
+      "type": "prism",
+      "x": 1,
+      "y": 1,
+      "angle": 75
+    },
+    {
+      "type": "phosphor",
+      "x": 2,
+      "y": 0,
+      "angle": 0,
+      "params": {
+        "color": "green"
+      }
+    }
+  ]
+}
