@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "id": "shadow-afterglow",
+  "name": {"en": "Two Embers", "de": "Zwei Glutstücke"},
+  "intro": {
+    "en": "Blue sunlight comes in from both sides. Light one square green and one red, and leave the rest dark.",
+    "de": "Blaues Sonnenlicht fällt von beiden Seiten herein. Lass ein Feld grün und eins rot leuchten, der Rest bleibt dunkel."
+  },
+  "grid": {"w": 10, "h": 4},
+  "entities": [
+    {"type": "sun", "x": 0, "y": 2, "angle": 0, "params": {"width": 1, "color": "blue", "power": 2}},
+    {"type": "sun", "x": 9, "y": 2, "angle": 180, "params": {"width": 1, "color": "blue", "power": 2}},
+    {"type": "screen", "x": 0, "y": 3, "angle": 270, "params": {"pattern": "..g...r...", "need": 0.24, "limit": 0.06}}
+  ],
+  "inventory": [
+    {"type": "phosphor", "count": 1, "params": {"color": "green"}},
+    {"type": "phosphor", "count": 1, "params": {"color": "red"}}
+  ],
+  "solution": [
+    {"type": "phosphor", "x": 2, "y": 2, "angle": 0, "params": {"color": "green"}},
+    {"type": "phosphor", "x": 6, "y": 2, "angle": 0, "params": {"color": "red"}}
+  ]
+}

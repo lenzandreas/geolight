@@ -157,6 +157,11 @@ export interface EntityType {
    * are powered. Open entities contribute no surfaces.
    */
   isOpen?(e: Entity, powered: (id: string) => boolean): boolean;
+  /**
+   * Pieces that shine with light they catch (glow stones): the light they give out, per channel,
+   * for the light `caught`. The tracer passes it back in as the `glow` parameter (see `trace`).
+   */
+  glowFrom?(e: Entity, caught: RGB): RGB;
   /** Targets (rings, sensors, screens, solar cells): what the received light amounts to. */
   status?(e: Entity, light: Light): TargetStatus;
 }

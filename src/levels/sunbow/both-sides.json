@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "both-sides",
+  "name": {"en": "Both Sides", "de": "Beide Seiten"},
+  "intro": {
+    "en": "A grating throws a rainbow to each side. Here one rainbow has to give red, the other blue.",
+    "de": "Ein Gitter wirft zu jeder Seite einen Regenbogen. Hier muss der eine Rot liefern, der andere Blau."
+  },
+  "grid": {"w": 10, "h": 7},
+  "entities": [
+    {"type": "sun", "x": 0, "y": 3, "angle": 0, "params": {"width": 2}},
+    {"type": "sink", "x": 6, "y": 0, "params": {"required": 0.02, "color": "red", "strict": true}},
+    {"type": "sink", "x": 9, "y": 6, "params": {"required": 0.035, "color": "blue", "strict": true}}
+  ],
+  "inventory": [{"type": "grating", "count": 1}],
+  "solution": [{"type": "grating", "x": 3, "y": 3, "angle": 0}]
+}

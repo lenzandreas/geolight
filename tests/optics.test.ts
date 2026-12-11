@@ -544,3 +544,51 @@ describe('frosted glass', () => {
     expect(out.every((s) => s.pol === null)).toBe(true);
   });
 });
+
+describe('glow stones', () => {
+  const total = (c: number[] | undefined) => (c ?? [0, 0, 0]).reduce((s, v) => s + v, 0);
+
+  it('catch a beam and shine its bluer light in their own colour, all round', () => {
+    const stone = ent('phosphor', 4, 3, 0, { color: 'green' });
+    const ring = ent('sink', 4, 0);
+    const r = trace([ent('laser', 0, 3, 0, { color: 'blue' }), stone, ring], opts);
+    expect(total(r.received.get(stone.id))).toBeCloseTo(1, 6);
+    const got = r.received.get(ring.id)!;
+    expect(got[0]).toBe(0);
+    expect(got[2]).toBe(0);
+    // The ring 3 cells away covers about 2·0.32 / (2π·3) of the 1 the stone gives out.
+    expect(got[1]).toBeGreaterThan(0.025);
+    expect(got[1]).toBeLessThan(0.045);
+    // The laser gives out 1, and the stone all of what it caught again.
+    expect(r.emitted).toBeCloseTo(2, 6);
+    // With eff 0.5 it gives out half.
+    const half = trace([ent('laser', 0, 3, 0, { color: 'blue' }), ent('phosphor', 4, 3, 0, { color: 'green', eff: 0.5 })], opts);
+    expect(half.emitted).toBeCloseTo(1.5, 6);
+  });
+
+  it('only make light redder', () => {
+    const ring = ent('sink', 4, 0);
+    const lit = (laser: string, stone: string) => total(trace([ent('laser', 0, 3, 0, { color: laser }), ent('phosphor', 4, 3, 0, { color: stone }), ring], opts).received.get(ring.id));
+    expect(lit('red', 'green')).toBe(0);
+    expect(lit('green', 'green')).toBe(0);
+    expect(lit('green', 'red')).toBeGreaterThan(0.01);
+    expect(lit('blue', 'red')).toBeGreaterThan(0.01);
+  });
+
+  it('feed each other: a red stone lit by a green one', () => {
+    const ring = ent('sink', 9, 0);
+    const scene = [ent('laser', 0, 3, 0, { color: 'blue' }), ent('phosphor', 3, 3, 0, { color: 'green' }), ent('phosphor', 6, 3, 0, { color: 'red' }), ring];
+    const got = trace(scene, opts).received.get(ring.id)!;
+    expect(got[0]).toBeGreaterThan(0);
+    expect(got[1]).toBeGreaterThan(0);
+    expect(got[2]).toBe(0);
+  });
+
+  it('give out the same light however many rays they are traced with', () => {
+    const ring = ent('sink', 5, 0);
+    const at = (rays: number) => total(trace([ent('bulb', 1, 1, 0, { color: 'blue' }), ent('lens', 2, 3, 0, { f: 1.5 }), ent('phosphor', 3, 4, 0, { color: 'red', rays }), ring], opts).received.get(ring.id));
+    const base = at(90);
+    expect(base).toBeGreaterThan(0);
+    for (const rays of [45, 360]) expect(Math.abs(at(rays) - base)).toBeLessThan(0.002 + 0.02 * base);
+  });
+});

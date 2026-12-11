@@ -317,6 +317,26 @@ export const PAGES: NotebookPage[] = [
       ],
     },
   },
+  {
+    piece: 'phosphor',
+    law: { en: 'Light only runs down the rainbow', de: 'Licht läuft nur den Regenbogen hinab' },
+    text: {
+      en: 'A glow stone soaks up light and shines it out again in its own colour, in every direction, like a small lamp. It can only make light redder: a green stone turns blue light into green, a red one turns blue and green into red. Light of its own colour or redder is swallowed. It catches only the light that falls on it, so the nearer and brighter the light, the brighter it glows.',
+      de: 'Ein Leuchtstein saugt Licht auf und strahlt es in seiner eigenen Farbe wieder aus, in alle Richtungen, wie eine kleine Lampe. Er kann Licht nur röter machen: Ein grüner Stein macht aus blauem Licht grünes, ein roter aus blauem und grünem rotes. Licht in seiner eigenen Farbe oder röteres schluckt er. Er fängt nur das Licht, das auf ihn fällt: Je näher und heller das Licht, desto heller leuchtet er.',
+    },
+    wild: {
+      en: 'White LEDs are blue LEDs under a yellow phosphor, and highlighter ink glows because it turns invisible ultraviolet into visible colour. Each bit of light gives up some energy on the way, which is why the glow is always redder than the light that feeds it.',
+      de: 'Weiße LEDs sind blaue LEDs unter einem gelben Leuchtstoff, und Textmarker leuchten, weil sie unsichtbares Ultraviolett in sichtbare Farbe verwandeln. Jedes Lichtteilchen gibt dabei etwas Energie ab, deshalb ist das Leuchten immer röter als das Licht, das es speist.',
+    },
+    scene: {
+      w: 8,
+      h: 5,
+      entities: [
+        { type: 'laser', x: 0, y: 2, params: { color: 'blue' } },
+        { type: 'phosphor', x: 4, y: 2 },
+      ],
+    },
+  },
 ];
 
 /** A page becomes readable when a world that brings in its piece (as its own or as an extra) opens. */

@@ -89,12 +89,12 @@ export function setUp(level: LevelDef, moves: Moves = {}): { entities: Entity[];
 
 const CODES: Record<string, string> = {
   bulb: 'Bu', sun: 'Su', wall: '##', slit: '][', photocell: 'Pc', mirror: 'Mi', splitter: 'Sp', curvedMirror: 'Cm', filter: 'Fi',
-  prism: 'Pr', block: 'Gl', polarizer: 'Po', blackHole: '@@', grating: 'Gr', blocker: 'Bl', heater: 'Hp', dichroic: 'Dc', diffuser: 'Fg',
+  prism: 'Pr', block: 'Gl', polarizer: 'Po', blackHole: '@@', grating: 'Gr', blocker: 'Bl', heater: 'Hp', dichroic: 'Dc', diffuser: 'Fg', phosphor: 'Ph',
 };
 const LEGEND: Record<string, string> = {
   'L>': 'laser (arrow = beam direction; L* = slanted)', Bu: 'bulb', Su: 'sunlight', 'O ': 'ring, not full', 'O*': 'ring, full', '! ': 'sensor, dark',
   '!X': 'sensor, TRIPPED', '##': 'wall', '[]': 'gate, shut', '[ ': 'gate, open', '][': 'slit', Pc: 'solar cell', Mi: 'mirror', Sp: 'splitter', Le: 'lens',
-  Ld: 'diverging lens', Cm: 'concave mirror', Fi: 'filter', Pr: 'prism', Gl: 'glass block', Po: 'polarizer', '@@': 'black hole', Gr: 'grating', Bl: 'shade', Hp: 'hot plate (warm air in front of it)', Dc: 'colour mirror', Fg: 'frosted glass', '# ': 'screen, picture wrong', '#*': 'screen, picture right',
+  Ld: 'diverging lens', Cm: 'concave mirror', Fi: 'filter', Pr: 'prism', Gl: 'glass block', Po: 'polarizer', '@@': 'black hole', Gr: 'grating', Bl: 'shade', Hp: 'hot plate (warm air in front of it)', Dc: 'colour mirror', Fg: 'frosted glass', Ph: 'glow stone', '# ': 'screen, picture wrong', '#*': 'screen, picture right',
   '--': 'light', '| ': 'light', '\\ ': 'light', '/ ': 'light', '~ ': 'light at another angle', '+ ': 'light in several directions', '::': 'diffuse light', '. ': 'empty',
 };
 
@@ -203,6 +203,13 @@ export function describe(level: LevelDef, moves: Moves = {}): string {
       if (pols.length && (e.params.pol !== undefined || pols.some((p) => p !== 'unpolarized'))) out.push(`      arriving polarization: ${pols.join(', ')}`);
     } else if (s.kind === 'sensor') out.push(`  sensor ${s.id} at ${e.x},${e.y}: limit ${fmt(s.threshold)}; ${got} -> ${s.ok ? 'dark' : 'TRIPPED'}`);
     else out.push(`  solar cell ${s.id} at ${e.x},${e.y}: needs ${fmt(s.threshold)}; ${got} -> ${s.value + 1e-9 >= s.threshold ? 'powered' : 'off'}`);
+  }
+  for (const e of entities) {
+    const type = getType(e.type);
+    if (!type.glowFrom) continue;
+    const caught = t.received.get(e.id) ?? ([0, 0, 0] as [number, number, number]);
+    const glow = type.glowFrom(e, [...caught] as [number, number, number]);
+    out.push(`  glow stone ${e.id} at ${e.x},${e.y}: catches ${rgbText(caught)} (total ${fmt(caught[0] + caught[1] + caught[2])}); shines ${rgbText(glow)} (total ${fmt(glow[0] + glow[1] + glow[2])})`);
   }
   out.push('', ev.won ? `RESULT: SOLVED with ${placed} tray piece(s).` : 'RESULT: not solved.', '');
 

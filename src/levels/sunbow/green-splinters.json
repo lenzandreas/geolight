@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "green-splinters",
+  "name": {"en": "Green Splinters", "de": "Grüne Splitter"},
+  "intro": {
+    "en": "Two rings want green and nothing else, and neither lies where a prism sends it.",
+    "de": "Zwei Ringe wollen Grün und sonst nichts, und keiner liegt dort, wohin ein Prisma es schickt."
+  },
+  "grid": {"w": 13, "h": 10},
+  "entities": [
+    {"type": "sun", "x": 0, "y": 3, "angle": 0, "params": {"width": 1}},
+    {"type": "sink", "x": 5, "y": 7, "params": {"required": 0.05, "color": "green", "strict": true}},
+    {"type": "sink", "x": 12, "y": 7, "params": {"required": 0.05, "color": "green", "strict": true}}
+  ],
+  "inventory": [{"type": "prism", "count": 1}, {"type": "grating", "count": 1}],
+  "solution": [{"type": "prism", "x": 3, "y": 3, "angle": 30}, {"type": "grating", "x": 5, "y": 5, "angle": 30}]
+}

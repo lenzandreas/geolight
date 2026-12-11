@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "id": "glow-stone",
+  "name": {"en": "Glow Stone", "de": "Leuchtstein"},
+  "intro": {
+    "en": "A glow stone drinks blue light and shines green, in every direction. Put it where the sunlight falls and the ring can see it.",
+    "de": "Ein Leuchtstein trinkt blaues Licht und leuchtet grün, in alle Richtungen. Leg ihn dorthin, wo das Sonnenlicht fällt und der Ring ihn sehen kann."
+  },
+  "grid": {"w": 9, "h": 6},
+  "entities": [
+    {"type": "sun", "x": 0, "y": 1, "angle": 0, "params": {"color": "blue", "width": 1}},
+    {"type": "sink", "x": 6, "y": 4, "params": {"required": 0.016, "color": "green", "strict": true}}
+  ],
+  "inventory": [{"type": "phosphor", "count": 1, "params": {"color": "green"}}],
+  "solution": [{"type": "phosphor", "x": 6, "y": 1, "angle": 0, "params": {"color": "green"}}]
+}

@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "id": "shadow-sunbow",
+  "name": {"en": "Spectrum Strip", "de": "Spektralstreifen"},
+  "intro": {
+    "en": "Paint the strip with a ray of sunlight: blue, then green, then red, each on its own square and the rest dark.",
+    "de": "Male den Streifen mit einem Sonnenstrahl an: Blau, dann Grün, dann Rot, jedes auf seinem eigenen Feld und der Rest dunkel."
+  },
+  "grid": {"w": 12, "h": 8},
+  "entities": [
+    {"type": "sun", "x": 0, "y": 2, "angle": 0, "params": {"width": 1}},
+    {"type": "screen", "x": 0, "y": 7, "angle": 270, "params": {"pattern": ".....b.g..r.", "need": 0.12, "limit": 0.03}}
+  ],
+  "inventory": [{"type": "prism", "count": 1}],
+  "solution": [{"type": "prism", "x": 1, "y": 2, "angle": 60}]
+}
