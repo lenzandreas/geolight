@@ -311,7 +311,7 @@
     "name": {"en": "Afterglow", "de": "Nachglühen"},
     "object": "phosphor",
     "parents": ["sunbow"],
-    "levels": ["glow-stone", "blue-runs-far", "glow-beam", "up-and-over", "sun-eater", "split-supper"],
+    "levels": ["glow-stone", "blue-runs-far", "glow-beam", "up-and-over", "sun-eater", "full-spectrum"],
     "shadow": "shadow-afterglow"
   }
 ]

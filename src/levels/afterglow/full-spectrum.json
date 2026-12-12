@@ -1,0 +1,103 @@
+{
+  "schema": 1,
+  "id": "full-spectrum",
+  "name": {
+    "en": "Full Spectrum",
+    "de": "Volles Spektrum"
+  },
+  "intro": {
+    "en": "Every colour of the sunlight has a job here: blue makes green, green makes red, and red has to be steered. One of them is also in the way.",
+    "de": "Jede Farbe des Sonnenlichts hat hier eine Aufgabe: Blau macht Grün, Grün macht Rot, und Rot muss gelenkt werden. Eine davon steht außerdem im Weg."
+  },
+  "grid": {
+    "w": 12,
+    "h": 9
+  },
+  "entities": [
+    {
+      "type": "sun",
+      "x": 0,
+      "y": 1,
+      "angle": 0,
+      "params": {
+        "width": 1
+      }
+    },
+    {
+      "type": "sink",
+      "x": 0,
+      "y": 5,
+      "params": {
+        "required": 0.016,
+        "color": "green",
+        "strict": true
+      }
+    },
+    {
+      "type": "sink",
+      "x": 5,
+      "y": 3,
+      "params": {
+        "required": 0.072,
+        "color": "red",
+        "strict": true
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "prism",
+      "count": 1
+    },
+    {
+      "type": "grating",
+      "count": 1
+    },
+    {
+      "type": "phosphor",
+      "count": 1,
+      "params": {
+        "color": "green"
+      }
+    },
+    {
+      "type": "phosphor",
+      "count": 1,
+      "params": {
+        "color": "red"
+      }
+    }
+  ],
+  "solution": [
+    {
+      "type": "prism",
+      "x": 3,
+      "y": 1,
+      "angle": 30
+    },
+    {
+      "type": "phosphor",
+      "x": 1,
+      "y": 5,
+      "angle": 0,
+      "params": {
+        "color": "green"
+      }
+    },
+    {
+      "type": "grating",
+      "x": 5,
+      "y": 2,
+      "angle": 15
+    },
+    {
+      "type": "phosphor",
+      "x": 4,
+      "y": 2,
+      "angle": 0,
+      "params": {
+        "color": "red"
+      }
+    }
+  ]
+}
