@@ -142,7 +142,12 @@ function boundary(w: number, h: number, edges: BoardEdges = 'absorb'): Surface[]
     { x: w, y: h },
     { x: 0, y: h },
   ];
-  return p.map((a, i) => ({ shape: { kind: 'segment', a, b: p[(i + 1) % 4] }, entity: null, interact: edges === 'mirror' ? edgeMirror : edges === 'wrap' ? wrap : absorb }));
+  return p.map((a, i) => ({
+    shape: { kind: 'segment', a, b: p[(i + 1) % 4] },
+    entity: null,
+    interact: edges === 'mirror' ? edgeMirror : edges === 'wrap' ? wrap : absorb,
+    ...(edges === 'wrap' ? { wraps: true } : {}),
+  }));
 }
 
 export function collectSurfaces(entities: Entity[], width: number, height: number, open: Set<string> = new Set(), edges: BoardEdges = 'absorb'): Surface[] {
@@ -608,7 +613,7 @@ function traceOnce(entities: Entity[], opts: TraceOptions, open: Set<string>): T
         const dd = ct ? dot(ct.dd, n) : dot(parent.tube.dd, perp(parent.d));
         ray.tube = { dp: ct ? ct.dp : tubeAtHit ?? parent.tube.dp, dd: { x: n.x * dd, y: n.y * dd }, gap: parent.tube.gap };
       }
-      if (lastSurface && lastSurface.shape.kind === 'segment') parentSurface.set(ray, lastSurface);
+      if (lastSurface && lastSurface.shape.kind === 'segment' && !lastSurface.wraps) parentSurface.set(ray, lastSurface);
       stack.push(ray);
     },
     receive(entity, c, ray) {
