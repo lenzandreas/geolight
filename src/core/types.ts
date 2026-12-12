@@ -131,6 +131,11 @@ export interface Surface {
    * light it covers (see Ray.tube).
    */
   catches?: boolean;
+  /**
+   * A wrapped board edge. Light it sends on starts at the opposite edge, so it may meet this edge
+   * again (a beam that crosses the whole board): it is not left out like the surface a ray left from.
+   */
+  wraps?: boolean;
 }
 
 export type EntityCategory = 'source' | 'target' | 'optic' | 'structure';
