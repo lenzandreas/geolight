@@ -15,7 +15,7 @@ import type { TargetStatus } from '../core/targets';
 import type { BeamSegment, BoardEdges, TraceResult } from '../core/tracer';
 import { getType } from '../core/registry';
 import { param, type Entity } from '../core/types';
-import { drawWire, getDrawer, roundRect } from './drawers';
+import { drawLayer, drawWire, getDrawer, roundRect } from './drawers';
 import { gateInputs } from '../core/entities';
 import { lightColor, rgba, type Theme } from './theme';
 import { View } from './view';
@@ -51,7 +51,7 @@ const STRONG_RAY = 0.02;
 const BAND_ALPHA = 0.3;
 const BAND_HALO = 0.35;
 
-/** Diffuse light: brightness per unit of power and length (matches the old per-ray strokes). */
+/** Diffuse light: brightness per unit of power and length. */
 const DIFFUSE_GAIN = 18;
 /** Diffuse rays are smeared over this width (cells), so their density reads as a smooth glow. */
 const DIFFUSE_WIDTH = 0.08;
@@ -523,7 +523,7 @@ export class Renderer {
     const hungriest = Math.max(0, ...needs);
     const varied = hungriest > 0 && Math.min(...needs) < hungriest - 1e-9;
     for (const e of s.pieces) {
-      if (e.type === 'wall' || e.type === 'gate') continue;
+      if (drawLayer(e.type) === 'base') continue;
       const demand = e.type === 'sink' && varied ? need(e) / hungriest : undefined;
       getDrawer(e.type)?.(e, { ctx, theme: t, time, status: s.statuses.get(e.id), demand, caught: s.trace.received.get(e.id) });
     }
@@ -558,13 +558,13 @@ export class Renderer {
     for (const e of s.pieces) {
       const lock = s.lockOf(e.id);
       if (lock === 'tray' || lock === 'free' || lock === 'rotate') parts.push(`${lock[0]}${e.x},${e.y}`);
-      if (e.type === 'wall' || e.type === 'gate') parts.push(`${e.type}${e.id},${e.x},${e.y},${e.angle},${!!s.trace.open?.has(e.id)}`);
+      if (drawLayer(e.type) === 'base') parts.push(`${e.type}${e.id},${e.x},${e.y},${e.angle},${!!s.trace.open?.has(e.id)}`);
       if (e.type === 'gate') for (const id of gateInputs(e)) parts.push(`w${id},${(s.statuses.get(id)?.progress ?? 0) > 0.995}`);
     }
     return parts.join(';');
   }
 
-  /** The base layer: the board, then under the light the drop-cell highlight, tiles and pivots, wires, walls and gates. */
+  /** The base layer: the board, then under the light the drop-cell highlight, tiles and pivots, wires, and the pieces drawn there (walls, gates). */
   private drawBase(s: RenderState): void {
     const ctx = this.base.getContext('2d')!;
     const t = this.theme;
@@ -609,7 +609,7 @@ export class Renderer {
         if (cell) drawWire(ctx, centre(cell), { x: g.x + gw / 2, y: g.y + gh / 2 }, (s.statuses.get(id)?.progress ?? 0) > 0.995, t);
       }
     }
-    for (const e of s.pieces) if (e.type === 'wall' || e.type === 'gate') getDrawer(e.type)?.(e, { ctx, theme: t, time: s.time, open: s.trace.open?.has(e.id) });
+    for (const e of s.pieces) if (drawLayer(e.type) === 'base') getDrawer(e.type)?.(e, { ctx, theme: t, time: s.time, open: s.trace.open?.has(e.id) });
   }
 
   /** Radius of the rotation handle around a selected piece (world units). */

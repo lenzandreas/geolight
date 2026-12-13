@@ -37,66 +37,56 @@ Without a loss, a slanted beam on a torus goes round for ever and passes near al
 
 ## Wraparound: the levels
 
-Ordered from easy to hard. Effort and layouts from `npm run level -- check`.
+Ordered from easy to hard (`npm run level -- check <id>` gives each level's current effort and layouts).
 
-| # | Level | Idea | Par | Layouts | Effort |
-| --- | --- | --- | --- | --- | --- |
-| 1 | Round the Back | Tutorial: the short way to the ring is walled off; turn the beam away and it comes in from the other side. | 1 | 1 | trivial |
-| 2 | Corner Pocket | The ring sits in a pocket that opens onto the edge; one mirror at 30° sends the beam across the seam into it. | 1 | 1 | trivial* |
-| 3 | Two Seams | A slanted beam crosses two seams (¼ of the light) to reach a ring; sensors spoil the direct and one-seam routes. | 1 | 3 | trivial* |
-| 4 | Needle's Eye | A slit behind the laser, a little off the beam: two glass nudges, on either side of the seam, must add up. | 2 | 18 | trivial* |
-| 5 | Spectrum Loop | One prism, three strict colour rings, each on a wrapped lap of its colour (red on its second lap). | 1 | 1 | 37 (medium) |
-| 6 | Turn Your Back | The rings sit next to the light, but it has to arrive from the far side: a mirror sends it away, a prism behind the seam fans it onto them. | 2 | 1 | 103 (hard, **bar met** with `--deep`) |
-| 7 | Next Door | The blue ring sits right beside the laser; a prism sends blue the long way, and a pane of glass far off sets it on its course back. | 2 | 1 | 146 (hard, **bar met** with `--deep`) |
-| ☾ | Sunrise from Below (shadow) | The sun shines up, away from the screen; its light comes back in at the bottom. | 2 | – | easy |
+| # | Level | Idea | Par |
+| --- | --- | --- | --- |
+| 1 | Round the Back | Tutorial: the short way to the ring is walled off; turn the beam away and it comes in from the other side. | 1 |
+| 2 | Corner Pocket | The ring sits in a pocket that opens onto the edge; one mirror at 30° sends the beam across the seam into it. | 1 |
+| 3 | Two Seams | A slanted beam crosses two seams (¼ of the light) to reach a ring; sensors spoil the direct and one-seam routes. | 1 |
+| 4 | Needle's Eye | A slit behind the laser, a little off the beam: two glass nudges, on either side of the seam, must add up. | 2 |
+| 5 | Spectrum Loop | One prism, three strict colour rings, each on a wrapped lap of its colour (red on its second lap). | 1 |
+| 6 | Turn Your Back | The rings sit next to the light, but it has to arrive from the far side: a mirror sends it away, a prism behind the seam fans it onto them. | 2 |
+| 7 | Next Door | The blue ring sits right beside the laser; a prism sends blue the long way, and a pane of glass far off sets it on its course back. | 2 |
+| ☾ | Sunrise from Below (shadow) | The sun shines up, away from the screen; its light comes back in at the bottom. | 2 |
 
-\* The effort model does not know about wrapping: it rates any 15° turn as foreseen, even when the beam then crosses one or two seams, and it misses glass sums (see `DIFFICULTY.md`). Levels 2–4 are meant as the gentle part of the world, but they are probably harder than "trivial" for real players. Their ratings in a playtest are the first thing to collect.
-
-## Engine changes
-
-- `core/tracer.ts`: `BoardEdges` gains `'wrap'`; the border's interaction re-emits the ray on the opposite side with `WRAP_TRANSMITTANCE` (0.5), handling corners.
-- `level/schema.ts`, `validate.ts`, `worlds.ts`: `edges` may be `"wrap"`.
-- `level/design.ts`, `scripts/level.mjs`: `show` and `pieces` describe the wrapped border.
-- `render/renderer.ts`, `theme.ts`: a wrapped border is drawn as a dashed teal seam with a notch at every row and column on both sides, so the eye can carry a beam across. `ui/gameScreen.ts` passes the board's edge rule instead of a mirror flag.
-- `tests/optics.test.ts`: light wraps through a side and through a corner at half power, and light going round for ever fades out.
+The effort model does not know about wrapping: it rates any 15° turn as foreseen, even when the beam then crosses one or two seams, and it misses glass sums. Levels 2–4 rate trivial but are probably harder for real players; their ratings are the first thing to collect.
 
 ## Orbit: the levels
 
 Second world, `orbit`, parent **Wraparound**, bringing in the black hole again as its own piece: black holes on a wrapped board. It may also use mirrors, splitters, filters, glass and prisms. Its idea in one sentence: a black hole by the seam pulls light on both sides of it, and wrapped light comes back on its next lap to be pulled again, so neither the bend nor the lap can be pictured (points 1 and 2, often 3).
 
-Ordered from easy to hard. Effort and layouts from `npm run level -- check --deep`.
+Ordered from easy to hard.
 
-| # | Level | Idea | Par | Layouts | Effort |
-| --- | --- | --- | --- | --- | --- |
-| 1 | Over the Edge | Tutorial: the ring needs light that crossed a seam; a hole on the far side of the seam bends the beam onto it. | 1 | 2 | 9 (easy) |
-| 2 | Three Lights | Red, green and blue lasers; one mirror where the green and blue beams cross serves both, and a hole in the corner pulls red across two seams. Glass and a filter are decoys. | 2 | 1 | 79 (medium, just below the bar) |
-| 3 | Shared Pull | One hole bends a red and a blue beam, each across a seam. A sensor spoils a route with glass instead of the hole. | 2 | 3 | 83 (hard, **bar met**) |
-| 4 | Parting Ways | A yellow laser: the prism parts red and green, and each colour goes round a different seam to its ring; the hole bends both. | 2 | 2 | 82 (hard, **bar met**) |
-| 5 | Homecoming | The red ring sits right beside the prism, but red reaches it only after two seams and the pull of a hole in the corner. | 2 | 1 | 110 (hard, **bar met**) |
-| 6 | Long Shot | The laser fires at a slant and its beam crosses the whole board; the prism has to catch it on a later lap, behind the laser. | 2 | 1 | 127 (hard, **bar met**) |
-| 7 | Unmixed | A magenta laser on a tall board: red goes round to the far side, blue reaches its ring only on a late, faint lap. | 2 | 2 | 155 (hard, **bar met**) |
-| 8 | Double Star | A fixed hole by the seam and a second one from the tray share the prism's rainbow; without either hole, no ring gets its clean colour. | 2 | 1 | 94 (hard, **bar met**) |
-| ☾ | Lens Behind the Seam (shadow) | The screen is behind the two suns; their light goes round the board and a heavy hole focuses it on the way. | 1 | 1 | easy |
+| # | Level | Idea | Par |
+| --- | --- | --- | --- |
+| 1 | Over the Edge | Tutorial: the ring needs light that crossed a seam; a hole on the far side of the seam bends the beam onto it. | 1 |
+| 2 | Three Lights | Red, green and blue lasers; one mirror where the green and blue beams cross serves both, and a hole in the corner pulls red across two seams. Glass and a filter are decoys. | 2 |
+| 3 | Shared Pull | One hole bends a red and a blue beam, each across a seam. A sensor spoils a route with glass instead of the hole. | 2 |
+| 4 | Parting Ways | A yellow laser: the prism parts red and green, and each colour goes round a different seam to its ring; the hole bends both. | 2 |
+| 5 | Homecoming | The red ring sits right beside the prism, but red reaches it only after two seams and the pull of a hole in the corner. | 2 |
+| 6 | Long Shot | The laser fires at a slant and its beam crosses the whole board; the prism has to catch it on a later lap, behind the laser. | 2 |
+| 7 | Unmixed | A magenta laser on a tall board: red goes round to the far side, blue reaches its ring only on a late, faint lap. | 2 |
+| 8 | Double Star | A fixed hole by the seam and a second one from the tray share the prism's rainbow; without either hole, no ring gets its clean colour. | 2 |
+| ☾ | Lens Behind the Seam (shadow) | The screen is behind the two suns; their light goes round the board and a heavy hole focuses it on the way. | 1 |
 
 The black hole's pull reaches across a wrapped seam: on a wrapped board the tracer adds a copy of each hole's field one board over on every side whose reach overlaps the board (`core/tracer.ts`), so light near one edge is pulled by a hole by the opposite edge and can be swallowed there too. `tests/optics.test.ts` covers it. Wraparound has no black holes, so its levels are unchanged.
-
-As for Wraparound, the effort model knows nothing about wrapping; here most of the effort comes from the prism and the hole, which it already counts as light that can't be pictured. Ratings from a playtest are the next thing to collect.
 
 ## Lattice: the levels
 
 Third world, `lattice`, parent **Wraparound**, bringing in the grating again as its own piece (it was introduced in *Spectra* in Beams, on another branch). A grating's side beams leave at angles nobody can picture, and on a wrapped board each colour crosses its own seams before it lands: points 1 and 2 at every step. Its levels may also use mirrors, splitters, filters, glass and prisms.
 
-Ordered from easy to hard. Effort and layouts from `npm run level -- check --deep` for the hard ones.
+Ordered from easy to hard.
 
-| # | Level | Idea | Par | Layouts | Effort |
-| --- | --- | --- | --- | --- | --- |
-| 1 | Rainbow Return | Tutorial: a green ring that only the grating's wrapped side beam reaches. | 1 | 1 | 35 (medium) |
-| 2 | Off by a Hair | A green side beam passes the ring by a hair; a pane of glass in another beam shifts it there. | 2 | 2 | 46 (medium; the model misses glass shifts) |
-| 3 | Two Laps of Red | A yellow laser; the ring needs red on two laps (⅙ + 1⁄12), which only one mirror and grating give. Point 8. | 2 | 1 | 108 (hard, **bar met**) |
-| 4 | Over Your Shoulder | The blue ring is right behind the laser: a mirror at the far end sends the light away, the grating brings blue round. | 2 | 3 | 112 (hard, **bar met**) |
-| 5 | Four Corners | Two strict rings, green and red, served by a grating and a mirror in the corner where light from two seams meets. | 2 | 1 | 174 (very hard, **bar met**) |
-| 6 | Nothing but Blue | A prism brings all the blue but spoils the ring with green; a grating just before it throws the green away. Points 1, 2 and 9. | 2 | 1 | 213 (very hard, **bar met**) |
-| ☾ | Cyan Twins (shadow) | The screen faces away from the laser; two cyan dots come round the board, and a shade keeps the white beam off. | 2 | 1 | 43 (medium) |
+| # | Level | Idea | Par |
+| --- | --- | --- | --- |
+| 1 | Rainbow Return | Tutorial: a green ring that only the grating's wrapped side beam reaches. | 1 |
+| 2 | Off by a Hair | A green side beam passes the ring by a hair; a pane of glass in another beam shifts it there. | 2 |
+| 3 | Two Laps of Red | A yellow laser; the ring needs red on two laps (⅙ + 1⁄12), which only one mirror and grating give. Point 8. | 2 |
+| 4 | Over Your Shoulder | The blue ring is right behind the laser: a mirror at the far end sends the light away, the grating brings blue round. | 2 |
+| 5 | Four Corners | Two strict rings, green and red, served by a grating and a mirror in the corner where light from two seams meets. | 2 |
+| 6 | Nothing but Blue | A prism brings all the blue but spoils the ring with green; a grating just before it throws the green away. Points 1, 2 and 9. | 2 |
+| ☾ | Cyan Twins (shadow) | The screen faces away from the laser; two cyan dots come round the board, and a shade keeps the white beam off. | 2 |
 
 ## What comes next in Loop
 

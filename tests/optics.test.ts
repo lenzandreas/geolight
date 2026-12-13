@@ -234,6 +234,18 @@ describe('tracer', () => {
       expect(got(r, sink)).toBeCloseTo(0.25);
     });
 
+    it('a reflection turns the axis α into −α, and leaves 0° and 90° alone', () => {
+      // A polarized beam travelling right, turned down by a mirror, then through a polarizer at `axis`.
+      const through = (pol: number, axis: number) => {
+        const sink = ent('sink', 5, 7);
+        return got(trace([ent('laser', 1, 3, 0, { pol }), ent('mirror', 5, 3, 135), ent('polarizer', 5, 5, axis), sink], opts), sink);
+      };
+      expect(through(30, 150)).toBeCloseTo(1);
+      expect(through(30, 30)).toBeCloseTo(0.25);
+      expect(through(0, 0)).toBeCloseTo(1);
+      expect(through(90, 90)).toBeCloseTo(1);
+    });
+
     it('a polarization target only counts light along its axis', () => {
       const sink = ent('sink', 9, 3, 0, { pol: 90, required: 0.4 });
       const unpolarized = [ent('laser', 1, 3, 0), sink];

@@ -7,21 +7,8 @@
  * until they make the right one. The level's effort is the number of tries this
  * takes, added up over the whole solution.
  *
- * What makes it slow follows what players reported (docs/DIFFICULTY.md):
- *
- * - **Light a player can't foresee.** A mirror, a splitter, a hot plate or a
- *   polarizer turns the light by a step of 15° or not at all: the player sees where
- *   the light will go before making the move, so a move costs a short thought and
- *   moves that look bad are skipped. A grating, a prism, a lens or a black hole sends
- *   light off at angles nobody can picture: such a move has to be made to be judged,
- *   costs a whole try, and the player can't tell beforehand whether it is promising.
- *   A move that changes the light's colour, or a piece that two beams meet, is also
- *   harder to foresee.
- * - **Open boards.** Every cell the light reaches is a place to try. Walls that leave
- *   only a narrow way through make a level easier, not harder.
- * - **Moves that don't look like progress** (light sent away from the rings, a piece
- *   turned out of the beam) are tried late, after everything that looks better.
- * - **Other solutions** shorten the search: any win ends it.
+ * The rules (which moves a player foresees, which they must try to see) and how they were
+ * fitted to players' ratings are in docs/DIFFICULTY.md.
  */
 import { evaluate, type Evaluation } from '../core/rules';
 import { footprint, getType } from '../core/registry';

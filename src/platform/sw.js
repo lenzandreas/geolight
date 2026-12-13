@@ -24,13 +24,11 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     caches.open(CACHE).then(async (cache) => {
       const cached = await cache.match(req, { ignoreSearch: true });
-      const network = fetch(req)
-        .then((res) => {
-          if (res.ok) cache.put(req, res.clone());
-          return res;
-        })
-        .catch(() => cached);
-      return cached || network;
+      // Refresh the copy in the background; waitUntil keeps the worker alive until it is stored.
+      const network = fetch(req);
+      event.waitUntil(network.then((res) => (res.ok ? cache.put(req, res.clone()) : undefined)).catch(() => undefined));
+      // Nothing cached and no network: a plain error response rather than none at all.
+      return cached || network.catch(() => Response.error());
     }),
   );
 });

@@ -3,7 +3,7 @@
  * (src/level/effort.ts, docs/DIFFICULTY.md).
  *
  * After a solve the win card asks how hard the level felt, and every solve is
- * logged (time, changes, undos, hints). Settings → "Export player data" saves it
+ * logged (time, changes, undos, hints). Settings → Playtest data → Export saves it
  * all as one JSON file to hand to a person or an AI agent. This is temporary:
  * set ASK_DIFFICULTY to false once there are enough ratings.
  */

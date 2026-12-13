@@ -1,5 +1,5 @@
 /**
- * Level solver used by tests, the level report and the level-design tools.
+ * Level solver used by tests, the level report, the level-design tools and the daily puzzle.
  *
  * It searches placements exhaustively, but only where they can matter:
  *

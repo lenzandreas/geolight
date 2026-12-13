@@ -1,7 +1,7 @@
 /**
- * Worlds group levels around one newly introduced piece and form a tree
- * (a constellation map): a world opens once its parent worlds are mostly solved.
- * A world without a piece of its own combines its parents' pieces instead.
+ * Worlds group levels, mostly around one newly introduced piece, and form a tree:
+ * a world opens once its parent worlds are mostly solved. The kinds of world and
+ * their rules are in docs/LEVELS.md.
  */
 import type { LevelDef, Localized } from './schema';
 
@@ -143,11 +143,6 @@ export function isBridge(worlds: WorldDef[], world: WorldDef): boolean {
   return !world.object && world.parents.some((p) => worlds.find((w) => w.id === p)?.galaxy !== world.galaxy);
 }
 
-/** Does a level use diffuse light (a bulb or sunlight)? */
-export function usesDiffuseLight(level: LevelDef): boolean {
-  return level.entities.some((e) => e.type === 'bulb' || e.type === 'sun');
-}
-
 /** Worlds from the root down, each after all of its parents. */
 export function topoOrder(worlds: WorldDef[]): WorldDef[] {
   const out: WorldDef[] = [];
@@ -206,9 +201,4 @@ export function ancestors(worlds: WorldDef[], id: string): Set<string> {
     stack.push(...(byId.get(p)?.parents ?? []));
   }
   return out;
-}
-
-/** The worlds of one galaxy, in the given (tree) order. */
-export function worldsOf(worlds: WorldDef[], galaxy: GalaxyDef): WorldDef[] {
-  return worlds.filter((w) => w.galaxy === galaxy.id);
 }

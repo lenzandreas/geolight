@@ -1,7 +1,6 @@
 /**
  * The state of one level being played: placed pieces, tray, undo history.
- * Headless (no DOM), so it is shared by the UI, tests and future tools like
- * an editor, a solver or a replay system.
+ * Headless (no DOM), so the UI, the solver, the level tools and the tests share it.
  */
 import { evaluate, type Evaluation } from '../core/rules';
 import { footprint, getType, turnStep } from '../core/registry';

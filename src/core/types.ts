@@ -155,7 +155,7 @@ export interface EntityType {
   surfaces(e: Entity, out: Surface[]): void;
   /** Append rays emitted by this entity (sources only). */
   emit?(e: Entity, out: Ray[]): void;
-  /** A gravity field that bends passing light (black holes). */
+  /** A field that bends passing light (black holes, hot plates). */
   field?(e: Entity): Field;
   /**
    * Switchable structures (gates): whether the entity is open, given which receivers

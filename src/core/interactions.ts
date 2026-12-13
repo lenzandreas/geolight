@@ -1,12 +1,18 @@
 /**
- * Reusable surface behaviours. Entity types compose these; new optical effects
- * (polarisers, diffraction gratings, portals...) are new functions here.
+ * Reusable surface behaviours. Entity types compose these; a new optical effect is a new function here.
  */
 import { mulRGB, scaleRGB, type RGB } from './color';
 import { dot, normalize, perp, reflect, sub, type Vec } from './math';
 import type { Entity, Hit, Interaction, Ray, Surface, TraceContext } from './types';
 
 export const absorb: Interaction = () => {};
+
+/**
+ * Polarization after a reflection. The axis is an angle round the beam, and a reflection turns the
+ * beam's frame over, so an axis at α leaves at −α (0° and 90° stay). Exact for a mirror; total internal
+ * reflection really leaves light slightly elliptical between those angles, which this does not model.
+ */
+export const reflectedPol = (pol: number | null | undefined): number | null => (pol === null || pol === undefined ? null : (180 - pol) % 180);
 
 /** Unit normal of a segment surface (precomputed when available). */
 export function surfaceNormal(s: Surface): Vec {
@@ -19,7 +25,7 @@ export function surfaceNormal(s: Surface): Vec {
 export function mirror(reflectance = 1): Interaction {
   return (ray, hit, ctx) => {
     const n = surfaceNormal(hit.surface);
-    ctx.emit(ray, hit.point, normalize(reflect(ray.d, n)), scaleRGB(ray.c, reflectance));
+    ctx.emit(ray, hit.point, normalize(reflect(ray.d, n)), scaleRGB(ray.c, reflectance), reflectedPol(ray.pol));
   };
 }
 
@@ -27,7 +33,7 @@ export function mirror(reflectance = 1): Interaction {
 export function splitter(reflectRatio = 0.5): Interaction {
   return (ray, hit, ctx) => {
     const n = surfaceNormal(hit.surface);
-    ctx.emit(ray, hit.point, normalize(reflect(ray.d, n)), scaleRGB(ray.c, reflectRatio));
+    ctx.emit(ray, hit.point, normalize(reflect(ray.d, n)), scaleRGB(ray.c, reflectRatio), reflectedPol(ray.pol));
     ctx.emit(ray, hit.point, ray.d, scaleRGB(ray.c, 1 - reflectRatio));
   };
 }
@@ -46,7 +52,7 @@ export function filter(mask: RGB): Interaction {
 export function dichroic(mask: RGB): Interaction {
   return (ray, hit, ctx) => {
     const n = surfaceNormal(hit.surface);
-    ctx.emit(ray, hit.point, normalize(reflect(ray.d, n)), mulRGB(ray.c, mask));
+    ctx.emit(ray, hit.point, normalize(reflect(ray.d, n)), mulRGB(ray.c, mask), reflectedPol(ray.pol));
     ctx.emit(ray, hit.point, ray.d, mulRGB(ray.c, [1 - mask[0], 1 - mask[1], 1 - mask[2]]));
   };
 }
@@ -69,7 +75,7 @@ export function thinOptic(centre: Vec, tangent: Vec, normal: Vec, f: number, ref
     // Continue on the same side (lens) or bounce back (mirror) along the normal.
     const side = reflective ? -Math.sign(dn) : Math.sign(dn);
     const d = normalize({ x: normal.x * side + tangent.x * slope, y: normal.y * side + tangent.y * slope });
-    ctx.emit(ray, hit.point, d, ray.c);
+    ctx.emit(ray, hit.point, d, ray.c, reflective ? reflectedPol(ray.pol) : undefined);
   };
 }
 
@@ -104,7 +110,7 @@ function refractOne(ray: Ray, hit: Hit, ctx: TraceContext, outward: Vec, index: 
   const k = 1 - eta * eta * (1 - cosi * cosi);
   if (k < 0) {
     // Total internal reflection.
-    ctx.emit(ray, hit.point, normalize(reflect(ray.d, nrm)), c);
+    ctx.emit(ray, hit.point, normalize(reflect(ray.d, nrm)), c, reflectedPol(ray.pol));
     return;
   }
   const a = eta * cosi - Math.sqrt(k);

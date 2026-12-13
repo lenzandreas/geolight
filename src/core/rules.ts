@@ -1,6 +1,5 @@
 /**
- * Turning traced light into game outcomes. Goals are pluggable: register a new
- * goal type to add modes (e.g. "light at least N of M targets", timed goals).
+ * Turning traced light into game outcomes. Goals are pluggable: register a new goal type to add a mode.
  */
 import { getType } from './registry';
 import type { TargetStatus } from './targets';

@@ -1,18 +1,18 @@
 import { sound } from '../audio/sound';
 import { Campaign } from '../game/campaign';
 import { Progress } from '../game/progress';
-import { exportPlayerData } from '../game/playtest';
 import { Session } from '../game/session';
-import { detectLanguage, LANGUAGES, loc, onLanguageChange, setLanguage, t, language, type Lang } from '../i18n';
+import { detectLanguage, loc, onLanguageChange, setLanguage, t } from '../i18n';
 import { dailyId, dailyKey, generateDaily, previousKey } from '../level/daily';
 import type { LevelDef } from '../level/schema';
 import { GALAXIES, LEVELS, WORLDS } from '../levels';
-import { h, iconButton } from './dom';
+import { h } from './dom';
 import { GameScreen, type WinCard } from './gameScreen';
 import { worldScreen } from './mapScreens';
 import { universeScreen, type UniverseScreen, type UniverseView } from './universeScreen';
 import type { NotebookPage } from '../notebook/pages';
 import { hasNewPage, notebookScreen, pageCard, readablePages } from './notebookScreen';
+import { settingsOverlay } from './settings';
 
 type Route =
   | { name: 'menu' }
@@ -397,101 +397,26 @@ export class App {
   /* ---------- Settings ---------- */
 
   private openSettings(): void {
-    const s = () => this.progress.data.settings;
-    const close = () => {
-      overlay.remove();
-      this.current?.refresh?.();
-    };
-    const toggle = (label: string, get: () => boolean, set: (v: boolean) => void) => {
-      const b = h('button', { class: 'toggle', type: 'button', role: 'switch' });
-      const sync = () => {
-        b.setAttribute('aria-checked', String(get()));
-        b.textContent = get() ? t('on') : t('off');
-      };
-      b.addEventListener('click', () => {
-        set(!get());
-        sync();
-        sound.play('click');
-      });
-      sync();
-      return h('div', { class: 'setting' }, h('span', {}, label), b);
-    };
-    const langs = h('div', { class: 'segmented', role: 'radiogroup', 'aria-label': t('language') });
-    for (const l of LANGUAGES) {
-      const b = h('button', { type: 'button', role: 'radio', 'aria-checked': String(language() === l.id) }, l.label);
-      b.addEventListener('click', () => {
-        this.progress.updateSettings({ lang: l.id as Lang });
+    const overlay = settingsOverlay({
+      progress: this.progress,
+      onClose: () => {
         overlay.remove();
-        setLanguage(l.id); // Rebuilds the current screen.
+        this.current?.refresh?.();
+      },
+      onLanguage: (lang) => {
+        this.progress.updateSettings({ lang });
+        overlay.remove();
+        setLanguage(lang); // Rebuilds the current screen.
         this.openSettings();
-      });
-      langs.append(b);
-    }
-    const quality = h('div', { class: 'segmented', role: 'radiogroup', 'aria-label': t('quality') });
-    for (const q of ['high', 'low'] as const) {
-      const b = h('button', { type: 'button', role: 'radio', 'aria-checked': String(s().quality === q) }, q === 'high' ? t('qualityHigh') : t('qualityLow'));
-      b.addEventListener('click', () => {
-        this.progress.updateSettings({ quality: q });
-        for (const o of quality.children) o.setAttribute('aria-checked', String(o === b));
-      });
-      quality.append(b);
-    }
-    const reset = h('button', { class: 'btn danger', type: 'button' }, t('resetProgress'));
-    reset.addEventListener('click', () => {
-      if (confirm(t('resetConfirm'))) {
+      },
+      onReset: () => {
         this.progress.resetLevels();
         this.live = null;
         overlay.remove();
         this.go({ name: 'menu' });
-      }
+      },
     });
-    const exportData = () => JSON.stringify(exportPlayerData(this.progress, WORLDS, LEVELS), null, 1);
-    const download = h('button', { class: 'btn', type: 'button' }, t('exportData'));
-    download.addEventListener('click', () => {
-      const url = URL.createObjectURL(new Blob([exportData()], { type: 'application/json' }));
-      const a = h('a', { href: url, download: `geolight-player-data-${new Date().toISOString().slice(0, 10)}.json` });
-      document.body.append(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-    });
-    // For browsers that won't save a file (some in-app browsers): paste it wherever it is needed.
-    const copy = h('button', { class: 'btn', type: 'button' }, t('copyData'));
-    copy.addEventListener('click', () => {
-      navigator.clipboard?.writeText(exportData()).then(
-        () => (copy.textContent = t('copied')),
-        () => undefined,
-      );
-    });
-    const card = h(
-      'div',
-      { class: 'card settings-card', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'settings-title' },
-      h('div', { class: 'card-head' }, h('h2', { id: 'settings-title' }, t('settings')), iconButton('close', t('close'), close)),
-      h('div', { class: 'setting' }, h('span', {}, t('language')), langs),
-      toggle(t('sound'), () => s().sound, (v) => {
-        this.progress.updateSettings({ sound: v });
-        sound.enabled = v;
-        sound.applyHeld();
-      }),
-      toggle(t('music'), () => s().music, (v) => {
-        this.progress.updateSettings({ music: v });
-        sound.music = v;
-        sound.applyHeld();
-      }),
-      toggle(t('motion'), () => s().reducedMotion, (v) => {
-        this.progress.updateSettings({ reducedMotion: v });
-        document.documentElement.classList.toggle('reduce-motion', v);
-      }),
-      h('div', { class: 'setting' }, h('span', {}, t('quality')), quality),
-      h('p', { class: 'help' }, t('keyboardHelp')),
-      h('div', { class: 'setting' }, h('span', {}, t('playtest')), h('div', { class: 'setting-buttons' }, download, copy)),
-      h('p', { class: 'help' }, t('exportHelp')),
-      reset,
-    );
-    const overlay = h('div', { class: 'overlay' }, card);
-    overlay.addEventListener('click', (e) => e.target === overlay && close());
-    overlay.addEventListener('keydown', (e) => e.key === 'Escape' && close());
     this.modalRoot.append(overlay);
-    card.querySelector<HTMLElement>('button')?.focus();
+    overlay.querySelector<HTMLElement>('button')?.focus();
   }
 }

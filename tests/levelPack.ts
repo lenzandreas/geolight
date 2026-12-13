@@ -6,13 +6,21 @@ import { turnStep } from '../src/core/registry';
 import { trace } from '../src/core/tracer';
 import { evaluate } from '../src/core/rules';
 import { setUp } from '../src/level/design';
+import { boardOf } from '../src/level/schema';
 
-describe('level pack', () => {
-  it('has unique ids', () => {
-    expect(new Set(LEVELS.map((l) => l.id)).size).toBe(LEVELS.length);
-  });
+/**
+ * The checks every level of the pack must pass. They take most of the test run (the one-piece
+ * search above all), and Vitest runs test files side by side, so they are split over several
+ * files (`levels-<n>.test.ts`): `shard` of `shards` takes every `shards`-th level.
+ */
+export function levelPackTests(shard: number, shards: number): void {
+describe(`level pack (${shard + 1}/${shards})`, () => {
+  if (shard === 0)
+    it('has unique ids', () => {
+      expect(new Set(LEVELS.map((l) => l.id)).size).toBe(LEVELS.length);
+    });
 
-  for (const level of LEVELS) {
+  for (const level of LEVELS.filter((_, i) => i % shards === shard)) {
     describe(level.id, () => {
       it('has German text', () => {
         expect(level.name.de).toBeTruthy();
@@ -53,7 +61,7 @@ describe('level pack', () => {
             for (const e of entities) {
               if (e.type in diffuse) e.params = { ...e.params, rays: Math.round(((e.params.rays as number | undefined) ?? diffuse[e.type]) * times) };
             }
-            return evaluate(entities, trace(entities, { width: level.grid.w, height: level.grid.h, edges: level.edges }), level.goal);
+            return evaluate(entities, trace(entities, boardOf(level)), level.goal);
           };
           const base = run(1);
           for (const times of [0.5, 4]) {
@@ -76,3 +84,4 @@ describe('level pack', () => {
     });
   }
 });
+}
