@@ -22,7 +22,7 @@ npm run level -- check <id or file.json>
 - Pieces turn in steps of 15°. Give pre-placed pieces angles that are multiples of 15.
 - A ring is a disc of radius 0.32 in the middle of its cell. A slanted beam can cross a ring's cell and still miss the ring, so trust the Targets table, not the picture.
 - A prism fans white light into a red, a green and a blue beam at slanted angles. Red and green leave close together; put a strict single-colour ring several cells away from the prism, where the beams have separated.
-- A polarizer lets through cos² of the angle between the light's polarization and its own axis: 15° apart keeps 0.93, 30° keeps 0.75, 45° keeps 0.5, 60° keeps 0.25, 90° keeps nothing. Unpolarized light always loses half.
+- A polarizer lets through cos² of the angle between the light's polarization and its own axis: 15° apart keeps 0.93, 30° keeps 0.75, 45° keeps 0.5, 60° keeps 0.25, 90° keeps nothing. Unpolarized light always loses half. Every reflection (mirror, splitter, edge) turns the axis α into −α, so 30° comes back as 150°.
 
 Never work out by hand where light goes. Run `show` and read it. (Working out polarizer amounts from the table above, to choose a `required`, is fine.)
 
