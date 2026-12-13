@@ -29,9 +29,16 @@ export interface DrawContext {
 
 export type Drawer = (e: Entity, d: DrawContext) => void;
 
-const drawers = new Map<string, Drawer>();
-export const registerDrawer = (type: string, fn: Drawer): void => void drawers.set(type, fn);
-export const getDrawer = (type: string): Drawer | undefined => drawers.get(type);
+/**
+ * Where a piece is drawn on the board: on top of the light (most pieces), or in the base layer under it
+ * (walls and gates: large, still and redrawn only when they change; see Renderer).
+ */
+export type DrawLayer = 'top' | 'base';
+
+const drawers = new Map<string, { draw: Drawer; layer: DrawLayer }>();
+export const registerDrawer = (type: string, draw: Drawer, layer: DrawLayer = 'top'): void => void drawers.set(type, { draw, layer });
+export const getDrawer = (type: string): Drawer | undefined => drawers.get(type)?.draw;
+export const drawLayer = (type: string): DrawLayer => drawers.get(type)?.layer ?? 'top';
 
 function poly(ctx: CanvasRenderingContext2D, pts: { x: number; y: number }[]): void {
   ctx.beginPath();
@@ -90,7 +97,7 @@ registerDrawer('wall', (e, { ctx, theme }) => {
   ctx.strokeStyle = theme.wallEdge;
   ctx.lineWidth = 0.025;
   ctx.stroke();
-});
+}, 'base');
 
 registerDrawer('gate', (e, { ctx, theme, open }) => {
   const w = param<number>(e, getType('gate'), 'w');
@@ -124,7 +131,7 @@ registerDrawer('gate', (e, { ctx, theme, open }) => {
   }
   ctx.stroke();
   ctx.restore();
-});
+}, 'base');
 
 registerDrawer('photocell', (e, { ctx, theme, status }) => {
   const c = centre(e);

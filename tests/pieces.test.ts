@@ -4,7 +4,7 @@ import { de } from '../src/i18n/de';
 import { en } from '../src/i18n/en';
 import { LEVELS } from '../src/levels';
 import { PAGES } from '../src/notebook/pages';
-import { getDrawer } from '../src/render/drawers';
+import { drawLayer, getDrawer } from '../src/render/drawers';
 import { nameKey, pieceNameKey } from '../src/ui/pieceIcon';
 
 // A new piece is an entity type, a drawer and a name (ARCHITECTURE.md). The board and the tray skip a
@@ -12,6 +12,10 @@ import { nameKey, pieceNameKey } from '../src/ui/pieceIcon';
 describe('pieces', () => {
   it('every entity type has a drawer', () => {
     for (const t of BUILTIN_TYPES) expect(getDrawer(t.id), t.id).toBeTypeOf('function');
+  });
+
+  it('draws walls and gates under the light, everything else over it', () => {
+    for (const t of BUILTIN_TYPES) expect(drawLayer(t.id), t.id).toBe(t.id === 'wall' || t.id === 'gate' ? 'base' : 'top');
   });
 
   it('every piece in a tray has a name in every language', () => {

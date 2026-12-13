@@ -45,7 +45,7 @@ Tests use the solver to check that every level is unsolved at start, wins with 3
 - Canvas with DPR capped at 2 (1.25 on low quality). The background layer redraws on resize, the beam layer only when the trace changes; a `requestAnimationFrame` loop runs only while something animates, so an idle board costs nothing.
 - Beams are batched into `Path2D`s by colour; bloom is drawn at 1/5 resolution and blurred. Diffuse light accumulates in a float buffer and is tone-mapped once.
 - While nothing turns or is dragged, the game screen reuses the session's trace.
-- `drawers.ts` holds one drawer per entity type; `theme.ts` holds board and interface colours (a piece's own artwork keeps its colours in its drawer).
+- `drawers.ts` holds one drawer per entity type, each saying whether it draws under the light (walls, gates) or over it; `theme.ts` holds board and interface colours (a piece's own artwork keeps its colours in its drawer).
 - Portrait screens rotate the board 90°; input uses the same view transform.
 - Screens are plain DOM/SVG: the universe, one map of every galaxy seen up close (world cards) or from afar (dots), with a camera move between the two (`universeGeometry.ts` places the galaxies, `skyGeometry.ts` routes trails around worlds, both tested). The move keeps the browser's work small: while it runs, a screen-sized canvas paints the far drawing at the camera's zoom each frame (`farCanvas.ts`; zooming the SVG instead made phones redraw it at each new size), the cards fade in where they already are, both views share one still star sky, and the galaxies' clouds are a background picture rather than a canvas, so the near view stays a single layer to fade. Both views and headers stay drawn (the one not in use is transparent), and the move changes no class and no `inert` on the screen, since either makes the browser redraw the whole near map just as it starts; world constellation, notebook (one page per piece, its scene drawn by the real tracer).
 - Audio is synthesised (Web Audio): each lit ring holds a pentatonic note (`harmony.ts`). Strings in `i18n/en.ts` and `de.ts` (`en` is the fallback).
@@ -54,7 +54,7 @@ Tests use the solver to check that every level is unsolved at start, wins with 3
 
 | To add… | Do this |
 | --- | --- |
-| a piece | register an `EntityType` in `core/entities`, a drawer in `render/drawers.ts`, a name in `i18n` |
+| a piece | register an `EntityType` in `core/entities`, a drawer in `render/drawers.ts` (layer `'base'` to draw it under the light, like walls), a name in `i18n`; `tests/pieces.test.ts` checks the drawer and the name |
 | a target kind | give its type a `status` (see `core/targets.ts`) |
 | new physics | an `Interaction` in `core/interactions.ts` |
 | a win condition | `registerGoal('name', rule)`, then `"goal": { "type": "name" }` in a level |
