@@ -77,6 +77,9 @@ export class GameScreen {
   private displayDirty = true;
   /** The pieces `displayTrace` was traced for (see `opticsKey`). */
   private displayFor = '';
+  /** When the display was last traced (frame time) and how long that took (ms). */
+  private tracedAt = 0;
+  private traceMs = 0;
   private gesture: Gesture | null = null;
   /** Pointer position in world units during drags. */
   private pointerWorld: { x: number; y: number } | null = null;
@@ -239,6 +242,7 @@ export class GameScreen {
     const dt = Math.min(0.05, (now - (this.lastFrame || now)) / 1000);
     this.lastFrame = now;
     let active = false;
+    let turning = false;
 
     // Tween displayed angles towards their targets.
     const k = this.reducedMotion ? 1 : 1 - Math.exp(-dt * 20);
@@ -250,6 +254,7 @@ export class GameScreen {
         this.displayAngles.set(p.id, wrapAngle(cur + d * k));
         this.displayDirty = true;
         active = true;
+        turning = true;
       } else if (cur !== target) {
         this.displayAngles.set(p.id, target);
         this.displayDirty = true;
@@ -259,15 +264,20 @@ export class GameScreen {
     const { optics, floating } = this.displayEntities();
     // A pointer that moves within a cell asks again for the same pieces: keep the light as it is.
     const key = this.displayDirty || !this.displayTrace ? opticsKey(optics) : this.displayFor;
-    if (key !== this.displayFor || !this.displayTrace) {
+    // Mid-turn, a heavy board skips frames so tracing takes at most about a third of the time; the end angle is always traced.
+    const skip = turning && !!this.displayTrace && now - this.tracedAt < 2 * this.traceMs;
+    if (!skip && (key !== this.displayFor || !this.displayTrace)) {
+      const t0 = performance.now();
       // While nothing is turning or dragged the board shows the session's own state: reuse its trace.
       const pieces = this.session.pieces;
       const shown = optics.length === pieces.length && optics.every((e, i) => e === pieces[i]) ? this.session.result() : null;
       this.displayTrace = shown?.trace ?? trace(optics, boardOf(this.session.level));
       this.displayStatus = new Map((shown?.evaluation ?? evaluate(optics, this.displayTrace)).targets.map((s) => [s.id, s]));
       this.displayFor = key;
+      this.traceMs = performance.now() - t0;
+      this.tracedAt = now;
     }
-    this.displayDirty = false;
+    this.displayDirty = skip;
 
     // Smooth the meters.
     const shown = new Map<string, TargetStatus>();
