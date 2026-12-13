@@ -7,6 +7,8 @@ import { de } from './de';
 import { en, type Strings } from './en';
 
 export type Lang = 'en' | 'de';
+/** A string's key in the tables. */
+export type StringKey = keyof Strings;
 export const LANGUAGES: { id: Lang; label: string }[] = [
   { id: 'en', label: 'English' },
   { id: 'de', label: 'Deutsch' },

@@ -13,7 +13,6 @@ export const scale = (a: Vec, s: number): Vec => ({ x: a.x * s, y: a.y * s });
 export const addScaled = (a: Vec, b: Vec, s: number): Vec => ({ x: a.x + b.x * s, y: a.y + b.y * s });
 export const dot = (a: Vec, b: Vec): number => a.x * b.x + a.y * b.y;
 export const cross = (a: Vec, b: Vec): number => a.x * b.y - a.y * b.x;
-export const length = (a: Vec): number => Math.hypot(a.x, a.y);
 /** Perpendicular, rotated +90° (clockwise on screen because y points down). */
 export const perp = (a: Vec): Vec => ({ x: -a.y, y: a.x });
 
@@ -52,5 +51,3 @@ export function angleDelta(a: number, b: number): number {
   if (d > 180) d -= 360;
   return d;
 }
-
-export const clamp = (v: number, lo: number, hi: number): number => (v < lo ? lo : v > hi ? hi : v);

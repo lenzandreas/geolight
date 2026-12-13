@@ -31,6 +31,7 @@ class SoundEngine {
   music = true;
   private lastRotate = 0;
   private wanted: Voice[] = [];
+  /** Notes being held, by ring id and pitch. */
   private held = new Map<string, Held>();
   private restTimer = 0;
   private resting = false;
@@ -104,8 +105,11 @@ class SoundEngine {
     const now = ctx.currentTime;
     const seen = new Set<string>();
     for (const v of voices) {
-      seen.add(v.id);
-      let h = this.held.get(v.id);
+      // Keyed by pitch too: ring ids repeat across levels (e1, e2, …) with other colours, and a note
+      // only fades out after DROP_AFTER_MS, so the next level must not pick it up at the old pitch.
+      const key = `${v.id}@${v.freq}`;
+      seen.add(key);
+      let h = this.held.get(key);
       if (!h && v.level <= 0) continue;
       if (!h) {
         const gain = ctx.createGain();
@@ -124,14 +128,14 @@ class SoundEngine {
           return osc;
         });
         h = { oscs, gain, level: 0, drop: 0 };
-        this.held.set(v.id, h);
+        this.held.set(key, h);
       }
-      this.setHeld(v.id, h, v.level * share, now);
+      this.setHeld(key, h, v.level * share, now);
     }
     for (const [id, h] of this.held) if (!seen.has(id)) this.setHeld(id, h, 0, now);
   }
 
-  private setHeld(id: string, h: Held, level: number, now: number): void {
+  private setHeld(key: string, h: Held, level: number, now: number): void {
     if (Math.abs(level - h.level) < 1e-4) return;
     // Swell in quickly enough to feel connected to the beam; let go slowly.
     h.gain.gain.setTargetAtTime(level, now, level > h.level ? 0.18 : 0.45);
@@ -141,7 +145,7 @@ class SoundEngine {
     h.drop = window.setTimeout(() => {
       for (const o of h.oscs) o.stop();
       h.gain.disconnect();
-      this.held.delete(id);
+      this.held.delete(key);
     }, DROP_AFTER_MS);
   }
 

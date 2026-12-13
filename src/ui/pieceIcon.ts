@@ -1,4 +1,6 @@
 import type { Entity } from '../core/types';
+import type { StringKey } from '../i18n';
+import { pieceKind } from '../level/worlds';
 import { getDrawer } from '../render/drawers';
 import type { Theme } from '../render/theme';
 
@@ -19,8 +21,10 @@ export function pieceIcon(type: string, params: Record<string, unknown>, theme: 
   return c;
 }
 
-/** Translation key for a piece name. */
-export function pieceNameKey(type: string, params: Record<string, unknown>): string {
-  if (type === 'lens' && typeof params.f === 'number' && params.f < 0) return 'piece_lensConcave';
-  return `piece_${type}`;
+/** Translation key for the name of a piece kind, or of an entity type that is no piece (a slit). */
+export const nameKey = (kind: string): StringKey => `piece_${kind}` as StringKey;
+
+/** Translation key for a piece's name: a diverging lens is named as a piece of its own. */
+export function pieceNameKey(type: string, params: Record<string, unknown>): StringKey {
+  return nameKey(pieceKind(type, params) ?? type);
 }

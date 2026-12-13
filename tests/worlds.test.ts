@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { GALAXIES, LEVELS, UNLISTED, WORLDS } from '../src/levels';
-import { ancestors, featuredPieces, isBridge, knownPieces, levelRoutes, parentPieces, piecesUsed, worldLevels, worldsOf, type LevelPath } from '../src/level/worlds';
+import { ancestors, featuredPieces, isBridge, knownPieces, levelRoutes, parentPieces, piecesUsed, worldLevels, type LevelPath } from '../src/level/worlds';
 import { Campaign, OPEN_LEVELS, UNLOCK_AFTER } from '../src/game/campaign';
 
 describe('world structure', () => {
@@ -36,7 +36,7 @@ describe('world structure', () => {
     for (const w of WORLDS) expect(Number.isFinite(w.map?.x) && Number.isFinite(w.map?.y), w.id).toBe(true);
     // World boxes are about 0.8 map units wide and 0.9 tall.
     for (const g of GALAXIES) {
-      const cards = worldsOf(WORLDS, g);
+      const cards = WORLDS.filter((w) => w.galaxy === g.id);
       for (const a of cards)
         for (const b of cards)
           if (a.id < b.id) expect(Math.abs(a.map.x - b.map.x) >= 0.85 || Math.abs(a.map.y - b.map.y) >= 0.95, `${g.id}: ${a.id} / ${b.id}`).toBe(true);
@@ -175,7 +175,7 @@ describe('galaxies', () => {
       // Light the worlds one by one in list order (parents first); the galaxy follows its worlds.
       for (let i = 0; i <= WORLDS.length; i++) {
         const c = make(lit(WORLDS.slice(0, i)));
-        expect(c.galaxyOpen(galaxy)).toBe(worldsOf(WORLDS, galaxy).some((w) => c.worldOpen(w)));
+        expect(c.galaxyOpen(galaxy)).toBe(WORLDS.filter((w) => w.galaxy === galaxy.id).some((w) => c.worldOpen(w)));
         for (const w of WORLDS) expect(c.worldOpen(w), w.id).toBe(w.parents.every((p) => c.lit(WORLDS.find((o) => o.id === p)!)));
       }
     });

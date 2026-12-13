@@ -12,11 +12,9 @@ import { openPages, PAGES, type NotebookPage, type SceneDef } from '../notebook/
 import { Renderer } from '../render/renderer';
 import { NIGHT } from '../render/theme';
 import { h, icon, iconButton } from './dom';
-import { pieceIcon } from './pieceIcon';
+import { nameKey, pieceIcon } from './pieceIcon';
 
-type Key = Parameters<typeof t>[0];
-
-export const pageTitle = (page: NotebookPage): string => t(`piece_${page.piece}` as Key);
+export const pageTitle = (page: NotebookPage): string => t(nameKey(page.piece));
 
 /** Icon for a page, drawn like the piece in the tray. */
 const pageIcon = (page: NotebookPage, size: number): HTMLCanvasElement =>

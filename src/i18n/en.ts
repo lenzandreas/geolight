@@ -72,7 +72,6 @@ export const en = {
   piece_filter: 'Colour filter',
   piece_dichroic: 'Colour mirror',
   piece_lens: 'Lens',
-  piece_lensConcave: 'Diverging lens',
   piece_curvedMirror: 'Concave mirror',
   piece_prism: 'Prism',
   piece_block: 'Glass block',

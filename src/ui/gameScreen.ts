@@ -400,7 +400,7 @@ export class GameScreen {
     const thanks = h('p', { class: 'rate-thanks', 'aria-live': 'polite' }, progress.rating(id) ? t('rateThanks') : '');
     const group = h('div', { class: 'rate-buttons', role: 'radiogroup', 'aria-labelledby': 'rate-question' });
     for (const n of DIFFICULTY_SCALE) {
-      const label = t(`rate${n}` as Parameters<typeof t>[0]);
+      const label = t(`rate${n}` as const);
       const b = h('button', { type: 'button', role: 'radio', 'aria-checked': String(progress.rating(id)?.rating === n), 'aria-label': `${n}: ${label}`, title: label }, String(n));
       b.addEventListener('click', () => {
         progress.rate(id, n);
@@ -443,7 +443,7 @@ export class GameScreen {
       return;
     }
     for (const slot of this.session.slots) {
-      const name = t(pieceNameKey(slot.type, slot.params) as Parameters<typeof t>[0]);
+      const name = t(pieceNameKey(slot.type, slot.params));
       const btn = h('button', { class: 'tray-item', type: 'button', 'data-key': slot.key, 'aria-label': name, title: name });
       btn.append(pieceIcon(slot.type, slot.params, NIGHT), h('span', { class: 'count' }));
       btn.addEventListener('pointerdown', (ev) => this.onTrayDown(ev, slot.key));

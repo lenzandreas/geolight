@@ -74,7 +74,6 @@ export const de: Strings = {
   piece_filter: 'Farbfilter',
   piece_dichroic: 'Farbspiegel',
   piece_lens: 'Sammellinse',
-  piece_lensConcave: 'Zerstreuungslinse',
   piece_curvedMirror: 'Hohlspiegel',
   piece_prism: 'Prisma',
   piece_block: 'Glasblock',

@@ -51,7 +51,10 @@ export interface LevelDef {
   /** Show the intro as soon as the level starts (for tutorial levels that explain the controls). */
   introOnStart?: boolean;
   grid: { w: number; h: number };
-  /** `mirror`: the board's border reflects light instead of swallowing it (the Echo galaxy's rule). */
+  /**
+   * What the board's border does with light (absorbs it if absent). `mirror`: it reflects half (the Echo
+   * galaxy's rule). `wrap`: light leaving one side comes back in on the other at half power (Loop's).
+   */
   edges?: 'mirror' | 'wrap';
   /** Rotation snap in degrees (default 15). */
   rotationStep?: number;
