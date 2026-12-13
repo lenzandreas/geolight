@@ -1,6 +1,6 @@
 # Loop: a galaxy with wrapped edges
 
-Proposal and build. The galaxy and its first three worlds, *Wraparound*, *Orbit* and *Lattice*, are playable; the worlds after them are ideas.
+Proposal and build. The galaxy and its first four worlds, *Wraparound*, *Orbit*, *Lattice* and *Quasar*, are playable; the worlds after them are ideas.
 
 ## The idea
 
@@ -87,6 +87,25 @@ Ordered from easy to hard.
 | 5 | Four Corners | Two strict rings, green and red, served by a grating and a mirror in the corner where light from two seams meets. | 2 |
 | 6 | Nothing but Blue | A prism brings all the blue but spoils the ring with green; a grating just before it throws the green away. Points 1, 2 and 9. | 2 |
 | ☾ | Cyan Twins (shadow) | The screen faces away from the laser; two cyan dots come round the board, and a shade keeps the white beam off. | 2 |
+
+## Quasar: the levels
+
+Fourth world, `quasar`, combining **Orbit** and **Lattice**: it brings no piece of its own, and every level uses a grating and a black hole (in the tray or pre-placed). Its idea in one sentence: a grating's side beams leave at angles nobody can picture, a black hole then bends them by an amount nobody can picture either, and the seams bring each colour back for another lap ("odd angles twice", the pattern that stayed hardest in the December playtests; points 1 and 2 at every step, with 4, 5 and 8). The board stays open: no level has a wall, and extra solutions are closed with strict colours, exact amounts and one sensor.
+
+Ordered from easy to hard (effort from `npm run level -- check`; every level has a single winning layout except Close Behind, which has two).
+
+| # | Level | Idea | Par | Effort |
+| --- | --- | --- | --- | --- |
+| 1 | Bent Rainbow | Tutorial: a fixed hole pulls one green side beam onto its ring; the player only places and turns the grating. | 1 | 44 |
+| 2 | Neighbours | A pre-placed grating to turn and a hole to place: green and blue are pulled onto two rings side by side. | 1 | 40 |
+| 3 | Feeding Time | A cyan laser. The hole has to sit right in the main beam and swallow it, so only the side beams go on (point 5); a sensor spoils the route that keeps it. | 2 | 77 |
+| 4 | Before and After | A grating to turn and two holes from the tray: one bends the laser's beam before it reaches the grating, the other the colours after it. Three strict rings. | 2 | 114 |
+| 5 | Close Behind | A fixed hole and one from the tray serve three strict rings of three colours; the placed hole sits behind the grating, next to the laser. | 2 | 151 |
+| 6 | Second Lap | The blue ring needs 1/9 + 1/18: blue from two laps, which only a hole by the far seam gathers (point 8). | 2 | 253 |
+| 7 | Shooting Star | The laser fires at a slant and its beam crosses the whole board lap after lap, so the grating could go almost anywhere; a hole gathers two laps of blue and green. | 2 | 432 |
+| ☾ | Dark Centre (shadow) | The screen faces away from the laser. A grating sends two pairs of dots round the board, and the hole has to swallow the white beam that would light the middle. | 2 | 27 |
+
+The check does not count amounts, so Second Lap and Shooting Star, whose rings need light from two laps, may play harder than rated. Feeding Time is just below the bar (77 tries); it is the step between the tutorials and the hard levels.
 
 ## What comes next in Loop
 
