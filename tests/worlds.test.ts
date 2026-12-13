@@ -53,6 +53,16 @@ describe('world structure', () => {
     }
   });
 
+  it('keeps regular levels with diffuse light (a bulb or sunlight) in Glow', () => {
+    for (const w of WORLDS) {
+      if (w.galaxy === 'glow') continue;
+      for (const id of worldLevels(w)) {
+        const level = LEVELS.find((l) => l.id === id)!;
+        expect(level.entities.some((e) => e.type === 'bulb' || e.type === 'sun'), `${id} (${w.galaxy})`).toBe(false);
+      }
+    }
+  });
+
   it('lets a world without its own piece either combine several parents or name what holds it together', () => {
     for (const w of WORLDS.filter((w) => !w.object && w.parents.length > 0))
       if (w.parents.length === 1) expect(w.about, `${w.id} has one parent and no piece of its own, so it needs an "about"`).toBeDefined();

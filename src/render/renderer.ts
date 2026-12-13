@@ -51,7 +51,7 @@ const STRONG_RAY = 0.02;
 const BAND_ALPHA = 0.3;
 const BAND_HALO = 0.35;
 
-/** Diffuse light: brightness per unit of power and length (matches the old per-ray strokes). */
+/** Diffuse light: brightness per unit of power and length. */
 const DIFFUSE_GAIN = 18;
 /** Diffuse rays are smeared over this width (cells), so their density reads as a smooth glow. */
 const DIFFUSE_WIDTH = 0.08;

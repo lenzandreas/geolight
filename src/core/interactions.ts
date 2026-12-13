@@ -1,6 +1,5 @@
 /**
- * Reusable surface behaviours. Entity types compose these; new optical effects
- * (polarisers, diffraction gratings, portals...) are new functions here.
+ * Reusable surface behaviours. Entity types compose these; a new optical effect is a new function here.
  */
 import { mulRGB, scaleRGB, type RGB } from './color';
 import { dot, normalize, perp, reflect, sub, type Vec } from './math';

@@ -1,7 +1,7 @@
 /**
- * Worlds group levels around one newly introduced piece and form a tree
- * (a constellation map): a world opens once its parent worlds are mostly solved.
- * A world without a piece of its own combines its parents' pieces instead.
+ * Worlds group levels, mostly around one newly introduced piece, and form a tree:
+ * a world opens once its parent worlds are mostly solved. The kinds of world and
+ * their rules are in docs/LEVELS.md.
  */
 import type { LevelDef, Localized } from './schema';
 

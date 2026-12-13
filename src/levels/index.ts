@@ -1,7 +1,6 @@
 /**
  * Built-in level pack. Levels live in one folder per world; their order and the
- * world tree are defined in worlds.json. Further packs (user levels, daily
- * puzzles) can provide LevelDef arrays from other sources.
+ * world tree are defined in worlds.json. Importing it registers the built-in entity types.
  */
 import { registerBuiltins } from '../core/entities';
 import type { LevelDef } from '../level/schema';

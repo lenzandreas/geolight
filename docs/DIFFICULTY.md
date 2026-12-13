@@ -4,10 +4,8 @@
 
 ## What players reported
 
-One player rated 37 levels from 1 (trivial) to 5 (very hard) in December 2026, in two rounds; "hard" meant it took long. The ratings, with first-solve time, board changes and hints, are in `docs/difficulty-ratings.json` (`ratings`: the first 21, used by the test; `pending`: the second round). What they show is folded into the 12 points of `docs/LEVEL-DESIGN.md`. In short:
+One player rated 37 levels from 1 (trivial) to 5 (very hard) in December 2026, in two rounds; "hard" meant it took long. The ratings, with first-solve time, board changes and hints, are in `docs/difficulty-ratings.json` (`ratings`: the first 21, used by the test; `pending`: the second round). What makes levels hard or easy is folded into the 12 points of `docs/LEVEL-DESIGN.md`. Two more findings:
 
-- **Hard:** light that can't be pictured (gratings, prisms, lenses in a laser beam, black holes; these stayed hard on replay), amounts to work out (Encore, 4, is Projector, 2, with half-power lasers and a gate), several glass shifts that must add up (Rose Window, 4), and open boards.
-- **Easy:** slanted mirrors, splitters, hot plates and polarizers (15° steps are easy to picture), walls or niches that outline the path, decoys, and colour mirrors, filters or two beams on one piece once the piece is known.
 - **Ratings fall with familiarity:** replays were rated up to 2.5 lower. Prefer first-sight ratings.
 - **Time is the better measure:** active time ranks the levels like the ratings (Spearman 0.83), the model only about 0.5.
 

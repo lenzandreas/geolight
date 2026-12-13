@@ -16,7 +16,7 @@ npm run level -- check <id or file.json>
 - `show` prints the board as text, with the light on it, a table of what every ring and sensor receives, and a list of every beam (where it starts, its direction, its colour and power, what it ends on). `--place` puts a piece on the board for this one picture only; it does not change the file. You can repeat `--place`. A piece with parameters is written `"filter:color=red@5,4@0"`.
 - `check` tests the level and ends with `VERDICT: PASS` or `VERDICT: FAIL`, a numbered list of problems and a list of fixes. It takes up to a minute. Add `--deep` for a longer search on big levels.
 - `--place` only works on an empty cell. To turn a piece that is already on the board, use `--turn id@angle` (the "Pieces on the board" table shows the ids).
-- Coordinates: `x` grows to the right, `y` grows **down**, both start at 0. Angles: 0 = right, 90 = down, 180 = left, 270 = up. A wall at `x,y` covers that one cell unless it has `"params": {"w": …, "h": …}`.
+- Coordinates and angles as in `docs/LEVELS.md`: `y` grows **down**; 0° = right, 90° = down, 180° = left, 270° = up.
 - Mirrors and splitters: for a beam travelling **right**, angle 45 sends it **up** and angle 135 sends it **down**. For a beam travelling **left**, 45 sends it down and 135 sends it up. A splitter does the same with half of the light and lets the other half go straight on. For a beam travelling **up**, 45 sends it right and 135 sends it left; for a beam travelling **down**, 45 sends it left and 135 sends it right. Other angles (15, 30, 60, …) give slanted beams. If you are not sure, try the angle with `show --place` and look.
 
 - Pieces turn in steps of 15°. Give pre-placed pieces angles that are multiples of 15.
@@ -136,8 +136,8 @@ Work through the problems it lists, top to bottom. After every change run `show 
 
 | The check says | What it means | What to do |
 | --- | --- | --- |
-| `SHORTCUT: won with N tray piece(s)` | A player can win with fewer pieces than par. The check prints such a solution. | Look at it with `show <file> --place …`. Then put a wall or sensor on one of the cells the check suggests, or raise a ring's `required`, or remove a piece from the tray. |
-| `LOOSE: N layouts win` (the verdict is PASS, but the bar can't be met) | Too many different solutions. The `other:` lines show some. | Block them with exact amounts, a `strict` ring or a sensor. Avoid walls that outline the solution's path: they make the level easy. |
+| `SHORTCUT: the level can be won with N tray piece(s)` | A player can win with fewer pieces than par. The check prints such a solution. | Look at it with `show <file> --place …`. Then put a wall or sensor on one of the cells the check suggests, or raise a ring's `required`, or remove a piece from the tray. |
+| `LOOSE: N different layouts win at par` (the verdict is PASS, but the bar can't be met) | Too many different solutions. The `other:` lines show some. | Block them with exact amounts, a `strict` ring or a sensor. Avoid walls that outline the solution's path: they make the level easy. |
 | `solution step … is not needed` | Your own solution has a spare piece. | Remove that step and that tray piece. |
 | `the reference solution does not win` | A ring is not full or a sensor is lit. | Run `show <file> --solve` and read the Targets table. |
 | `world … may not use …` | The piece belongs to a later world. | Use another piece, or move the file to a world that allows it. |
