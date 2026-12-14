@@ -4,9 +4,9 @@
 
 ## What players reported
 
-One player rated levels from 1 (trivial) to 5 (very hard) in December 2026, in three rounds; "hard" meant it took long. The ratings are in `docs/difficulty-ratings.json`: `ratings` holds the first 21, `pending` the 80 of the app exports of 4 and 14 December, with the first solve's active time, board changes and hints. What makes levels hard or easy is folded into the 12 points of `docs/LEVEL-DESIGN.md`. More findings:
+One player rated levels from 1 (trivial) to 5 (very hard) in December 2026, in three rounds; "hard" meant it took long. About 100 levels were rated; the app exports of 4 and 14 December also held each first solve's active time, board changes and hints. The ratings themselves are not kept in the repository: what they taught is written here and in `docs/LEVEL-DESIGN.md`, and a new export can be compared with the model at any time (below). What makes levels hard or easy is folded into the 12 points of `docs/LEVEL-DESIGN.md`. More findings:
 
-- **Ratings fall with familiarity:** replays were rated up to 2.5 lower. Prefer first-sight ratings; the import keeps a level's first rating and notes a later one as `replayRating`.
+- **Ratings fall with familiarity:** replays were rated up to 2.5 lower. Prefer first-sight ratings.
 - **Time is the better measure:** over 80 timed first solves, active time ranks the levels like the ratings (Spearman 0.84), and so do board changes (0.79). Rated 1: a median of 12 s; 2: 47 s; 3: about 2 minutes; 4 and more: 4 to 5 minutes.
 - **Glow is easy to picture.** Every Glow world the player tried was rated easy, whatever bent the light: sunlight through a prism or a grating (Sunbow, five levels rated 1, solved in 5 to 30 s), glow stones (Afterglow, 1–2) and frosted glass (Haze, all 2 but one). A glow fans out on its own, so where its colours go is no surprise, and wide bands and big rings forgive a lot.
 - **An intro that names the spot gives the level away.** Burning Glass ("one lens … exactly where they meet") was solved in 10 s.
@@ -15,7 +15,7 @@ One player rated levels from 1 (trivial) to 5 (very hard) in December 2026, in t
 
 ### Where the model stands
 
-On the first 21 levels the effort agrees with the ratings at about 0.78 (the test asks for 0.7); with all 96 rated levels at about 0.57 (no test checks this: the second-round ratings only guide changes to the model), and with the active time at about 0.57. It overrates colour mirrors and two beams on one piece, and it misses amounts, glass sums and wins that come from turning pre-placed pieces alone (Close Company, since fixed). The model builds the solution one move at a time and only judges whether each move looks better: it has no notion of reasoning about colours or amounts, nor of a move whose worth only shows after another one. Fixing that is a larger change than a constant.
+On the first 21 rated levels the effort agreed with the ratings at about 0.78; on all 96 at about 0.57, and with the active time at about 0.57. No test holds the model to these numbers: they guide changes to it. It overrates colour mirrors and two beams on one piece, and it misses amounts, glass sums and wins that come from turning pre-placed pieces alone (Close Company, since fixed). The model builds the solution one move at a time and only judges whether each move looks better: it has no notion of reasoning about colours or amounts, nor of a move whose worth only shows after another one. Fixing that is a larger change than a constant.
 
 Changes tried against the 96 ratings:
 
@@ -43,7 +43,7 @@ No level rated 1–2 in `ratings` reaches the bar. A rule for light turned back 
 | 4 | 80–160 | hard (the bar for a hard level is 80) |
 | 5 | 160 and more | very hard |
 
-The effort is a model fitted to one player's ratings (21 levels closely, 96 loosely). Use it to compare levels, not as a measurement.
+The effort is a model fitted to one player's ratings (21 levels closely, about 100 loosely). Use it to compare levels, not as a measurement.
 
 ## Collecting ratings in the app
 
@@ -51,19 +51,16 @@ For now the app asks for them. After a solve the win card asks "How hard did tha
 
 To get the data out, open Settings → Playtest data → **Export**, which saves `geolight-player-data-<date>.json`; **Copy** puts the same JSON on the clipboard instead. The file explains itself (`about`): `save.ratings`, `save.plays`, `save.levels` (best results), and `levels`, which says which world each level is in and where.
 
-To use an export:
+To compare an export with the model:
 
 ```bash
-npm run ratings -- geolight-player-data-2026-12-03.json --dry-run   # look first
-npm run ratings -- geolight-player-data-2026-12-03.json             # merge into docs/difficulty-ratings.json
-npx vitest run tests/effort.test.ts
+npm run ratings -- geolight-player-data-2026-12-14.json
 ```
 
-New ratings go to `pending`; moving them into `ratings` (the set the first test holds tightly) is a deliberate edit. The table it prints puts each rating next to the first solve's time, changes, undos and hints: a level rated easy but solved slowly with many undos, or the other way round, is worth a question to the player. The question is switched by `ASK_DIFFICULTY` in `src/game/playtest.ts`; set it to `false` once there are enough ratings.
+It stores nothing. It prints each rated campaign level, sorted by rating, with the first solve's active time, board changes and hints next to the effort and grade, then how well the effort ranks the levels like the ratings and like the times (Spearman). A level rated easy but solved slowly, or the other way round, is worth a question to the player; a level whose rating and effort disagree shows where the model is wrong. The question is switched by `ASK_DIFFICULTY` in `src/game/playtest.ts`; set it to `false` once there are enough ratings.
 
 ## Improving it
 
 1. Ask players to rate levels they have played (1–5 and a reason). Prefer levels where the effort and your own guess disagree.
-2. Add the ratings to `docs/difficulty-ratings.json` (from an app export: `npm run ratings -- <file>`).
-3. Run `npx vitest run tests/effort.test.ts`. It checks that the effort ranks the rated levels like the players did (the first 21, in `ratings`) and that the bar separates the easy from the hard ones.
-4. If it fails, or a reason points at something the model ignores, change the rules or the constants in `MODEL` in `src/level/effort.ts` and check the agreement again. Change one thing at a time, and prefer a rule a player named over a constant that happens to fit.
+2. Compare the export with the model: `npm run ratings -- <file>`.
+3. Where they disagree, or a reason points at something the model ignores, change the rules or the constants in `MODEL` in `src/level/effort.ts` and compare again. Change one thing at a time, and prefer a rule a player named over a constant that happens to fit. Note what was tried and what it did under "Where the model stands".
