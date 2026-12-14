@@ -313,5 +313,15 @@
     "parents": ["sunbow"],
     "levels": ["glow-stone", "downhill", "glowing-shade", "lamp-shades", "glow-beam", "rainbow-feed", "split-supper"],
     "shadow": "shadow-afterglow"
+  },
+  {
+    "id": "quasar",
+    "galaxy": "loop",
+    "map": {"x": 0, "y": -1.5},
+    "name": {"en": "Quasar", "de": "Quasar"},
+    "about": {"en": "Odd angles twice: a grating's side beams fall into the pull of black holes, on a board where every seam brings the light back for another pass.", "de": "Doppelt schiefe Winkel: Die Seitenstrahlen eines Gitters geraten in den Sog Schwarzer Löcher, auf einem Brett, dessen Nähte das Licht immer wieder zurückbringen."},
+    "parents": ["orbit", "lattice"],
+    "levels": ["bent-rainbow", "neighbours", "feeding-time", "before-and-after", "close-behind", "second-lap", "shooting-star"],
+    "shadow": "shadow-quasar"
   }
 ]

@@ -35,5 +35,6 @@ describe('daily puzzle', () => {
       expect(s.won, key).toBe(true);
       expect(starsFor(s), key).toBe(3);
     }
-  });
+    // Each day rates several candidates (about 0.1 s), so 60 days run past the default 5 s on CI.
+  }, 60000);
 });

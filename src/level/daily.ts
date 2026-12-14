@@ -5,11 +5,13 @@
  * turn and a sink at the end, then hides the mirrors in the tray (or bolts some
  * down at a wrong angle) and decorates the board. Each candidate is checked:
  * unsolved at the start, solved by its own path, and not solvable with a single
- * piece. Difficulty grows over the week.
+ * piece. Difficulty grows over the week: later in the week more good candidates
+ * are generated and the one a simulated player needs longest for is kept.
  */
 import { seeded } from '../core/random';
 import { Session } from '../game/session';
 import type { EntityDef, InventoryItem, LevelDef, SolutionStep } from './schema';
+import { playerEffort } from './effort';
 import { solve } from './solver';
 
 /** Local calendar date as YYYY-MM-DD. */
@@ -45,7 +47,12 @@ export interface DailyConfig {
   bolted: number;
   decoys: number;
   walls: number;
+  /** Good candidates to generate; the hardest one (by player effort) becomes the puzzle. */
+  candidates: number;
 }
+
+/** Good candidates per tier (Mon–Tue, Wed–Fri, weekend); rating one takes a few milliseconds. */
+const CANDIDATES = [2, 5, 8] as const;
 
 /** Monday is gentle, the weekend is tricky. */
 export function configFor(key: string, random: () => number): DailyConfig {
@@ -60,7 +67,8 @@ export function configFor(key: string, random: () => number): DailyConfig {
     splitter: tier > 0 && random() < 0.4,
     bolted: tier === 0 ? 0 : Math.floor(random() * (tier + 1)),
     decoys: tier === 2 && random() < 0.5 ? 1 : 0,
-    walls: 3 + Math.floor(random() * (3 + tier * 2)),
+    walls: 1 + Math.floor(random() * (2 + tier)),
+    candidates: CANDIDATES[tier],
   };
 }
 
@@ -185,7 +193,10 @@ export function generateDaily(key: string): LevelDef {
   const [y, m, d] = key.split('-').map(Number);
   const date = new Date(y, m - 1, d);
   const fmt = (lang: string) => date.toLocaleDateString(lang, { weekday: 'long', day: 'numeric', month: 'long' });
-  for (let i = 0; i < 400; i++) {
+  let best: LevelDef | null = null;
+  let bestTries = -1;
+  let found = 0;
+  for (let i = 0; i < 400 && found < cfg.candidates; i++) {
     const c = attempt(cfg, random);
     if (!c) continue;
     const level: LevelDef = {
@@ -197,10 +208,17 @@ export function generateDaily(key: string): LevelDef {
       inventory: c.inventory,
       solution: c.solution,
     };
-    if (isGoodPuzzle(level)) {
-      cache.set(key, level);
-      return level;
+    if (!isGoodPuzzle(level)) continue;
+    found++;
+    const tries = playerEffort(level).tries;
+    if (tries > bestTries) {
+      best = level;
+      bestTries = tries;
     }
+  }
+  if (best) {
+    cache.set(key, best);
+    return best;
   }
   throw new Error(`No daily puzzle for ${key}`);
 }
