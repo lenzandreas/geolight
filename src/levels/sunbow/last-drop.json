@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "id": "last-drop",
+  "name": {
+    "en": "Last Drop",
+    "de": "Der letzte Tropfen"
+  },
+  "intro": {
+    "en": "The sun has almost filled the white ring on its own. The last drop has to come from the laser, and the red ring wants red and nothing else.",
+    "de": "Die Sonne hat den weißen Ring fast allein gefüllt. Der letzte Tropfen muss vom Laser kommen, und der rote Ring will Rot und sonst nichts."
+  },
+  "grid": { "w": 12, "h": 9 },
+  "entities": [
+    { "type": "sun", "x": 0, "y": 3, "angle": 0, "params": { "width": 0.6, "rays": 20 } },
+    { "type": "laser", "x": 6, "y": 8, "angle": 270 },
+    { "type": "sink", "x": 0, "y": 8, "params": { "required": 0.094, "radius": 0.12, "color": "red", "strict": true } },
+    { "type": "sink", "x": 5, "y": 3, "params": { "required": 0.434, "radius": 0.12 } },
+    { "type": "sensor", "x": 8, "y": 1 }
+  ],
+  "inventory": [
+    { "type": "grating", "count": 1 },
+    { "type": "mirror", "count": 1 },
+    { "type": "prism", "count": 1 }
+  ],
+  "solution": [
+    { "type": "grating", "x": 6, "y": 4, "angle": 105 },
+    { "type": "mirror", "x": 7, "y": 2, "angle": 135 }
+  ]
+}

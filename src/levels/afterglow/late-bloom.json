@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "id": "late-bloom",
+  "name": {
+    "en": "Late Bloom",
+    "de": "Späte Blüte"
+  },
+  "intro": {
+    "en": "One blue beam, three rings, and only one of them is blue. The blue ring still wants its share.",
+    "de": "Ein blauer Strahl, drei Ringe, und nur einer davon ist blau. Der blaue Ring will trotzdem seinen Anteil."
+  },
+  "grid": { "w": 11, "h": 8 },
+  "entities": [
+    { "type": "laser", "x": 0, "y": 4, "angle": 0, "params": { "color": "blue" } },
+    { "type": "sink", "x": 7, "y": 1, "params": { "required": 0.02, "color": "green", "strict": true } },
+    { "type": "sink", "x": 7, "y": 7, "params": { "required": 0.02, "color": "red", "strict": true } },
+    { "type": "sink", "x": 10, "y": 4, "params": { "required": 0.3, "color": "blue", "strict": true } }
+  ],
+  "inventory": [
+    { "type": "grating", "count": 1 },
+    { "type": "phosphor", "params": { "color": "green" }, "count": 1 },
+    { "type": "phosphor", "params": { "color": "red" }, "count": 1 }
+  ],
+  "solution": [
+    { "type": "grating", "x": 2, "y": 4, "angle": 0 },
+    { "type": "phosphor", "params": { "color": "green" }, "x": 6, "y": 2, "angle": 0 },
+    { "type": "phosphor", "params": { "color": "red" }, "x": 6, "y": 6, "angle": 0 }
+  ]
+}

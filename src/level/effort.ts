@@ -102,8 +102,11 @@ const lightKey = (t: TraceResult) => t.segments.map(segKey).sort().join(';');
 const lineKey = (s: BeamSegment) => `${q(s.a.x)},${q(s.a.y)},${Math.round(dir(s) * 10)},${q(s.c[0])},${q(s.c[1])},${q(s.c[2])}`;
 const colours = (c: readonly number[]) => c.map((v) => (v > 1e-4 ? 1 : 0)).join('');
 
+/** Light that stands for a glow rather than a beam: bulbs, sunlight, glow stones and light scattered by frosted glass. */
+const isDiffuse = (s: BeamSegment) => s.quad !== undefined || s.scattered === true;
+
 /** How well the player foresees the light a move adds, from the beams that were not there before. */
-function foresight(before: Set<string>, t: TraceResult, id: string, diffuse: boolean): Foresight {
+function foresight(before: Set<string>, t: TraceResult, id: string): Foresight {
   let total = 0;
   let unforeseen = 0;
   let slanted = 0;
@@ -117,16 +120,17 @@ function foresight(before: Set<string>, t: TraceResult, id: string, diffuse: boo
     // A turn by a multiple of 15°, or a bounce off a line at a multiple of 15° (out + in = twice the line's angle).
     const odd = Math.min(offGrid(turn, 15), offGrid(dir(s) + into, 30)) > 1;
     total += len(s);
-    if (odd) unforeseen += len(s);
-    else if (offGrid(turn, 90) > 1) slanted += len(s);
+    // A glow has no beams to follow: it spreads every way at once, and a lens or a dish gathering it is easy
+    // to imagine. Odd angles there only take some working out.
+    if (odd && !isDiffuse(s)) unforeseen += len(s);
+    else if (odd || offGrid(turn, 90) > 1) slanted += len(s);
   }
-  // A bulb or sunlight sends light every way at once: there are no beams to follow, and a lens or a dish
-  // gathering the glow is easy to imagine. Odd angles there only take some working out.
-  let level: number = !total ? 0 : unforeseen / total > MODEL.share ? (diffuse ? 1 : 2) : slanted / total > MODEL.share ? 1 : 0;
-  // Two beams meeting on the piece, or light leaving it in another colour, are each one step harder to foresee.
+  let level: number = !total ? 0 : unforeseen / total > MODEL.share ? 2 : slanted / total > MODEL.share ? 1 : 0;
+  // Two beams meeting on the piece, or a beam leaving it in another colour, are each one step harder to foresee.
+  // A glow meets a piece as many rays and fans out anyway, so neither counts for it.
   const hits = new Set<number>();
-  t.segments.forEach((s, i) => s.hit === id && hits.add(i));
-  if (hits.size >= 2 && !diffuse) level++; // diffuse light always meets a piece as many rays
+  t.segments.forEach((s, i) => s.hit === id && !isDiffuse(s) && hits.add(i));
+  if (hits.size >= 2) level++;
   if (t.segments.some((s) => s.parent !== undefined && hits.has(s.parent) && colours(s.c) !== colours(t.segments[s.parent].c))) level++;
   return Math.min(2, level) as Foresight;
 }
@@ -147,7 +151,6 @@ function movesFrom(level: LevelDef, s: Session): Move[] {
   const ents = s.pieces as Entity[];
   const t0 = trace(ents, board);
   const before = new Set(t0.segments.map(lineKey));
-  const diffuse = ents.some((e) => e.type === 'bulb' || e.type === 'sun');
   const lit = litCells(t0, w, h);
   const near = (x: number, y: number, r: number) => {
     for (let dx = -r; dx <= r; dx++) for (let dy = -r; dy <= r; dy++) if (x + dx >= 0 && x + dx < w && lit.has((y + dy) * w + x + dx)) return true;
@@ -165,7 +168,7 @@ function movesFrom(level: LevelDef, s: Session): Move[] {
     const key = lightKey(t);
     if (out.has(key)) return;
     const ev = evaluate(es, t, level.goal);
-    out.set(key, { key, looks: looksGood(es, t, ev, w, h), foresight: foresight(before, t, id, diffuse), won: ev.won });
+    out.set(key, { key, looks: looksGood(es, t, ev, w, h), foresight: foresight(before, t, id), won: ev.won });
   };
   for (const p of s.pieces) {
     // Pre-placed pieces that turn (tray pieces already placed are not turned again: that is a different placement).

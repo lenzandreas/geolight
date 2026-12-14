@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "id": "even-split",
+  "name": {
+    "en": "Even Split",
+    "de": "Gerecht geteilt"
+  },
+  "intro": {
+    "en": "Both rings want the same share, and one laser has only half the power of the other.",
+    "de": "Beide Ringe wollen gleich viel, und ein Laser hat nur halb so viel Kraft wie der andere."
+  },
+  "grid": { "w": 10, "h": 7 },
+  "entities": [
+    { "type": "laser", "x": 0, "y": 1, "angle": 0 },
+    { "type": "laser", "x": 9, "y": 5, "angle": 180, "params": { "power": 0.5 } },
+    { "type": "sink", "x": 5, "y": 5, "params": { "required": 0.675 } },
+    { "type": "sink", "x": 0, "y": 6, "params": { "required": 0.675 } },
+    { "type": "sensor", "x": 8, "y": 2 },
+    { "type": "sensor", "x": 5, "y": 3 }
+  ],
+  "inventory": [
+    { "type": "splitter", "count": 2 },
+    { "type": "mirror", "count": 2 }
+  ],
+  "solution": [
+    { "type": "splitter", "x": 7, "y": 5, "angle": 45 },
+    { "type": "mirror", "x": 7, "y": 1, "angle": 135 },
+    { "type": "mirror", "x": 7, "y": 6, "angle": 45 }
+  ]
+}

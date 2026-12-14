@@ -54,6 +54,14 @@ Patterns that took the player longest, worth building on (details in `docs/DIFFI
 - **Odd angles twice.** A prism or grating feeding a black hole, or a beam through a grating and then a lens, so neither the angle nor the bend can be pictured. Green Thread, Pulled Together and Fine Tuned all stayed hard on replay. Points 1 and 2.
 - **A grating with one piece and many angles.** Quarter Turn in Red took ten minutes with a single piece: the whole difficulty was where and how steep. Par 1 on an open board is enough when the piece is one players can't picture. Points 1 and 4.
 
+Lessons from the second export (December 14):
+
+- **Glow is not light the player can't picture.** Sunlight through a prism or grating, glow stones and frosted glass were all rated easy, even where the old check said very hard. In a Glow world, get the difficulty from amounts, order and strict colours, or from a laser step (a grating or a lens in a laser beam) before the light turns into a glow.
+- **Small rings close extra solutions at odd angles.** A ring with `"radius": 0.1` only takes light that comes within a tenth of a cell of its centre, so of the beams a lens, prism or grating sends off, only the right placement and angle hit it. It took Crossfire from 7 layouts to 2 without a wall. It does nothing against beams on the grid (mirrors, splitters), which pass through cell centres.
+- **Don't name the spot in the intro.** Burning Glass told the player the lens goes where the two beams meet; it was solved in 10 seconds.
+- **Sunlight that almost fills a ring.** In a Glow world a laser step can carry the difficulty while the sunlight sets the amount: Last Drop's sunlight fills a white ring to 92 %, and one colour from a grating in the laser beam has to finish it. Check that the sun is needed (remove it and see the level fail), or the level is a laser level in the wrong world.
+- **Mirror-only boards stay medium.** With only mirrors every beam runs at a plain 15° step, so the first two points are out of reach; one mirror serving two lasers (Double Duty) is what is left, and the check puts it at about 20.
+
 Before trusting a level, also check that turning its pre-placed pieces alone does not win: `check` does not try that with an empty tray. Close Company could be won by turning one hot plate (fixed by locking that plate).
 
 ## The procedure

@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "id": "double-duty",
+  "name": {
+    "en": "Double Duty",
+    "de": "Doppelschicht"
+  },
+  "intro": {
+    "en": "Two lasers, two rings, three mirrors. Each laser needs more than one turn.",
+    "de": "Zwei Laser, zwei Ringe, drei Spiegel. Jeder Laser braucht mehr als eine Wendung."
+  },
+  "grid": { "w": 12, "h": 8 },
+  "entities": [
+    { "type": "laser", "x": 0, "y": 2, "angle": 0 },
+    { "type": "laser", "x": 7, "y": 7, "angle": 270 },
+    { "type": "sink", "x": 0, "y": 3, "params": { "required": 0.9, "radius": 0.12 } },
+    { "type": "sink", "x": 8, "y": 0, "params": { "required": 0.9, "radius": 0.12 } },
+    { "type": "sensor", "x": 7, "y": 2 },
+    { "type": "sensor", "x": 1, "y": 3 }
+  ],
+  "inventory": [
+    { "type": "mirror", "count": 3 }
+  ],
+  "solution": [
+    { "type": "mirror", "x": 5, "y": 2, "angle": 15 },
+    { "type": "mirror", "x": 7, "y": 5, "angle": 165 },
+    { "type": "mirror", "x": 2, "y": 0, "angle": 75 }
+  ]
+}

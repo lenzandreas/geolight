@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "id": "hot-spot",
+  "name": {
+    "en": "Hot Spot",
+    "de": "Heißer Fleck"
+  },
+  "intro": {
+    "en": "Two rings no wider than a hair, and one slanted beam to share between them. Warm air bends it only as far as the beam really runs through it.",
+    "de": "Zwei Ringe, kaum breiter als ein Haar, und ein schräger Strahl, den sie sich teilen müssen. Warme Luft biegt ihn nur so weit, wie er wirklich durch sie hindurchläuft."
+  },
+  "grid": { "w": 12, "h": 8 },
+  "par": 2,
+  "entities": [
+    { "type": "laser", "x": 0, "y": 7, "angle": 330 },
+    { "type": "sink", "x": 5, "y": 3, "params": { "required": 0.45, "radius": 0.1 } },
+    { "type": "sink", "x": 8, "y": 0, "params": { "required": 0.45, "radius": 0.1 } },
+    { "id": "h1", "type": "heater", "x": 4, "y": 6, "angle": 0, "lock": "rotate" }
+  ],
+  "inventory": [
+    { "type": "splitter", "count": 1 },
+    { "type": "heater", "count": 2 },
+    { "type": "block", "count": 1 }
+  ],
+  "solution": [
+    { "type": "splitter", "x": 5, "y": 4, "angle": 15 },
+    { "type": "heater", "x": 5, "y": 5, "angle": 270 },
+    { "id": "h1", "x": 4, "y": 6, "angle": 270 }
+  ]
+}
