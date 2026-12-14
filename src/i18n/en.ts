@@ -4,6 +4,7 @@ export const en = {
   play: 'Play',
   continue: 'Continue',
   levels: 'Levels',
+  overview: 'Overview',
   prototype: 'Prototype',
   prototypeNew: 'A draft for a new galaxy',
   prototypeSolved: 'Solved ✓',

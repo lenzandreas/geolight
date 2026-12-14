@@ -18,7 +18,7 @@ import { param, type Entity } from '../core/types';
 import { drawLayer, drawWire, getDrawer, roundRect } from './drawers';
 import { gateInputs } from '../core/entities';
 import { lightColor, rgba, type Theme } from './theme';
-import { View } from './view';
+import { View, type CameraRect } from './view';
 import { BandsGL } from './bands-gl';
 
 export interface RenderState {
@@ -120,9 +120,37 @@ export class Renderer {
     if (this.layered && this.canvas.parentElement && !this.base.isConnected) this.canvas.before(this.base, this.beams);
     this.glow.width = Math.ceil(this.cssW / GLOW_DOWNSCALE);
     this.glow.height = Math.ceil(this.cssH / GLOW_DOWNSCALE);
-    const pad = Math.min(this.cssW, this.cssH) < 500 ? 8 : 24;
-    this.view.fit(this.cssW, this.cssH, gridW, gridH, pad);
-    this.drawBackground(gridW, gridH, edges);
+    this.grid = { w: gridW, h: gridH, edges };
+    this.refit();
+  }
+
+  /** The part of the board on screen (null: all of it), and the cell size the whole board would get. */
+  private camera: CameraRect | null = null;
+  private grid = { w: 1, h: 1, edges: 'absorb' as BoardEdges };
+
+  /** Show only this part of the board, fitted to the canvas (null: the whole board). Cheap enough to animate. */
+  setCamera(camera: CameraRect | null): void {
+    this.camera = camera;
+    this.refit();
+  }
+
+  /** CSS pixels per cell if the whole board were shown. */
+  overviewScale(): number {
+    const probe = new View();
+    probe.fit(this.cssW, this.cssH, this.grid.w, this.grid.h, this.pad);
+    return probe.scale;
+  }
+
+  private get pad(): number {
+    return Math.min(this.cssW, this.cssH) < 500 ? 8 : 24;
+  }
+
+  private refit(): void {
+    // Keep the board's orientation while zoomed in, so the camera doesn't flip between rooms.
+    const whole = new View();
+    whole.fit(this.cssW, this.cssH, this.grid.w, this.grid.h, this.pad);
+    this.view.fit(this.cssW, this.cssH, this.grid.w, this.grid.h, this.pad, this.camera, whole.rotated);
+    this.drawBackground(this.grid.w, this.grid.h, this.grid.edges);
     this.beamsFor = null;
     this.baseFor = null;
   }

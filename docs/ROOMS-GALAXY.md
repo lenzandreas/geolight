@@ -74,6 +74,15 @@ At 24×16 cells a phone in landscape (about 360 px of usable height) would show 
 - **B. Free zoom and pan** (pinch, mouse wheel, two-finger pan, edges that scroll while dragging a piece). Flexible, but tray drags onto rooms off screen and the board turning in portrait make it fiddly.
 - **C. Fit whole board, capped size** (about 18×12). No new UI, but rooms become small and few.
 
+### What is built (A)
+
+- A level counts as a rooms level when its floor plan (`src/level/rooms.ts`) has more than one room. On screens where the whole board would get cells under 36 px, it opens on the overview; elsewhere nothing changes.
+- A tap on the empty board in a room moves the camera into it (about 0.4 s, instant with reduced motion), with a margin of about 1.6 cells so the doorways and the light coming in stay in view. A tap on another room moves there; the **Overview** button or Escape goes back.
+- Dragging a piece to the edge of the view and holding it there for about half a second moves to the room next door, so pieces can be carried through a doorway.
+- A tap on a tray piece places it in the middle of the room in view.
+- On short landscape screens (height under 500 px) a rooms level puts the tray in a column at the side, so the board gets nearly the full height: on a phone a room's cells grow from about 22 px to about 33 px. Portrait gives about 45 px.
+- Not built yet: the light per doorway drawn on the overview, and swipes between rooms.
+
 Add **saving a level half done** (chosen): a large level takes longer than one sitting, and leaving it today loses the board.
 
 ## Solvers and testing
