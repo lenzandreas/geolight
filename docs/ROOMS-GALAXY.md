@@ -85,6 +85,8 @@ At 24×16 cells a phone in landscape (about 360 px of usable height) would show 
 
 Add **saving a level half done** (chosen): a large level takes longer than one sitting, and leaving it today loses the board.
 
+Built: a rooms level (more than one room in its floor plan) keeps its board when left, across reloads too (`src/game/boardSaves.ts`, local storage key `geolight.boards`, at most 30 boards). It keeps the pieces, the hints used and the play-time stats, so stars and the playtest log stay honest. Opening the level again puts the board back with a fresh undo history; a piece that no longer fits (the level changed since) goes back to the tray. A win, an empty board or resetting progress forgets it. Other levels are unchanged.
+
 ## Solvers and testing
 
 Tried and measured on the prototype (22×14, par 5–6):

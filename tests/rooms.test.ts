@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import '../src/levels';
 import { Session } from '../src/game/session';
+import { BoardSaves } from '../src/game/boardSaves';
 import { trace } from '../src/core/tracer';
 import { evaluate } from '../src/core/rules';
 import type { Entity } from '../src/core/types';
@@ -78,5 +79,48 @@ describe('rooms', () => {
       s.applySolution();
       expect(evaluate(s.pieces as Entity[], trace(s.pieces as Entity[], boardOf(level)), level.goal).won, `${level.id} solution`).toBe(true);
     }
+  });
+});
+
+describe('saving a rooms level half done', () => {
+  const memory = () => {
+    const m = new Map<string, string>();
+    return { get: (k: string) => m.get(k) ?? null, set: (k: string, v: string) => void m.set(k, v), remove: (k: string) => void m.delete(k) };
+  };
+
+  it('restores the board, hints and stats on a fresh session', () => {
+    const level = load('prototypes/rooms/night-shift.json');
+    const a = new Session(level);
+    const steps = level.solution!.slice(0, 4);
+    a.applySolution(steps);
+    a.hintsUsed = 2;
+    a.clock.carry(5000);
+    const kv = memory();
+    new BoardSaves(kv).set(level.id, a.save());
+
+    const saved = new BoardSaves(kv).get(level.id);
+    expect(saved).not.toBeNull();
+    const b = new Session(level);
+    b.restore(saved!);
+    expect(b.pieces.map(({ x, y, angle, slot }) => ({ x, y, angle, slot }))).toEqual(a.pieces.map(({ x, y, angle, slot }) => ({ x, y, angle, slot })));
+    expect(b.hintsUsed).toBe(2);
+    expect(b.clock.elapsed()).toBeGreaterThanOrEqual(5000);
+    expect(b.stats.changes).toBe(a.stats.changes);
+    expect(b.canUndo).toBe(false);
+    // The rest of the solution still wins from the restored board.
+    b.applySolution(level.solution!.slice(4));
+    expect(b.won).toBe(true);
+  });
+
+  it('skips pieces that no longer fit and forgets boards', () => {
+    const level = load('prototypes/rooms/the-east-wing.json');
+    const s = new Session(level);
+    s.restore({ pieces: [{ slot: 'nope', x: 1, y: 1, angle: 0 }, { slot: 'mirror', x: -3, y: 0, angle: 0 }], hints: 0, ms: 0, startedAt: 0, changes: 0, undos: 0, resets: 0 });
+    expect(s.placedCount).toBe(0);
+    const kv = memory();
+    const saves = new BoardSaves(kv);
+    saves.set(level.id, s.save());
+    saves.remove(level.id);
+    expect(new BoardSaves(kv).get(level.id)).toBeNull();
   });
 });

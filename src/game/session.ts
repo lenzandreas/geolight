@@ -27,6 +27,19 @@ export interface Slot {
 
 type Snapshot = Piece[];
 
+/** A board left half done (see BoardSaves): what differs from the level's start, and what counts for stars and the playtest log. */
+export interface BoardSave {
+  /** Tray pieces by slot; the level's own pieces by id, where moved or turned. */
+  pieces: { id?: string; slot?: string; x: number; y: number; angle: number }[];
+  hints: number;
+  /** Active play time so far (ms). */
+  ms: number;
+  startedAt: number;
+  changes: number;
+  undos: number;
+  resets: number;
+}
+
 const clonePiece = (p: Piece): Piece => ({ ...p, params: { ...p.params } });
 
 export function slotKey(type: string, params: Record<string, unknown> = {}): string {
@@ -225,6 +238,41 @@ export class Session {
     this.pieces = s;
     this.changed();
     return true;
+  }
+
+  /* ---------- Saving a level half done ---------- */
+
+  save(): BoardSave {
+    const start = new Map(this.initialPieces().map((p) => [p.id, p]));
+    const pieces: BoardSave['pieces'] = [];
+    for (const p of this.pieces) {
+      if (p.lock === 'tray') pieces.push({ slot: p.slot, x: p.x, y: p.y, angle: p.angle });
+      else {
+        const o = start.get(p.id);
+        if (o && (o.x !== p.x || o.y !== p.y || o.angle !== p.angle)) pieces.push({ id: p.id, x: p.x, y: p.y, angle: p.angle });
+      }
+    }
+    const { startedAt, changes, undos, resets } = this.stats;
+    return { pieces, hints: this.hintsUsed, ms: this.clock.elapsed(), startedAt, changes, undos, resets };
+  }
+
+  /**
+   * Put a saved board back on a fresh session, with the same checks as play; a piece that no longer fits
+   * (the level changed since) is left in the tray. The restored board starts a new undo history.
+   */
+  restore(save: BoardSave): void {
+    for (const s of save.pieces) {
+      if (s.id) {
+        this.move(s.id, s.x, s.y);
+        this.setAngle(s.id, s.angle);
+      } else if (s.slot) this.place(s.slot, s.x, s.y, s.angle);
+    }
+    this.undoStack = [];
+    this.redoStack = [];
+    this.hintsUsed = save.hints ?? 0;
+    Object.assign(this.stats, { startedAt: save.startedAt ?? this.stats.startedAt, changes: save.changes ?? 0, undos: save.undos ?? 0, resets: save.resets ?? 0 });
+    this.clock.carry(save.ms);
+    this.changed();
   }
 
   /* ---------- Solutions & hints ---------- */

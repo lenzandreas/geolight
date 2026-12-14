@@ -35,6 +35,11 @@ export class ActiveClock {
     this.last = now;
   }
 
+  /** Time played in an earlier visit (a level saved half done). */
+  carry(ms: number): void {
+    if (Number.isFinite(ms) && ms > 0) this.ms += ms;
+  }
+
   get running(): boolean {
     return this.last !== null;
   }

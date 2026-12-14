@@ -2,6 +2,8 @@ import { sound } from '../audio/sound';
 import { Campaign } from '../game/campaign';
 import { Progress } from '../game/progress';
 import { Session } from '../game/session';
+import { BoardSaves } from '../game/boardSaves';
+import { floorPlan } from '../level/rooms';
 import { detectLanguage, loc, onLanguageChange, setLanguage, t } from '../i18n';
 import { dailyId, dailyKey, generateDaily, previousKey } from '../level/daily';
 import type { LevelDef } from '../level/schema';
@@ -45,7 +47,9 @@ export class App {
   private progress = new Progress();
   private current: Screen | null = null;
   /** The level in progress, kept across screen rebuilds (language switch). */
-  private live: { id: string; session: Session } | null = null;
+  private live: { id: string; session: Session; stop?: () => void } | null = null;
+  /** Rooms levels left half done (docs/ROOMS-GALAXY.md). */
+  private boards = new BoardSaves();
   private route: Route = { name: 'menu' };
   /** The world last opened, so the star map can centre on it. */
   private lastWorld: string | undefined;
@@ -58,6 +62,10 @@ export class App {
     sound.music = s.music;
     document.documentElement.classList.toggle('reduce-motion', s.reducedMotion);
     root.append(this.modalRoot);
+    // Hints and play time change without a board change: keep them when the page goes away.
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') this.saveBoard();
+    });
     onLanguageChange(() => this.go(this.route, false));
     window.addEventListener('popstate', () => this.go(this.routeFromHash(), false));
     this.go(this.routeFromHash(), false);
@@ -185,7 +193,7 @@ export class App {
     b.addEventListener('click', () => {
       sound.unlock();
       sound.play('click');
-      if (this.live?.id === level.id && this.live.session.won) this.live = null;
+      if (this.live?.id === level.id && this.live.session.won) this.dropLive();
       this.go({ name: 'prototype', id: level.id });
     });
     return b;
@@ -205,7 +213,7 @@ export class App {
     b.addEventListener('click', () => {
       sound.unlock();
       sound.play('click');
-      if (this.live?.id === dailyId(today) && this.live.session.won) this.live = null;
+      if (this.live?.id === dailyId(today) && this.live.session.won) this.dropLive();
       this.go({ name: 'daily', key: today });
     });
     return b;
@@ -324,7 +332,7 @@ export class App {
         onSettings: () => this.openSettings(),
         onPage: (page) => this.openPage(page),
         onLevel: (level) => {
-          if (this.live?.id === level.id && this.live.session.won) this.live = null;
+          if (this.live?.id === level.id && this.live.session.won) this.dropLive();
           this.go({ name: 'game', id: level.id });
         },
       }),
@@ -358,11 +366,43 @@ export class App {
   /** The session for a level, resumed if it is the one in progress. */
   private sessionFor(level: LevelDef): Session {
     if (this.live?.id !== level.id) {
-      this.live = { id: level.id, session: new Session(level) };
+      this.dropLive();
+      const session = new Session(level);
+      this.live = { id: level.id, session };
       // Dev aid: ?solve applies the reference solution (screenshots, level tuning).
-      if (import.meta.env.DEV && new URLSearchParams(location.search).has('solve')) this.live.session.applySolution();
+      if (import.meta.env.DEV && new URLSearchParams(location.search).has('solve')) session.applySolution();
+      else if (floorPlan(level).rooms.length > 1) {
+        // Rooms levels are kept when left half done, across reloads too.
+        const saved = this.boards.get(level.id);
+        if (saved) session.restore(saved);
+        const live = this.live;
+        let timer = 0;
+        const off = session.onChange(() => {
+          clearTimeout(timer);
+          timer = window.setTimeout(() => this.saveBoard(live), 400);
+        });
+        live.stop = () => {
+          clearTimeout(timer);
+          off();
+        };
+      }
     }
     return this.live.session;
+  }
+
+  /** Leave the level in progress (its board kept if it is a rooms level). */
+  private dropLive(): void {
+    this.saveBoard();
+    this.live?.stop?.();
+    this.live = null;
+  }
+
+  /** Keep the board of the rooms level in progress, or forget it once solved or emptied. */
+  private saveBoard(live = this.live): void {
+    if (!live?.stop) return;
+    const save = live.session.save();
+    if (live.session.won || (save.pieces.length === 0 && save.hints === 0)) this.boards.remove(live.id);
+    else this.boards.set(live.id, save);
   }
 
   private game(id: string): Screen {
@@ -402,7 +442,7 @@ export class App {
       winCard,
       onExit: () => this.go({ name: 'world', id: world.id }),
       onReplay: () => {
-        this.live = null;
+        this.dropLive();
         this.go({ name: 'game', id }, false);
       },
       onSettings: () => this.openSettings(),
@@ -420,7 +460,7 @@ export class App {
       winCard: () => ({ text: t('dailyDone'), nextLabel: t('back'), next: () => this.go({ name: 'menu' }) }),
       onExit: () => this.go({ name: 'menu' }),
       onReplay: () => {
-        this.live = null;
+        this.dropLive();
         this.go({ name: 'daily', key }, false);
       },
       onSettings: () => this.openSettings(),
@@ -439,7 +479,7 @@ export class App {
       winCard: () => ({ text: loc(level.name), nextLabel: t('back'), next: () => this.go({ name: 'menu' }) }),
       onExit: () => this.go({ name: 'menu' }),
       onReplay: () => {
-        this.live = null;
+        this.dropLive();
         this.go({ name: 'prototype', id }, false);
       },
       onSettings: () => this.openSettings(),
@@ -464,7 +504,8 @@ export class App {
       },
       onReset: () => {
         this.progress.resetLevels();
-        this.live = null;
+        this.dropLive();
+        this.boards.clear();
         overlay.remove();
         this.go({ name: 'menu' });
       },
