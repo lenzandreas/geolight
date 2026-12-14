@@ -1,6 +1,16 @@
 # Rooms: a galaxy of large, planned levels (proposal)
 
-Draft for discussion. Nothing here is built yet. Decisions still open are marked **(decide)**.
+Draft. Nothing in the game is built yet; a first prototype level is in `prototypes/rooms/`. Decisions still open are marked **(decide)**.
+
+## Decisions so far
+
+- **Display**: overview + room focus (option A below).
+- **Parent**: Spectrometer, the last world of Beams.
+- **Forgetting**: a design rule only. No engine or notebook change; the galaxy's trays keep to pieces whose light can be pictured, and later worlds bring others back as their theme.
+- **Angles**: 15° steps as everywhere else.
+- **New mechanics**: fibres / relays, and saving a level half done. No latching gates.
+- **Testing**: the room-aware check (below), plus playtest times.
+- **Next step**: a prototype level built only from existing features, to try the idea before any engine work.
 
 ## The idea
 
@@ -28,16 +38,16 @@ Already in the engine:
 - **Doorways**: gaps in walls. **Slits**: narrow doors a slanted beam can't pass. **Gates + photocells**: locked doors.
 - **Sensors**: rooms or corridors the light must stay out of.
 - **`free` pre-placed pieces**: "furniture" the player may carry from one room to another (no tray refill). A natural strategy element: the mirror in the hall is needed more in the cellar.
-- **`rotationStep`** per level: 45° makes every turn a right angle or a diagonal and takes the guessing out of angles. **(decide)**
+- **15° turns** as elsewhere. Rooms are wide, so a slanted beam adds some geometry to each room, but the plan stays the main puzzle.
 
-Possible new mechanics **(decide)**, each a real engine change:
+New mechanics considered, each a real engine change:
 
-- **Latching gate**: stays open once its cell has been lit, so the same beam can open a door and then be sent elsewhere. This brings real order into play, but the result now depends on the history of moves and not only on the board (Session, solver and tests would have to track it).
-- **Fibre / relay** (already on the roadmap as portals/fibres): a receiver in one room sends the light it catches out again in another. That links rooms that are not neighbours, so the floor plan becomes a true graph.
+- **Latching gate** (not chosen): stays open once its cell has been lit, so the same beam can open a door and then be sent elsewhere. This brings real order into play, but the result now depends on the history of moves and not only on the board (Session, solver and tests would have to track it).
+- **Fibre / relay** (chosen; already on the roadmap as portals/fibres): a receiver in one room sends the light it catches out again in another. That links rooms that are not neighbours, so the floor plan becomes a true graph.
 
 ## Forgetting and rediscovering pieces
 
-A level's tray already limits what the player can choose, so "forgetting" only matters at the level of the galaxy: it is a design rule and a story, not a new restriction on the player.
+Decided: a design rule, no code. A level's tray already limits what the player can choose, so "forgetting" only matters at the level of the galaxy: it is a design rule and a story, not a new restriction on the player.
 
 Proposal: the galaxy starts with a **reduced palette**: mirror, splitter, filter, plus the level features. Pieces whose light can't be pictured (prism, grating, lens, black hole, hot plate, frosted glass, glow stones) are "forgotten". Later worlds **rediscover** one piece each in a strategic role, not as an angle puzzle:
 
@@ -45,7 +55,7 @@ Proposal: the galaxy starts with a **reduced palette**: mirror, splitter, filter
 - **Polarizer**: a dimmer that sets each wing's share exactly (cos² amounts).
 - **Prism**: one beam becomes three coloured beams, each for its own wing. Used with exact amounts and strict rings, not as an angle puzzle.
 
-What this needs: a `palette` on the galaxy (or `forget` on its first world) that `knownPieces` respects, and a "rediscovered" marker on the notebook page.
+Since this is a design rule, the existing rule *which pieces a world may use* (`LEVELS.md`) still allows every piece the parents know; the restriction lives in this document and in the trays.
 
 ## World sketch (6+ levels each, easy to hard)
 
@@ -58,13 +68,13 @@ What this needs: a `palette` on the galaxy (or `forget` on its first world) that
 
 ## Display
 
-At 24×16 cells a phone in landscape (about 360 px of usable height) would show cells of about 20 px. Pieces need about 40 px to be dragged by touch, so the whole board can't simply be fitted. Options **(decide)**:
+At 24×16 cells a phone in landscape (about 360 px of usable height) would show cells of about 20 px. Pieces need about 40 px to be dragged by touch, so the whole board can't simply be fitted. Options (A chosen):
 
-- **A. Overview + room focus (recommended).** The level opens on the whole floor plan with the light drawn, rings and doorways marked, and what reaches each doorway shown (colour, amount). Tapping a room moves the camera into it (as the universe screen moves between galaxies). Pieces are placed in the room in view, at full cell size. Swiping, or arrows at the doorways, moves to the next room. This fits the theme, needs no fiddly gestures and keeps the current input code.
+- **A. Overview + room focus (chosen).** The level opens on the whole floor plan with the light drawn, rings and doorways marked, and what reaches each doorway shown (colour, amount). Tapping a room moves the camera into it (as the universe screen moves between galaxies). Pieces are placed in the room in view, at full cell size. Swiping, or arrows at the doorways, moves to the next room. This fits the theme, needs no fiddly gestures and keeps the current input code.
 - **B. Free zoom and pan** (pinch, mouse wheel, two-finger pan, edges that scroll while dragging a piece). Flexible, but tray drags onto rooms off screen and the board turning in portrait make it fiddly.
 - **C. Fit whole board, capped size** (about 18×12). No new UI, but rooms become small and few.
 
-With A or B, add **saving a level half done**: a large level takes longer than one sitting, and leaving it today loses the board.
+Add **saving a level half done** (chosen): a large level takes longer than one sitting, and leaving it today loses the board.
 
 ## Solvers and testing
 
@@ -88,11 +98,27 @@ Proposal:
 
 ## Where it sits
 
-Open questions **(decide)**: name (working name "Halls" / "Hallen"), parent world(s), colour, and place on the universe map.
+The first world opens from **Spectrometer** (decided). Still open **(decide)**: the name (working name "Halls" / "Hallen"), the colour and the place on the universe map.
 
-Candidates for the parent, all of them leaves of the tree today:
+The candidates that were weighed, all of them leaves of the tree today:
 
 - **Spectrometer** (Beams, 17 ancestors; knows every piece except glow stones). The latest point of the laser galaxy.
 - **Colour Box** (Echo, 13 ancestors).
 - **Quasar** (Loop, 8 ancestors).
 - Or several of them together, as an endgame galaxy that opens only once several galaxies are complete.
+
+## Prototype: The East Wing
+
+`prototypes/rooms/the-east-wing.json` is built only from existing features. Dev builds open it at `#/prototype/the-east-wing` (add `?solve` for the solution). Files in `prototypes/` belong to no world, are not part of the campaign or `npm test`, and are left out of production builds.
+
+**Idea in one sentence:** one laser feeds a six-room building. At the start its beam already fills the far ring in the north-east hall, but the light has to be shared out as ½, ¼, ⅛ and ⅛, and an eighth has to be spent on a key cell in the south-west before the locked door to the south-east opens. Points 5, 6, 8 and 10.
+
+- 22×14 cells, six rooms of 7×7 with doorways, one gate. Tray: 3 splitters, 3 mirrors; par 6.
+- Rings: north-east 0.45 (needs the half), south-east 0.2 behind the gate (needs a quarter), south-middle 0.1 and the key cell 0.1 (an eighth each).
+- **The trap (point 6):** the south-middle ring sits right below the doorway of the middle hall, so one splitter there seems to serve both southern rooms. It does, but the south-east ring then gets ⅛ (63 %). The quarter has to go its own way, and the two eighths are split off in the south-west, next to the key.
+
+What it showed:
+
+- **The check doesn't scale.** From 3 tray pieces on, the search can only hunt: the layout count never finishes (2 minutes), and the effort (59, "medium") only measures turns at 15° steps. Its advice ("make the light harder to picture") points away from this galaxy's idea. This is the case for the room-aware check.
+- **The display doesn't scale.** On a phone in landscape the board gets cells of about 13 CSS px; pieces need about 40. Fitting the whole board works on a desktop only.
+- **Next for the level itself:** the inside of each room is still nearly empty, so several placements per room probably work. Exact amounts should narrow it once the room-aware check can count layouts.

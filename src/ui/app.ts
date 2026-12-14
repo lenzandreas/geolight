@@ -5,6 +5,7 @@ import { Session } from '../game/session';
 import { detectLanguage, loc, onLanguageChange, setLanguage, t } from '../i18n';
 import { dailyId, dailyKey, generateDaily, previousKey } from '../level/daily';
 import type { LevelDef } from '../level/schema';
+import { parseLevel } from '../level/validate';
 import { GALAXIES, LEVELS, WORLDS } from '../levels';
 import { h } from './dom';
 import { GameScreen, type WinCard } from './gameScreen';
@@ -21,7 +22,16 @@ type Route =
   | { name: 'notebook' }
   | { name: 'world'; id: string }
   | { name: 'game'; id: string }
-  | { name: 'daily'; key: string };
+  | { name: 'daily'; key: string }
+  | { name: 'prototype'; id: string };
+
+/** Draft levels in prototypes/<galaxy>/ that no world lists yet: dev builds open them at #/prototype/<id>. */
+const PROTOTYPES: Record<string, { default: unknown }> = import.meta.env.DEV ? import.meta.glob<{ default: unknown }>('../../prototypes/*/*.json', { eager: true }) : {};
+
+function prototypeLevel(id: string): LevelDef | null {
+  const entry = Object.entries(PROTOTYPES).find(([path]) => path.endsWith(`/${id}.json`));
+  return entry ? parseLevel(entry[1].default) : null;
+}
 
 type Screen = {
   el: HTMLElement;
@@ -79,6 +89,8 @@ export class App {
     // Dev builds can open any day's puzzle.
     const d = hash.match(/^#\/daily\/(\d{4}-\d{2}-\d{2})$/);
     if (d && import.meta.env.DEV) return { name: 'daily', key: d[1] };
+    const proto = hash.match(/^#\/prototype\/(.+)$/);
+    if (proto && import.meta.env.DEV && prototypeLevel(proto[1])) return { name: 'prototype', id: proto[1] };
     return { name: 'menu' };
   }
 
@@ -96,6 +108,8 @@ export class App {
         return `#/level/${route.id}`;
       case 'daily':
         return '#/daily';
+      case 'prototype':
+        return `#/prototype/${route.id}`;
       default:
         return '#/';
     }
@@ -121,7 +135,9 @@ export class App {
             ? this.game(route.id)
             : route.name === 'daily'
               ? this.daily(route.key)
-              : this.menu();
+              : route.name === 'prototype'
+                ? this.prototype(route.id)
+                : this.menu();
     this.current = screen;
     this.root.insertBefore(screen.el, this.modalRoot);
     const focusable = screen.el.querySelector<HTMLElement>('[autofocus], .btn.primary');
@@ -388,6 +404,25 @@ export class App {
       onReplay: () => {
         this.live = null;
         this.go({ name: 'daily', key }, false);
+      },
+      onSettings: () => this.openSettings(),
+    });
+    return { el: screen.el, destroy: () => screen.destroy(), refresh: () => screen.applySettings() };
+  }
+
+  /** A draft level from prototypes/ (dev builds only); it counts for nothing. */
+  private prototype(id: string): Screen {
+    const level = prototypeLevel(id)!;
+    const screen = new GameScreen({
+      level,
+      session: this.sessionFor(level),
+      kicker: 'Prototype',
+      progress: this.progress,
+      winCard: () => ({ text: loc(level.name), nextLabel: t('back'), next: () => this.go({ name: 'menu' }) }),
+      onExit: () => this.go({ name: 'menu' }),
+      onReplay: () => {
+        this.live = null;
+        this.go({ name: 'prototype', id }, false);
       },
       onSettings: () => this.openSettings(),
     });
