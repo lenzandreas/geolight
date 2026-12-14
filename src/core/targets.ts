@@ -22,6 +22,11 @@ export interface TargetStatus {
   ok: boolean;
   /** Strict sink receiving light of the wrong colour. */
   contaminated: boolean;
+  /**
+   * Mixing sinks (`each` with two or more colours): progress of each colour of the mask towards its
+   * share, by channel (0 red, 1 green, 2 blue). The ring is drawn as one segment per colour.
+   */
+  parts?: { ch: number; progress: number }[];
   /** Screens: every pixel in order (`progress` is the share of them that are right). */
   pixels?: PixelStatus[];
 }
@@ -68,14 +73,17 @@ export function sinkStatus(e: Entity, light: Light): TargetStatus {
   const contaminated = param<boolean>(e, t, 'strict') && off > CONTAMINATION_LIMIT;
   let progress = required > 0 ? Math.min(1, value / required) : 1;
   let met = value + TOLERANCE >= required;
+  let parts: { ch: number; progress: number }[] | undefined;
   if (param<boolean>(e, t, 'each')) {
     // Mixing: each colour in the mask must bring its equal share of the requirement.
     const channels = [0, 1, 2].filter((ch) => mask[ch] > 0);
     const share = required / Math.max(1, channels.length);
-    progress = Math.min(1, ...channels.map((ch) => (share > 0 ? (r[ch] * mask[ch]) / share : 1)));
+    const of = (ch: number) => (share > 0 ? Math.min(1, (r[ch] * mask[ch]) / share) : 1);
+    progress = Math.min(1, ...channels.map(of));
     met = channels.every((ch) => r[ch] * mask[ch] + TOLERANCE >= share);
+    if (channels.length > 1) parts = channels.map((ch) => ({ ch, progress: of(ch) }));
   }
-  return { id: e.id, kind: 'sink', received: r, value, threshold: required, progress, ok: met && !contaminated, contaminated };
+  return { id: e.id, kind: 'sink', received: r, value, threshold: required, progress, ok: met && !contaminated, contaminated, ...(parts ? { parts } : {}) };
 }
 
 /** A solar cell only reports progress; it never blocks a win. */
