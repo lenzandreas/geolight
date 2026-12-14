@@ -80,7 +80,9 @@ describe(`level pack (${shard + 1}/${shards})`, () => {
         if (pieces < 2) return;
         const r = solve(level, { maxPieces: 1, maxSolutions: 1 });
         expect(r.solutions).toEqual([]);
-      });
+        // The exhaustive search on diffuse-light levels (binary, polar-haze) takes about 2 s locally
+        // and has run past the default 5 s on slower CI machines.
+      }, 30000);
     });
   }
 });
