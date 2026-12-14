@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "id": "steep-glow",
+  "name": {
+    "en": "Steep Glow",
+    "de": "Steiler Schein"
+  },
+  "intro": {
+    "en": "The green ring sits low, and the blue ring wants more than half the beam.",
+    "de": "Der grüne Ring liegt tief, und der blaue Ring will mehr als die Hälfte des Strahls."
+  },
+  "grid": { "w": 11, "h": 8 },
+  "entities": [
+    { "type": "laser", "x": 0, "y": 4, "angle": 0, "params": { "color": "blue" } },
+    { "type": "sink", "x": 4, "y": 7, "params": { "required": 0.02, "color": "green", "strict": true } },
+    { "type": "sink", "x": 10, "y": 4, "params": { "required": 0.6, "color": "blue", "strict": true } }
+  ],
+  "inventory": [
+    { "type": "grating", "count": 1 },
+    { "type": "phosphor", "params": { "color": "green" }, "count": 1 },
+    { "type": "phosphor", "params": { "color": "red" }, "count": 1 }
+  ],
+  "solution": [
+    { "type": "grating", "x": 2, "y": 4, "angle": 45 },
+    { "type": "phosphor", "params": { "color": "green" }, "x": 5, "y": 6, "angle": 0 }
+  ]
+}

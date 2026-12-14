@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "id": "blue-sky",
+  "name": {
+    "en": "Blue Sky",
+    "de": "Blauer Himmel"
+  },
+  "intro": {
+    "en": "The top ring takes nothing but blue. What the grating doesn't send that way must not reach the guard as a beam, but the lower ring still wants a glow of it.",
+    "de": "Der obere Ring nimmt nur Blau. Was das Gitter nicht dorthin schickt, darf die Wache nicht als Strahl erreichen, aber der untere Ring will trotzdem einen Schein davon."
+  },
+  "grid": { "w": 12, "h": 8 },
+  "entities": [
+    { "type": "laser", "x": 0, "y": 4, "angle": 0 },
+    { "type": "sink", "x": 7, "y": 6, "params": { "required": 0.072 } },
+    { "type": "sink", "x": 7, "y": 0, "params": { "required": 0.094, "color": "blue", "strict": true } },
+    { "type": "sensor", "x": 6, "y": 4 },
+    { "type": "sensor", "x": 3, "y": 2 }
+  ],
+  "inventory": [
+    { "type": "grating", "count": 1 },
+    { "type": "diffuser", "count": 1 },
+    { "type": "lens", "params": { "f": 2 }, "count": 1 }
+  ],
+  "solution": [
+    { "type": "grating", "x": 3, "y": 4, "angle": 105 },
+    { "type": "diffuser", "x": 4, "y": 4, "angle": 60 }
+  ]
+}

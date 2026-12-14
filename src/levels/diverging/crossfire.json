@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "id": "crossfire",
+  "name": {
+    "en": "Crossfire",
+    "de": "Kreuzfeuer"
+  },
+  "intro": {
+    "en": "Red and blue both have to come back to the bottom left, onto rings no wider than a hair. There is one lens to bend them with, so they will have to share it.",
+    "de": "Rot und Blau müssen beide unten links ankommen, auf Ringen, kaum breiter als ein Haar. Zum Biegen gibt es nur eine Linse, also müssen sie sie sich teilen."
+  },
+  "grid": { "w": 12, "h": 8 },
+  "entities": [
+    { "type": "laser", "x": 0, "y": 1, "angle": 15, "params": { "color": "red" } },
+    { "type": "laser", "x": 0, "y": 6, "angle": 345, "params": { "color": "blue" } },
+    { "type": "sink", "x": 3, "y": 7, "params": { "required": 0.9, "color": "blue", "strict": true, "radius": 0.1 } },
+    { "type": "sink", "x": 0, "y": 7, "params": { "required": 0.9, "color": "red", "strict": true, "radius": 0.1 } },
+    { "type": "sensor", "x": 8, "y": 5 },
+    { "type": "sensor", "x": 5, "y": 3 }
+  ],
+  "inventory": [
+    { "type": "lens", "params": { "f": -1 }, "count": 1 },
+    { "type": "mirror", "count": 2 }
+  ],
+  "solution": [
+    { "type": "lens", "params": { "f": -1 }, "x": 4, "y": 5, "angle": 30 },
+    { "type": "mirror", "x": 10, "y": 4, "angle": 0 },
+    { "type": "mirror", "x": 6, "y": 4, "angle": 150 }
+  ]
+}

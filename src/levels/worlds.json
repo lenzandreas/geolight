@@ -16,7 +16,7 @@
     "name": {"en": "Forks", "de": "Gabelungen"},
     "object": "splitter",
     "parents": ["mirror"],
-    "levels": ["half-and-half", "fork", "merge", "both-halves", "twin-forks", "chandelier", "power-grid", "slanted-blend"],
+    "levels": ["half-and-half", "fork", "merge", "both-halves", "twin-forks", "chandelier", "power-grid", "slanted-blend", "even-split"],
     "shadow": "shadow-splitter"
   },
   {
@@ -56,7 +56,7 @@
     "name": {"en": "Spreading Out", "de": "Zerstreuung"},
     "object": "divergingLens",
     "parents": ["lens"],
-    "levels": ["spread-the-light", "tight-squeeze", "long-throw", "twin-gates", "grand-telescope", "wide-open", "spread-apart"],
+    "levels": ["spread-the-light", "tight-squeeze", "long-throw", "twin-gates", "grand-telescope", "wide-open", "spread-apart", "crossfire"],
     "shadow": "shadow-diverging"
   },
   {
@@ -66,7 +66,7 @@
     "name": {"en": "Through the Glass", "de": "Durch das Glas"},
     "object": "block",
     "parents": ["splitter"],
-    "levels": ["nudge", "thread-the-needle", "shared-pane", "zigzag", "split-decision", "glass-maze", "glass-key"],
+    "levels": ["nudge", "thread-the-needle", "shared-pane", "zigzag", "split-decision", "glass-maze", "glass-key", "shared-shift"],
     "shadow": "shadow-glass"
   },
   {
@@ -76,7 +76,7 @@
     "name": {"en": "Mirage", "de": "Fata Morgana"},
     "object": "heater",
     "parents": ["glass"],
-    "levels": ["warm-air", "detour", "even-out", "hot-corner", "tilted-fork", "fata-morgana"],
+    "levels": ["warm-air", "detour", "even-out", "hot-corner", "tilted-fork", "fata-morgana", "hot-spot"],
     "shadow": "shadow-mirage"
   },
   {
@@ -116,7 +116,7 @@
     "name": {"en": "Polarity", "de": "Polarität"},
     "object": "polarizer",
     "parents": ["prism"],
-    "levels": ["crossed", "paradox", "slow-turn", "crossed-corridor", "sort-the-light", "small-steps", "polarized-rainbow", "shared-twist", "optical-bench", "double-rainbow"],
+    "levels": ["crossed", "paradox", "slow-turn", "crossed-corridor", "sort-the-light", "small-steps", "polarized-rainbow", "shared-twist", "optical-bench", "double-rainbow", "turned-over"],
     "shadow": "shadow-polarizer"
   },
   {
@@ -172,7 +172,7 @@
     "map": {"x": 6, "y": 1.1},
     "name": {"en": "Shimmer", "de": "Flimmern"},
     "parents": ["mirage", "polarizer"],
-    "levels": ["crossing-point", "slow-burn", "sixty-degrees", "turned-key", "side-step", "meeting-halfway", "slow-climb"],
+    "levels": ["crossing-point", "slow-burn", "sixty-degrees", "turned-key", "side-step", "meeting-halfway", "slow-climb", "heat-shimmer"],
     "shadow": "shadow-shimmer"
   },
   {
@@ -203,7 +203,7 @@
     "name": {"en": "Haze", "de": "Dunst"},
     "about": {"en": "Frosted glass meets hot air and polarizers.", "de": "Milchglas trifft auf heiße Luft und Polarisatoren."},
     "parents": ["frosted"],
-    "levels": ["scrambled", [["crossed-glow", "polar-haze"], ["bent-glow", "two-sided", "warm-crossing"]]],
+    "levels": ["scrambled", [["crossed-glow", "polar-haze", "blue-sky"], ["bent-glow", "two-sided", "warm-crossing"]]],
     "shadow": "shadow-haze"
   },
   {
@@ -311,7 +311,7 @@
     "name": {"en": "Afterglow", "de": "Nachglühen"},
     "object": "phosphor",
     "parents": ["sunbow"],
-    "levels": ["glow-stone", "downhill", "glowing-shade", "lamp-shades", "glow-beam", "rainbow-feed", "split-supper"],
+    "levels": ["glow-stone", "downhill", "glowing-shade", "lamp-shades", "glow-beam", "rainbow-feed", "split-supper", "steep-glow", "late-bloom"],
     "shadow": "shadow-afterglow"
   },
   {
