@@ -78,23 +78,23 @@ Add **saving a level half done** (chosen): a large level takes longer than one s
 
 ## Solvers and testing
 
-The existing tools don't fit:
+Tried and measured on the prototype (22×14, par 5–6):
 
-- The exact solver grows about 300× per tray piece; these levels have par 6–10.
-- The effort model scores points 1–2 and misses amounts and dependence, which is exactly where the difficulty of this galaxy lies. Its bar (80 tries) means nothing here.
+- **The exact solver doesn't reach.** It grows about 300× per tray piece and proves nothing beyond 2 pieces on this board in 2 minutes. Its hunt missed a 5-piece shortcut.
+- **Splitting the search by rooms doesn't make it exact either.** Inside one open room of 7×7 there are already about as many layouts as on a whole small board, and the choices multiply from room to room. The room search below proves "no win with up to 3 pieces" in under a minute; each piece more costs about 50 times as much.
+- **The effort model doesn't apply.** It scores light nobody can picture (points 1–2), which this galaxy avoids, and misses amounts and dependence, which it is built on. Its bar (80 tries) means nothing here.
 
-Proposal:
+So the testing for this galaxy is:
 
-1. **Keep the cheap checks in `npm test`**: unsolved at the start, the solution wins with 3 stars, no win with one piece. All of these stay fast on big boards.
-2. **A room-aware check** (`npm run level -- rooms <id>`), a new tool:
-   - finds the rooms (areas closed by walls and gates) and their ports (doorways, slits);
-   - for each room, lists exhaustively which beams leaving through its ports it can make from the beams entering it, with 0, 1 or 2 pieces (cheap: one small room, few pieces);
-   - searches over the floor plan for combinations that win within the tray: the number of **plans** at par, and shortcuts with fewer pieces.
+1. **The cheap checks** (`tests/rooms.test.ts`): every prototype parses, is unsolved at the start and is won by its solution. Once levels join a world, the usual `npm test` checks cover them.
+2. **`npm run level -- rooms <id | file.json> [--ms N] [--per-room K]`** (`src/level/rooms.ts`):
+   - draws the **floor plan** (rooms by letter, doorways numbered; gaps of up to 3 cells in a wall line, gates and slits);
+   - describes the reference solution's **plan**: how much light of which colour crosses which doorway, which way. Two solutions with the same plan differ only inside rooms;
+   - **shortcuts**: a room-by-room search with a growing piece limit (1, 2, 3, … pieces), as long as time allows. "No win" is proof under its rules: at most 3 pieces per room, each room decided once, and no placed piece throwing light into a wall or off the board (light that a piece turns must end on a ring, a solar cell, a gate or another piece);
+   - **other plans**: a beam search that adds one piece at a time and keeps the most promising boards, at most a few per plan so that different strategies survive. Every win it lists is real; it proves nothing.
+3. **Playtests** are the real measure: the export (Settings → Playtest data) has each solve's active time and board changes, which ranked levels like ratings at 0.84.
 
-   This is exact as long as light passes between rooms only through ports (walls absorb), and it turns a search over 8 pieces into several searches over 2 pieces plus a small search over the graph.
-3. **A plan-based difficulty measure** instead of effort: how many plans look possible at the start, and how many of them fail only late (a wing found to be short of light or pieces after several rooms are done). Few winning plans and many that fail late make a level hard.
-4. **Playtests as the real measure**: the existing export (active time, board changes) works unchanged. Time ranked levels like ratings at 0.84, better than any model.
-5. **Hints by plan, not by piece**: the first hint names the route ("the east wing gets its light through the cellar"), later hints solve one room each.
+What to aim for in a level: **one plan at par** (other layouts with the same plan are fine: they are geometry inside a room, not another strategy), no shortcut, and a tempting plan that fails (check it with `show --place`).
 
 ## Where it sits
 
@@ -113,12 +113,13 @@ The candidates that were weighed, all of them leaves of the tree today:
 
 **Idea in one sentence:** one laser feeds a six-room building. At the start its beam already fills the far ring in the north-east hall, but the light has to be shared out as ½, ¼, ⅛ and ⅛, and an eighth has to be spent on a key cell in the south-west before the locked door to the south-east opens. Points 5, 6, 8 and 10.
 
-- 22×14 cells, six rooms of 7×7 with doorways, one gate. Tray: 3 splitters, 3 mirrors; par 6.
+- 22×14 cells, six rooms of 7×7 with doorways, one gate. Tray: 3 splitters, 2 mirrors; par 5.
 - Rings: north-east 0.45 (needs the half), south-east 0.2 behind the gate (needs a quarter), south-middle 0.1 and the key cell 0.1 (an eighth each).
 - **The trap (point 6):** the south-middle ring sits right below the doorway of the middle hall, so one splitter there seems to serve both southern rooms. It does, but the south-east ring then gets ⅛ (63 %). The quarter has to go its own way, and the two eighths are split off in the south-west, next to the key.
 
 What it showed:
 
-- **The check doesn't scale.** From 3 tray pieces on, the search can only hunt: the layout count never finishes (2 minutes), and the effort (59, "medium") only measures turns at 15° steps. Its advice ("make the light harder to picture") points away from this galaxy's idea. This is the case for the room-aware check.
+- **Played: easy to medium (2–3), but fun.** More pieces per room in a later level.
+- **The check doesn't scale.** From 3 tray pieces on, the search can only hunt: the layout count never finishes (2 minutes), and the effort (59, "medium") only measures turns at 15° steps. Its advice ("make the light harder to picture") points away from this galaxy's idea. This led to the `rooms` command.
+- **A shortcut the check missed.** The first version had par 6; the plan hunt found 5-piece wins, in which one mirror at 60° sends the key cell's eighth on a slant and saves a second mirror. They had the same plan as the reference, so the fix was to take the 5-piece layout as the solution (par 5, one mirror fewer in the tray). `rooms` now finds no win with up to 3 pieces and one plan at par.
 - **The display doesn't scale.** On a phone in landscape the board gets cells of about 13 CSS px; pieces need about 40. Fitting the whole board works on a desktop only.
-- **Next for the level itself:** the inside of each room is still nearly empty, so several placements per room probably work. Exact amounts should narrow it once the room-aware check can count layouts.

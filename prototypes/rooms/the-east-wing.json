@@ -188,7 +188,7 @@
     },
     {
       "type": "mirror",
-      "count": 3
+      "count": 2
     }
   ],
   "solution": [
@@ -220,13 +220,7 @@
       "type": "mirror",
       "x": 3,
       "y": 12,
-      "angle": 45
-    },
-    {
-      "type": "mirror",
-      "x": 1,
-      "y": 12,
-      "angle": 135
+      "angle": 60
     }
   ]
 }

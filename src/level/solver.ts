@@ -103,7 +103,7 @@ function grow(cells: Set<number>, r: number, w: number, h: number): Set<number> 
 }
 
 /** Every cell a segment passes through, corners included (a grid walk, not samples). */
-function cellsCrossed(a: { x: number; y: number }, b: { x: number; y: number }, w: number, h: number, out: Set<number>): void {
+export function cellsCrossed(a: { x: number; y: number }, b: { x: number; y: number }, w: number, h: number, out: Set<number>): void {
   const dx = b.x - a.x;
   const dy = b.y - a.y;
   let x = Math.floor(a.x);
