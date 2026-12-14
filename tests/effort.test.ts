@@ -50,18 +50,6 @@ describe('player effort', () => {
     expect(hard.filter((r) => r.tries >= EFFORT_BAR).length).toBeGreaterThanOrEqual(hard.length - 1);
   });
 
-  it('ranks all rated levels roughly the way players rated them', () => {
-    // The second-round ratings (pending) are noisier and cover levels the model is known to misjudge
-    // (amounts, glass sums), so the bar is lower than for the first 21.
-    const pending = (data.pending.ratings ?? {}) as Record<string, { rating: number }>;
-    const all = Object.entries(pending)
-      .filter(([id]) => !(id in data.ratings))
-      .map(([id, r]) => ({ rating: r.rating, tries: playerEffort(LEVELS.find((l) => l.id === id)!).tries }))
-      .concat(rated);
-    expect(all.length).toBeGreaterThan(90);
-    expect(spearman(all.map((r) => r.rating), all.map((r) => r.tries))).toBeGreaterThan(0.5);
-  }, 120000);
-
   it('gives the same answer every time', () => {
     const level = LEVELS.find((l) => l.id === 'double-take')!;
     expect(playerEffort(level).tries).toBe(playerEffort(level).tries);

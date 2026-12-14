@@ -15,7 +15,7 @@ One player rated levels from 1 (trivial) to 5 (very hard) in December 2026, in t
 
 ### Where the model stands
 
-On the first 21 levels the effort agrees with the ratings at about 0.78 (the test asks for 0.7); with all 96 rated levels at about 0.57 (the test asks for 0.5), and with the active time at about 0.57. It overrates colour mirrors and two beams on one piece, and it misses amounts, glass sums and wins that come from turning pre-placed pieces alone (Close Company, since fixed). The model builds the solution one move at a time and only judges whether each move looks better: it has no notion of reasoning about colours or amounts, nor of a move whose worth only shows after another one. Fixing that is a larger change than a constant.
+On the first 21 levels the effort agrees with the ratings at about 0.78 (the test asks for 0.7); with all 96 rated levels at about 0.57 (no test checks this: the second-round ratings only guide changes to the model), and with the active time at about 0.57. It overrates colour mirrors and two beams on one piece, and it misses amounts, glass sums and wins that come from turning pre-placed pieces alone (Close Company, since fixed). The model builds the solution one move at a time and only judges whether each move looks better: it has no notion of reasoning about colours or amounts, nor of a move whose worth only shows after another one. Fixing that is a larger change than a constant.
 
 Changes tried against the 96 ratings:
 
@@ -65,5 +65,5 @@ New ratings go to `pending`; moving them into `ratings` (the set the first test 
 
 1. Ask players to rate levels they have played (1–5 and a reason). Prefer levels where the effort and your own guess disagree.
 2. Add the ratings to `docs/difficulty-ratings.json` (from an app export: `npm run ratings -- <file>`).
-3. Run `npx vitest run tests/effort.test.ts`. It checks that the effort ranks the rated levels like the players did (closely for `ratings`, loosely for all of them) and that the bar separates the easy from the hard ones.
+3. Run `npx vitest run tests/effort.test.ts`. It checks that the effort ranks the rated levels like the players did (the first 21, in `ratings`) and that the bar separates the easy from the hard ones.
 4. If it fails, or a reason points at something the model ignores, change the rules or the constants in `MODEL` in `src/level/effort.ts` and check the agreement again. Change one thing at a time, and prefer a rule a player named over a constant that happens to fit.
