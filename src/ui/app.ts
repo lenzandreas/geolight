@@ -25,12 +25,11 @@ type Route =
   | { name: 'daily'; key: string }
   | { name: 'prototype'; id: string };
 
-/** Draft levels in prototypes/<galaxy>/ that no world lists yet: dev builds open them at #/prototype/<id>. */
-const PROTOTYPES: Record<string, { default: unknown }> = import.meta.env.DEV ? import.meta.glob<{ default: unknown }>('../../prototypes/*/*.json', { eager: true }) : {};
+/** Draft levels in prototypes/<galaxy>/ that no world lists yet, to try ideas for new galaxies. The menu lists them; they count for nothing. */
+const PROTOTYPES: LevelDef[] = Object.values(import.meta.glob<{ default: unknown }>('../../prototypes/*/*.json', { eager: true })).map((m) => parseLevel(m.default));
 
 function prototypeLevel(id: string): LevelDef | null {
-  const entry = Object.entries(PROTOTYPES).find(([path]) => path.endsWith(`/${id}.json`));
-  return entry ? parseLevel(entry[1].default) : null;
+  return PROTOTYPES.find((l) => l.id === id) ?? null;
 }
 
 type Screen = {
@@ -90,7 +89,7 @@ export class App {
     const d = hash.match(/^#\/daily\/(\d{4}-\d{2}-\d{2})$/);
     if (d && import.meta.env.DEV) return { name: 'daily', key: d[1] };
     const proto = hash.match(/^#\/prototype\/(.+)$/);
-    if (proto && import.meta.env.DEV && prototypeLevel(proto[1])) return { name: 'prototype', id: proto[1] };
+    if (proto && prototypeLevel(proto[1])) return { name: 'prototype', id: proto[1] };
     return { name: 'menu' };
   }
 
@@ -167,10 +166,29 @@ export class App {
         play,
         this.dailyButton(),
         h('button', { class: 'btn', type: 'button', onclick: () => this.go({ name: 'map' }) }, t('starMap')),
+        ...PROTOTYPES.map((l) => this.prototypeButton(l)),
         h('button', { class: 'btn', type: 'button', onclick: () => this.openSettings() }, t('settings')),
       ),
     );
     return { el };
+  }
+
+  /** A menu entry for a prototype level, styled like the daily puzzle's. */
+  private prototypeButton(level: LevelDef): HTMLElement {
+    const solved = !!this.progress.level(level.id);
+    const b = h(
+      'button',
+      { class: `btn daily-btn ${solved ? 'solved' : ''}`, type: 'button' },
+      h('span', {}, `${t('prototype')}: ${loc(level.name)}`),
+      h('small', {}, solved ? t('prototypeSolved') : t('prototypeNew')),
+    );
+    b.addEventListener('click', () => {
+      sound.unlock();
+      sound.play('click');
+      if (this.live?.id === level.id && this.live.session.won) this.live = null;
+      this.go({ name: 'prototype', id: level.id });
+    });
+    return b;
   }
 
   private dailyButton(): HTMLElement {
@@ -410,13 +428,13 @@ export class App {
     return { el: screen.el, destroy: () => screen.destroy(), refresh: () => screen.applySettings() };
   }
 
-  /** A draft level from prototypes/ (dev builds only); it counts for nothing. */
+  /** A draft level from prototypes/; it counts for nothing. */
   private prototype(id: string): Screen {
     const level = prototypeLevel(id)!;
     const screen = new GameScreen({
       level,
       session: this.sessionFor(level),
-      kicker: 'Prototype',
+      kicker: t('prototype'),
       progress: this.progress,
       winCard: () => ({ text: loc(level.name), nextLabel: t('back'), next: () => this.go({ name: 'menu' }) }),
       onExit: () => this.go({ name: 'menu' }),

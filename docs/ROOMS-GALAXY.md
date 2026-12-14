@@ -109,7 +109,7 @@ The candidates that were weighed, all of them leaves of the tree today:
 
 ## Prototype: The East Wing
 
-`prototypes/rooms/the-east-wing.json` is built only from existing features. Dev builds open it at `#/prototype/the-east-wing` (add `?solve` for the solution). Files in `prototypes/` belong to no world, are not part of the campaign or `npm test`, and are left out of production builds.
+`prototypes/rooms/the-east-wing.json` is built only from existing features. The main menu lists it as "Prototype: The East Wing" (address `#/prototype/the-east-wing`; in dev builds add `?solve` for the solution). Every file in `prototypes/<galaxy>/` gets such a menu entry. Prototypes belong to no world and count for nothing in the campaign, and `npm test` does not check them; a solve is logged in the playtest data like any other level.
 
 **Idea in one sentence:** one laser feeds a six-room building. At the start its beam already fills the far ring in the north-east hall, but the light has to be shared out as ½, ¼, ⅛ and ⅛, and an eighth has to be spent on a key cell in the south-west before the locked door to the south-east opens. Points 5, 6, 8 and 10.
 
