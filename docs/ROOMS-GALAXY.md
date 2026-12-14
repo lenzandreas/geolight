@@ -123,3 +123,14 @@ What it showed:
 - **The check doesn't scale.** From 3 tray pieces on, the search can only hunt: the layout count never finishes (2 minutes), and the effort (59, "medium") only measures turns at 15° steps. Its advice ("make the light harder to picture") points away from this galaxy's idea. This led to the `rooms` command.
 - **A shortcut the check missed.** The first version had par 6; the plan hunt found 5-piece wins, in which one mirror at 60° sends the key cell's eighth on a slant and saves a second mirror. They had the same plan as the reference, so the fix was to take the 5-piece layout as the solution (par 5, one mirror fewer in the tray). `rooms` now finds no win with up to 3 pieces and one plan at par.
 - **The display doesn't scale.** On a phone in landscape the board gets cells of about 13 CSS px; pieces need about 40. Fitting the whole board works on a desktop only.
+
+## Prototype: Night Shift
+
+`prototypes/rooms/night-shift.json`, more pieces per room (par 8: 3 splitters, 4 mirrors, a red filter).
+
+**Idea in one sentence:** one white laser has to pay four rooms exactly (½, ¼, ⅛, ⅛) with nothing to spare. The straight beam already reaches the red ring and spoils it. A sensor in the middle hall makes the short way to the north-east hall illegal, so the eighth for the south-east room has to come up from the south and wind round the sensor. Points 5, 6, 8 and 10.
+
+- The red ring (strict) needs half the white light through a red filter (⅙ of red); a quarter through the filter is too little.
+- The south-east room lies behind a gate whose key cell is in the south-middle room, and its only way in is through the north-east hall. So two beams have to reach the north-east hall, one of them round the sensor (three mirrors in the middle hall).
+- **Doors are slits.** With open doorways, the plan hunt found 6-piece wins in which slanted beams (15° steps) threaded through doors and past the sensor in ways no plan foresaw. A slit only lets through a beam that meets its gap, which from a piece in a cell's centre means a straight or a 45° beam, so light crosses from room to room in plannable lines while it can still run on a slant inside a room. No piece can stand in a slit.
+- `rooms`: no win with up to 2 pieces (3 did not finish in 80 s), and the plan hunt found no other plan. The hunt is weak exactly where this galaxy is strong: a detour of several mirrors looks like no progress until its last mirror, so a greedy search drops it. It lost even the reference. Playtests decide.

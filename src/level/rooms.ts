@@ -784,11 +784,13 @@ export function planHunt(level: LevelDef, opts: PlanHuntOptions = {}): { solutio
     }
     let sum = 0;
     for (const x of ev.targets) {
+      // A lit sensor or a spoiled ring is often fixed by the next piece, which turns the light away
+      // from it: a mild penalty, so such boards stay in the beam.
       if (x.kind === 'sensor') {
-        if (!x.ok) sum -= 1;
+        if (!x.ok) sum -= 0.5;
         continue;
       }
-      if (x.contaminated) sum -= 1;
+      if (x.contaminated) sum -= 0.5;
       // A solar cell always reports ok (it never blocks a win): count it by its light.
       if (x.kind === 'photocell' ? x.progress >= 1 : x.ok) sum += 1;
       else {
@@ -797,7 +799,16 @@ export function planHunt(level: LevelDef, opts: PlanHuntOptions = {}): { solutio
         sum += 0.3 * Math.min(1, x.progress) + 0.4 * near;
       }
     }
-    return sum - 0.2 * waste(ents, t);
+    // Light a ring or solar cell takes beyond its need is gone as well, and the light budget of a
+    // rooms level is tight.
+    let over = 0;
+    for (const x of ev.targets) {
+      if (x.kind === 'sensor') continue;
+      // A ring's need is in the light it counts (its colour); scale it to all the light it takes.
+      const need = x.kind === 'sink' && x.value > 0 ? (x.threshold * power(x.received)) / x.value : x.threshold;
+      over += Math.max(0, power(x.received) - need);
+    }
+    return sum - 0.2 * waste(ents, t) - 0.5 * over;
   };
   const sig = (t: TraceResult) =>
     t.segments
