@@ -342,21 +342,56 @@ registerDrawer('sink', (e, { ctx, theme, time, status, demand }) => {
   const band = demand === undefined ? 0.06 : Math.max(0.03, 0.13 * demand);
   const rb = r + 0.03 - band / 2;
   const top = -Math.PI / 2;
+  const trackAlpha = demand === undefined ? 0.38 : 0.3;
+  // A mixing ring is split into one segment per colour it needs, each filling with its own light.
+  const channels = [0, 1, 2].filter((ch) => mask[ch] > 0);
+  const parts = status?.parts ?? (param<boolean>(e, t, 'each') && channels.length > 1 ? channels.map((ch) => ({ ch, progress: 0 })) : undefined);
+  // A ring that takes any colour fills with the colour of the light it gets.
+  const got = status?.received;
+  const fill = !tinted && !parts && got && got[0] + got[1] + got[2] > 1e-6 ? lightColor(theme, got) : col;
   ctx.lineWidth = band;
-  ctx.strokeStyle = rgba(col, demand === undefined ? 0.38 : 0.3);
-  ctx.beginPath();
-  ctx.arc(c.x, c.y, rb, 0, Math.PI * 2);
-  ctx.stroke();
-  if (progress > 0.001) {
-    ctx.strokeStyle = rgba(col, ok ? 1 : 0.85);
-    ctx.lineCap = band > 0.07 ? 'butt' : 'round';
+  if (parts) {
+    const seg = (Math.PI * 2) / parts.length;
+    const gap = Math.min(0.5, (band + 0.07) / rb);
+    parts.forEach(({ ch, progress: p }, k) => {
+      const pc = maskColor(theme, [0, 1, 2].map((i) => (i === ch ? 1 : 0)));
+      const a0 = top + k * seg + gap / 2;
+      const span = seg - gap;
+      ctx.strokeStyle = rgba(pc, trackAlpha);
+      ctx.beginPath();
+      ctx.arc(c.x, c.y, rb, a0, a0 + span);
+      ctx.stroke();
+      if (p > 0.001) {
+        ctx.strokeStyle = rgba(pc, ok ? 1 : 0.9);
+        ctx.beginPath();
+        ctx.arc(c.x, c.y, rb, a0, a0 + span * Math.min(1, p));
+        ctx.stroke();
+      }
+    });
+  } else {
+    ctx.strokeStyle = rgba(col, trackAlpha);
     ctx.beginPath();
-    ctx.arc(c.x, c.y, rb, top, top + Math.PI * 2 * progress);
+    ctx.arc(c.x, c.y, rb, 0, Math.PI * 2);
     ctx.stroke();
-    ctx.lineCap = 'butt';
+    if (progress > 0.001) {
+      ctx.strokeStyle = rgba(fill, ok ? 1 : 0.85);
+      ctx.lineCap = band > 0.07 ? 'butt' : 'round';
+      ctx.beginPath();
+      ctx.arc(c.x, c.y, rb, top, top + Math.PI * 2 * progress);
+      ctx.stroke();
+      ctx.lineCap = 'butt';
+    }
   }
   // Core fills as light arrives.
-  softGlow(ctx, c.x, c.y, r * 0.75, ok ? [255, 255, 255] : col, 0.15 + 0.7 * progress);
+  softGlow(ctx, c.x, c.y, r * 0.75, ok ? [255, 255, 255] : fill, 0.15 + 0.7 * progress);
+  // A strict ring is sealed by a thin outer rim; off-colour light breaks it (below).
+  if (param<boolean>(e, t, 'strict') && !status?.contaminated) {
+    ctx.strokeStyle = rgba(col, 0.6);
+    ctx.lineWidth = 0.022;
+    ctx.beginPath();
+    ctx.arc(c.x, c.y, r + 0.09, 0, Math.PI * 2);
+    ctx.stroke();
+  }
   if (tinted) {
     ctx.beginPath();
     ctx.arc(c.x, c.y, r * 0.28, 0, Math.PI * 2);

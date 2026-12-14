@@ -290,8 +290,20 @@ export class GameScreen {
         active = true;
       }
       this.meters.set(id, m);
+      // A mixing ring's colour segments ease the same way, each on its own meter.
+      const parts = s.parts?.map(({ ch, progress }) => {
+        const key = `${id}:${ch}`;
+        const was = this.meters.get(key) ?? 0;
+        let p = progress;
+        if (Math.abs(p - was) > 0.003) {
+          p = was + (p - was) * km;
+          active = true;
+        }
+        this.meters.set(key, p);
+        return { ch, progress: p };
+      });
       // Sinks light up once their meter has filled; sensors react immediately.
-      shown.set(id, { ...s, progress: m, ok: s.kind === 'sink' ? s.ok && m > 0.995 : s.ok });
+      shown.set(id, { ...s, progress: m, ok: s.kind === 'sink' ? s.ok && m > 0.995 : s.ok, ...(parts ? { parts } : {}) });
     }
 
     const wonFor = this.wonAt === null ? -1 : (now - this.wonAt) / 1000;
