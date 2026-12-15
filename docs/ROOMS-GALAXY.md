@@ -81,7 +81,8 @@ At 24×16 cells a phone in landscape (about 360 px of usable height) would show 
 - Dragging a piece to the edge of the view and holding it there for about half a second moves to the room next door, so pieces can be carried through a doorway.
 - A tap on a tray piece places it in the middle of the room in view.
 - On short landscape screens (height under 500 px) a rooms level puts the tray in a column at the side, so the board gets nearly the full height: on a phone a room's cells grow from about 22 px to about 33 px. Portrait gives about 45 px.
-- Not built yet: the light per doorway drawn on the overview, and swipes between rooms.
+- A swipe on the empty board while a room is in view moves to the room next door on the side the swipe pulls into view (swipe left to see the room on the right).
+- The overview labels every doorway with the light going through it: its colour (the arrow), its amount as a percentage of a full laser, and its direction. Light leaving a fibre end gets a label too. The labels show only on the overview of screens that need it, not on boards shown whole.
 
 Add **saving a level half done** (chosen): a large level takes longer than one sitting, and leaving it today loses the board.
 

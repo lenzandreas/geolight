@@ -55,6 +55,8 @@ const CAMERA_MS = 380;
 /** A dragged piece held this close to the board's edge (CSS px) for EDGE_PAN_MS moves the camera on. */
 const EDGE_PAN_PX = 32;
 const EDGE_PAN_MS = 550;
+/** A swipe on the empty board this long (CSS px) moves to the room next door. */
+const SWIPE_PX = 50;
 
 type Gesture =
   | { kind: 'piece'; id: string; pointerId: number; sx: number; sy: number; moved: boolean; button: number }
@@ -256,6 +258,36 @@ export class GameScreen {
     x1 = Math.min(plan.w, x1 + ROOM_MARGIN);
     y1 = Math.min(plan.h, y1 + ROOM_MARGIN);
     return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+  }
+
+  /**
+   * A swipe on the empty board while a room is in view moves to the room next door on the side the
+   * swipe pulls into view (swiping left shows the room to the right), as when paging through photos.
+   */
+  private swipe(sx: number, sy: number): void {
+    if (!this.zoomable || this.focusRoom === null) return;
+    const ax = Math.abs(sx);
+    const ay = Math.abs(sy);
+    if (Math.max(ax, ay) < SWIPE_PX || Math.max(ax, ay) < 1.5 * Math.min(ax, ay)) return;
+    let dx = ax > ay ? -Math.sign(sx) : 0;
+    let dy = ax > ay ? 0 : -Math.sign(sy);
+    if (this.renderer.view.rotated) [dx, dy] = [dy, -dx];
+    const plan = this.rooms!;
+    const cells = plan.rooms[this.focusRoom].cells;
+    let cx = 0;
+    let cy = 0;
+    for (const c of cells) {
+      cx += (c % plan.w) + 0.5;
+      cy += Math.floor(c / plan.w) + 0.5;
+    }
+    cx /= cells.length;
+    cy /= cells.length;
+    // Walk from the room's middle that way until another room starts.
+    for (let k = 1; k < Math.max(plan.w, plan.h); k++) {
+      const room = this.roomAt({ x: cx + dx * k, y: cy + dy * k });
+      if (room >= 0 && room !== this.focusRoom) return this.focus(room);
+      if (cx + dx * k < 0 || cy + dy * k < 0 || cx + dx * k >= plan.w || cy + dy * k >= plan.h) return;
+    }
   }
 
   /** The room a board point is in (-1 for walls, doorways and outside). */
@@ -842,7 +874,11 @@ export class GameScreen {
       const p = this.pickPiece(w);
       if (!p) {
         this.select(null);
-        if (this.zoomable) this.tap = { pointerId: ev.pointerId, sx: ev.clientX, sy: ev.clientY };
+        if (this.zoomable) {
+          this.tap = { pointerId: ev.pointerId, sx: ev.clientX, sy: ev.clientY };
+          // Keep the pointer, so a swipe that ends off the board still counts.
+          cv.setPointerCapture(ev.pointerId);
+        }
         return;
       }
       this.gesture = { kind: 'piece', id: p.id, pointerId: ev.pointerId, sx: ev.clientX, sy: ev.clientY, moved: false, button: ev.button };
@@ -901,7 +937,7 @@ export class GameScreen {
         if (ev.type === 'pointerup' && still) {
           const room = this.roomAt(this.toWorld(ev));
           if (room >= 0 && room !== this.focusRoom) this.focus(room);
-        }
+        } else if (ev.type === 'pointerup') this.swipe(ev.clientX - tap.sx, ev.clientY - tap.sy);
       }
       const g = this.gesture;
       if (!g || g.pointerId !== ev.pointerId || g.kind === 'tray') return;
