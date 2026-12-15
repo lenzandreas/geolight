@@ -39,6 +39,8 @@ export interface RenderState {
   time: number;
   /** Seconds since the level was won, or −1. */
   wonFor: number;
+  /** Rooms overview: the light through each doorway, (dx, dy) pointing into the room it enters. */
+  doorways?: { x: number; y: number; dx: number; dy: number; rgb: readonly number[]; power: number }[];
 }
 
 export type Quality = 'high' | 'low';
@@ -576,7 +578,51 @@ export class Renderer {
       }
     }
 
+    if (s.doorways?.length) this.drawDoorways(s.doorways);
     if (s.wonFor >= 0) this.drawCelebration(s);
+  }
+
+  /** Small labels at the doorways (rooms overview), in screen space so the text stays upright on a turned board. */
+  private drawDoorways(list: NonNullable<RenderState['doorways']>): void {
+    const ctx = this.ctx;
+    const v = this.view;
+    ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    ctx.font = `600 ${Math.round(Math.max(10, Math.min(13, v.scale * 0.42)))}px system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif`;
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'left';
+    for (const d of list) {
+      // The label sits just inside the room the light enters; on screen the board may be turned by 90°.
+      const at = v.toScreen({ x: d.x + d.dx * 0.95, y: d.y + d.dy * 0.95 });
+      const sdx = v.rotated ? -d.dy : d.dx;
+      const sdy = v.rotated ? d.dx : d.dy;
+      const col = lightColor(this.theme, d.rgb);
+      const pct = Math.round(d.power * 1000) / 10;
+      const text = `${pct}%`;
+      const tw = ctx.measureText(text).width;
+      const hgt = 18;
+      const w = tw + 26;
+      const x = at.x - w / 2;
+      const y = at.y - hgt / 2;
+      roundRect(ctx, x, y, w, hgt, hgt / 2);
+      ctx.fillStyle = 'rgba(14, 16, 40, 0.82)';
+      ctx.fill();
+      ctx.strokeStyle = rgba(col, 0.75);
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      // An arrow in the light's colour shows which way it goes.
+      const ax = x + 10;
+      const ay = at.y;
+      ctx.beginPath();
+      ctx.moveTo(ax + sdx * 4.5, ay + sdy * 4.5);
+      ctx.lineTo(ax - sdx * 3 + sdy * 4, ay - sdy * 3 - sdx * 4);
+      ctx.lineTo(ax - sdx * 3 - sdy * 4, ay - sdy * 3 + sdx * 4);
+      ctx.closePath();
+      ctx.fillStyle = rgba(col, 1);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(235, 238, 255, 0.95)';
+      ctx.fillText(text, x + 18, ay + 0.5);
+    }
+    this.view.apply(ctx, this.dpr);
   }
 
   /** Everything the base layer shows over the board; it is redrawn only when this changes. */

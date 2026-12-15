@@ -247,6 +247,44 @@ function colourName(c: [number, number, number]): string {
   return COLOUR_NAMES[mask] ?? `[${c.map((v) => v.toFixed(2)).join(',')}]`;
 }
 
+/** Light through one doorway in one direction, placed for drawing: (x, y) is the doorway's centre in cells, (dx, dy) points into the room it enters. */
+export interface DoorwayFlow {
+  port: number;
+  into: number;
+  x: number;
+  y: number;
+  dx: number;
+  dy: number;
+  rgb: [number, number, number];
+  power: number;
+}
+
+/** The plan as the overview of a rooms level draws it (light leaving the board is left out). */
+export function doorwayFlows(plan: FloorPlan, t: TraceResult): DoorwayFlow[] {
+  const out: DoorwayFlow[] = [];
+  for (const [k, rgb] of planOf(plan, t)) {
+    const [p, into] = k.split('>').map(Number);
+    const pw = power(rgb);
+    if (into < 0 || pw < 1e-3) continue;
+    const port = plan.ports[p];
+    let x = 0;
+    let y = 0;
+    for (const c of port.cells) {
+      x += (c % plan.w) + 0.5;
+      y += Math.floor(c / plan.w) + 0.5;
+    }
+    x /= port.cells.length;
+    y /= port.cells.length;
+    // Which way is the room it enters: compare the doorway with the room's own cells along the crossing axis.
+    const room = plan.rooms[into];
+    let side = 0;
+    for (const c of room.cells) side += port.axis === 'x' ? (c % plan.w) + 0.5 - x : Math.floor(c / plan.w) + 0.5 - y;
+    const sgn = side >= 0 ? 1 : -1;
+    out.push({ port: p, into, x, y, dx: port.axis === 'x' ? sgn : 0, dy: port.axis === 'y' ? sgn : 0, rgb, power: pw });
+  }
+  return out;
+}
+
 /** A plan as readable lines and as a key (amounts rounded to 1/256). */
 export function describePlan(plan: FloorPlan, flows: Map<string, [number, number, number]>): { key: string; lines: string[] } {
   const entries = [...flows].filter(([, c]) => power(c) > 1e-6).sort(([a], [b]) => a.localeCompare(b, 'en', { numeric: true }));

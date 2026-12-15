@@ -14,7 +14,7 @@ import type { Progress } from '../game/progress';
 import { ASK_DIFFICULTY, DIFFICULTY_SCALE, playRecord } from '../game/playtest';
 import { Session, starsFor, type Piece } from '../game/session';
 import { loc, t } from '../i18n';
-import { floorPlan, type FloorPlan } from '../level/rooms';
+import { doorwayFlows, floorPlan, type DoorwayFlow, type FloorPlan } from '../level/rooms';
 import { boardOf, type LevelDef, type SolutionStep } from '../level/schema';
 import { Renderer } from '../render/renderer';
 import type { CameraRect } from '../render/view';
@@ -128,6 +128,8 @@ export class GameScreen {
   /** A press on the empty board that may turn out to be a tap on a room. */
   private tap: { pointerId: number; sx: number; sy: number } | null = null;
   private edgePan: { room: number; timer: number } | null = null;
+  /** The doorway labels of the overview, for the trace they were worked out from. */
+  private doorways: { for: TraceResult | null; list: DoorwayFlow[] } = { for: null, list: [] };
 
   constructor(private opts: GameScreenOptions) {
     const { level } = opts;
@@ -469,9 +471,17 @@ export class GameScreen {
       dropCell: this.dropCell(),
       time: this.reducedMotion ? 0 : (now - this.t0) / 1000,
       wonFor: this.reducedMotion && wonFor >= 0 ? 0.6 : wonFor,
+      doorways: this.overviewDoorways(),
     });
     if (active) this.requestFrame();
   };
+
+  /** On the rooms overview, the light through each doorway (none while zoomed in, moving, or on screens that show the whole board anyway). */
+  private overviewDoorways(): DoorwayFlow[] | undefined {
+    if (!this.rooms || !this.zoomable || this.focusRoom !== null || this.camMove || !this.displayTrace) return undefined;
+    if (this.doorways.for !== this.displayTrace) this.doorways = { for: this.displayTrace, list: doorwayFlows(this.rooms, this.displayTrace) };
+    return this.doorways.list;
+  }
 
   private touch(): void {
     this.lastChange = performance.now();
