@@ -1,0 +1,120 @@
+{
+  "schema": 1,
+  "id": "red-wing",
+  "name": {
+    "en": "The Red Wing",
+    "de": "Der rote Flügel"
+  },
+  "intro": {
+    "en": "The colour mirror sends one colour aside and lets the rest go on, losing nothing.",
+    "de": "Der Farbspiegel schickt eine Farbe zur Seite und lässt den Rest weiter, ohne etwas zu verlieren."
+  },
+  "grid": {
+    "w": 16,
+    "h": 10
+  },
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 2,
+      "angle": 0
+    },
+    {
+      "type": "wall",
+      "x": 7,
+      "y": 0,
+      "params": {
+        "w": 1,
+        "h": 2
+      }
+    },
+    {
+      "type": "wall",
+      "x": 7,
+      "y": 3,
+      "params": {
+        "w": 1,
+        "h": 2
+      }
+    },
+    {
+      "type": "wall",
+      "x": 0,
+      "y": 5,
+      "params": {
+        "w": 3,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 4,
+      "y": 5,
+      "params": {
+        "w": 12,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 7,
+      "y": 6,
+      "params": {
+        "w": 1,
+        "h": 4
+      }
+    },
+    {
+      "type": "sink",
+      "x": 3,
+      "y": 8,
+      "params": {
+        "required": 0.3,
+        "color": "red",
+        "strict": true
+      }
+    },
+    {
+      "type": "sink",
+      "x": 13,
+      "y": 2,
+      "params": {
+        "required": 0.6,
+        "color": "cyan",
+        "strict": true
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "dichroic",
+      "count": 1,
+      "params": {
+        "color": "red"
+      }
+    },
+    {
+      "type": "splitter",
+      "count": 1
+    },
+    {
+      "type": "filter",
+      "count": 1,
+      "params": {
+        "color": "red"
+      }
+    }
+  ],
+  "solution": [
+    {
+      "type": "dichroic",
+      "x": 3,
+      "y": 2,
+      "angle": 135,
+      "params": {
+        "color": "red"
+      }
+    }
+  ]
+}

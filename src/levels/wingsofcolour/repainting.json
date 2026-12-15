@@ -1,0 +1,167 @@
+{
+  "schema": 1,
+  "id": "repainting",
+  "name": {
+    "en": "Repainting",
+    "de": "Neu gestrichen"
+  },
+  "intro": {
+    "en": "The magenta room wants red and blue in equal parts, the green room nothing but green. The colour mirrors are already in the house.",
+    "de": "Das Magenta-Zimmer will Rot und Blau zu gleichen Teilen, das grüne Zimmer nur Grün. Die Farbspiegel sind schon im Haus."
+  },
+  "grid": {
+    "w": 22,
+    "h": 12
+  },
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 3,
+      "angle": 0
+    },
+    {
+      "type": "wall",
+      "x": 7,
+      "y": 0,
+      "params": {
+        "w": 1,
+        "h": 3
+      }
+    },
+    {
+      "type": "wall",
+      "x": 7,
+      "y": 4,
+      "params": {
+        "w": 1,
+        "h": 2
+      }
+    },
+    {
+      "type": "wall",
+      "x": 7,
+      "y": 6,
+      "params": {
+        "w": 8,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 16,
+      "y": 6,
+      "params": {
+        "w": 6,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 7,
+      "y": 7,
+      "params": {
+        "w": 1,
+        "h": 2
+      }
+    },
+    {
+      "type": "wall",
+      "x": 7,
+      "y": 10,
+      "params": {
+        "w": 1,
+        "h": 2
+      }
+    },
+    {
+      "id": "d1",
+      "type": "dichroic",
+      "x": 5,
+      "y": 10,
+      "angle": 0,
+      "lock": "free",
+      "params": {
+        "color": "red"
+      }
+    },
+    {
+      "id": "d2",
+      "type": "dichroic",
+      "x": 18,
+      "y": 1,
+      "angle": 90,
+      "lock": "free",
+      "params": {
+        "color": "blue"
+      }
+    },
+    {
+      "id": "d3",
+      "type": "dichroic",
+      "x": 10,
+      "y": 7,
+      "angle": 45,
+      "lock": "free",
+      "params": {
+        "color": "blue"
+      }
+    },
+    {
+      "id": "m1",
+      "type": "mirror",
+      "x": 3,
+      "y": 0,
+      "angle": 0,
+      "lock": "free"
+    },
+    {
+      "type": "sink",
+      "x": 19,
+      "y": 3,
+      "params": {
+        "required": 0.3,
+        "color": "green",
+        "strict": true
+      }
+    },
+    {
+      "type": "sink",
+      "x": 19,
+      "y": 9,
+      "params": {
+        "required": 0.6,
+        "color": "magenta",
+        "strict": true,
+        "each": true
+      }
+    }
+  ],
+  "inventory": [],
+  "solution": [
+    {
+      "id": "d1",
+      "x": 3,
+      "y": 3,
+      "angle": 135
+    },
+    {
+      "id": "m1",
+      "x": 3,
+      "y": 9,
+      "angle": 135
+    },
+    {
+      "id": "d2",
+      "x": 15,
+      "y": 3,
+      "angle": 135
+    },
+    {
+      "id": "d3",
+      "x": 15,
+      "y": 9,
+      "angle": 135
+    }
+  ]
+}

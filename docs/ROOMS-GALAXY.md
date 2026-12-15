@@ -151,6 +151,48 @@ The candidates that were weighed, all of them leaves of the tree today:
 - **Quasar** (Loop, 8 ancestors).
 - Or several of them together, as an endgame galaxy that opens only once several galaxies are complete.
 
+## World 2: Locked Doors (polarizer comes back)
+
+A **polarizing door** is a fixed polarizer in a doorway: it passes only light that swings its way. Every reflection turns the light's axis α into −α, so the number of bounces on the way to a door matters, and a polarizer placed before or after a reflection makes the difference between all and nothing.
+
+| # | Level | Idea | Points | `check` |
+|---|---|---|---|---|
+| 1 | The Polarized Door | Two polarizers let more light through a crossed door than one. | 5, 8 | trivial |
+| 2 | Two Bounces | One bounce flips the light the wrong way; two slanted bounces don't. | 6, 11 | trivial |
+| 3 | Key Behind Glass | The key sits behind a window; the polarizer must go after the splitter's reflection. | 6, 8, 10 | easy (19) |
+| 4 | Opposite Windows | The window straight ahead is shut to reflected light; go round through the locked door instead. | 6, 10 | medium (27) |
+| 5 | Double Lock | One polarizer at 30° before a splitter serves two windows at 60° and 120°, thanks to the flip. | 3, 8, 11 | medium (40) |
+| 6 | Master Key | Three keys, two gates, two windows, one polarizer. | 3, 8, 10 | hard (83) |
+| ☾ | Shutters | A crossed shutter and a locked door. | — | easy |
+
+## World 3: Moving House (furniture)
+
+The tray is empty; mirrors, splitters and filters stand in the house as `free` pieces. Levels 3–6 share one house of six rooms whose tenants change their wishes (a sensor for a sleeping baby, a lock, a missing mirror), so the answer remembered from the level before stops working ("the sequel that breaks").
+
+| # | Level | Idea | Points |
+|---|---|---|---|
+| 1 | Moving In | Carrying furniture (tutorial). | — |
+| 2 | Swap | Splitter and mirror trade places. | 5 |
+| 3 | Quiet, Please | A sensor in the middle room; amounts. | 6, 8 |
+| 4 | Short of Mirrors | One mirror is hit from two sides and serves two rooms. | 3 |
+| 5 | Night Nursery | The baby moved, the east door is locked: five pieces, exact shares. | 6, 8, 10 |
+| 6 | Moving Day | The nursery with one mirror fewer: a splitter turns the beam and the fibre adds two beams up. | 3, 6, 8, 10 |
+| ☾ | Rearranged | Two windows from furniture. | — |
+
+`check` does not model moving a `free` piece well (it counts few possible moves), so its effort numbers (5–17) are far too low here; the layout counts did not finish. Playtests decide.
+
+## World 4: Wings of Colour (colour mirror comes back; merges 2 and 3)
+
+| # | Level | Idea | Points | `check` |
+|---|---|---|---|---|
+| 1 | The Red Wing | A colour mirror sorts without losing anything. | — | trivial |
+| 2 | Three Wings | The far white hall must be served first, by a long way round. | 5, 6, 8 | medium (49) |
+| 3 | Repainting | Furniture: a colour mirror turned round merges red and blue for the magenta room. | 11, 12 | medium (37) |
+| 4 | Colour Key | A window shuts out reflected blue, so blue goes round; green is the key. | 6, 8, 10 | medium (71) |
+| 5 | Half of Everything | One splitter halves red and blue together (magenta) instead of two splitters. | 3, 8 | medium (32) |
+| 6 | Open House | Everything: polarizing windows, a green key, furniture splitters, four colours. | 3, 8, 10, 12 | very hard (421) |
+| ☾ | Stained Glass | A cyan and a red window. | — | — |
+
 ## Prototype: The East Wing (now Halls 2)
 
 Now `src/levels/halls/the-east-wing.json`; built only from existing features. (The prototype menu entries and the `#/prototype` route were removed once the prototypes joined Halls.)

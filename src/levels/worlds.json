@@ -353,5 +353,15 @@
     "parents": ["halls"],
     "levels": ["moving-in", "swap", "quiet-please", "short-of-mirrors", "night-nursery", "moving-day"],
     "shadow": "shadow-movinghouse"
+  },
+  {
+    "id": "wingsofcolour",
+    "galaxy": "rooms",
+    "map": {"x": 1.6, "y": 2.6},
+    "name": {"en": "Wings of Colour", "de": "Farbige Flügel"},
+    "about": {"en": "Each wing of the house wants its own colour. The colour mirror comes back to sort white light by colour without losing any, and filters, polarizing doors, gates and furniture from both parent worlds set the budget: which colour goes where, and how much of it.", "de": "Jeder Flügel des Hauses will seine eigene Farbe. Der Farbspiegel kehrt zurück und sortiert weißes Licht nach Farben, ohne etwas zu verlieren; Filter, polarisierende Türen, Tore und Möbel aus beiden Elternwelten bestimmen das Budget: welche Farbe wohin geht und wie viel davon."},
+    "parents": ["lockeddoors", "movinghouse"],
+    "levels": ["red-wing", "three-wings", "repainting", "colour-key", "half-of-everything", "open-house"],
+    "shadow": "shadow-wingsofcolour"
   }
 ]

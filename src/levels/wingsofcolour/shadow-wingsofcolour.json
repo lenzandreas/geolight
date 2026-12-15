@@ -1,0 +1,105 @@
+{
+  "schema": 1,
+  "id": "shadow-wingsofcolour",
+  "name": {
+    "en": "Stained Glass",
+    "de": "Buntglas"
+  },
+  "intro": {
+    "en": "A cyan window and a red one. The mirror is already in the house.",
+    "de": "Ein cyanfarbenes Fenster und ein rotes. Der Spiegel ist schon im Haus."
+  },
+  "grid": {
+    "w": 16,
+    "h": 9
+  },
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 2,
+      "angle": 0
+    },
+    {
+      "type": "wall",
+      "x": 7,
+      "y": 0,
+      "params": {
+        "w": 1,
+        "h": 2
+      }
+    },
+    {
+      "type": "wall",
+      "x": 7,
+      "y": 3,
+      "params": {
+        "w": 1,
+        "h": 3
+      }
+    },
+    {
+      "type": "wall",
+      "x": 7,
+      "y": 7,
+      "params": {
+        "w": 1,
+        "h": 2
+      }
+    },
+    {
+      "type": "polarizer",
+      "x": 7,
+      "y": 2,
+      "angle": 0
+    },
+    {
+      "id": "m1",
+      "type": "mirror",
+      "x": 12,
+      "y": 8,
+      "angle": 0,
+      "lock": "free"
+    },
+    {
+      "type": "screen",
+      "x": 15,
+      "y": 2,
+      "angle": 180,
+      "params": {
+        "pattern": "c...r",
+        "need": 0.3
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "dichroic",
+      "count": 1,
+      "params": {
+        "color": "red"
+      }
+    },
+    {
+      "type": "blocker",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "dichroic",
+      "x": 3,
+      "y": 2,
+      "angle": 135,
+      "params": {
+        "color": "red"
+      }
+    },
+    {
+      "id": "m1",
+      "x": 3,
+      "y": 6,
+      "angle": 135
+    }
+  ]
+}
