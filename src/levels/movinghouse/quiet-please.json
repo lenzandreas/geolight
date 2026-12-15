@@ -6,8 +6,8 @@
     "de": "Bitte leise"
   },
   "intro": {
-    "en": "The baby in the middle room is asleep. Everyone else wants their share of the light.",
-    "de": "Das Baby im mittleren Zimmer schläft. Alle anderen wollen ihren Anteil am Licht."
+    "en": "The baby in the middle room is asleep. The east room has been painted red and wants only red light.",
+    "de": "Das Baby im mittleren Zimmer schläft. Das Ostzimmer ist rot gestrichen und will nur rotes Licht."
   },
   "grid": {
     "w": 22,
@@ -153,6 +153,17 @@
       "lock": "free"
     },
     {
+      "id": "f1",
+      "type": "filter",
+      "x": 5,
+      "y": 1,
+      "angle": 0,
+      "lock": "free",
+      "params": {
+        "color": "red"
+      }
+    },
+    {
       "type": "sensor",
       "x": 10,
       "y": 11
@@ -167,10 +178,12 @@
     },
     {
       "type": "sink",
-      "x": 20,
+      "x": 21,
       "y": 3,
       "params": {
-        "required": 0.2
+        "required": 0.08,
+        "color": "red",
+        "strict": true
       }
     },
     {
@@ -178,7 +191,8 @@
       "x": 18,
       "y": 11,
       "params": {
-        "required": 0.2
+        "required": 0.2,
+        "strict": true
       }
     }
   ],
@@ -195,6 +209,12 @@
       "x": 18,
       "y": 3,
       "angle": 135
+    },
+    {
+      "id": "f1",
+      "x": 20,
+      "y": 3,
+      "angle": 0
     }
   ]
 }

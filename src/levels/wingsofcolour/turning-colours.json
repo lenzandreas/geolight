@@ -1,0 +1,195 @@
+{
+  "schema": 1,
+  "id": "turning-colours",
+  "name": {
+    "en": "Turning Colours",
+    "de": "Farben drehen"
+  },
+  "intro": {
+    "en": "The light swings at 30°, and every window wants it a particular way. Count each colour's bounces.",
+    "de": "Das Licht schwingt bei 30°, und jedes Fenster will es auf eine bestimmte Art. Zähl die Abpraller jeder Farbe."
+  },
+  "grid": {
+    "w": 20,
+    "h": 14
+  },
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 12,
+      "angle": 0,
+      "params": {
+        "pol": 30
+      }
+    },
+    {
+      "type": "wall",
+      "x": 0,
+      "y": 4,
+      "params": {
+        "w": 9,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 10,
+      "y": 4,
+      "params": {
+        "w": 10,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 5,
+      "y": 5,
+      "params": {
+        "w": 1,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 14,
+      "y": 6,
+      "params": {
+        "w": 1,
+        "h": 3
+      }
+    },
+    {
+      "type": "wall",
+      "x": 5,
+      "y": 7,
+      "params": {
+        "w": 1,
+        "h": 2
+      }
+    },
+    {
+      "type": "wall",
+      "x": 0,
+      "y": 9,
+      "params": {
+        "w": 9,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 10,
+      "y": 9,
+      "params": {
+        "w": 10,
+        "h": 1
+      }
+    },
+    {
+      "type": "polarizer",
+      "x": 5,
+      "y": 6,
+      "angle": 30
+    },
+    {
+      "type": "polarizer",
+      "x": 14,
+      "y": 5,
+      "angle": 30
+    },
+    {
+      "type": "polarizer",
+      "x": 9,
+      "y": 4,
+      "angle": 150
+    },
+    {
+      "type": "sink",
+      "x": 2,
+      "y": 6,
+      "params": {
+        "required": 0.3,
+        "color": "red",
+        "strict": true
+      }
+    },
+    {
+      "type": "sink",
+      "x": 17,
+      "y": 5,
+      "params": {
+        "required": 0.3,
+        "color": "blue",
+        "strict": true
+      }
+    },
+    {
+      "type": "sink",
+      "x": 9,
+      "y": 1,
+      "params": {
+        "required": 0.3,
+        "color": "green",
+        "strict": true
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "mirror",
+      "count": 2
+    },
+    {
+      "type": "dichroic",
+      "count": 1,
+      "params": {
+        "color": "red"
+      }
+    },
+    {
+      "type": "dichroic",
+      "count": 1,
+      "params": {
+        "color": "blue"
+      }
+    },
+    {
+      "type": "dichroic",
+      "count": 1,
+      "params": {
+        "color": "green"
+      }
+    },
+    {
+      "type": "polarizer",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "mirror",
+      "x": 9,
+      "y": 12,
+      "angle": 45
+    },
+    {
+      "type": "dichroic",
+      "x": 9,
+      "y": 6,
+      "angle": 135,
+      "params": {
+        "color": "red"
+      }
+    },
+    {
+      "type": "dichroic",
+      "x": 9,
+      "y": 5,
+      "angle": 45,
+      "params": {
+        "color": "blue"
+      }
+    }
+  ]
+}

@@ -1,0 +1,232 @@
+{
+  "schema": 1,
+  "id": "coloured-panes",
+  "name": {
+    "en": "Coloured Panes",
+    "de": "Bunte Scheiben"
+  },
+  "intro": {
+    "en": "The cat in the east room is asleep. A red pane lets only red through, and a blue pane stops red.",
+    "de": "Die Katze im Ostzimmer schläft. Eine rote Scheibe lässt nur Rot durch, und eine blaue Scheibe hält Rot auf."
+  },
+  "grid": {
+    "w": 22,
+    "h": 14
+  },
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 3,
+      "angle": 0
+    },
+    {
+      "type": "wall",
+      "x": 7,
+      "y": 0,
+      "params": {
+        "w": 1,
+        "h": 3
+      }
+    },
+    {
+      "type": "wall",
+      "x": 14,
+      "y": 0,
+      "params": {
+        "w": 1,
+        "h": 3
+      }
+    },
+    {
+      "type": "wall",
+      "x": 7,
+      "y": 4,
+      "params": {
+        "w": 1,
+        "h": 3
+      }
+    },
+    {
+      "type": "wall",
+      "x": 14,
+      "y": 4,
+      "params": {
+        "w": 1,
+        "h": 3
+      }
+    },
+    {
+      "type": "wall",
+      "x": 0,
+      "y": 7,
+      "params": {
+        "w": 3,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 4,
+      "y": 7,
+      "params": {
+        "w": 6,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 11,
+      "y": 7,
+      "params": {
+        "w": 7,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 19,
+      "y": 7,
+      "params": {
+        "w": 3,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 7,
+      "y": 8,
+      "params": {
+        "w": 1,
+        "h": 3
+      }
+    },
+    {
+      "type": "wall",
+      "x": 14,
+      "y": 8,
+      "params": {
+        "w": 1,
+        "h": 3
+      }
+    },
+    {
+      "type": "wall",
+      "x": 7,
+      "y": 12,
+      "params": {
+        "w": 1,
+        "h": 2
+      }
+    },
+    {
+      "type": "wall",
+      "x": 14,
+      "y": 12,
+      "params": {
+        "w": 1,
+        "h": 2
+      }
+    },
+    {
+      "id": "f1",
+      "type": "filter",
+      "x": 7,
+      "y": 3,
+      "angle": 0,
+      "lock": "free",
+      "params": {
+        "color": "red"
+      }
+    },
+    {
+      "id": "f2",
+      "type": "filter",
+      "x": 2,
+      "y": 12,
+      "angle": 0,
+      "lock": "free",
+      "params": {
+        "color": "blue"
+      }
+    },
+    {
+      "id": "s1",
+      "type": "splitter",
+      "x": 12,
+      "y": 10,
+      "angle": 45,
+      "lock": "free"
+    },
+    {
+      "id": "s2",
+      "type": "splitter",
+      "x": 18,
+      "y": 1,
+      "angle": 45,
+      "lock": "free"
+    },
+    {
+      "id": "m1",
+      "type": "mirror",
+      "x": 5,
+      "y": 12,
+      "angle": 0,
+      "lock": "free"
+    },
+    {
+      "type": "sensor",
+      "x": 20,
+      "y": 3
+    },
+    {
+      "type": "sink",
+      "x": 0,
+      "y": 10,
+      "params": {
+        "required": 0.45
+      }
+    },
+    {
+      "type": "sink",
+      "x": 10,
+      "y": 11,
+      "params": {
+        "required": 0.2
+      }
+    }
+  ],
+  "inventory": [],
+  "solution": [
+    {
+      "id": "f1",
+      "x": 12,
+      "y": 3,
+      "angle": 0
+    },
+    {
+      "id": "f2",
+      "x": 13,
+      "y": 3,
+      "angle": 0
+    },
+    {
+      "id": "s1",
+      "x": 3,
+      "y": 3,
+      "angle": 135
+    },
+    {
+      "id": "m1",
+      "x": 3,
+      "y": 10,
+      "angle": 45
+    },
+    {
+      "id": "s2",
+      "x": 10,
+      "y": 3,
+      "angle": 135
+    }
+  ]
+}

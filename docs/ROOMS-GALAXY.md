@@ -161,8 +161,10 @@ A **polarizing door** is a fixed polarizer in a doorway: it passes only light th
 | 2 | Two Bounces | One bounce flips the light the wrong way; two slanted bounces don't. | 6, 11 | trivial |
 | 3 | Key Behind Glass | The key sits behind a window; the polarizer must go after the splitter's reflection. | 6, 8, 10 | easy (19) |
 | 4 | Opposite Windows | The window straight ahead is shut to reflected light; go round through the locked door instead. | 6, 10 | medium (27) |
-| 5 | Double Lock | One polarizer at 30° before a splitter serves two windows at 60° and 120°, thanks to the flip. | 3, 8, 11 | medium (40) |
-| 6 | Master Key | Three keys, two gates, two windows, one polarizer. | 3, 8, 10 | hard (83) |
+| 5 | Enfilade | Three windows in a row: an extra polarizer in front of a window lets *more* light through (two 15° steps lose less than one 30° step). | 5, 8, 11 | trivial by the model; amounts |
+| 6 | Double Lock | One polarizer at 30° before a splitter serves two windows at 60° and 120°, thanks to the flip. | 3, 8, 11 | medium (40) |
+| 7 | Particular Guests | Rings that count only light of one swing (strict `pol`); narrow doors (slits) allow no slanted tricks; a key on the far side. | 6, 8, 10 | medium (53) |
+| 8 | Master Key | Three keys, two gates, two windows, one polarizer. | 3, 8, 10 | hard (83) |
 | ☾ | Shutters | A crossed shutter and a locked door. | — | easy |
 
 ## World 3: Moving House (furniture)
@@ -173,10 +175,11 @@ The tray is empty; mirrors, splitters and filters stand in the house as `free` p
 |---|---|---|---|
 | 1 | Moving In | Carrying furniture (tutorial). | — |
 | 2 | Swap | Splitter and mirror trade places. | 5 |
-| 3 | Quiet, Please | A sensor in the middle room; amounts. | 6, 8 |
+| 3 | Quiet, Please | A sensor in the middle room; the east room wants only red, so the filter must sit after the last split. | 6, 8, 10 |
 | 4 | Short of Mirrors | One mirror is hit from two sides and serves two rooms. | 3 |
-| 5 | Night Nursery | The baby moved, the east door is locked: five pieces, exact shares. | 6, 8, 10 |
-| 6 | Moving Day | The nursery with one mirror fewer: a splitter turns the beam and the fibre adds two beams up. | 3, 6, 8, 10 |
+| 5 | Coloured Panes | The leftover light must be stopped before the sleeping cat: a red and a blue filter together stop everything. | 9, 11 |
+| 6 | Night Nursery | The baby moved, the east door is locked: five pieces, exact shares. | 6, 8, 10 |
+| 7 | Moving Day | The nursery with one mirror fewer: a splitter turns the beam and the fibre adds two beams up. | 3, 6, 8, 10 |
 | ☾ | Rearranged | Two windows from furniture. | — |
 
 `check` does not model moving a `free` piece well (it counts few possible moves), so its effort numbers (5–17) are far too low here; the layout counts did not finish. Playtests decide.
@@ -189,8 +192,10 @@ The tray is empty; mirrors, splitters and filters stand in the house as `free` p
 | 2 | Three Wings | The far white hall must be served first, by a long way round. | 5, 6, 8 | medium (49) |
 | 3 | Repainting | Furniture: a colour mirror turned round merges red and blue for the magenta room. | 11, 12 | medium (37) |
 | 4 | Colour Key | A window shuts out reflected blue, so blue goes round; green is the key. | 6, 8, 10 | medium (71) |
-| 5 | Half of Everything | One splitter halves red and blue together (magenta) instead of two splitters. | 3, 8 | medium (32) |
-| 6 | Open House | Everything: polarizing windows, a green key, furniture splitters, four colours. | 3, 8, 10, 12 | very hard (421) |
+| 5 | Turning Colours | Mirror the whole beam first, then let the colour mirrors flip each colour into its window. | 6, 11 | easy (24) |
+| 6 | Half of Everything | One splitter halves red and blue together (magenta) instead of two splitters. | 3, 8 | medium (32) |
+| 7 | Making White | Three coloured lasers: split red and blue, merge them with turned-round colour mirrors into white and magenta. | 3, 8, 11 | very hard (236) |
+| 8 | Open House | Everything: polarizing windows, a green key, furniture splitters, four colours. | 3, 8, 10, 12 | very hard (421) |
 | ☾ | Stained Glass | A cyan and a red window. | — | — |
 
 ## Prototype: The East Wing (now Halls 2)
