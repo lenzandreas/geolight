@@ -6,11 +6,9 @@ import { trace } from '../src/core/tracer';
 import { evaluate } from '../src/core/rules';
 import type { Entity } from '../src/core/types';
 import { boardOf, type LevelDef } from '../src/level/schema';
-import { parseLevel } from '../src/level/validate';
 import { describePlan, floorPlan, planOf, roomSearch } from '../src/level/rooms';
 
-const PROTOTYPES = import.meta.glob<{ default: unknown }>('../prototypes/*/*.json', { eager: true });
-/** A level of the pack by id (the rooms prototypes became the Halls world). */
+/** A level of the pack by id. */
 const load = (id: string): LevelDef => LEVELS.find((l) => l.id === id)!;
 
 const base = (extra: Partial<LevelDef>): LevelDef => ({
@@ -70,17 +68,6 @@ describe('rooms', () => {
     expect(roomSearch(twoRooms, { maxPieces: 1 }).solutions.length).toBe(0);
   });
 
-  // Drafts in prototypes/ (shown in the menu) must at least parse and be won by their solution; there may be none.
-  it('every prototype parses and its solution wins', () => {
-    for (const [path, mod] of Object.entries(PROTOTYPES)) {
-      const level = parseLevel(mod.default);
-      expect(level.id, path).toBe(path.split('/').pop()!.replace(/\.json$/, ''));
-      const s = new Session(level);
-      expect(evaluate(s.pieces as Entity[], trace(s.pieces as Entity[], boardOf(level)), level.goal).won, `${level.id} unsolved at the start`).toBe(false);
-      s.applySolution();
-      expect(evaluate(s.pieces as Entity[], trace(s.pieces as Entity[], boardOf(level)), level.goal).won, `${level.id} solution`).toBe(true);
-    }
-  });
 });
 
 describe('saving a rooms level half done', () => {

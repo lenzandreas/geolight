@@ -58,14 +58,22 @@ Proposal: the galaxy starts with a **reduced palette**: mirror, splitter, filter
 
 Since this is a design rule, the existing rule *which pieces a world may use* (`LEVELS.md`) still allows every piece the parents know; the restriction lives in this document and in the trays.
 
-## World sketch (6+ levels each, easy to hard)
+## World plan (decided)
 
-1. **Halls** (bridge, first world): mirrors and splitters, doorways, 45° turns. Route and piece budget.
-2. **Locked Doors**: gates and photocells. Order, and light spent on keys.
-3. **Moving House**: `free` furniture to carry between rooms. Allocation.
-4. **Wings of Colour**: filters and, rediscovered, colour mirrors. A colour budget per wing.
-5. **Dimmer**: rediscovered polarizer. Exact shares.
-6. A combining world (e.g. 2 + 4) for the endgame.
+```
+        Halls
+       /     \
+Locked Doors  Moving House
+       \     /
+   Wings of Colour
+```
+
+1. **Halls** (bridge, first world): mirrors and splitters, doorways, slits, fibres. Route and light budget.
+2. **Locked Doors**: gates and photocells, and the rediscovered **polarizer**: a dimmer that pays a key exactly what it needs. Order, and light spent on keys.
+3. **Moving House**: `free` furniture to carry between rooms. Allocation: which room gets the one piece that two rooms want.
+4. **Wings of Colour** (merges 2 and 3): filters and the rediscovered **colour mirror**. A colour budget per wing.
+
+Difficulty: each world opens at about 2–3 of 5 and ends at 4–5; the last levels of the galaxy are among the hardest in the game. Dimmer and a combining world were dropped from the sketch.
 
 ## Display
 
@@ -92,7 +100,7 @@ After the first playtest the room jumps were replaced by a free camera (feedback
 
 Add **saving a level half done** (chosen): a large level takes longer than one sitting, and leaving it today loses the board.
 
-Built: a rooms level (more than one room in its floor plan) keeps its board when left, across reloads too (`src/game/boardSaves.ts`, local storage key `geolight.boards`, at most 30 boards). It keeps the pieces, the hints used and the play-time stats, so stars and the playtest log stay honest. Opening the level again puts the board back with a fresh undo history; a piece that no longer fits (the level changed since) goes back to the tray. A win, an empty board or resetting progress forgets it. Other levels are unchanged.
+Built: a rooms level (`isRoomsLevel`, see below) keeps its board when left, across reloads too (`src/game/boardSaves.ts`, local storage key `geolight.boards`, at most 30 boards). It keeps the pieces, the hints used and the play-time stats, so stars and the playtest log stay honest. Opening the level again puts the board back with a fresh undo history; a piece that no longer fits (the level changed since) goes back to the tray. A win, an empty board or resetting progress forgets it. Other levels are unchanged.
 
 ## Solvers and testing
 
@@ -145,7 +153,7 @@ The candidates that were weighed, all of them leaves of the tree today:
 
 ## Prototype: The East Wing (now Halls 2)
 
-Now `src/levels/halls/the-east-wing.json`; built only from existing features. Files in `prototypes/<galaxy>/` still get a menu entry ("Prototype: …"), but there are none at the moment.
+Now `src/levels/halls/the-east-wing.json`; built only from existing features. (The prototype menu entries and the `#/prototype` route were removed once the prototypes joined Halls.)
 
 **Idea in one sentence:** one laser feeds a six-room building. At the start its beam already fills the far ring in the north-east hall, but the light has to be shared out as ½, ¼, ⅛ and ⅛, and an eighth has to be spent on a key cell in the south-west before the locked door to the south-east opens. Points 5, 6, 8 and 10.
 
