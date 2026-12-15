@@ -68,21 +68,26 @@ Since this is a design rule, the existing rule *which pieces a world may use* (`
 
 ## Display
 
-At 24×16 cells a phone in landscape (about 360 px of usable height) would show cells of about 20 px. Pieces need about 40 px to be dragged by touch, so the whole board can't simply be fitted. Options (A chosen):
+At 24×16 cells a phone in landscape (about 360 px of usable height) would show cells of about 20 px. Pieces need about 40 px to be dragged by touch, so the whole board can't simply be fitted. Options (A chosen first; after the playtest A and B were combined, see below):
 
 - **A. Overview + room focus (chosen).** The level opens on the whole floor plan with the light drawn, rings and doorways marked, and what reaches each doorway shown (colour, amount). Tapping a room moves the camera into it (as the universe screen moves between galaxies). Pieces are placed in the room in view, at full cell size. Swiping, or arrows at the doorways, moves to the next room. This fits the theme, needs no fiddly gestures and keeps the current input code.
 - **B. Free zoom and pan** (pinch, mouse wheel, two-finger pan, edges that scroll while dragging a piece). Flexible, but tray drags onto rooms off screen and the board turning in portrait make it fiddly.
 - **C. Fit whole board, capped size** (about 18×12). No new UI, but rooms become small and few.
 
-### What is built (A)
+### What is built: seamless zoom (A and B together)
 
-- A level counts as a rooms level when its floor plan (`src/level/rooms.ts`) has more than one room. On screens where the whole board would get cells under 36 px, it opens on the overview; elsewhere nothing changes.
-- A tap on the empty board in a room moves the camera into it (about 0.4 s, instant with reduced motion), with a margin of about 1.6 cells so the doorways and the light coming in stay in view. A tap on another room moves there; the **Overview** button or Escape goes back.
-- Dragging a piece to the edge of the view and holding it there for about half a second moves to the room next door, so pieces can be carried through a doorway.
-- A tap on a tray piece places it in the middle of the room in view.
-- On short landscape screens (height under 500 px) a rooms level puts the tray in a column at the side, so the board gets nearly the full height: on a phone a room's cells grow from about 22 px to about 33 px. Portrait gives about 45 px.
-- A swipe on the empty board while a room is in view moves to the room next door on the side the swipe pulls into view (swipe left to see the room on the right).
-- The overview labels every doorway with the light going through it: its colour (the arrow), its amount as a percentage of a full laser, and its direction. Light leaving a fibre end gets a label too. The labels show only on the overview of screens that need it, not on boards shown whole.
+After the first playtest the room jumps were replaced by a free camera (feedback: zooming should be seamless). It works on every level, not only rooms levels:
+
+- **Zoom** with a pinch, or the mouse wheel (or a touchpad pinch) on the empty board, around the fingers or the cursor. Over a piece the wheel still turns the piece. The closest view gives cells of 72 px; the furthest shows the whole board. A level whose whole board already gets cells of about that size doesn't zoom at all.
+- **Pan** by dragging the empty board (one finger or the mouse), or with a sideways touchpad scroll. The view can't leave the board.
+- **Edge scrolling:** a piece dragged near the edge of the view scrolls the view that way, faster the closer it is, so pieces can be carried anywhere.
+- **Overview** button (top left, while zoomed in) or Escape glides back to the whole board.
+- **Rooms:** a large rooms level (cells under 36 px for the whole board) opens on the floor plan; a tap on a room glides into it, framed with its walls, doorways and a strip of the rooms next door.
+- A tap on a tray piece places it near the middle of the view.
+- On short landscape screens (height under 500 px) a rooms level puts the tray in a column at the side, so the board gets nearly the full height.
+- The board keeps its orientation while zoomed (a turned board on a tall screen stays turned).
+
+**No amounts on the doorways.** A first version labelled each doorway with the light through it as a percentage. It was meant as a planning aid, but it gives away the amounts, which are one of the main sources of difficulty (LEVEL-DESIGN point 8): the player should work out that a doorway gets ½ or ¼, and the rings' meters show whether it was enough. The labels were removed; the room tool still reports the amounts per doorway for the designer.
 
 Add **saving a level half done** (chosen): a large level takes longer than one sitting, and leaving it today loses the board.
 

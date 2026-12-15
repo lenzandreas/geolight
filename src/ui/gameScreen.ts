@@ -14,10 +14,9 @@ import type { Progress } from '../game/progress';
 import { ASK_DIFFICULTY, DIFFICULTY_SCALE, playRecord } from '../game/playtest';
 import { Session, starsFor, type Piece } from '../game/session';
 import { loc, t } from '../i18n';
-import { doorwayFlows, floorPlan, type DoorwayFlow, type FloorPlan } from '../level/rooms';
+import { floorPlan, type FloorPlan } from '../level/rooms';
 import { boardOf, type LevelDef, type SolutionStep } from '../level/schema';
 import { Renderer } from '../render/renderer';
-import type { CameraRect } from '../render/view';
 import { NIGHT } from '../render/theme';
 import { h, icon, iconButton } from './dom';
 import { DEFAULT_ANGLE, pieceIcon, pieceNameKey } from './pieceIcon';
@@ -46,17 +45,24 @@ export interface WinCard {
   next(): void;
 }
 
-/** Below this many CSS pixels per cell for the whole board, a rooms level zooms into one room at a time. */
+/** Zoom: the closest view gives cells this big (CSS px); levels whose whole board already shows them about this big don't zoom. */
+const MAX_CELL = 72;
+/** A rooms level whose whole board gets cells smaller than this opens on the floor plan, and a tap on a room glides into it. */
 const ROOM_FOCUS_CELL = 36;
-/** Cells shown around a focused room: its walls and doorways, and a strip of the rooms next door to tap. */
+/** Cells shown around a room the camera glides into: its walls and doorways, and a strip of the rooms next door. */
 const ROOM_MARGIN = 1.6;
-/** How long the camera takes to move to another room. */
+/** How long the camera takes to glide to a room or back to the whole board. */
 const CAMERA_MS = 380;
-/** A dragged piece held this close to the board's edge (CSS px) for EDGE_PAN_MS moves the camera on. */
-const EDGE_PAN_PX = 32;
-const EDGE_PAN_MS = 550;
-/** A swipe on the empty board this long (CSS px) moves to the room next door. */
-const SWIPE_PX = 50;
+/** A camera: the board point in the middle of the view, and CSS pixels per cell. */
+interface Cam {
+  cx: number;
+  cy: number;
+  s: number;
+}
+
+/** A dragged piece this close to the board's edge (CSS px) scrolls the view, at up to this speed (CSS px per second). */
+const EDGE_SCROLL_PX = 36;
+const EDGE_SCROLL_SPEED = 520;
 
 type Gesture =
   | { kind: 'piece'; id: string; pointerId: number; sx: number; sy: number; moved: boolean; button: number }
@@ -117,21 +123,25 @@ export class GameScreen {
   private cleanup: (() => void)[] = [];
 
   /*
-   * Rooms levels (docs/ROOMS-GALAXY.md) on screens too small for the whole board: the level opens
-   * on the floor plan, a tap on a room zooms into it, and the Overview button (or Escape) goes back.
+   * The camera (docs/ROOMS-GALAXY.md, "Display"): pinch, the mouse wheel or the Overview button zoom,
+   * dragging the empty board pans, and a dragged piece at the edge scrolls. In rooms levels a tap on a
+   * room in the overview glides into it.
    */
   private readonly rooms: FloorPlan | null;
+  /** Zooming in would make the cells noticeably bigger. */
   private zoomable = false;
-  private focusRoom: number | null = null;
-  /** The camera now (null: the whole board) and where it is moving. */
-  private cam: CameraRect | null = null;
-  private camMove: { from: CameraRect; to: CameraRect | null; start: number } | null = null;
+  /** The camera: the board point in the middle of the view and the cell size (null: the whole board). */
+  private zoom: Cam | null = null;
+  private camMove: { from: Cam; to: Cam | null; start: number } | null = null;
   private readonly overviewBtn: HTMLButtonElement;
-  /** A press on the empty board that may turn out to be a tap on a room. */
-  private tap: { pointerId: number; sx: number; sy: number } | null = null;
-  private edgePan: { room: number; timer: number } | null = null;
-  /** The doorway labels of the overview, for the trace they were worked out from. */
-  private doorways: { for: TraceResult | null; list: DoorwayFlow[] } = { for: null, list: [] };
+  /** A press on the empty board: a tap (on a room), or a pan once it moves. */
+  private tap: { pointerId: number; sx: number; sy: number; x: number; y: number; panning: boolean } | null = null;
+  /** Fingers on the board, and a pinch while two of them are. */
+  private fingers = new Map<number, { x: number; y: number }>();
+  private pinch: { ids: [number, number]; d0: number; s0: number; world: { x: number; y: number } } | null = null;
+  /** Where a dragged piece's pointer is (client px), for scrolling at the edge. */
+  private edgeScroll: { x: number; y: number } | null = null;
+  private lastPointerType = 'mouse';
 
   constructor(private opts: GameScreenOptions) {
     const { level } = opts;
@@ -146,7 +156,7 @@ export class GameScreen {
     const plan = floorPlan(level);
     this.rooms = plan.rooms.length > 1 ? plan : null;
     this.overviewBtn = h('button', { class: 'btn room-overview', type: 'button', hidden: true }, t('overview')) as HTMLButtonElement;
-    this.overviewBtn.addEventListener('click', () => this.focus(null));
+    this.overviewBtn.addEventListener('click', () => this.glide(null));
     this.board.append(this.overviewBtn);
     this.renderer = new Renderer(this.canvas, NIGHT, true);
     this.renderer.quality = opts.progress.data.settings.quality;
@@ -211,7 +221,6 @@ export class GameScreen {
     cancelAnimationFrame(this.raf);
     this.ro.disconnect();
     clearTimeout(this.toastTimer);
-    this.stopEdgePan();
     this.session.clock.pause();
     for (const fn of this.cleanup) fn();
   }
@@ -221,25 +230,84 @@ export class GameScreen {
   private resize(): void {
     const r = this.board.getBoundingClientRect();
     this.renderer.resize(r.width, r.height, this.session.level.grid.w, this.session.level.grid.h, this.session.level.edges);
-    this.zoomable = !!this.rooms && this.renderer.overviewScale() < ROOM_FOCUS_CELL;
-    if (!this.zoomable && (this.cam || this.focusRoom !== null)) {
-      this.focusRoom = null;
-      this.cam = null;
-      this.camMove = null;
-      this.renderer.setCamera(null);
-    } else if (this.focusRoom !== null && !this.camMove) {
-      this.cam = this.roomRect(this.focusRoom);
-      this.renderer.setCamera(this.cam);
-    }
-    this.overviewBtn.hidden = this.focusRoom === null;
+    this.zoomable = this.maxScale > this.minScale * 1.15;
+    // Keep the board point in the middle and the cell size; the new frame may allow less.
+    this.camMove = null;
+    this.setCam(this.zoomable ? this.zoom : null);
     this.updateTrayFade();
     this.requestFrame();
   }
 
-  /* ---------- Rooms: overview and room focus ---------- */
+  /* ---------- Camera: zoom, pan, rooms ---------- */
 
-  /** The camera for a room: its cells, walls and doorways, and a strip of the rooms next to it. */
-  private roomRect(room: number): CameraRect {
+  private get minScale(): number {
+    return this.renderer.frame().scale;
+  }
+
+  private get maxScale(): number {
+    return Math.max(this.minScale, MAX_CELL);
+  }
+
+  /** The camera now, the whole board included. */
+  private camNow(): Cam {
+    if (this.zoom) return this.zoom;
+    const { w, h } = this.session.level.grid;
+    return { cx: w / 2, cy: h / 2, s: this.minScale };
+  }
+
+  /** Keep the camera on the board: no closer than MAX_CELL, no further than the whole board, no panning off it. */
+  private clampCam(c: Cam): Cam {
+    const f = this.renderer.frame();
+    const { w, h } = this.session.level.grid;
+    const s = Math.min(this.maxScale, Math.max(f.scale, c.s));
+    const vw = (f.rotated ? f.ah : f.aw) / s;
+    const vh = (f.rotated ? f.aw : f.ah) / s;
+    const keep = (v: number, size: number, view: number) => (view >= size ? size / 2 : Math.min(size - view / 2, Math.max(view / 2, v)));
+    return { cx: keep(c.cx, w, vw), cy: keep(c.cy, h, vh), s };
+  }
+
+  /** Show the board through this camera (null or fully out: the whole board). */
+  private setCam(c: Cam | null): void {
+    const f = this.renderer.frame();
+    const cam = c ? this.clampCam(c) : null;
+    if (!cam || cam.s <= f.scale * 1.001) {
+      this.zoom = null;
+      this.renderer.setCamera(null);
+    } else {
+      this.zoom = cam;
+      const vw = (f.rotated ? f.ah : f.aw) / cam.s;
+      const vh = (f.rotated ? f.aw : f.ah) / cam.s;
+      this.renderer.setCamera({ x: cam.cx - vw / 2, y: cam.cy - vh / 2, w: vw, h: vh });
+    }
+    this.overviewBtn.hidden = this.zoom === null && !(this.camMove && this.camMove.to);
+    this.touch();
+  }
+
+  /** A movement on screen (CSS px) as a movement on the board (cells), the board may be turned. */
+  private screenToBoard(dx: number, dy: number, s: number): { x: number; y: number } {
+    return this.renderer.frame().rotated ? { x: dy / s, y: -dx / s } : { x: dx / s, y: dy / s };
+  }
+
+  /** Zoom to cell size `s`, keeping the board point under the screen point (client px) where it is. */
+  private zoomAt(clientX: number, clientY: number, s: number, world = this.toWorld({ clientX, clientY } as PointerEvent)): void {
+    const r = this.canvas.getBoundingClientRect();
+    const f = this.renderer.frame();
+    const ns = Math.min(this.maxScale, Math.max(f.scale, s));
+    const d = this.screenToBoard(clientX - r.left - f.cssW / 2, clientY - r.top - f.cssH / 2, ns);
+    this.camMove = null;
+    this.setCam({ cx: world.x - d.x, cy: world.y - d.y, s: ns });
+  }
+
+  /** Move the view by a movement on screen (the board follows the finger). */
+  private panBy(dx: number, dy: number): void {
+    if (!this.zoom) return;
+    const d = this.screenToBoard(dx, dy, this.zoom.s);
+    this.camMove = null;
+    this.setCam({ cx: this.zoom.cx - d.x, cy: this.zoom.cy - d.y, s: this.zoom.s });
+  }
+
+  /** The camera that shows a room with a strip of what is around it. */
+  private roomCam(room: number): Cam {
     const plan = this.rooms!;
     let x0 = Infinity;
     let y0 = Infinity;
@@ -253,41 +321,11 @@ export class GameScreen {
       x1 = Math.max(x1, x + 1);
       y1 = Math.max(y1, y + 1);
     }
-    x0 = Math.max(0, x0 - ROOM_MARGIN);
-    y0 = Math.max(0, y0 - ROOM_MARGIN);
-    x1 = Math.min(plan.w, x1 + ROOM_MARGIN);
-    y1 = Math.min(plan.h, y1 + ROOM_MARGIN);
-    return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
-  }
-
-  /**
-   * A swipe on the empty board while a room is in view moves to the room next door on the side the
-   * swipe pulls into view (swiping left shows the room to the right), as when paging through photos.
-   */
-  private swipe(sx: number, sy: number): void {
-    if (!this.zoomable || this.focusRoom === null) return;
-    const ax = Math.abs(sx);
-    const ay = Math.abs(sy);
-    if (Math.max(ax, ay) < SWIPE_PX || Math.max(ax, ay) < 1.5 * Math.min(ax, ay)) return;
-    let dx = ax > ay ? -Math.sign(sx) : 0;
-    let dy = ax > ay ? 0 : -Math.sign(sy);
-    if (this.renderer.view.rotated) [dx, dy] = [dy, -dx];
-    const plan = this.rooms!;
-    const cells = plan.rooms[this.focusRoom].cells;
-    let cx = 0;
-    let cy = 0;
-    for (const c of cells) {
-      cx += (c % plan.w) + 0.5;
-      cy += Math.floor(c / plan.w) + 0.5;
-    }
-    cx /= cells.length;
-    cy /= cells.length;
-    // Walk from the room's middle that way until another room starts.
-    for (let k = 1; k < Math.max(plan.w, plan.h); k++) {
-      const room = this.roomAt({ x: cx + dx * k, y: cy + dy * k });
-      if (room >= 0 && room !== this.focusRoom) return this.focus(room);
-      if (cx + dx * k < 0 || cy + dy * k < 0 || cx + dx * k >= plan.w || cy + dy * k >= plan.h) return;
-    }
+    const f = this.renderer.frame();
+    const rw = x1 - x0 + 2 * ROOM_MARGIN;
+    const rh = y1 - y0 + 2 * ROOM_MARGIN;
+    const s = f.rotated ? Math.min(f.aw / rh, f.ah / rw) : Math.min(f.aw / rw, f.ah / rh);
+    return this.clampCam({ cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, s });
   }
 
   /** The room a board point is in (-1 for walls, doorways and outside). */
@@ -300,63 +338,64 @@ export class GameScreen {
     return plan.roomOf[y * plan.w + x];
   }
 
-  /** Move the camera to a room, or back to the whole floor plan (null). */
-  private focus(room: number | null): void {
-    if (!this.zoomable || room === this.focusRoom) return;
-    const { w, h: gh } = this.session.level.grid;
-    const whole = { x: 0, y: 0, w, h: gh };
-    this.focusRoom = room;
-    this.overviewBtn.hidden = room === null;
-    const to = room === null ? null : this.roomRect(room);
+  /** Glide to a camera, or back to the whole board (null). */
+  private glide(to: Cam | null): void {
+    if (!this.zoomable) return;
     if (this.reducedMotion) {
-      this.cam = to;
       this.camMove = null;
-      this.renderer.setCamera(to);
+      this.setCam(to);
     } else {
-      this.camMove = { from: this.cam ?? whole, to, start: performance.now() };
+      this.camMove = { from: this.camNow(), to, start: performance.now() };
+      this.overviewBtn.hidden = !to;
+      this.requestFrame();
     }
     sound.play('click');
-    this.touch();
   }
 
-  /** Advance a camera move; true while it is still moving. */
+  /** Advance a glide; true while it is still moving. */
   private stepCamera(now: number): boolean {
     const m = this.camMove;
     if (!m) return false;
-    const { w, h: gh } = this.session.level.grid;
-    const to = m.to ?? { x: 0, y: 0, w, h: gh };
+    const { w, h } = this.session.level.grid;
+    const to = m.to ?? { cx: w / 2, cy: h / 2, s: this.minScale };
     const k = Math.min(1, (now - m.start) / CAMERA_MS);
     const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
     const mix = (a: number, b: number) => a + (b - a) * e;
-    this.cam = k >= 1 ? m.to : { x: mix(m.from.x, to.x), y: mix(m.from.y, to.y), w: mix(m.from.w, to.w), h: mix(m.from.h, to.h) };
-    this.renderer.setCamera(this.cam);
+    // The cell size eases on a log scale, so zooming feels even.
+    const s = Math.exp(mix(Math.log(m.from.s), Math.log(to.s)));
     if (k >= 1) this.camMove = null;
+    this.setCam(k >= 1 ? m.to : { cx: mix(m.from.cx, to.cx), cy: mix(m.from.cy, to.cy), s });
     return k < 1;
   }
 
-  /** While a piece is dragged in a room, holding it at the board's edge moves on to the room beyond. */
-  private edgePanCheck(ev: PointerEvent): void {
-    if (!this.zoomable || this.focusRoom === null || !this.pointerWorld) return this.stopEdgePan();
+  /** While a piece is dragged near the board's edge, scroll that way (called every frame). */
+  private stepEdgeScroll(dt: number): boolean {
+    const p = this.edgeScroll;
+    if (!p || !this.zoom || this.gesture?.kind !== 'piece' && this.gesture?.kind !== 'tray') return false;
     const r = this.board.getBoundingClientRect();
-    let dx = ev.clientX - r.left < EDGE_PAN_PX ? -1 : r.right - ev.clientX < EDGE_PAN_PX ? 1 : 0;
-    let dy = ev.clientY - r.top < EDGE_PAN_PX ? -1 : r.bottom - ev.clientY < EDGE_PAN_PX ? 1 : 0;
-    if (!dx && !dy) return this.stopEdgePan();
-    // Screen directions to board directions (the board may be turned on tall screens).
-    if (this.renderer.view.rotated) [dx, dy] = [dy, -dx];
-    const room = this.roomAt({ x: this.pointerWorld.x + dx * 2.5, y: this.pointerWorld.y + dy * 2.5 });
-    if (room < 0 || room === this.focusRoom) return this.stopEdgePan();
-    if (this.edgePan?.room === room) return;
-    this.stopEdgePan();
-    this.edgePan = { room, timer: window.setTimeout(() => {
-      this.edgePan = null;
-      this.focus(room);
-    }, EDGE_PAN_MS) };
+    const push = (d: number) => Math.max(0, 1 - d / EDGE_SCROLL_PX);
+    const dx = push(r.right - p.x) - push(p.x - r.left);
+    const dy = push(r.bottom - p.y) - push(p.y - r.top);
+    if (!dx && !dy) return false;
+    const before = this.zoom;
+    // The view moves towards the edge: the board slides the other way under the finger.
+    this.panBy(-dx * EDGE_SCROLL_SPEED * dt, -dy * EDGE_SCROLL_SPEED * dt);
+    if (this.zoom === before) return false;
+    this.pointerWorld = this.overTray ? null : this.dragWorld({ clientX: p.x, clientY: p.y, pointerType: this.lastPointerType } as PointerEvent);
+    return true;
   }
 
-  private stopEdgePan(): void {
-    if (!this.edgePan) return;
-    clearTimeout(this.edgePan.timer);
-    this.edgePan = null;
+  /** A second finger on the board starts a pinch, unless the first one is moving a piece. */
+  private startPinch(): boolean {
+    if (!this.zoomable) return false;
+    const g = this.gesture;
+    if (g && (g.kind === 'rotate' || g.kind === 'tray' || (g.kind === 'piece' && g.moved))) return false;
+    if (g?.kind === 'piece') this.gesture = null;
+    this.tap = null;
+    const ids = [...this.fingers.keys()] as [number, number];
+    const [a, b] = ids.map((id) => this.fingers.get(id)!);
+    this.pinch = { ids, d0: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)), s0: this.camNow().s, world: this.toWorld({ clientX: (a.x + b.x) / 2, clientY: (a.y + b.y) / 2 } as PointerEvent) };
+    return true;
   }
 
   private requestFrame(): void {
@@ -415,6 +454,7 @@ export class GameScreen {
     const dt = Math.min(0.05, (now - (this.lastFrame || now)) / 1000);
     this.lastFrame = now;
     let active = this.stepCamera(now);
+    if (this.stepEdgeScroll(dt)) active = true;
     let turning = false;
 
     // Tween displayed angles towards their targets.
@@ -503,17 +543,9 @@ export class GameScreen {
       dropCell: this.dropCell(),
       time: this.reducedMotion ? 0 : (now - this.t0) / 1000,
       wonFor: this.reducedMotion && wonFor >= 0 ? 0.6 : wonFor,
-      doorways: this.overviewDoorways(),
     });
     if (active) this.requestFrame();
   };
-
-  /** On the rooms overview, the light through each doorway (none while zoomed in, moving, or on screens that show the whole board anyway). */
-  private overviewDoorways(): DoorwayFlow[] | undefined {
-    if (!this.rooms || !this.zoomable || this.focusRoom !== null || this.camMove || !this.displayTrace) return undefined;
-    if (this.doorways.for !== this.displayTrace) this.doorways = { for: this.displayTrace, list: doorwayFlows(this.rooms, this.displayTrace) };
-    return this.doorways.list;
-  }
 
   private touch(): void {
     this.lastChange = performance.now();
@@ -741,9 +773,7 @@ export class GameScreen {
   /** Place a tray piece without dragging: nearest free cell to the centre of the board (or of the room in view). */
   private autoPlace(key: string): void {
     const { w, h: gh } = this.session.level.grid;
-    const cam = this.focusRoom !== null ? this.roomRect(this.focusRoom) : { x: 0, y: 0, w, h: gh };
-    const cx = cam.x + cam.w / 2;
-    const cy = cam.y + cam.h / 2;
+    const { cx, cy } = this.camNow();
     let best: [number, number] | null = null;
     let bestD = Infinity;
     for (let x = 0; x < w; x++)
@@ -795,12 +825,13 @@ export class GameScreen {
     this.pointerWorld = this.overTray ? null : this.dragWorld(ev);
     this.trayEl.classList.toggle('drop-ready', canReturn);
     this.trayEl.classList.toggle('drop-hover', this.overTray);
-    this.edgePanCheck(ev);
+    this.lastPointerType = ev.pointerType;
+    this.edgeScroll = { x: ev.clientX, y: ev.clientY };
     this.touch();
   }
 
   private endDrag(): void {
-    this.stopEdgePan();
+    this.edgeScroll = null;
     this.overTray = false;
     this.pointerWorld = null;
     this.trayEl.classList.remove('drop-ready', 'drop-hover');
@@ -862,6 +893,11 @@ export class GameScreen {
     this.cleanup.push(() => document.removeEventListener('visibilitychange', visibility));
 
     on(cv, 'pointerdown', (ev) => {
+      if (ev.pointerType === 'touch') {
+        this.fingers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+        if (this.fingers.size === 2 && this.startPinch()) return;
+        if (this.fingers.size > 1) return;
+      }
       if (this.wonAt !== null) return;
       sound.unlock();
       this.hideIntro();
@@ -875,8 +911,8 @@ export class GameScreen {
       if (!p) {
         this.select(null);
         if (this.zoomable) {
-          this.tap = { pointerId: ev.pointerId, sx: ev.clientX, sy: ev.clientY };
-          // Keep the pointer, so a swipe that ends off the board still counts.
+          this.tap = { pointerId: ev.pointerId, sx: ev.clientX, sy: ev.clientY, x: ev.clientX, y: ev.clientY, panning: false };
+          // Keep the pointer, so a pan that ends off the board still ends.
           cv.setPointerCapture(ev.pointerId);
         }
         return;
@@ -886,6 +922,27 @@ export class GameScreen {
     });
 
     on(cv, 'pointermove', (ev) => {
+      if (this.fingers.has(ev.pointerId)) this.fingers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+      const pinch = this.pinch;
+      if (pinch) {
+        if (pinch.ids.includes(ev.pointerId)) {
+          const [a, b] = pinch.ids.map((id) => this.fingers.get(id)!);
+          this.zoomAt((a.x + b.x) / 2, (a.y + b.y) / 2, (pinch.s0 * Math.hypot(a.x - b.x, a.y - b.y)) / pinch.d0, pinch.world);
+        }
+        return;
+      }
+      const tap = this.tap;
+      if (tap && tap.pointerId === ev.pointerId) {
+        const threshold = ev.pointerType === 'touch' ? TOUCH_DRAG_THRESHOLD : DRAG_THRESHOLD;
+        if (!tap.panning && Math.hypot(ev.clientX - tap.sx, ev.clientY - tap.sy) > threshold) tap.panning = true;
+        if (tap.panning) {
+          this.panBy(ev.clientX - tap.x, ev.clientY - tap.y);
+          cv.style.cursor = this.zoom ? 'grabbing' : 'default';
+        }
+        tap.x = ev.clientX;
+        tap.y = ev.clientY;
+        return;
+      }
       const w = this.toWorld(ev);
       const g = this.gesture;
       if (!g) {
@@ -929,15 +986,21 @@ export class GameScreen {
     });
 
     const endPointer = (ev: PointerEvent) => {
+      this.fingers.delete(ev.pointerId);
+      if (this.pinch) {
+        // The pinch is over; the finger left on the board does nothing until it is lifted.
+        if (this.pinch.ids.includes(ev.pointerId)) this.pinch = null;
+        return;
+      }
       const tap = this.tap;
       if (tap && tap.pointerId === ev.pointerId) {
         this.tap = null;
-        // A tap on a room other than the one in view moves there (from the floor plan: into it).
-        const still = Math.hypot(ev.clientX - tap.sx, ev.clientY - tap.sy) < (ev.pointerType === 'touch' ? TOUCH_DRAG_THRESHOLD : DRAG_THRESHOLD);
-        if (ev.type === 'pointerup' && still) {
+        cv.style.cursor = 'default';
+        // On the floor plan of a large rooms level, a tap on a room glides into it.
+        if (ev.type === 'pointerup' && !tap.panning && !this.zoom && this.rooms && this.minScale < ROOM_FOCUS_CELL) {
           const room = this.roomAt(this.toWorld(ev));
-          if (room >= 0 && room !== this.focusRoom) this.focus(room);
-        } else if (ev.type === 'pointerup') this.swipe(ev.clientX - tap.sx, ev.clientY - tap.sy);
+          if (room >= 0) this.glide(this.roomCam(room));
+        }
       }
       const g = this.gesture;
       if (!g || g.pointerId !== ev.pointerId || g.kind === 'tray') return;
@@ -989,7 +1052,17 @@ export class GameScreen {
       'wheel',
       (ev) => {
         const w = this.toWorld(ev);
-        const p = this.pickPiece(w) ?? (this.selectedId ? this.session.get(this.selectedId) : undefined);
+        const under = this.pickPiece(w);
+        // On a zoomable board the wheel zooms, except over a piece (or with a touchpad pinch, which always zooms).
+        if (this.zoomable && (ev.ctrlKey || !under)) {
+          ev.preventDefault();
+          if (!ev.ctrlKey && ev.deltaX !== 0 && this.zoom) return this.panBy(-ev.deltaX, -ev.deltaY);
+          const unit = ev.deltaMode === 1 ? 33 : ev.deltaMode === 2 ? 400 : 1;
+          const k = Math.exp(-ev.deltaY * unit * (ev.ctrlKey ? 0.01 : 0.0015));
+          this.zoomAt(ev.clientX, ev.clientY, this.camNow().s * k);
+          return;
+        }
+        const p = under ?? (this.selectedId ? this.session.get(this.selectedId) : undefined);
         if (!p || !this.session.canRotate(p)) return;
         ev.preventDefault();
         this.rotateSelectedPiece(p.id, ev.deltaY > 0 ? 1 : -1);
@@ -1081,7 +1154,7 @@ export class GameScreen {
     }
     if (ev.key === 'Escape') {
       if (this.selectedId) this.select(null);
-      else if (this.focusRoom !== null) this.focus(null);
+      else if (this.zoom || this.camMove?.to) this.glide(null);
       else this.opts.onExit();
       return;
     }
