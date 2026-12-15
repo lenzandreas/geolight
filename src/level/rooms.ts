@@ -193,6 +193,15 @@ export function floorPlan(level: LevelDef): FloorPlan {
   return { w, h, rooms, ports, roomOf, portOf, blocked };
 }
 
+/** A board this large, with at least two rooms of ROOM_MIN_CELLS, is a rooms level (the Rooms galaxy); walls in smaller levels only make nooks. */
+export const ROOMS_MIN_BOARD = 140;
+export const ROOM_MIN_CELLS = 25;
+
+/** Is this a rooms level: a large board divided into real rooms? */
+export function isRoomsLevel(level: LevelDef, plan: FloorPlan = floorPlan(level)): boolean {
+  return level.grid.w * level.grid.h >= ROOMS_MIN_BOARD && plan.rooms.filter((r) => r.cells.length >= ROOM_MIN_CELLS).length >= 2;
+}
+
 /** The floor plan as text: rooms by letter, doorways by number, walls as ##. */
 export function drawPlan(plan: FloorPlan): string {
   const lines: string[] = [];

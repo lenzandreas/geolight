@@ -3,7 +3,7 @@ import { Campaign } from '../game/campaign';
 import { Progress } from '../game/progress';
 import { Session } from '../game/session';
 import { BoardSaves } from '../game/boardSaves';
-import { floorPlan } from '../level/rooms';
+import { isRoomsLevel } from '../level/rooms';
 import { detectLanguage, loc, onLanguageChange, setLanguage, t } from '../i18n';
 import { dailyId, dailyKey, generateDaily, previousKey } from '../level/daily';
 import type { LevelDef } from '../level/schema';
@@ -371,7 +371,7 @@ export class App {
       this.live = { id: level.id, session };
       // Dev aid: ?solve applies the reference solution (screenshots, level tuning).
       if (import.meta.env.DEV && new URLSearchParams(location.search).has('solve')) session.applySolution();
-      else if (floorPlan(level).rooms.length > 1) {
+      else if (isRoomsLevel(level)) {
         // Rooms levels are kept when left half done, across reloads too.
         const saved = this.boards.get(level.id);
         if (saved) session.restore(saved);

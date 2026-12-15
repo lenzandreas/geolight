@@ -323,5 +323,15 @@
     "parents": ["orbit", "lattice"],
     "levels": ["bent-rainbow", "neighbours", "feeding-time", "before-and-after", "close-behind", "second-lap", "shooting-star"],
     "shadow": "shadow-quasar"
+  },
+  {
+    "id": "halls",
+    "galaxy": "rooms",
+    "map": {"x": 0, "y": 0},
+    "name": {"en": "Halls", "de": "Hallen"},
+    "about": {"en": "Large houses of rooms and doorways: plan which share of the light each room gets and by which way it comes, with mirrors and splitters; fibres carry light to rooms without a door.", "de": "Große Häuser aus Räumen und Durchgängen: plane, welchen Anteil des Lichts jeder Raum bekommt und auf welchem Weg, mit Spiegeln und Strahlteilern; Glasfasern bringen Licht in Räume ohne Tür."},
+    "parents": ["spectrometer"],
+    "levels": ["entrance-hall", "the-east-wing", "through-the-wall", "guest-rooms", "night-shift", "grand-tour"],
+    "shadow": "shadow-halls"
   }
 ]

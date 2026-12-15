@@ -1,0 +1,112 @@
+{
+  "schema": 1,
+  "id": "shadow-halls",
+  "name": {
+    "en": "Two Windows",
+    "de": "Zwei Fenster"
+  },
+  "intro": {
+    "en": "Light both windows on the screen and keep the wall between them dark.",
+    "de": "Erhelle beide Fenster auf dem Schirm und lass die Wand dazwischen dunkel."
+  },
+  "grid": {
+    "w": 16,
+    "h": 9
+  },
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 2,
+      "angle": 0
+    },
+    {
+      "type": "wall",
+      "x": 7,
+      "y": 0,
+      "params": {
+        "w": 1,
+        "h": 2
+      }
+    },
+    {
+      "type": "wall",
+      "x": 7,
+      "y": 3,
+      "params": {
+        "w": 1,
+        "h": 6
+      }
+    },
+    {
+      "type": "slit",
+      "x": 7,
+      "y": 2,
+      "angle": 0
+    },
+    {
+      "id": "in",
+      "type": "fibre",
+      "x": 3,
+      "y": 7,
+      "angle": 270,
+      "params": {
+        "to": "out"
+      }
+    },
+    {
+      "id": "out",
+      "type": "fibre",
+      "x": 10,
+      "y": 5,
+      "angle": 90,
+      "lock": "rotate",
+      "params": {
+        "to": "in"
+      }
+    },
+    {
+      "type": "screen",
+      "x": 15,
+      "y": 3,
+      "angle": 180,
+      "params": {
+        "pattern": "w.w"
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "splitter",
+      "count": 1
+    },
+    {
+      "type": "mirror",
+      "count": 1
+    },
+    {
+      "type": "blocker",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "splitter",
+      "x": 3,
+      "y": 2,
+      "angle": 135
+    },
+    {
+      "type": "mirror",
+      "x": 13,
+      "y": 2,
+      "angle": 105
+    },
+    {
+      "id": "out",
+      "x": 10,
+      "y": 5,
+      "angle": 0
+    }
+  ]
+}

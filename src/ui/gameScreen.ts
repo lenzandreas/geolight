@@ -14,7 +14,7 @@ import type { Progress } from '../game/progress';
 import { ASK_DIFFICULTY, DIFFICULTY_SCALE, playRecord } from '../game/playtest';
 import { Session, starsFor, type Piece } from '../game/session';
 import { loc, t } from '../i18n';
-import { floorPlan, type FloorPlan } from '../level/rooms';
+import { floorPlan, isRoomsLevel, type FloorPlan } from '../level/rooms';
 import { boardOf, type LevelDef, type SolutionStep } from '../level/schema';
 import { Renderer } from '../render/renderer';
 import { NIGHT } from '../render/theme';
@@ -154,7 +154,7 @@ export class GameScreen {
     this.toast = h('div', { class: 'toast', role: 'status', 'aria-live': 'polite' });
     this.board.append(this.toast);
     const plan = floorPlan(level);
-    this.rooms = plan.rooms.length > 1 ? plan : null;
+    this.rooms = isRoomsLevel(level, plan) ? plan : null;
     this.overviewBtn = h('button', { class: 'btn room-overview', type: 'button', hidden: true }, t('overview')) as HTMLButtonElement;
     this.overviewBtn.addEventListener('click', () => this.glide(null));
     this.board.append(this.overviewBtn);

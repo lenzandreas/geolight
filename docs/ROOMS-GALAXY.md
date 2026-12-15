@@ -1,6 +1,6 @@
-# Rooms: a galaxy of large, planned levels (proposal)
+# Rooms: a galaxy of large, planned levels
 
-Draft. Nothing in the game is built yet; a first prototype level is in `prototypes/rooms/`. Decisions still open are marked **(decide)**.
+The galaxy is built: its first world, **Halls**, is in `src/levels/halls/` (six levels and a shadow level). The prototype phase is over; the three prototypes became Halls levels. Decisions still open are marked **(decide)**.
 
 ## Decisions so far
 
@@ -10,7 +10,8 @@ Draft. Nothing in the game is built yet; a first prototype level is in `prototyp
 - **Angles**: 15° steps as everywhere else.
 - **New mechanics**: fibres / relays, and saving a level half done. No latching gates.
 - **Testing**: the room-aware check (below), plus playtest times.
-- **Next step**: a prototype level built only from existing features, to try the idea before any engine work.
+- **Display**: seamless zoom (pinch, wheel, drag) for every level that does not fit, plus a tap on a room to glide into it.
+- **Doorways show no amounts**: the planning labels gave away the shares a level is about (point 8), so they were removed.
 
 ## The idea
 
@@ -103,7 +104,7 @@ Tried and measured on the prototype (22×14, par 5–6):
 
 So the testing for this galaxy is:
 
-1. **The cheap checks** (`tests/rooms.test.ts`): every prototype parses, is unsolved at the start and is won by its solution. Once levels join a world, the usual `npm test` checks cover them.
+1. **The cheap checks** (`tests/rooms.test.ts`): every rooms level parses, is unsolved at the start and is won by its solution. Once levels join a world, the usual `npm test` checks cover them.
 2. **`npm run level -- rooms <id | file.json> [--ms N] [--per-room K]`** (`src/level/rooms.ts`):
    - draws the **floor plan** (rooms by letter, doorways numbered; gaps of up to 3 cells in a wall line, gates and slits);
    - describes the reference solution's **plan**: how much light of which colour crosses which doorway, which way. Two solutions with the same plan differ only inside rooms;
@@ -115,7 +116,25 @@ What to aim for in a level: **one plan at par** (other layouts with the same pla
 
 ## Where it sits
 
-The first world opens from **Spectrometer** (decided). Still open **(decide)**: the name (working name "Halls" / "Hallen"), the colour and the place on the universe map.
+The first world opens from **Spectrometer** (decided). Galaxy "Rooms" / "Räume", colour `#ff8fb1`, at (8.4, 5.4) on the universe map: chosen by me, to be confirmed **(decide)**.
+
+## What makes a level a rooms level
+
+`isRoomsLevel` (`src/level/rooms.ts`): a board of at least 140 cells with at least two rooms of 25 cells or more. Only such levels get the room tap and the board save (leave a level half done and find it as you left it). A test checks that every level of a galaxy marked `rooms: true` in `galaxies.json` is a rooms level and that no level elsewhere is.
+
+## World 1: Halls
+
+| # | Level | Idea | Points |
+|---|---|---|---|
+| 1 | Entrance Hall | Introduction: one laser shares ½, ¼ and ¼ across three rooms through two doors. Par 2. | 5, 8 |
+| 2 | The East Wing | (prototype) Sharing ½ ¼ ⅛ ⅛ and paying a key first. Par 5. | 5, 6, 8, 10 |
+| 3 | Through the Wall | (prototype "Relay") Fibre introduction: two beams must meet in the fibre's mouth. Par 4. | 3, 6, 8 |
+| 4 | Guest Rooms | Two lasers, red and blue; each guest room needs its own colour, and the magenta ring in the middle needs both combined by a splitter. Par 4. | 3, 5, 8 |
+| 5 | Night Shift | (prototype) Exact shares with nothing to spare and a detour round a sensor. Par 8. | 5, 6, 8, 10 |
+| 6 | Grand Tour | Everything: key cell, gate, fibre, a red filter, five rooms. Par 6 plus turning the fibre exit. | 3, 5, 8, 10 |
+| ☾ | Two Windows | Shadow level: two light patches on a screen, one through a slit, one by fibre. | — |
+
+`check` ratings: Entrance Hall trivial, Guest Rooms medium (32), Grand Tour very hard (306); for this galaxy those numbers mean little (see testing above), playtests decide the order.
 
 The candidates that were weighed, all of them leaves of the tree today:
 
@@ -124,9 +143,9 @@ The candidates that were weighed, all of them leaves of the tree today:
 - **Quasar** (Loop, 8 ancestors).
 - Or several of them together, as an endgame galaxy that opens only once several galaxies are complete.
 
-## Prototype: The East Wing
+## Prototype: The East Wing (now Halls 2)
 
-`prototypes/rooms/the-east-wing.json` is built only from existing features. The main menu lists it as "Prototype: The East Wing" (address `#/prototype/the-east-wing`; in dev builds add `?solve` for the solution). Every file in `prototypes/<galaxy>/` gets such a menu entry. Prototypes belong to no world and count for nothing in the campaign, and `npm test` does not check them; a solve is logged in the playtest data like any other level.
+Now `src/levels/halls/the-east-wing.json`; built only from existing features. Files in `prototypes/<galaxy>/` still get a menu entry ("Prototype: …"), but there are none at the moment.
 
 **Idea in one sentence:** one laser feeds a six-room building. At the start its beam already fills the far ring in the north-east hall, but the light has to be shared out as ½, ¼, ⅛ and ⅛, and an eighth has to be spent on a key cell in the south-west before the locked door to the south-east opens. Points 5, 6, 8 and 10.
 
@@ -141,9 +160,9 @@ What it showed:
 - **A shortcut the check missed.** The first version had par 6; the plan hunt found 5-piece wins, in which one mirror at 60° sends the key cell's eighth on a slant and saves a second mirror. They had the same plan as the reference, so the fix was to take the 5-piece layout as the solution (par 5, one mirror fewer in the tray). `rooms` now finds no win with up to 3 pieces and one plan at par.
 - **The display doesn't scale.** On a phone in landscape the board gets cells of about 13 CSS px; pieces need about 40. Fitting the whole board works on a desktop only.
 
-## Prototype: Night Shift
+## Prototype: Night Shift (now Halls 5)
 
-`prototypes/rooms/night-shift.json`, more pieces per room (par 8: 3 splitters, 4 mirrors, a red filter).
+`src/levels/halls/night-shift.json`, more pieces per room (par 8: 3 splitters, 4 mirrors, a red filter).
 
 **Idea in one sentence:** one white laser has to pay four rooms exactly (½, ¼, ⅛, ⅛) with nothing to spare. The straight beam already reaches the red ring and spoils it. A sensor in the middle hall makes the short way to the north-east hall illegal, so the eighth for the south-east room has to come up from the south and wind round the sensor. Points 5, 6, 8 and 10.
 
@@ -158,13 +177,13 @@ Chosen behaviour (my suggestion, open to change after playtests): a fibre is a p
 
 The strategic point is that a fibre **adds up** what goes into its mouth: beams that went separate ways come out as one. That makes amounts the planning problem (points 3 and 8): what share of the light to send into the fibre, and by which routes.
 
-Engine: `fibre` type in `src/core/entities/index.ts` (round body, so a beam meets it the same way at every angle); surfaces can look up other entities by id (`find`), which the fibre uses to find its partner. Validation requires named pairs. On the overview the light leaving a fibre end gets a label like a doorway's.
+Engine: `fibre` type in `src/core/entities/index.ts` (round body, so a beam meets it the same way at every angle); surfaces can look up other entities by id (`find`), which the fibre uses to find its partner. Validation requires named pairs. The cable between the two ends is drawn faintly under the board.
 
 Tools: the floor plan lists a fibre as a doorway (`F`) between the rooms of its ends, and plans show the light through it. The plan hunt now also turns the level's own turnable pieces (once each, at no cost in pieces); before, it could not find a plan that needs a pre-placed piece turned.
 
-## Prototype: Relay
+## Prototype: Relay (now Halls 3, Through the Wall)
 
-`prototypes/rooms/relay.json`, 22×14, five rooms. The east hall (C) has no door: the only way in is a fibre from the middle room below (E), whose exit end the player turns.
+`src/levels/halls/through-the-wall.json` (renamed: the id `relay` was taken by a Lens level), 22×14, five rooms. The east hall (C) has no door: the only way in is a fibre from the middle room below (E), whose exit end the player turns.
 
 Idea: the east hall needs ¾ of the laser (two rings at 0.35, so 3/8 each), the south-west room needs ¼ (0.2). No single route carries ¾, so two beams, ½ down from the north room and ¼ from the west, must meet in the fibre's mouth (points 3 and 8). Sending a plain half into the fibre is the tempting route that fails (point 6).
 

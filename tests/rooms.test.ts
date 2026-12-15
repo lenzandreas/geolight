@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import '../src/levels';
+import { LEVELS } from '../src/levels';
 import { Session } from '../src/game/session';
 import { BoardSaves } from '../src/game/boardSaves';
 import { trace } from '../src/core/tracer';
@@ -10,7 +10,8 @@ import { parseLevel } from '../src/level/validate';
 import { describePlan, floorPlan, planOf, roomSearch } from '../src/level/rooms';
 
 const PROTOTYPES = import.meta.glob<{ default: unknown }>('../prototypes/*/*.json', { eager: true });
-const load = (path: string): LevelDef => parseLevel(PROTOTYPES[`../${path}`].default);
+/** A level of the pack by id (the rooms prototypes became the Halls world). */
+const load = (id: string): LevelDef => LEVELS.find((l) => l.id === id)!;
 
 const base = (extra: Partial<LevelDef>): LevelDef => ({
   schema: 1,
@@ -45,8 +46,8 @@ describe('rooms', () => {
     expect(plan.ports.map((p) => [p.cells, p.rooms, p.axis])).toEqual([[[1 * 9 + 4], [0, 1], 'x']]);
   });
 
-  it('reads the prototype floor plan', () => {
-    const plan = floorPlan(load('prototypes/rooms/the-east-wing.json'));
+  it('reads the floor plan of a rooms level', () => {
+    const plan = floorPlan(load('the-east-wing'));
     expect(plan.rooms.length).toBe(6);
     expect(plan.ports.filter((p) => p.kind === 'door').length).toBe(7);
     expect(plan.ports.filter((p) => p.kind === 'gate').length).toBe(1);
@@ -69,8 +70,8 @@ describe('rooms', () => {
     expect(roomSearch(twoRooms, { maxPieces: 1 }).solutions.length).toBe(0);
   });
 
+  // Drafts in prototypes/ (shown in the menu) must at least parse and be won by their solution; there may be none.
   it('every prototype parses and its solution wins', () => {
-    expect(Object.keys(PROTOTYPES).length).toBeGreaterThan(0);
     for (const [path, mod] of Object.entries(PROTOTYPES)) {
       const level = parseLevel(mod.default);
       expect(level.id, path).toBe(path.split('/').pop()!.replace(/\.json$/, ''));
@@ -89,7 +90,7 @@ describe('saving a rooms level half done', () => {
   };
 
   it('restores the board, hints and stats on a fresh session', () => {
-    const level = load('prototypes/rooms/night-shift.json');
+    const level = load('night-shift');
     const a = new Session(level);
     const steps = level.solution!.slice(0, 4);
     a.applySolution(steps);
@@ -113,7 +114,7 @@ describe('saving a rooms level half done', () => {
   });
 
   it('skips pieces that no longer fit and forgets boards', () => {
-    const level = load('prototypes/rooms/the-east-wing.json');
+    const level = load('the-east-wing');
     const s = new Session(level);
     s.restore({ pieces: [{ slot: 'nope', x: 1, y: 1, angle: 0 }, { slot: 'mirror', x: -3, y: 0, angle: 0 }], hints: 0, ms: 0, startedAt: 0, changes: 0, undos: 0, resets: 0 });
     expect(s.placedCount).toBe(0);
@@ -127,7 +128,7 @@ describe('saving a rooms level half done', () => {
 
 describe('fibres in the floor plan', () => {
   it('link the rooms of their two ends and show in the plan', () => {
-    const level = load('prototypes/rooms/relay.json');
+    const level = load('through-the-wall');
     const plan = floorPlan(level);
     const fibre = plan.ports.find((p) => p.kind === 'fibre');
     expect(fibre?.rooms.map((r) => plan.rooms[r].name)).toEqual(['C', 'E']);
