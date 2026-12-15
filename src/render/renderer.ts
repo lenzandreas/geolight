@@ -248,7 +248,9 @@ export class Renderer {
     for (const s of trace.segments) {
       const p = power(s.c);
       if (p <= 0) continue;
-      if ((trace.rootPower[s.root] ?? 0) < STRONG_RAY || s.scattered) {
+      // Light spreading from a point (a lamp) is always a glow: a bright lamp drawn as crisp bands showed
+      // one flat wedge per ray, with seams between them and no fall-off with distance.
+      if ((trace.rootPower[s.root] ?? 0) < STRONG_RAY || trace.rootSpreads[s.root] || s.scattered) {
         weak.push(s);
         continue;
       }

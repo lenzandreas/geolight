@@ -46,6 +46,8 @@ export interface TraceResult {
   emitted: number;
   /** The power of each ray the sources emitted, by its index (a segment's `root`). */
   rootPower: number[];
+  /** Whether each emitted ray spreads from a point (lamps, glow stones): drawn as diffuse glow however bright. */
+  rootSpreads: boolean[];
   /** True if limits cut the trace short (useful for debugging levels). */
   truncated: boolean;
   /** Ids of switchable structures (gates) that ended up open. */
@@ -578,6 +580,7 @@ function traceOnce(entities: Entity[], opts: TraceOptions, open: Set<string>): T
   }
   stack.forEach((r, i) => (r.root = i));
   const rootPower = stack.map((r) => power(r.c));
+  const rootSpreads = stack.map((r) => !!r.tube && (r.tube.dd.x !== 0 || r.tube.dd.y !== 0));
 
   // The surface a child ray left from; flat surfaces can never be hit again at t≈0.
   let lastSurface: Surface | null = null;
@@ -837,5 +840,5 @@ function traceOnce(entities: Entity[], opts: TraceOptions, open: Set<string>): T
     lastSurface = null;
   }
 
-  return { segments, received, receptions, emitted, rootPower, truncated, open, touched };
+  return { segments, received, receptions, emitted, rootPower, rootSpreads, truncated, open, touched };
 }
