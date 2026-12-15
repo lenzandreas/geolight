@@ -37,6 +37,7 @@ export const de: Strings = {
   removePiece: 'Zurücklegen',
   tray: 'Teile',
   trayEmpty: 'Keine Teile: Dreh die Teile auf dem Feld.',
+  trayEmptyFree: 'Keine Teile: Trag und dreh die Teile auf dem Feld.',
   noHint: 'Kein Tipp mehr. Du bist auf dem richtigen Weg!',
   hintShown: 'Der Schatten zeigt, wohin ein Teil gehört.',
   solved: 'Geschafft!',

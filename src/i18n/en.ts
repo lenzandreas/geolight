@@ -35,6 +35,7 @@ export const en = {
   removePiece: 'Return to tray',
   tray: 'Pieces',
   trayEmpty: 'No pieces: turn the ones on the board.',
+  trayEmptyFree: 'No pieces: carry and turn the ones on the board.',
   noHint: 'No hint left. You are on the right track!',
   hintShown: 'The ghost shows where a piece belongs.',
   solved: 'Solved!',

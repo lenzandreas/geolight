@@ -674,7 +674,8 @@ export class GameScreen {
   private buildTray(): void {
     this.trayList.replaceChildren();
     if (!this.session.slots.length) {
-      this.trayList.append(h('p', { class: 'tray-empty' }, t('trayEmpty')));
+      const free = this.session.pieces.some((p) => p.lock === 'free');
+      this.trayList.append(h('p', { class: 'tray-empty' }, t(free ? 'trayEmptyFree' : 'trayEmpty')));
       return;
     }
     for (const slot of this.session.slots) {
