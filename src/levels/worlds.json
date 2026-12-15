@@ -333,5 +333,15 @@
     "parents": ["spectrometer"],
     "levels": ["entrance-hall", "the-east-wing", "through-the-wall", "guest-rooms", "night-shift", "grand-tour"],
     "shadow": "shadow-halls"
+  },
+  {
+    "id": "lockeddoors",
+    "galaxy": "rooms",
+    "map": {"x": 0, "y": 1.6},
+    "name": {"en": "Locked Doors", "de": "Verschlossene Türen"},
+    "about": {"en": "Doors that open only to the right light: gates whose key cells take their share first, and polarizing doors that let through only light that swings their way. The polarizer comes back as the key.", "de": "Türen, die sich nur dem richtigen Licht öffnen: Tore, deren Schlüsselzellen zuerst ihren Anteil nehmen, und polarisierende Türen, die nur Licht durchlassen, das in ihre Richtung schwingt. Der Polarisator kehrt als Schlüssel zurück."},
+    "parents": ["halls"],
+    "levels": ["polarized-door", "two-bounces", "key-behind-glass", "opposite-windows", "double-lock", "master-key"],
+    "shadow": "shadow-lockeddoors"
   }
 ]

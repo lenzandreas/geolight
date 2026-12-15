@@ -1,0 +1,83 @@
+{
+  "schema": 1,
+  "id": "two-bounces",
+  "name": {
+    "en": "Two Bounces",
+    "de": "Zweimal Abprallen"
+  },
+  "intro": {
+    "en": "Each bounce off a mirror flips the way the light swings. The door counts.",
+    "de": "Jeder Abprall an einem Spiegel kehrt die Schwingung des Lichts um. Die Tür zählt mit."
+  },
+  "grid": {
+    "w": 15,
+    "h": 13
+  },
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 1,
+      "angle": 0,
+      "params": {
+        "pol": 45
+      }
+    },
+    {
+      "type": "wall",
+      "x": 0,
+      "y": 7,
+      "params": {
+        "w": 3,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 4,
+      "y": 7,
+      "params": {
+        "w": 11,
+        "h": 1
+      }
+    },
+    {
+      "type": "polarizer",
+      "x": 3,
+      "y": 7,
+      "angle": 45
+    },
+    {
+      "type": "sink",
+      "x": 3,
+      "y": 11,
+      "params": {
+        "required": 0.6
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "mirror",
+      "count": 2
+    },
+    {
+      "type": "polarizer",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "mirror",
+      "x": 10,
+      "y": 1,
+      "angle": 165
+    },
+    {
+      "type": "mirror",
+      "x": 3,
+      "y": 5,
+      "angle": 30
+    }
+  ]
+}
