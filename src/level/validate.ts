@@ -27,5 +27,13 @@ export function parseLevel(raw: unknown): LevelDef {
     }
   });
   for (const item of l.inventory) if (!hasType(item.type)) fail(`unknown inventory type ${item.type}`);
+  // Fibre ends come in pairs that name each other.
+  for (const e of l.entities) {
+    if (e.type !== 'fibre') continue;
+    const to = e.params?.to;
+    const other = l.entities.find((x) => x.id === to);
+    if (!e.id || typeof to !== 'string' || !other || other.type !== 'fibre' || other.id === e.id || other.params?.to !== e.id) fail(`fibre ${e.id ?? '?'}: needs an id and a partner fibre end that names it back`);
+  }
+  if (l.inventory.some((i) => i.type === 'fibre')) fail('fibre ends are placed by the level, not the tray');
   return l;
 }

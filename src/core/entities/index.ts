@@ -495,7 +495,43 @@ export const Phosphor: EntityType = {
   },
 };
 
-export const BUILTIN_TYPES: EntityType[] = [Laser, Bulb, Sun, Sink, Sensor, Mirror, Splitter, Filter, Dichroic, Lens, CurvedMirror, Prism, GlassBlock, Blocker, Wall, Slit, Polarizer, BlackHole, Photocell, Gate, Grating, Screen, Heater, Diffuser, Phosphor];
+/* ---------- Fibres ---------- */
+
+export const FIBRE_SIZE = 0.5;
+
+/** The partner of a fibre end, if the board has it. */
+export function fibrePartner(e: Entity, find: (id: string) => Entity | undefined): Entity | undefined {
+  const to = param<string>(e, Fibre, 'to');
+  const p = to ? find(to) : undefined;
+  return p && p.type === 'fibre' && p.id !== e.id ? p : undefined;
+}
+
+/**
+ * One end of a glass fibre; `to` names the other end. Light that comes into an end's mouth (from the
+ * side it faces) leaves the other end, all of it, along the way that end faces. Light that comes from
+ * behind is lost. The fibre mixes the light's polarisation, as long fibres do, and diffuse light comes
+ * out as a beam.
+ */
+export const Fibre: EntityType = {
+  id: 'fibre',
+  category: 'optic',
+  defaults: { to: '' },
+  surfaces(e, out, find) {
+    const partner = find ? fibrePartner(e, find) : undefined;
+    const facing = fromAngle(e.angle);
+    const interact: Interaction = partner
+      ? (ray, _hit, ctx) => {
+          if (ray.d.x * facing.x + ray.d.y * facing.y >= 0) return;
+          const d = fromAngle(partner.angle);
+          ctx.emit({ ...ray, tube: undefined, edges: undefined, scattered: false }, add(centre(partner), scale(d, FIBRE_SIZE / 2 + 0.02)), d, ray.c, null);
+        }
+      : absorb;
+    // Round, so a beam meets it the same way whichever way the end is turned.
+    out.push({ shape: { kind: 'circle', c: centre(e), r: FIBRE_SIZE / 2 }, entity: e, interact });
+  },
+};
+
+export const BUILTIN_TYPES: EntityType[] = [Laser, Bulb, Sun, Sink, Sensor, Mirror, Splitter, Filter, Dichroic, Lens, CurvedMirror, Prism, GlassBlock, Blocker, Wall, Slit, Polarizer, BlackHole, Photocell, Gate, Grating, Screen, Heater, Diffuser, Phosphor, Fibre];
 
 let registered = false;
 /** Idempotent registration of the built-in types. */

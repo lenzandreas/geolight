@@ -151,8 +151,8 @@ export interface EntityType {
   turnStep?: number;
   /** Cells covered relative to the anchor cell. Defaults to just the anchor. */
   footprint?(e: Entity): Array<[number, number]>;
-  /** Append this entity's optical surfaces. */
-  surfaces(e: Entity, out: Surface[]): void;
+  /** Append this entity's optical surfaces. `find` looks up other entities on the board by id (fibre ends find their partner). */
+  surfaces(e: Entity, out: Surface[], find?: (id: string) => Entity | undefined): void;
   /** Append rays emitted by this entity (sources only). */
   emit?(e: Entity, out: Ray[]): void;
   /** A field that bends passing light (black holes, hot plates). */

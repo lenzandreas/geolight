@@ -152,7 +152,9 @@ function boundary(w: number, h: number, edges: BoardEdges = 'absorb'): Surface[]
 
 export function collectSurfaces(entities: Entity[], width: number, height: number, open: Set<string> = new Set(), edges: BoardEdges = 'absorb'): Surface[] {
   const out = boundary(width, height, edges);
-  for (const e of entities) if (!open.has(e.id)) getType(e.type).surfaces(e, out);
+  let byId: Map<string, Entity> | null = null;
+  const find = (id: string) => (byId ??= new Map(entities.map((x) => [x.id, x]))).get(id);
+  for (const e of entities) if (!open.has(e.id)) getType(e.type).surfaces(e, out, find);
   return out;
 }
 

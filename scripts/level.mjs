@@ -15,12 +15,14 @@ const flags = { place: [], turn: [], move: [] };
 for (let i = 0; i < rest.length; i++) {
   const name = rest[i].replace(/^--/, '');
   if (name in flags) flags[name].push(rest[++i]);
+  else if (name === 'ms' || name === 'per-room') flags[name] = rest[++i];
   else flags[name] = true;
 }
 
 const usage = `Usage:
   npm run level -- show  <id | file.json> [--solve] [--place type@x,y@angle]... [--turn id@angle]... [--move id@x,y]...
   npm run level -- check <id | file.json> [--deep]
+  npm run level -- rooms <id | file.json> [--ms N] [--per-room K]   floor plan, plans and shortcuts of a level made of rooms (docs/ROOMS-GALAXY.md)
   npm run level -- pieces <world>      which pieces a world's levels may and must use
   npm run level -- list                worlds and their levels
 Examples:
@@ -79,6 +81,11 @@ try {
     console.log(r.text);
     if (r.ok && world && !WORLDS.some((w) => worldLevels(w).includes(raw.id))) console.log(`\nNext: add "${raw.id}" to the "levels" list of world "${world}" in src/levels/worlds.json (ordered easy to hard), then run \`npm test\`.`);
     code = r.ok ? 0 : 2;
+  } else if (cmd === 'rooms') {
+    const { raw } = load();
+    const { parseLevel } = await server.ssrLoadModule('/src/level/validate.ts');
+    const rooms = await server.ssrLoadModule('/src/level/rooms.ts');
+    console.log(rooms.roomReport(parseLevel(raw), Number(flags.ms) || 60000, Number(flags['per-room']) || 3));
   } else {
     console.log(usage);
     code = 1;

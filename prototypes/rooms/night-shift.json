@@ -1,0 +1,303 @@
+{
+  "schema": 1,
+  "id": "night-shift",
+  "name": {
+    "en": "Night Shift",
+    "de": "Nachtschicht"
+  },
+  "intro": {
+    "en": "Four rooms are waiting for light. The middle hall must stay dark where people sleep.",
+    "de": "Vier Räume warten auf Licht. In der mittleren Halle muss es dort dunkel bleiben, wo geschlafen wird."
+  },
+  "grid": {
+    "w": 22,
+    "h": 14
+  },
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 5,
+      "angle": 0
+    },
+    {
+      "type": "wall",
+      "x": 7,
+      "y": 0,
+      "params": {
+        "w": 1,
+        "h": 2
+      }
+    },
+    {
+      "type": "wall",
+      "x": 7,
+      "y": 3,
+      "params": {
+        "w": 1,
+        "h": 2
+      }
+    },
+    {
+      "type": "wall",
+      "x": 7,
+      "y": 6,
+      "params": {
+        "w": 1,
+        "h": 4
+      }
+    },
+    {
+      "type": "wall",
+      "x": 7,
+      "y": 11,
+      "params": {
+        "w": 1,
+        "h": 3
+      }
+    },
+    {
+      "type": "wall",
+      "x": 14,
+      "y": 0,
+      "params": {
+        "w": 1,
+        "h": 2
+      }
+    },
+    {
+      "type": "wall",
+      "x": 14,
+      "y": 3,
+      "params": {
+        "w": 1,
+        "h": 2
+      }
+    },
+    {
+      "type": "wall",
+      "x": 14,
+      "y": 6,
+      "params": {
+        "w": 1,
+        "h": 8
+      }
+    },
+    {
+      "type": "wall",
+      "x": 0,
+      "y": 7,
+      "params": {
+        "w": 3,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 4,
+      "y": 7,
+      "params": {
+        "w": 3,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 8,
+      "y": 7,
+      "params": {
+        "w": 2,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 11,
+      "y": 7,
+      "params": {
+        "w": 3,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 15,
+      "y": 7,
+      "params": {
+        "w": 3,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 19,
+      "y": 7,
+      "params": {
+        "w": 3,
+        "h": 1
+      }
+    },
+    {
+      "type": "slit",
+      "x": 7,
+      "y": 2,
+      "angle": 0
+    },
+    {
+      "type": "slit",
+      "x": 14,
+      "y": 2,
+      "angle": 0
+    },
+    {
+      "type": "slit",
+      "x": 7,
+      "y": 5,
+      "angle": 0
+    },
+    {
+      "type": "slit",
+      "x": 14,
+      "y": 5,
+      "angle": 0
+    },
+    {
+      "type": "slit",
+      "x": 3,
+      "y": 7,
+      "angle": 90
+    },
+    {
+      "type": "slit",
+      "x": 10,
+      "y": 7,
+      "angle": 90
+    },
+    {
+      "type": "slit",
+      "x": 7,
+      "y": 10,
+      "angle": 0
+    },
+    {
+      "type": "gate",
+      "x": 18,
+      "y": 7,
+      "params": {
+        "w": 1,
+        "h": 1,
+        "by": "key"
+      }
+    },
+    {
+      "type": "sensor",
+      "x": 10,
+      "y": 2
+    },
+    {
+      "id": "key",
+      "type": "photocell",
+      "x": 12,
+      "y": 10,
+      "params": {
+        "required": 0.1
+      }
+    },
+    {
+      "type": "sink",
+      "x": 19,
+      "y": 5,
+      "params": {
+        "required": 0.15,
+        "color": "red",
+        "strict": true
+      }
+    },
+    {
+      "type": "sink",
+      "x": 18,
+      "y": 11,
+      "params": {
+        "required": 0.1
+      }
+    },
+    {
+      "type": "sink",
+      "x": 3,
+      "y": 11,
+      "params": {
+        "required": 0.2
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "splitter",
+      "count": 3
+    },
+    {
+      "type": "mirror",
+      "count": 4
+    },
+    {
+      "type": "filter",
+      "count": 1,
+      "params": {
+        "color": "red"
+      }
+    }
+  ],
+  "solution": [
+    {
+      "type": "splitter",
+      "x": 3,
+      "y": 5,
+      "angle": 135
+    },
+    {
+      "type": "filter",
+      "params": {
+        "color": "red"
+      },
+      "x": 16,
+      "y": 5,
+      "angle": 0
+    },
+    {
+      "type": "splitter",
+      "x": 3,
+      "y": 10,
+      "angle": 135
+    },
+    {
+      "type": "splitter",
+      "x": 10,
+      "y": 10,
+      "angle": 45
+    },
+    {
+      "type": "mirror",
+      "x": 10,
+      "y": 4,
+      "angle": 45
+    },
+    {
+      "type": "mirror",
+      "x": 13,
+      "y": 4,
+      "angle": 45
+    },
+    {
+      "type": "mirror",
+      "x": 13,
+      "y": 2,
+      "angle": 45
+    },
+    {
+      "type": "mirror",
+      "x": 18,
+      "y": 2,
+      "angle": 135
+    }
+  ]
+}

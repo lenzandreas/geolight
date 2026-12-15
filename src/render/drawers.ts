@@ -3,7 +3,7 @@
  * physics so a different art style (or a WebGL renderer) can replace it.
  */
 import { resolveColor } from '../core/color';
-import { PHOTOCELL_SIZE, POLARIZER_RADIUS, HEATER_DEPTH, HEATER_LENGTH, SCREEN_DEPTH, SCREEN_PIXEL, screenRun, WARM_FAR, SHADOW_FACTOR, SLIT_THICKNESS, THIN_LEN } from '../core/entities';
+import { FIBRE_SIZE, PHOTOCELL_SIZE, POLARIZER_RADIUS, HEATER_DEPTH, HEATER_LENGTH, SCREEN_DEPTH, SCREEN_PIXEL, screenRun, WARM_FAR, SHADOW_FACTOR, SLIT_THICKNESS, THIN_LEN } from '../core/entities';
 import { centre, regularPolygon, rotatedRect } from '../core/entities/shapes';
 import { getType } from '../core/registry';
 import type { TargetStatus } from '../core/targets';
@@ -154,6 +154,59 @@ registerDrawer('photocell', (e, { ctx, theme, status }) => {
     }
   });
 });
+
+registerDrawer('fibre', (e, { ctx, theme }) => {
+  // A glass-capped plug: the bright lens on the facing side is the mouth, where light goes in and comes out.
+  const s = FIBRE_SIZE;
+  local(e, ctx, () => {
+    roundRect(ctx, -s / 2, -s / 2, s, s, 0.12);
+    ctx.fillStyle = theme.metalDark;
+    ctx.fill();
+    ctx.strokeStyle = theme.metal;
+    ctx.lineWidth = 0.03;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(s / 2 - 0.02, 0, 0.07, 0.17, 0, -Math.PI / 2, Math.PI / 2);
+    ctx.fillStyle = theme.glass;
+    ctx.fill();
+    ctx.strokeStyle = theme.glassEdge;
+    ctx.lineWidth = 0.025;
+    ctx.stroke();
+    // The core, running to the back where the cable leaves.
+    ctx.beginPath();
+    ctx.moveTo(-s / 2, 0);
+    ctx.lineTo(s / 2 - 0.04, 0);
+    ctx.strokeStyle = rgba(theme.tile, 0.55);
+    ctx.lineWidth = 0.05;
+    ctx.stroke();
+  });
+});
+
+/** The cable between two fibre ends: a soft curve leaving each end from its back. */
+export function drawFibreCable(ctx: CanvasRenderingContext2D, a: Entity, b: Entity, theme: Theme): void {
+  const ca = centre(a);
+  const cb = centre(b);
+  const back = (e: Entity, k: number) => {
+    const r = (e.angle * Math.PI) / 180;
+    return { x: centre(e).x - Math.cos(r) * k, y: centre(e).y - Math.sin(r) * k };
+  };
+  const pull = Math.min(2, Math.hypot(cb.x - ca.x, cb.y - ca.y) / 3);
+  const pa = back(a, FIBRE_SIZE / 2);
+  const pb = back(b, FIBRE_SIZE / 2);
+  const qa = back(a, FIBRE_SIZE / 2 + pull);
+  const qb = back(b, FIBRE_SIZE / 2 + pull);
+  ctx.beginPath();
+  ctx.moveTo(pa.x, pa.y);
+  ctx.bezierCurveTo(qa.x, qa.y, qb.x, qb.y, pb.x, pb.y);
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = rgba(theme.tile, 0.1);
+  ctx.lineWidth = 0.14;
+  ctx.stroke();
+  ctx.strokeStyle = rgba(theme.tile, 0.32);
+  ctx.lineWidth = 0.035;
+  ctx.stroke();
+  ctx.lineCap = 'butt';
+}
 
 /** Dotted wire from a photocell to the gate it opens. */
 export function drawWire(ctx: CanvasRenderingContext2D, from: { x: number; y: number }, to: { x: number; y: number }, on: boolean, theme: Theme): void {

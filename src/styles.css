@@ -298,6 +298,19 @@ button {
 .board-canvas:focus-visible {
   box-shadow: inset 0 0 0 2px rgba(200, 210, 255, 0.35);
 }
+/* Rooms levels zoomed into one room: back to the whole floor plan. */
+.room-overview {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  z-index: 2;
+  padding: 6px 14px;
+  font-size: 0.9rem;
+}
+.room-overview[hidden] {
+  display: none;
+}
+
 .toast {
   position: absolute;
   left: 50%;
@@ -427,6 +440,49 @@ button {
 .tray-list.more-left.more-right {
   -webkit-mask-image: linear-gradient(to right, transparent, #000 36px, #000 calc(100% - 36px), transparent);
   mask-image: linear-gradient(to right, transparent, #000 36px, #000 calc(100% - 36px), transparent);
+}
+
+/* Rooms levels on short landscape screens: the board takes the full height, the tray a column at the side. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .game-screen.rooms-level {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-rows: auto 1fr;
+  }
+  .rooms-level .game-header {
+    grid-column: 1 / -1;
+    min-height: 44px;
+    padding: 2px 8px;
+  }
+  .rooms-level .tray {
+    flex-direction: column;
+    min-height: 0;
+    padding: 4px 8px 8px;
+  }
+  .rooms-level .tray-list {
+    flex-direction: column;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+  .rooms-level .tray-item {
+    width: 52px;
+    height: 52px;
+  }
+  .rooms-level .sel-bar.visible {
+    flex-direction: column;
+  }
+  .rooms-level .tray-list.more-right {
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 36px), transparent);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 36px), transparent);
+  }
+  .rooms-level .tray-list.more-left {
+    -webkit-mask-image: linear-gradient(to top, #000 calc(100% - 36px), transparent);
+    mask-image: linear-gradient(to top, #000 calc(100% - 36px), transparent);
+  }
+  .rooms-level .tray-list.more-left.more-right {
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 36px, #000 calc(100% - 36px), transparent);
+    mask-image: linear-gradient(to bottom, transparent, #000 36px, #000 calc(100% - 36px), transparent);
+  }
 }
 
 /* ---------- Overlays ---------- */
