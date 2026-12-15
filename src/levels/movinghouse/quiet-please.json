@@ -1,0 +1,220 @@
+{
+  "schema": 1,
+  "id": "quiet-please",
+  "name": {
+    "en": "Quiet, Please",
+    "de": "Bitte leise"
+  },
+  "intro": {
+    "en": "The baby in the middle room is asleep. The east room has been painted red and wants only red light.",
+    "de": "Das Baby im mittleren Zimmer schläft. Das Ostzimmer ist rot gestrichen und will nur rotes Licht."
+  },
+  "grid": {
+    "w": 22,
+    "h": 14
+  },
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 3,
+      "angle": 0
+    },
+    {
+      "type": "wall",
+      "x": 7,
+      "y": 0,
+      "params": {
+        "w": 1,
+        "h": 3
+      }
+    },
+    {
+      "type": "wall",
+      "x": 14,
+      "y": 0,
+      "params": {
+        "w": 1,
+        "h": 3
+      }
+    },
+    {
+      "type": "wall",
+      "x": 7,
+      "y": 4,
+      "params": {
+        "w": 1,
+        "h": 3
+      }
+    },
+    {
+      "type": "wall",
+      "x": 14,
+      "y": 4,
+      "params": {
+        "w": 1,
+        "h": 3
+      }
+    },
+    {
+      "type": "wall",
+      "x": 0,
+      "y": 7,
+      "params": {
+        "w": 3,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 4,
+      "y": 7,
+      "params": {
+        "w": 6,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 11,
+      "y": 7,
+      "params": {
+        "w": 7,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 19,
+      "y": 7,
+      "params": {
+        "w": 3,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 7,
+      "y": 8,
+      "params": {
+        "w": 1,
+        "h": 3
+      }
+    },
+    {
+      "type": "wall",
+      "x": 14,
+      "y": 8,
+      "params": {
+        "w": 1,
+        "h": 3
+      }
+    },
+    {
+      "type": "wall",
+      "x": 7,
+      "y": 12,
+      "params": {
+        "w": 1,
+        "h": 2
+      }
+    },
+    {
+      "type": "wall",
+      "x": 14,
+      "y": 12,
+      "params": {
+        "w": 1,
+        "h": 2
+      }
+    },
+    {
+      "id": "s1",
+      "type": "splitter",
+      "x": 10,
+      "y": 3,
+      "angle": 45,
+      "lock": "free"
+    },
+    {
+      "id": "s2",
+      "type": "splitter",
+      "x": 3,
+      "y": 11,
+      "angle": 45,
+      "lock": "free"
+    },
+    {
+      "id": "m1",
+      "type": "mirror",
+      "x": 20,
+      "y": 5,
+      "angle": 0,
+      "lock": "free"
+    },
+    {
+      "id": "f1",
+      "type": "filter",
+      "x": 5,
+      "y": 1,
+      "angle": 0,
+      "lock": "free",
+      "params": {
+        "color": "red"
+      }
+    },
+    {
+      "type": "sensor",
+      "x": 10,
+      "y": 11
+    },
+    {
+      "type": "sink",
+      "x": 3,
+      "y": 12,
+      "params": {
+        "required": 0.45
+      }
+    },
+    {
+      "type": "sink",
+      "x": 21,
+      "y": 3,
+      "params": {
+        "required": 0.08,
+        "color": "red",
+        "strict": true
+      }
+    },
+    {
+      "type": "sink",
+      "x": 18,
+      "y": 11,
+      "params": {
+        "required": 0.2,
+        "strict": true
+      }
+    }
+  ],
+  "inventory": [],
+  "solution": [
+    {
+      "id": "s1",
+      "x": 3,
+      "y": 3,
+      "angle": 135
+    },
+    {
+      "id": "s2",
+      "x": 18,
+      "y": 3,
+      "angle": 135
+    },
+    {
+      "id": "f1",
+      "x": 20,
+      "y": 3,
+      "angle": 0
+    }
+  ]
+}

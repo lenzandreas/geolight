@@ -1,0 +1,227 @@
+{
+  "schema": 1,
+  "id": "colour-key",
+  "name": {
+    "en": "Colour Key",
+    "de": "Farbschlüssel"
+  },
+  "intro": {
+    "en": "Each window swings its own way, and the green key opens the hall. Blue may find another way in.",
+    "de": "Jedes Fenster schwingt auf seine Art, und der grüne Schlüssel öffnet die Halle. Blau findet vielleicht einen anderen Weg hinein."
+  },
+  "grid": {
+    "w": 22,
+    "h": 13
+  },
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 6,
+      "angle": 0,
+      "params": {
+        "pol": 30
+      }
+    },
+    {
+      "type": "wall",
+      "x": 11,
+      "y": 0,
+      "params": {
+        "w": 1,
+        "h": 4
+      }
+    },
+    {
+      "type": "wall",
+      "x": 0,
+      "y": 4,
+      "params": {
+        "w": 4,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 5,
+      "y": 4,
+      "params": {
+        "w": 13,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 19,
+      "y": 4,
+      "params": {
+        "w": 3,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 0,
+      "y": 8,
+      "params": {
+        "w": 8,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 9,
+      "y": 8,
+      "params": {
+        "w": 7,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 17,
+      "y": 8,
+      "params": {
+        "w": 5,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 11,
+      "y": 9,
+      "params": {
+        "w": 1,
+        "h": 2
+      }
+    },
+    {
+      "type": "wall",
+      "x": 11,
+      "y": 12,
+      "params": {
+        "w": 1,
+        "h": 1
+      }
+    },
+    {
+      "type": "polarizer",
+      "x": 4,
+      "y": 4,
+      "angle": 150
+    },
+    {
+      "type": "polarizer",
+      "x": 8,
+      "y": 8,
+      "angle": 30
+    },
+    {
+      "type": "gate",
+      "x": 18,
+      "y": 4,
+      "params": {
+        "by": "key"
+      }
+    },
+    {
+      "id": "key",
+      "type": "photocell",
+      "x": 21,
+      "y": 6,
+      "params": {
+        "required": 0.1
+      }
+    },
+    {
+      "type": "sink",
+      "x": 4,
+      "y": 1,
+      "params": {
+        "required": 0.3,
+        "color": "red",
+        "strict": true
+      }
+    },
+    {
+      "type": "sink",
+      "x": 4,
+      "y": 11,
+      "params": {
+        "required": 0.3,
+        "color": "blue",
+        "strict": true
+      }
+    },
+    {
+      "type": "sink",
+      "x": 18,
+      "y": 1,
+      "params": {
+        "required": 0.15,
+        "color": "green",
+        "strict": true
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "dichroic",
+      "count": 1,
+      "params": {
+        "color": "red"
+      }
+    },
+    {
+      "type": "dichroic",
+      "count": 1,
+      "params": {
+        "color": "blue"
+      }
+    },
+    {
+      "type": "splitter",
+      "count": 1
+    },
+    {
+      "type": "mirror",
+      "count": 2
+    },
+    {
+      "type": "polarizer",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "dichroic",
+      "x": 4,
+      "y": 6,
+      "angle": 45,
+      "params": {
+        "color": "red"
+      }
+    },
+    {
+      "type": "dichroic",
+      "x": 16,
+      "y": 6,
+      "angle": 135,
+      "params": {
+        "color": "blue"
+      }
+    },
+    {
+      "type": "mirror",
+      "x": 16,
+      "y": 11,
+      "angle": 45
+    },
+    {
+      "type": "splitter",
+      "x": 18,
+      "y": 6,
+      "angle": 45
+    }
+  ]
+}

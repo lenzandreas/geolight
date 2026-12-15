@@ -3,11 +3,10 @@ import { Campaign } from '../game/campaign';
 import { Progress } from '../game/progress';
 import { Session } from '../game/session';
 import { BoardSaves } from '../game/boardSaves';
-import { floorPlan } from '../level/rooms';
+import { isRoomsLevel } from '../level/rooms';
 import { detectLanguage, loc, onLanguageChange, setLanguage, t } from '../i18n';
 import { dailyId, dailyKey, generateDaily, previousKey } from '../level/daily';
 import type { LevelDef } from '../level/schema';
-import { parseLevel } from '../level/validate';
 import { GALAXIES, LEVELS, WORLDS } from '../levels';
 import { h } from './dom';
 import { GameScreen, type WinCard } from './gameScreen';
@@ -24,15 +23,7 @@ type Route =
   | { name: 'notebook' }
   | { name: 'world'; id: string }
   | { name: 'game'; id: string }
-  | { name: 'daily'; key: string }
-  | { name: 'prototype'; id: string };
-
-/** Draft levels in prototypes/<galaxy>/ that no world lists yet, to try ideas for new galaxies. The menu lists them; they count for nothing. */
-const PROTOTYPES: LevelDef[] = Object.values(import.meta.glob<{ default: unknown }>('../../prototypes/*/*.json', { eager: true })).map((m) => parseLevel(m.default));
-
-function prototypeLevel(id: string): LevelDef | null {
-  return PROTOTYPES.find((l) => l.id === id) ?? null;
-}
+  | { name: 'daily'; key: string };
 
 type Screen = {
   el: HTMLElement;
@@ -96,8 +87,6 @@ export class App {
     // Dev builds can open any day's puzzle.
     const d = hash.match(/^#\/daily\/(\d{4}-\d{2}-\d{2})$/);
     if (d && import.meta.env.DEV) return { name: 'daily', key: d[1] };
-    const proto = hash.match(/^#\/prototype\/(.+)$/);
-    if (proto && prototypeLevel(proto[1])) return { name: 'prototype', id: proto[1] };
     return { name: 'menu' };
   }
 
@@ -115,8 +104,6 @@ export class App {
         return `#/level/${route.id}`;
       case 'daily':
         return '#/daily';
-      case 'prototype':
-        return `#/prototype/${route.id}`;
       default:
         return '#/';
     }
@@ -142,9 +129,7 @@ export class App {
             ? this.game(route.id)
             : route.name === 'daily'
               ? this.daily(route.key)
-              : route.name === 'prototype'
-                ? this.prototype(route.id)
-                : this.menu();
+              : this.menu();
     this.current = screen;
     this.root.insertBefore(screen.el, this.modalRoot);
     const focusable = screen.el.querySelector<HTMLElement>('[autofocus], .btn.primary');
@@ -174,29 +159,10 @@ export class App {
         play,
         this.dailyButton(),
         h('button', { class: 'btn', type: 'button', onclick: () => this.go({ name: 'map' }) }, t('starMap')),
-        ...PROTOTYPES.map((l) => this.prototypeButton(l)),
         h('button', { class: 'btn', type: 'button', onclick: () => this.openSettings() }, t('settings')),
       ),
     );
     return { el };
-  }
-
-  /** A menu entry for a prototype level, styled like the daily puzzle's. */
-  private prototypeButton(level: LevelDef): HTMLElement {
-    const solved = !!this.progress.level(level.id);
-    const b = h(
-      'button',
-      { class: `btn daily-btn ${solved ? 'solved' : ''}`, type: 'button' },
-      h('span', {}, `${t('prototype')}: ${loc(level.name)}`),
-      h('small', {}, solved ? t('prototypeSolved') : t('prototypeNew')),
-    );
-    b.addEventListener('click', () => {
-      sound.unlock();
-      sound.play('click');
-      if (this.live?.id === level.id && this.live.session.won) this.dropLive();
-      this.go({ name: 'prototype', id: level.id });
-    });
-    return b;
   }
 
   private dailyButton(): HTMLElement {
@@ -371,7 +337,7 @@ export class App {
       this.live = { id: level.id, session };
       // Dev aid: ?solve applies the reference solution (screenshots, level tuning).
       if (import.meta.env.DEV && new URLSearchParams(location.search).has('solve')) session.applySolution();
-      else if (floorPlan(level).rooms.length > 1) {
+      else if (isRoomsLevel(level)) {
         // Rooms levels are kept when left half done, across reloads too.
         const saved = this.boards.get(level.id);
         if (saved) session.restore(saved);
@@ -462,25 +428,6 @@ export class App {
       onReplay: () => {
         this.dropLive();
         this.go({ name: 'daily', key }, false);
-      },
-      onSettings: () => this.openSettings(),
-    });
-    return { el: screen.el, destroy: () => screen.destroy(), refresh: () => screen.applySettings() };
-  }
-
-  /** A draft level from prototypes/; it counts for nothing. */
-  private prototype(id: string): Screen {
-    const level = prototypeLevel(id)!;
-    const screen = new GameScreen({
-      level,
-      session: this.sessionFor(level),
-      kicker: t('prototype'),
-      progress: this.progress,
-      winCard: () => ({ text: loc(level.name), nextLabel: t('back'), next: () => this.go({ name: 'menu' }) }),
-      onExit: () => this.go({ name: 'menu' }),
-      onReplay: () => {
-        this.dropLive();
-        this.go({ name: 'prototype', id }, false);
       },
       onSettings: () => this.openSettings(),
     });

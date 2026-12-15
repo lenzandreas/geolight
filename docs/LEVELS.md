@@ -6,7 +6,7 @@ Levels live in one folder per world, `src/levels/<world>/<id>.json`. Their order
 { "id": "splitter", "name": { "en": "Forks", "de": "Gabelungen" }, "object": "splitter", "parents": ["mirror"], "map": { "x": 1.1, "y": 2.5 }, "levels": ["half-and-half", "fork", "…"] }
 ```
 
-Worlds belong to galaxies, defined in `src/levels/galaxies.json`, each a star map with one idea: *Beams* lasers; *Glow* diffuse light (bulbs, sunlight) and the lenses and dishes that gather it; *Echo* a mirrored border (`"edges": "mirror"`: light bounces back with half its power); *Loop* a wrapped border (`"edges": "wrap"`: light leaving one side comes back in at the same place on the opposite side, going the same way, with half its power; through a corner, through the opposite corner).
+Worlds belong to galaxies, defined in `src/levels/galaxies.json`, each a star map with one idea: *Beams* lasers; *Glow* diffuse light (bulbs, sunlight) and the lenses and dishes that gather it; *Echo* a mirrored border (`"edges": "mirror"`: light bounces back with half its power); *Loop* a wrapped border (`"edges": "wrap"`: light leaving one side comes back in at the same place on the opposite side, going the same way, with half its power; through a corner, through the opposite corner). *Rooms* large boards divided into rooms (`"rooms": true` in `galaxies.json`): light is planned from room to room through doors, slits, gates and fibres; every level of its worlds must be a rooms level (`isRoomsLevel`: at least 140 cells, at least two rooms of 25+ cells), and no other level may be. See `ROOMS-GALAXY.md`.
 
 ```json
 { "id": "glow", "name": { "en": "Glow", "de": "Schein" }, "tagline": { "en": "…", "de": "…" }, "signature": ["bulb", "sun"], "origin": { "x": 2.4, "y": 5.2 }, "colour": "#ffb27a" }

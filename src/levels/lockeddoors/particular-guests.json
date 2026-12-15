@@ -1,0 +1,220 @@
+{
+  "schema": 1,
+  "id": "particular-guests",
+  "name": {
+    "en": "Particular Guests",
+    "de": "Wählerische Gäste"
+  },
+  "intro": {
+    "en": "The south-east door opens with a key. Each guest accepts light only if it swings their way, and anything else spoils it. The doors are narrow: light passes them only straight.",
+    "de": "Die Südosttür öffnet sich mit einem Schlüssel. Jeder Gast nimmt nur Licht an, das in seine Richtung schwingt, alles andere verdirbt es. Die Türen sind schmal: Licht kommt nur gerade hindurch."
+  },
+  "grid": {
+    "w": 22,
+    "h": 13
+  },
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 6,
+      "angle": 0,
+      "params": {
+        "pol": 30
+      }
+    },
+    {
+      "type": "wall",
+      "x": 11,
+      "y": 0,
+      "params": {
+        "w": 1,
+        "h": 2
+      }
+    },
+    {
+      "type": "wall",
+      "x": 11,
+      "y": 3,
+      "params": {
+        "w": 1,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 0,
+      "y": 4,
+      "params": {
+        "w": 6,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 7,
+      "y": 4,
+      "params": {
+        "w": 10,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 18,
+      "y": 4,
+      "params": {
+        "w": 2,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 21,
+      "y": 4,
+      "params": {
+        "w": 1,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 0,
+      "y": 8,
+      "params": {
+        "w": 14,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 15,
+      "y": 8,
+      "params": {
+        "w": 6,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 11,
+      "y": 9,
+      "params": {
+        "w": 1,
+        "h": 4
+      }
+    },
+    {
+      "type": "sink",
+      "x": 6,
+      "y": 2,
+      "params": {
+        "required": 0.45,
+        "pol": 30,
+        "strict": true
+      }
+    },
+    {
+      "type": "sink",
+      "x": 21,
+      "y": 11,
+      "params": {
+        "required": 0.2,
+        "pol": 150,
+        "strict": true
+      }
+    },
+    {
+      "type": "sensor",
+      "x": 14,
+      "y": 11
+    },
+    {
+      "type": "slit",
+      "x": 6,
+      "y": 4,
+      "angle": 90
+    },
+    {
+      "type": "slit",
+      "x": 17,
+      "y": 4,
+      "angle": 90
+    },
+    {
+      "type": "slit",
+      "x": 11,
+      "y": 2,
+      "angle": 0
+    },
+    {
+      "type": "slit",
+      "x": 14,
+      "y": 8,
+      "angle": 90
+    },
+    {
+      "type": "slit",
+      "x": 20,
+      "y": 4,
+      "angle": 90
+    },
+    {
+      "type": "gate",
+      "x": 21,
+      "y": 8,
+      "params": {
+        "by": "key"
+      }
+    },
+    {
+      "id": "key",
+      "type": "photocell",
+      "x": 20,
+      "y": 1,
+      "params": {
+        "required": 0.1
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "splitter",
+      "count": 2
+    },
+    {
+      "type": "mirror",
+      "count": 3
+    },
+    {
+      "type": "polarizer",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "splitter",
+      "x": 17,
+      "y": 6,
+      "angle": 45
+    },
+    {
+      "type": "mirror",
+      "x": 17,
+      "y": 2,
+      "angle": 135
+    },
+    {
+      "type": "splitter",
+      "x": 20,
+      "y": 6,
+      "angle": 45
+    },
+    {
+      "type": "mirror",
+      "x": 21,
+      "y": 6,
+      "angle": 135
+    }
+  ]
+}

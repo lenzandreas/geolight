@@ -1,0 +1,155 @@
+{
+  "schema": 1,
+  "id": "enfilade",
+  "name": {
+    "en": "Enfilade",
+    "de": "Zimmerflucht"
+  },
+  "intro": {
+    "en": "Three windows in a row, each turned a little further. The last room is far, and every window takes its toll.",
+    "de": "Drei Fenster hintereinander, jedes ein Stück weiter gedreht. Das letzte Zimmer ist weit weg, und jedes Fenster fordert seinen Zoll."
+  },
+  "grid": {
+    "w": 24,
+    "h": 11
+  },
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 8,
+      "angle": 0,
+      "params": {
+        "pol": 0
+      }
+    },
+    {
+      "type": "wall",
+      "x": 6,
+      "y": 0,
+      "params": {
+        "w": 1,
+        "h": 8
+      }
+    },
+    {
+      "type": "wall",
+      "x": 13,
+      "y": 0,
+      "params": {
+        "w": 1,
+        "h": 8
+      }
+    },
+    {
+      "type": "wall",
+      "x": 19,
+      "y": 0,
+      "params": {
+        "w": 1,
+        "h": 8
+      }
+    },
+    {
+      "type": "wall",
+      "x": 6,
+      "y": 9,
+      "params": {
+        "w": 1,
+        "h": 2
+      }
+    },
+    {
+      "type": "wall",
+      "x": 13,
+      "y": 9,
+      "params": {
+        "w": 1,
+        "h": 2
+      }
+    },
+    {
+      "type": "wall",
+      "x": 19,
+      "y": 9,
+      "params": {
+        "w": 1,
+        "h": 2
+      }
+    },
+    {
+      "type": "polarizer",
+      "x": 6,
+      "y": 8,
+      "angle": 30
+    },
+    {
+      "type": "polarizer",
+      "x": 13,
+      "y": 8,
+      "angle": 60
+    },
+    {
+      "type": "polarizer",
+      "x": 19,
+      "y": 8,
+      "angle": 90
+    },
+    {
+      "type": "sink",
+      "x": 10,
+      "y": 2,
+      "params": {
+        "required": 0.42
+      }
+    },
+    {
+      "type": "sink",
+      "x": 22,
+      "y": 2,
+      "params": {
+        "required": 0.28
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "splitter",
+      "count": 1
+    },
+    {
+      "type": "polarizer",
+      "count": 2
+    },
+    {
+      "type": "mirror",
+      "count": 2
+    }
+  ],
+  "solution": [
+    {
+      "type": "polarizer",
+      "x": 5,
+      "y": 8,
+      "angle": 15
+    },
+    {
+      "type": "splitter",
+      "x": 10,
+      "y": 8,
+      "angle": 45
+    },
+    {
+      "type": "polarizer",
+      "x": 12,
+      "y": 8,
+      "angle": 45
+    },
+    {
+      "type": "mirror",
+      "x": 22,
+      "y": 8,
+      "angle": 45
+    }
+  ]
+}

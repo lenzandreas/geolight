@@ -1,0 +1,169 @@
+{
+  "schema": 1,
+  "id": "opposite-windows",
+  "name": {
+    "en": "Opposite Windows",
+    "de": "Gegenüberliegende Fenster"
+  },
+  "intro": {
+    "en": "Two windows, swinging opposite ways. Light that bounces once swings the other way.",
+    "de": "Zwei Fenster, die entgegengesetzt schwingen. Licht, das einmal abprallt, schwingt andersherum."
+  },
+  "grid": {
+    "w": 20,
+    "h": 13
+  },
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 6,
+      "angle": 0,
+      "params": {
+        "pol": 30
+      }
+    },
+    {
+      "type": "wall",
+      "x": 0,
+      "y": 4,
+      "params": {
+        "w": 4,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 5,
+      "y": 4,
+      "params": {
+        "w": 10,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 16,
+      "y": 4,
+      "params": {
+        "w": 4,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 10,
+      "y": 5,
+      "params": {
+        "w": 1,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 10,
+      "y": 7,
+      "params": {
+        "w": 1,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 0,
+      "y": 8,
+      "params": {
+        "w": 4,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 5,
+      "y": 8,
+      "params": {
+        "w": 15,
+        "h": 1
+      }
+    },
+    {
+      "type": "polarizer",
+      "x": 4,
+      "y": 4,
+      "angle": 30
+    },
+    {
+      "type": "gate",
+      "x": 15,
+      "y": 4,
+      "params": {
+        "by": "key"
+      }
+    },
+    {
+      "type": "polarizer",
+      "x": 4,
+      "y": 8,
+      "angle": 150
+    },
+    {
+      "id": "key",
+      "type": "photocell",
+      "x": 1,
+      "y": 11,
+      "params": {
+        "required": 0.1
+      }
+    },
+    {
+      "type": "sink",
+      "x": 4,
+      "y": 12,
+      "params": {
+        "required": 0.2
+      }
+    },
+    {
+      "type": "sink",
+      "x": 15,
+      "y": 1,
+      "params": {
+        "required": 0.45
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "splitter",
+      "count": 2
+    },
+    {
+      "type": "mirror",
+      "count": 2
+    },
+    {
+      "type": "polarizer",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "splitter",
+      "x": 4,
+      "y": 6,
+      "angle": 135
+    },
+    {
+      "type": "splitter",
+      "x": 4,
+      "y": 11,
+      "angle": 45
+    },
+    {
+      "type": "mirror",
+      "x": 15,
+      "y": 6,
+      "angle": 45
+    }
+  ]
+}

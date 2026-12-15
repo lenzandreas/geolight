@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "id": "polarized-door",
+  "name": {
+    "en": "The Polarized Door",
+    "de": "Die Polarisierte Tür"
+  },
+  "intro": {
+    "en": "The door only lets light through that swings its way. Turn the light round a little at a time.",
+    "de": "Die Tür lässt nur Licht durch, das in ihre Richtung schwingt. Dreh das Licht nach und nach."
+  },
+  "grid": {
+    "w": 16,
+    "h": 10
+  },
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 4,
+      "angle": 0,
+      "params": {
+        "pol": 0
+      }
+    },
+    {
+      "type": "wall",
+      "x": 7,
+      "y": 0,
+      "params": {
+        "w": 1,
+        "h": 4
+      }
+    },
+    {
+      "type": "wall",
+      "x": 7,
+      "y": 5,
+      "params": {
+        "w": 1,
+        "h": 5
+      }
+    },
+    {
+      "type": "polarizer",
+      "x": 7,
+      "y": 4,
+      "angle": 90
+    },
+    {
+      "type": "sink",
+      "x": 12,
+      "y": 8,
+      "params": {
+        "required": 0.4
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "polarizer",
+      "count": 2
+    },
+    {
+      "type": "mirror",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "polarizer",
+      "x": 3,
+      "y": 4,
+      "angle": 30
+    },
+    {
+      "type": "polarizer",
+      "x": 5,
+      "y": 4,
+      "angle": 60
+    },
+    {
+      "type": "mirror",
+      "x": 12,
+      "y": 4,
+      "angle": 135
+    }
+  ]
+}

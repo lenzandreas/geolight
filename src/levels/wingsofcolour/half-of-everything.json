@@ -1,0 +1,203 @@
+{
+  "schema": 1,
+  "id": "half-of-everything",
+  "name": {
+    "en": "Half of Everything",
+    "de": "Von allem die Hälfte"
+  },
+  "intro": {
+    "en": "The red and the blue room each want half of their colour, and the magenta room wants the other halves.",
+    "de": "Das rote und das blaue Zimmer wollen je die Hälfte ihrer Farbe, und das Magenta-Zimmer will die anderen Hälften."
+  },
+  "grid": {
+    "w": 22,
+    "h": 13
+  },
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 6,
+      "angle": 0
+    },
+    {
+      "type": "wall",
+      "x": 7,
+      "y": 0,
+      "params": {
+        "w": 1,
+        "h": 4
+      }
+    },
+    {
+      "type": "wall",
+      "x": 15,
+      "y": 0,
+      "params": {
+        "w": 1,
+        "h": 4
+      }
+    },
+    {
+      "type": "wall",
+      "x": 0,
+      "y": 4,
+      "params": {
+        "w": 3,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 4,
+      "y": 4,
+      "params": {
+        "w": 14,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 19,
+      "y": 4,
+      "params": {
+        "w": 3,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 0,
+      "y": 8,
+      "params": {
+        "w": 9,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 10,
+      "y": 8,
+      "params": {
+        "w": 12,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 7,
+      "y": 9,
+      "params": {
+        "w": 1,
+        "h": 4
+      }
+    },
+    {
+      "type": "wall",
+      "x": 15,
+      "y": 9,
+      "params": {
+        "w": 1,
+        "h": 4
+      }
+    },
+    {
+      "type": "sink",
+      "x": 3,
+      "y": 1,
+      "params": {
+        "required": 0.3,
+        "color": "green",
+        "strict": true
+      }
+    },
+    {
+      "type": "sink",
+      "x": 18,
+      "y": 1,
+      "params": {
+        "required": 0.15,
+        "color": "red",
+        "strict": true
+      }
+    },
+    {
+      "type": "sink",
+      "x": 21,
+      "y": 6,
+      "params": {
+        "required": 0.15,
+        "color": "blue",
+        "strict": true
+      }
+    },
+    {
+      "type": "sink",
+      "x": 9,
+      "y": 11,
+      "params": {
+        "required": 0.3,
+        "color": "magenta",
+        "strict": true,
+        "each": true
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "dichroic",
+      "count": 1,
+      "params": {
+        "color": "green"
+      }
+    },
+    {
+      "type": "dichroic",
+      "count": 1,
+      "params": {
+        "color": "red"
+      }
+    },
+    {
+      "type": "dichroic",
+      "count": 1,
+      "params": {
+        "color": "blue"
+      }
+    },
+    {
+      "type": "splitter",
+      "count": 1
+    },
+    {
+      "type": "mirror",
+      "count": 2
+    }
+  ],
+  "solution": [
+    {
+      "type": "dichroic",
+      "x": 3,
+      "y": 6,
+      "angle": 45,
+      "params": {
+        "color": "green"
+      }
+    },
+    {
+      "type": "splitter",
+      "x": 9,
+      "y": 6,
+      "angle": 135
+    },
+    {
+      "type": "dichroic",
+      "x": 18,
+      "y": 6,
+      "angle": 45,
+      "params": {
+        "color": "red"
+      }
+    }
+  ]
+}

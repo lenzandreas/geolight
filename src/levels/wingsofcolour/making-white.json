@@ -1,0 +1,259 @@
+{
+  "schema": 1,
+  "id": "making-white",
+  "name": {
+    "en": "Making White",
+    "de": "Weiß mischen"
+  },
+  "intro": {
+    "en": "Three coloured lamps, one hall that wants white, and a room that wants magenta. A colour mirror turned round lets two beams share one line.",
+    "de": "Drei farbige Lampen, eine Halle, die Weiß will, und ein Zimmer, das Magenta will. Ein umgedrehter Farbspiegel lässt zwei Strahlen eine Linie teilen."
+  },
+  "grid": {
+    "w": 22,
+    "h": 13
+  },
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 1,
+      "angle": 0,
+      "params": {
+        "color": "red"
+      }
+    },
+    {
+      "type": "wall",
+      "x": 14,
+      "y": 0,
+      "params": {
+        "w": 1,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 14,
+      "y": 2,
+      "params": {
+        "w": 1,
+        "h": 2
+      }
+    },
+    {
+      "type": "wall",
+      "x": 0,
+      "y": 4,
+      "params": {
+        "w": 5,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 6,
+      "y": 4,
+      "params": {
+        "w": 14,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 21,
+      "y": 4,
+      "params": {
+        "w": 1,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 14,
+      "y": 5,
+      "params": {
+        "w": 1,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 14,
+      "y": 7,
+      "params": {
+        "w": 1,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 0,
+      "y": 8,
+      "params": {
+        "w": 8,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 9,
+      "y": 8,
+      "params": {
+        "w": 2,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 12,
+      "y": 8,
+      "params": {
+        "w": 8,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 21,
+      "y": 8,
+      "params": {
+        "w": 1,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 14,
+      "y": 9,
+      "params": {
+        "w": 1,
+        "h": 2
+      }
+    },
+    {
+      "type": "wall",
+      "x": 14,
+      "y": 12,
+      "params": {
+        "w": 1,
+        "h": 1
+      }
+    },
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 11,
+      "angle": 0,
+      "params": {
+        "color": "blue"
+      }
+    },
+    {
+      "type": "laser",
+      "x": 11,
+      "y": 12,
+      "angle": 270,
+      "params": {
+        "color": "green"
+      }
+    },
+    {
+      "type": "sink",
+      "x": 19,
+      "y": 6,
+      "params": {
+        "required": 0.9,
+        "color": "white",
+        "strict": true,
+        "each": true
+      }
+    },
+    {
+      "type": "sink",
+      "x": 20,
+      "y": 1,
+      "params": {
+        "required": 0.9,
+        "color": "magenta",
+        "strict": true,
+        "each": true
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "splitter",
+      "count": 2
+    },
+    {
+      "type": "mirror",
+      "count": 2
+    },
+    {
+      "type": "dichroic",
+      "count": 1,
+      "params": {
+        "color": "blue"
+      }
+    },
+    {
+      "type": "dichroic",
+      "count": 1,
+      "params": {
+        "color": "green"
+      }
+    },
+    {
+      "type": "dichroic",
+      "count": 1,
+      "params": {
+        "color": "red"
+      }
+    }
+  ],
+  "solution": [
+    {
+      "type": "splitter",
+      "x": 5,
+      "y": 1,
+      "angle": 135
+    },
+    {
+      "type": "mirror",
+      "x": 5,
+      "y": 6,
+      "angle": 135
+    },
+    {
+      "type": "splitter",
+      "x": 8,
+      "y": 11,
+      "angle": 45
+    },
+    {
+      "type": "dichroic",
+      "x": 8,
+      "y": 6,
+      "angle": 45,
+      "params": {
+        "color": "blue"
+      }
+    },
+    {
+      "type": "dichroic",
+      "x": 11,
+      "y": 6,
+      "angle": 45,
+      "params": {
+        "color": "green"
+      }
+    },
+    {
+      "type": "mirror",
+      "x": 20,
+      "y": 11,
+      "angle": 45
+    }
+  ]
+}

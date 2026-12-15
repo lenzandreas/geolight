@@ -1,0 +1,109 @@
+{
+  "schema": 1,
+  "id": "entrance-hall",
+  "name": {
+    "en": "Entrance Hall",
+    "de": "Eingangshalle"
+  },
+  "intro": {
+    "en": "A house of rooms: each ring needs its share of the light. Zoom out to see the whole house, zoom in to place pieces.",
+    "de": "Ein Haus aus Räumen: Jeder Ring braucht seinen Anteil am Licht. Zoome hinaus, um das ganze Haus zu sehen, und hinein, um Teile zu setzen."
+  },
+  "introOnStart": true,
+  "grid": {
+    "w": 15,
+    "h": 11
+  },
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 8,
+      "angle": 0
+    },
+    {
+      "type": "wall",
+      "x": 7,
+      "y": 0,
+      "params": {
+        "w": 1,
+        "h": 2
+      }
+    },
+    {
+      "type": "wall",
+      "x": 7,
+      "y": 3,
+      "params": {
+        "w": 1,
+        "h": 2
+      }
+    },
+    {
+      "type": "wall",
+      "x": 0,
+      "y": 5,
+      "params": {
+        "w": 3,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 4,
+      "y": 5,
+      "params": {
+        "w": 11,
+        "h": 1
+      }
+    },
+    {
+      "type": "sink",
+      "x": 3,
+      "y": 0,
+      "params": {
+        "required": 0.2
+      }
+    },
+    {
+      "type": "sink",
+      "x": 11,
+      "y": 2,
+      "params": {
+        "required": 0.2
+      }
+    },
+    {
+      "type": "sink",
+      "x": 12,
+      "y": 8,
+      "params": {
+        "required": 0.4
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "splitter",
+      "count": 2
+    },
+    {
+      "type": "mirror",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "splitter",
+      "x": 3,
+      "y": 8,
+      "angle": 45
+    },
+    {
+      "type": "splitter",
+      "x": 3,
+      "y": 2,
+      "angle": 45
+    }
+  ]
+}

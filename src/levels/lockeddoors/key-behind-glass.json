@@ -1,0 +1,151 @@
+{
+  "schema": 1,
+  "id": "key-behind-glass",
+  "name": {
+    "en": "Key Behind Glass",
+    "de": "Schlüssel hinter Glas"
+  },
+  "intro": {
+    "en": "The key to the east door lies behind the window. Light that reaches it swings the wrong way.",
+    "de": "Der Schlüssel zur Osttür liegt hinter dem Fenster. Das Licht, das dort ankommt, schwingt falsch."
+  },
+  "grid": {
+    "w": 18,
+    "h": 12
+  },
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 2,
+      "angle": 0,
+      "params": {
+        "pol": 0
+      }
+    },
+    {
+      "type": "wall",
+      "x": 9,
+      "y": 0,
+      "params": {
+        "w": 1,
+        "h": 2
+      }
+    },
+    {
+      "type": "wall",
+      "x": 9,
+      "y": 3,
+      "params": {
+        "w": 1,
+        "h": 3
+      }
+    },
+    {
+      "type": "wall",
+      "x": 0,
+      "y": 6,
+      "params": {
+        "w": 4,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 5,
+      "y": 6,
+      "params": {
+        "w": 5,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 9,
+      "y": 7,
+      "params": {
+        "w": 1,
+        "h": 5
+      }
+    },
+    {
+      "type": "gate",
+      "x": 9,
+      "y": 2,
+      "params": {
+        "by": "key"
+      }
+    },
+    {
+      "type": "polarizer",
+      "x": 4,
+      "y": 6,
+      "angle": 60
+    },
+    {
+      "id": "key",
+      "type": "photocell",
+      "x": 1,
+      "y": 10,
+      "params": {
+        "required": 0.1
+      }
+    },
+    {
+      "type": "sink",
+      "x": 4,
+      "y": 11,
+      "params": {
+        "required": 0.13
+      }
+    },
+    {
+      "type": "sink",
+      "x": 15,
+      "y": 8,
+      "params": {
+        "required": 0.45
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "splitter",
+      "count": 2
+    },
+    {
+      "type": "polarizer",
+      "count": 1
+    },
+    {
+      "type": "mirror",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "splitter",
+      "x": 4,
+      "y": 2,
+      "angle": 135
+    },
+    {
+      "type": "polarizer",
+      "x": 4,
+      "y": 4,
+      "angle": 30
+    },
+    {
+      "type": "splitter",
+      "x": 4,
+      "y": 10,
+      "angle": 45
+    },
+    {
+      "type": "mirror",
+      "x": 15,
+      "y": 2,
+      "angle": 135
+    }
+  ]
+}

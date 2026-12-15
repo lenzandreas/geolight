@@ -323,5 +323,45 @@
     "parents": ["orbit", "lattice"],
     "levels": ["bent-rainbow", "neighbours", "feeding-time", "before-and-after", "close-behind", "second-lap", "shooting-star"],
     "shadow": "shadow-quasar"
+  },
+  {
+    "id": "halls",
+    "galaxy": "rooms",
+    "map": {"x": 0, "y": 0},
+    "name": {"en": "Halls", "de": "Hallen"},
+    "about": {"en": "Large houses of rooms and doorways: plan which share of the light each room gets and by which way it comes, with mirrors and splitters; fibres carry light to rooms without a door.", "de": "Große Häuser aus Räumen und Durchgängen: plane, welchen Anteil des Lichts jeder Raum bekommt und auf welchem Weg, mit Spiegeln und Strahlteilern; Glasfasern bringen Licht in Räume ohne Tür."},
+    "parents": ["spectrometer"],
+    "levels": ["entrance-hall", "the-east-wing", "through-the-wall", "guest-rooms", "night-shift", "grand-tour"],
+    "shadow": "shadow-halls"
+  },
+  {
+    "id": "lockeddoors",
+    "galaxy": "rooms",
+    "map": {"x": 0, "y": 1.6},
+    "name": {"en": "Locked Doors", "de": "Verschlossene Türen"},
+    "about": {"en": "Doors that open only to the right light: gates whose key cells take their share first, and polarizing doors that let through only light that swings their way. The polarizer comes back as the key.", "de": "Türen, die sich nur dem richtigen Licht öffnen: Tore, deren Schlüsselzellen zuerst ihren Anteil nehmen, und polarisierende Türen, die nur Licht durchlassen, das in ihre Richtung schwingt. Der Polarisator kehrt als Schlüssel zurück."},
+    "parents": ["halls"],
+    "levels": ["polarized-door", "two-bounces", "key-behind-glass", "opposite-windows", "enfilade", "double-lock", "particular-guests", "master-key"],
+    "shadow": "shadow-lockeddoors"
+  },
+  {
+    "id": "movinghouse",
+    "galaxy": "rooms",
+    "map": {"x": 1.6, "y": 0.8},
+    "name": {"en": "Moving House", "de": "Umzug"},
+    "about": {"en": "The house comes furnished: mirrors, splitters and filters stand in the rooms, and the player carries them where they are needed. The puzzle is the allocation: which room gets the one piece that two rooms want, and which working piece has to give up its job.", "de": "Das Haus ist möbliert: Spiegel, Strahlteiler und Filter stehen in den Zimmern, und man trägt sie dorthin, wo sie gebraucht werden. Das Rätsel ist die Verteilung: Welches Zimmer bekommt das eine Teil, das zwei Zimmer wollen, und welches Teil muss seine Arbeit aufgeben."},
+    "parents": ["halls"],
+    "levels": ["moving-in", "swap", "quiet-please", "short-of-mirrors", "coloured-panes", "night-nursery", "moving-day"],
+    "shadow": "shadow-movinghouse"
+  },
+  {
+    "id": "wingsofcolour",
+    "galaxy": "rooms",
+    "map": {"x": 1.6, "y": 2.6},
+    "name": {"en": "Wings of Colour", "de": "Farbige Flügel"},
+    "about": {"en": "Each wing of the house wants its own colour. The colour mirror comes back to sort white light by colour without losing any, and filters, polarizing doors, gates and furniture from both parent worlds set the budget: which colour goes where, and how much of it.", "de": "Jeder Flügel des Hauses will seine eigene Farbe. Der Farbspiegel kehrt zurück und sortiert weißes Licht nach Farben, ohne etwas zu verlieren; Filter, polarisierende Türen, Tore und Möbel aus beiden Elternwelten bestimmen das Budget: welche Farbe wohin geht und wie viel davon."},
+    "parents": ["lockeddoors", "movinghouse"],
+    "levels": ["red-wing", "three-wings", "repainting", "colour-key", "turning-colours", "half-of-everything", "making-white", "open-house"],
+    "shadow": "shadow-wingsofcolour"
   }
 ]

@@ -63,6 +63,12 @@ export interface GalaxyDef {
    */
   edges?: 'mirror' | 'wrap';
   /**
+   * A rule of the board for the Rooms galaxy: every level is a large house divided into rooms
+   * (`isRoomsLevel` in rooms.ts), and no level outside the galaxy is. The idea is planning the light's
+   * way from room to room, so the galaxy's bridge world needs no piece of its own.
+   */
+  rooms?: boolean;
+  /**
    * Where the galaxy sits in the universe, the one map that holds every galaxy: its worlds' `map`
    * positions are shifted by this, in the same units.
    */

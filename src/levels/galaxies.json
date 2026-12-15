@@ -29,5 +29,13 @@
     "edges": "wrap",
     "origin": {"x": 2.2, "y": -2.6},
     "colour": "#7fe8d8"
+  },
+  {
+    "id": "rooms",
+    "name": {"en": "Rooms", "de": "Räume"},
+    "tagline": {"en": "Large houses: plan how the light goes from room to room.", "de": "Große Häuser: plane, wie das Licht von Raum zu Raum kommt."},
+    "rooms": true,
+    "origin": {"x": 8.4, "y": 5.4},
+    "colour": "#ff8fb1"
   }
 ]

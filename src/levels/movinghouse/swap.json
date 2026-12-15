@@ -1,0 +1,152 @@
+{
+  "schema": 1,
+  "id": "swap",
+  "name": {
+    "en": "Swap",
+    "de": "Tausch"
+  },
+  "intro": {
+    "en": "The north room is bright, the south room is dark, and the splitter is gathering dust.",
+    "de": "Das Nordzimmer ist hell, das Südzimmer dunkel, und der Strahlteiler verstaubt."
+  },
+  "grid": {
+    "w": 18,
+    "h": 12
+  },
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 5,
+      "angle": 0
+    },
+    {
+      "type": "wall",
+      "x": 9,
+      "y": 0,
+      "params": {
+        "w": 1,
+        "h": 4
+      }
+    },
+    {
+      "type": "wall",
+      "x": 0,
+      "y": 4,
+      "params": {
+        "w": 4,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 5,
+      "y": 4,
+      "params": {
+        "w": 9,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 15,
+      "y": 4,
+      "params": {
+        "w": 3,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 9,
+      "y": 6,
+      "params": {
+        "w": 1,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 0,
+      "y": 7,
+      "params": {
+        "w": 4,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 5,
+      "y": 7,
+      "params": {
+        "w": 9,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 15,
+      "y": 7,
+      "params": {
+        "w": 3,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 9,
+      "y": 8,
+      "params": {
+        "w": 1,
+        "h": 4
+      }
+    },
+    {
+      "id": "m1",
+      "type": "mirror",
+      "x": 4,
+      "y": 5,
+      "angle": 45,
+      "lock": "free"
+    },
+    {
+      "id": "s1",
+      "type": "splitter",
+      "x": 16,
+      "y": 10,
+      "angle": 0,
+      "lock": "free"
+    },
+    {
+      "type": "sink",
+      "x": 4,
+      "y": 1,
+      "params": {
+        "required": 0.45
+      }
+    },
+    {
+      "type": "sink",
+      "x": 14,
+      "y": 10,
+      "params": {
+        "required": 0.45
+      }
+    }
+  ],
+  "inventory": [],
+  "solution": [
+    {
+      "id": "m1",
+      "x": 14,
+      "y": 5,
+      "angle": 135
+    },
+    {
+      "id": "s1",
+      "x": 4,
+      "y": 5,
+      "angle": 45
+    }
+  ]
+}

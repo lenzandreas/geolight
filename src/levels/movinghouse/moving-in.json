@@ -1,0 +1,109 @@
+{
+  "schema": 1,
+  "id": "moving-in",
+  "name": {
+    "en": "Moving In",
+    "de": "Einzug"
+  },
+  "intro": {
+    "en": "The furniture is in the wrong rooms. Pieces standing on a tile can be dragged anywhere in the house, like pieces from the tray.",
+    "de": "Die Möbel stehen in den falschen Zimmern. Teile auf einer Kachel kannst du überallhin im Haus ziehen, wie Teile aus der Ablage."
+  },
+  "introOnStart": true,
+  "grid": {
+    "w": 16,
+    "h": 11
+  },
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 2,
+      "angle": 0
+    },
+    {
+      "type": "wall",
+      "x": 7,
+      "y": 0,
+      "params": {
+        "w": 1,
+        "h": 2
+      }
+    },
+    {
+      "type": "wall",
+      "x": 7,
+      "y": 3,
+      "params": {
+        "w": 1,
+        "h": 2
+      }
+    },
+    {
+      "type": "wall",
+      "x": 7,
+      "y": 5,
+      "params": {
+        "w": 5,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 13,
+      "y": 5,
+      "params": {
+        "w": 3,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 7,
+      "y": 6,
+      "params": {
+        "w": 1,
+        "h": 5
+      }
+    },
+    {
+      "id": "s1",
+      "type": "splitter",
+      "x": 4,
+      "y": 2,
+      "angle": 45,
+      "lock": "free"
+    },
+    {
+      "id": "m1",
+      "type": "mirror",
+      "x": 2,
+      "y": 8,
+      "angle": 0,
+      "lock": "free"
+    },
+    {
+      "type": "sink",
+      "x": 12,
+      "y": 9,
+      "params": {
+        "required": 0.6
+      }
+    }
+  ],
+  "inventory": [],
+  "solution": [
+    {
+      "id": "s1",
+      "x": 3,
+      "y": 9,
+      "angle": 45
+    },
+    {
+      "id": "m1",
+      "x": 12,
+      "y": 2,
+      "angle": 135
+    }
+  ]
+}

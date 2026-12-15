@@ -1,0 +1,127 @@
+{
+  "schema": 1,
+  "id": "shadow-lockeddoors",
+  "name": {
+    "en": "Shutters",
+    "de": "Fensterläden"
+  },
+  "intro": {
+    "en": "Two windows on the screen: one behind a crossed shutter, one behind a locked door.",
+    "de": "Zwei Fenster auf dem Schirm: eines hinter einem quer stehenden Laden, eines hinter einer verschlossenen Tür."
+  },
+  "grid": {
+    "w": 16,
+    "h": 9
+  },
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 2,
+      "angle": 0,
+      "params": {
+        "pol": 0
+      }
+    },
+    {
+      "type": "wall",
+      "x": 7,
+      "y": 0,
+      "params": {
+        "w": 1,
+        "h": 2
+      }
+    },
+    {
+      "type": "wall",
+      "x": 7,
+      "y": 3,
+      "params": {
+        "w": 1,
+        "h": 3
+      }
+    },
+    {
+      "type": "wall",
+      "x": 7,
+      "y": 7,
+      "params": {
+        "w": 1,
+        "h": 2
+      }
+    },
+    {
+      "type": "polarizer",
+      "x": 7,
+      "y": 2,
+      "angle": 90
+    },
+    {
+      "type": "gate",
+      "x": 7,
+      "y": 6,
+      "params": {
+        "by": "key"
+      }
+    },
+    {
+      "id": "key",
+      "type": "photocell",
+      "x": 2,
+      "y": 8,
+      "params": {
+        "required": 0.1
+      }
+    },
+    {
+      "type": "screen",
+      "x": 15,
+      "y": 2,
+      "angle": 180,
+      "params": {
+        "pattern": "w...w",
+        "need": 0.15
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "splitter",
+      "count": 2
+    },
+    {
+      "type": "polarizer",
+      "count": 2
+    },
+    {
+      "type": "blocker",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "splitter",
+      "x": 2,
+      "y": 2,
+      "angle": 135
+    },
+    {
+      "type": "polarizer",
+      "x": 4,
+      "y": 2,
+      "angle": 30
+    },
+    {
+      "type": "polarizer",
+      "x": 5,
+      "y": 2,
+      "angle": 60
+    },
+    {
+      "type": "splitter",
+      "x": 2,
+      "y": 6,
+      "angle": 135
+    }
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "id": "shadow-movinghouse",
+  "name": {
+    "en": "Rearranged",
+    "de": "Umgestellt"
+  },
+  "intro": {
+    "en": "Two windows on the screen. Everything you need is already in the house.",
+    "de": "Zwei Fenster auf dem Schirm. Alles, was du brauchst, ist schon im Haus."
+  },
+  "grid": {
+    "w": 16,
+    "h": 9
+  },
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 2,
+      "angle": 0
+    },
+    {
+      "type": "wall",
+      "x": 7,
+      "y": 0,
+      "params": {
+        "w": 1,
+        "h": 2
+      }
+    },
+    {
+      "type": "wall",
+      "x": 7,
+      "y": 3,
+      "params": {
+        "w": 1,
+        "h": 3
+      }
+    },
+    {
+      "type": "wall",
+      "x": 7,
+      "y": 7,
+      "params": {
+        "w": 1,
+        "h": 2
+      }
+    },
+    {
+      "id": "s1",
+      "type": "splitter",
+      "x": 12,
+      "y": 8,
+      "angle": 0,
+      "lock": "free"
+    },
+    {
+      "id": "m1",
+      "type": "mirror",
+      "x": 5,
+      "y": 0,
+      "angle": 0,
+      "lock": "free"
+    },
+    {
+      "type": "screen",
+      "x": 15,
+      "y": 2,
+      "angle": 180,
+      "params": {
+        "pattern": "w...w",
+        "need": 0.3
+      }
+    }
+  ],
+  "inventory": [],
+  "solution": [
+    {
+      "id": "s1",
+      "x": 3,
+      "y": 2,
+      "angle": 135
+    },
+    {
+      "id": "m1",
+      "x": 3,
+      "y": 6,
+      "angle": 135
+    }
+  ]
+}

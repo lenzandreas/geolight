@@ -1,6 +1,6 @@
-# Rooms: a galaxy of large, planned levels (proposal)
+# Rooms: a galaxy of large, planned levels
 
-Draft. Nothing in the game is built yet; a first prototype level is in `prototypes/rooms/`. Decisions still open are marked **(decide)**.
+The galaxy is built: its first world, **Halls**, is in `src/levels/halls/` (six levels and a shadow level). The prototype phase is over; the three prototypes became Halls levels. Decisions still open are marked **(decide)**.
 
 ## Decisions so far
 
@@ -10,7 +10,8 @@ Draft. Nothing in the game is built yet; a first prototype level is in `prototyp
 - **Angles**: 15° steps as everywhere else.
 - **New mechanics**: fibres / relays, and saving a level half done. No latching gates.
 - **Testing**: the room-aware check (below), plus playtest times.
-- **Next step**: a prototype level built only from existing features, to try the idea before any engine work.
+- **Display**: seamless zoom (pinch, wheel, drag) for every level that does not fit, plus a tap on a room to glide into it.
+- **Doorways show no amounts**: the planning labels gave away the shares a level is about (point 8), so they were removed.
 
 ## The idea
 
@@ -57,36 +58,49 @@ Proposal: the galaxy starts with a **reduced palette**: mirror, splitter, filter
 
 Since this is a design rule, the existing rule *which pieces a world may use* (`LEVELS.md`) still allows every piece the parents know; the restriction lives in this document and in the trays.
 
-## World sketch (6+ levels each, easy to hard)
+## World plan (decided)
 
-1. **Halls** (bridge, first world): mirrors and splitters, doorways, 45° turns. Route and piece budget.
-2. **Locked Doors**: gates and photocells. Order, and light spent on keys.
-3. **Moving House**: `free` furniture to carry between rooms. Allocation.
-4. **Wings of Colour**: filters and, rediscovered, colour mirrors. A colour budget per wing.
-5. **Dimmer**: rediscovered polarizer. Exact shares.
-6. A combining world (e.g. 2 + 4) for the endgame.
+```
+        Halls
+       /     \
+Locked Doors  Moving House
+       \     /
+   Wings of Colour
+```
+
+1. **Halls** (bridge, first world): mirrors and splitters, doorways, slits, fibres. Route and light budget.
+2. **Locked Doors**: gates and photocells, and the rediscovered **polarizer**: a dimmer that pays a key exactly what it needs. Order, and light spent on keys.
+3. **Moving House**: `free` furniture to carry between rooms. Allocation: which room gets the one piece that two rooms want.
+4. **Wings of Colour** (merges 2 and 3): filters and the rediscovered **colour mirror**. A colour budget per wing.
+
+Difficulty: each world opens at about 2–3 of 5 and ends at 4–5; the last levels of the galaxy are among the hardest in the game. Dimmer and a combining world were dropped from the sketch.
 
 ## Display
 
-At 24×16 cells a phone in landscape (about 360 px of usable height) would show cells of about 20 px. Pieces need about 40 px to be dragged by touch, so the whole board can't simply be fitted. Options (A chosen):
+At 24×16 cells a phone in landscape (about 360 px of usable height) would show cells of about 20 px. Pieces need about 40 px to be dragged by touch, so the whole board can't simply be fitted. Options (A chosen first; after the playtest A and B were combined, see below):
 
 - **A. Overview + room focus (chosen).** The level opens on the whole floor plan with the light drawn, rings and doorways marked, and what reaches each doorway shown (colour, amount). Tapping a room moves the camera into it (as the universe screen moves between galaxies). Pieces are placed in the room in view, at full cell size. Swiping, or arrows at the doorways, moves to the next room. This fits the theme, needs no fiddly gestures and keeps the current input code.
 - **B. Free zoom and pan** (pinch, mouse wheel, two-finger pan, edges that scroll while dragging a piece). Flexible, but tray drags onto rooms off screen and the board turning in portrait make it fiddly.
 - **C. Fit whole board, capped size** (about 18×12). No new UI, but rooms become small and few.
 
-### What is built (A)
+### What is built: seamless zoom (A and B together)
 
-- A level counts as a rooms level when its floor plan (`src/level/rooms.ts`) has more than one room. On screens where the whole board would get cells under 36 px, it opens on the overview; elsewhere nothing changes.
-- A tap on the empty board in a room moves the camera into it (about 0.4 s, instant with reduced motion), with a margin of about 1.6 cells so the doorways and the light coming in stay in view. A tap on another room moves there; the **Overview** button or Escape goes back.
-- Dragging a piece to the edge of the view and holding it there for about half a second moves to the room next door, so pieces can be carried through a doorway.
-- A tap on a tray piece places it in the middle of the room in view.
-- On short landscape screens (height under 500 px) a rooms level puts the tray in a column at the side, so the board gets nearly the full height: on a phone a room's cells grow from about 22 px to about 33 px. Portrait gives about 45 px.
-- A swipe on the empty board while a room is in view moves to the room next door on the side the swipe pulls into view (swipe left to see the room on the right).
-- The overview labels every doorway with the light going through it: its colour (the arrow), its amount as a percentage of a full laser, and its direction. Light leaving a fibre end gets a label too. The labels show only on the overview of screens that need it, not on boards shown whole.
+After the first playtest the room jumps were replaced by a free camera (feedback: zooming should be seamless). It works on every level, not only rooms levels:
+
+- **Zoom** with a pinch, or the mouse wheel (or a touchpad pinch) on the empty board, around the fingers or the cursor. Over a piece the wheel still turns the piece. The closest view gives cells of 72 px; the furthest shows the whole board. A level whose whole board already gets cells of about that size doesn't zoom at all.
+- **Pan** by dragging the empty board (one finger or the mouse), or with a sideways touchpad scroll. The view can't leave the board.
+- **Edge scrolling:** a piece dragged near the edge of the view scrolls the view that way, faster the closer it is, so pieces can be carried anywhere.
+- **Overview** button (top left, while zoomed in) or Escape glides back to the whole board.
+- **Rooms:** a large rooms level (cells under 36 px for the whole board) opens on the floor plan; a tap on a room glides into it, framed with its walls, doorways and a strip of the rooms next door.
+- A tap on a tray piece places it near the middle of the view.
+- On short landscape screens (height under 500 px) a rooms level puts the tray in a column at the side, so the board gets nearly the full height.
+- The board keeps its orientation while zoomed (a turned board on a tall screen stays turned).
+
+**No amounts on the doorways.** A first version labelled each doorway with the light through it as a percentage. It was meant as a planning aid, but it gives away the amounts, which are one of the main sources of difficulty (LEVEL-DESIGN point 8): the player should work out that a doorway gets ½ or ¼, and the rings' meters show whether it was enough. The labels were removed; the room tool still reports the amounts per doorway for the designer.
 
 Add **saving a level half done** (chosen): a large level takes longer than one sitting, and leaving it today loses the board.
 
-Built: a rooms level (more than one room in its floor plan) keeps its board when left, across reloads too (`src/game/boardSaves.ts`, local storage key `geolight.boards`, at most 30 boards). It keeps the pieces, the hints used and the play-time stats, so stars and the playtest log stay honest. Opening the level again puts the board back with a fresh undo history; a piece that no longer fits (the level changed since) goes back to the tray. A win, an empty board or resetting progress forgets it. Other levels are unchanged.
+Built: a rooms level (`isRoomsLevel`, see below) keeps its board when left, across reloads too (`src/game/boardSaves.ts`, local storage key `geolight.boards`, at most 30 boards). It keeps the pieces, the hints used and the play-time stats, so stars and the playtest log stay honest. Opening the level again puts the board back with a fresh undo history; a piece that no longer fits (the level changed since) goes back to the tray. A win, an empty board or resetting progress forgets it. Other levels are unchanged.
 
 ## Solvers and testing
 
@@ -98,7 +112,7 @@ Tried and measured on the prototype (22×14, par 5–6):
 
 So the testing for this galaxy is:
 
-1. **The cheap checks** (`tests/rooms.test.ts`): every prototype parses, is unsolved at the start and is won by its solution. Once levels join a world, the usual `npm test` checks cover them.
+1. **The cheap checks** (`tests/rooms.test.ts`): every rooms level parses, is unsolved at the start and is won by its solution. Once levels join a world, the usual `npm test` checks cover them.
 2. **`npm run level -- rooms <id | file.json> [--ms N] [--per-room K]`** (`src/level/rooms.ts`):
    - draws the **floor plan** (rooms by letter, doorways numbered; gaps of up to 3 cells in a wall line, gates and slits);
    - describes the reference solution's **plan**: how much light of which colour crosses which doorway, which way. Two solutions with the same plan differ only inside rooms;
@@ -110,7 +124,25 @@ What to aim for in a level: **one plan at par** (other layouts with the same pla
 
 ## Where it sits
 
-The first world opens from **Spectrometer** (decided). Still open **(decide)**: the name (working name "Halls" / "Hallen"), the colour and the place on the universe map.
+The first world opens from **Spectrometer** (decided). Galaxy "Rooms" / "Räume", colour `#ff8fb1`, at (8.4, 5.4) on the universe map: chosen by me, to be confirmed **(decide)**.
+
+## What makes a level a rooms level
+
+`isRoomsLevel` (`src/level/rooms.ts`): a board of at least 140 cells with at least two rooms of 25 cells or more. Only such levels get the room tap and the board save (leave a level half done and find it as you left it). A test checks that every level of a galaxy marked `rooms: true` in `galaxies.json` is a rooms level and that no level elsewhere is.
+
+## World 1: Halls
+
+| # | Level | Idea | Points |
+|---|---|---|---|
+| 1 | Entrance Hall | Introduction: one laser shares ½, ¼ and ¼ across three rooms through two doors. Par 2. | 5, 8 |
+| 2 | The East Wing | (prototype) Sharing ½ ¼ ⅛ ⅛ and paying a key first. Par 5. | 5, 6, 8, 10 |
+| 3 | Through the Wall | (prototype "Relay") Fibre introduction: two beams must meet in the fibre's mouth. Par 4. | 3, 6, 8 |
+| 4 | Guest Rooms | Two lasers, red and blue; each guest room needs its own colour, and the magenta ring in the middle needs both combined by a splitter. Par 4. | 3, 5, 8 |
+| 5 | Night Shift | (prototype) Exact shares with nothing to spare and a detour round a sensor. Par 8. | 5, 6, 8, 10 |
+| 6 | Grand Tour | Everything: key cell, gate, fibre, a red filter, five rooms. Par 5 (one mirror spare) plus turning the fibre exit. A deep `check` (25 min) found no win with up to 4 tray pieces, but that was a search, not a proof, and the layout count did not finish. | 3, 5, 8, 10 |
+| ☾ | Two Windows | Shadow level: two light patches on a screen, one through a slit, one by fibre. | — |
+
+`check` ratings: Entrance Hall trivial, Guest Rooms medium (32), Grand Tour very hard (306); for this galaxy those numbers mean little (see testing above), playtests decide the order.
 
 The candidates that were weighed, all of them leaves of the tree today:
 
@@ -119,9 +151,56 @@ The candidates that were weighed, all of them leaves of the tree today:
 - **Quasar** (Loop, 8 ancestors).
 - Or several of them together, as an endgame galaxy that opens only once several galaxies are complete.
 
-## Prototype: The East Wing
+## World 2: Locked Doors (polarizer comes back)
 
-`prototypes/rooms/the-east-wing.json` is built only from existing features. The main menu lists it as "Prototype: The East Wing" (address `#/prototype/the-east-wing`; in dev builds add `?solve` for the solution). Every file in `prototypes/<galaxy>/` gets such a menu entry. Prototypes belong to no world and count for nothing in the campaign, and `npm test` does not check them; a solve is logged in the playtest data like any other level.
+A **polarizing door** is a fixed polarizer in a doorway: it passes only light that swings its way. Every reflection turns the light's axis α into −α, so the number of bounces on the way to a door matters, and a polarizer placed before or after a reflection makes the difference between all and nothing.
+
+| # | Level | Idea | Points | `check` |
+|---|---|---|---|---|
+| 1 | The Polarized Door | Two polarizers let more light through a crossed door than one. | 5, 8 | trivial |
+| 2 | Two Bounces | One bounce flips the light the wrong way; two slanted bounces don't. | 6, 11 | trivial |
+| 3 | Key Behind Glass | The key sits behind a window; the polarizer must go after the splitter's reflection. | 6, 8, 10 | easy (19) |
+| 4 | Opposite Windows | The window straight ahead is shut to reflected light; go round through the locked door instead. | 6, 10 | medium (27) |
+| 5 | Enfilade | Three windows in a row: an extra polarizer in front of a window lets *more* light through (two 15° steps lose less than one 30° step). | 5, 8, 11 | trivial by the model; amounts |
+| 6 | Double Lock | One polarizer at 30° before a splitter serves two windows at 60° and 120°, thanks to the flip. | 3, 8, 11 | medium (40) |
+| 7 | Particular Guests | Rings that count only light of one swing (strict `pol`); narrow doors (slits) allow no slanted tricks; a key on the far side. | 6, 8, 10 | medium (53) |
+| 8 | Master Key | Three keys, two gates, two windows, one polarizer. | 3, 8, 10 | hard (83) |
+| ☾ | Shutters | A crossed shutter and a locked door. | — | easy |
+
+## World 3: Moving House (furniture)
+
+The tray is empty; mirrors, splitters and filters stand in the house as `free` pieces. Levels 3–6 share one house of six rooms whose tenants change their wishes (a sensor for a sleeping baby, a lock, a missing mirror), so the answer remembered from the level before stops working ("the sequel that breaks").
+
+| # | Level | Idea | Points |
+|---|---|---|---|
+| 1 | Moving In | Carrying furniture (tutorial). | — |
+| 2 | Swap | Splitter and mirror trade places. | 5 |
+| 3 | Quiet, Please | A sensor in the middle room; the east room wants only red, so the filter must sit after the last split. | 6, 8, 10 |
+| 4 | Short of Mirrors | One mirror is hit from two sides and serves two rooms. | 3 |
+| 5 | Coloured Panes | The leftover light must be stopped before the sleeping cat: a red and a blue filter together stop everything. | 9, 11 |
+| 6 | Night Nursery | The baby moved, the east door is locked: five pieces, exact shares. | 6, 8, 10 |
+| 7 | Moving Day | The nursery with one mirror fewer: a splitter turns the beam and the fibre adds two beams up. | 3, 6, 8, 10 |
+| ☾ | Rearranged | Two windows from furniture. | — |
+
+`check` does not model moving a `free` piece well (it counts few possible moves), so its effort numbers (5–17) are far too low here; the layout counts did not finish. Playtests decide.
+
+## World 4: Wings of Colour (colour mirror comes back; merges 2 and 3)
+
+| # | Level | Idea | Points | `check` |
+|---|---|---|---|---|
+| 1 | The Red Wing | A colour mirror sorts without losing anything. | — | trivial |
+| 2 | Three Wings | The far white hall must be served first, by a long way round. | 5, 6, 8 | medium (49) |
+| 3 | Repainting | Furniture: a colour mirror turned round merges red and blue for the magenta room. | 11, 12 | medium (37) |
+| 4 | Colour Key | A window shuts out reflected blue, so blue goes round; green is the key. | 6, 8, 10 | medium (71) |
+| 5 | Turning Colours | Mirror the whole beam first, then let the colour mirrors flip each colour into its window. | 6, 11 | easy (24) |
+| 6 | Half of Everything | One splitter halves red and blue together (magenta) instead of two splitters. | 3, 8 | medium (32) |
+| 7 | Making White | Three coloured lasers: split red and blue, merge them with turned-round colour mirrors into white and magenta. | 3, 8, 11 | very hard (236) |
+| 8 | Open House | Everything: polarizing windows, a green key, furniture splitters, four colours. | 3, 8, 10, 12 | very hard (421) |
+| ☾ | Stained Glass | A cyan and a red window. | — | — |
+
+## Prototype: The East Wing (now Halls 2)
+
+Now `src/levels/halls/the-east-wing.json`; built only from existing features. (The prototype menu entries and the `#/prototype` route were removed once the prototypes joined Halls.)
 
 **Idea in one sentence:** one laser feeds a six-room building. At the start its beam already fills the far ring in the north-east hall, but the light has to be shared out as ½, ¼, ⅛ and ⅛, and an eighth has to be spent on a key cell in the south-west before the locked door to the south-east opens. Points 5, 6, 8 and 10.
 
@@ -136,9 +215,9 @@ What it showed:
 - **A shortcut the check missed.** The first version had par 6; the plan hunt found 5-piece wins, in which one mirror at 60° sends the key cell's eighth on a slant and saves a second mirror. They had the same plan as the reference, so the fix was to take the 5-piece layout as the solution (par 5, one mirror fewer in the tray). `rooms` now finds no win with up to 3 pieces and one plan at par.
 - **The display doesn't scale.** On a phone in landscape the board gets cells of about 13 CSS px; pieces need about 40. Fitting the whole board works on a desktop only.
 
-## Prototype: Night Shift
+## Prototype: Night Shift (now Halls 5)
 
-`prototypes/rooms/night-shift.json`, more pieces per room (par 8: 3 splitters, 4 mirrors, a red filter).
+`src/levels/halls/night-shift.json`, more pieces per room (par 8: 3 splitters, 4 mirrors, a red filter).
 
 **Idea in one sentence:** one white laser has to pay four rooms exactly (½, ¼, ⅛, ⅛) with nothing to spare. The straight beam already reaches the red ring and spoils it. A sensor in the middle hall makes the short way to the north-east hall illegal, so the eighth for the south-east room has to come up from the south and wind round the sensor. Points 5, 6, 8 and 10.
 
@@ -153,13 +232,13 @@ Chosen behaviour (my suggestion, open to change after playtests): a fibre is a p
 
 The strategic point is that a fibre **adds up** what goes into its mouth: beams that went separate ways come out as one. That makes amounts the planning problem (points 3 and 8): what share of the light to send into the fibre, and by which routes.
 
-Engine: `fibre` type in `src/core/entities/index.ts` (round body, so a beam meets it the same way at every angle); surfaces can look up other entities by id (`find`), which the fibre uses to find its partner. Validation requires named pairs. On the overview the light leaving a fibre end gets a label like a doorway's.
+Engine: `fibre` type in `src/core/entities/index.ts` (round body, so a beam meets it the same way at every angle); surfaces can look up other entities by id (`find`), which the fibre uses to find its partner. Validation requires named pairs. The cable between the two ends is drawn faintly under the board.
 
 Tools: the floor plan lists a fibre as a doorway (`F`) between the rooms of its ends, and plans show the light through it. The plan hunt now also turns the level's own turnable pieces (once each, at no cost in pieces); before, it could not find a plan that needs a pre-placed piece turned.
 
-## Prototype: Relay
+## Prototype: Relay (now Halls 3, Through the Wall)
 
-`prototypes/rooms/relay.json`, 22×14, five rooms. The east hall (C) has no door: the only way in is a fibre from the middle room below (E), whose exit end the player turns.
+`src/levels/halls/through-the-wall.json` (renamed: the id `relay` was taken by a Lens level), 22×14, five rooms. The east hall (C) has no door: the only way in is a fibre from the middle room below (E), whose exit end the player turns.
 
 Idea: the east hall needs ¾ of the laser (two rings at 0.35, so 3/8 each), the south-west room needs ¼ (0.2). No single route carries ¾, so two beams, ½ down from the north room and ¼ from the west, must meet in the fibre's mouth (points 3 and 8). Sending a plain half into the fibre is the tempting route that fails (point 6).
 

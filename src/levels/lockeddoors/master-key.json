@@ -1,0 +1,235 @@
+{
+  "schema": 1,
+  "id": "master-key",
+  "name": {
+    "en": "Master Key",
+    "de": "Generalschlüssel"
+  },
+  "intro": {
+    "en": "Three keys, two gates, two windows, and only one polarizer. Count the bounces.",
+    "de": "Drei Schlüssel, zwei Tore, zwei Fenster und nur ein Polarisator. Zähl die Abpraller."
+  },
+  "grid": {
+    "w": 22,
+    "h": 15
+  },
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 7,
+      "angle": 0,
+      "params": {
+        "pol": 0
+      }
+    },
+    {
+      "type": "wall",
+      "x": 10,
+      "y": 0,
+      "params": {
+        "w": 1,
+        "h": 4
+      }
+    },
+    {
+      "type": "wall",
+      "x": 0,
+      "y": 4,
+      "params": {
+        "w": 4,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 5,
+      "y": 4,
+      "params": {
+        "w": 8,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 14,
+      "y": 4,
+      "params": {
+        "w": 8,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 10,
+      "y": 5,
+      "params": {
+        "w": 1,
+        "h": 2
+      }
+    },
+    {
+      "type": "wall",
+      "x": 10,
+      "y": 8,
+      "params": {
+        "w": 1,
+        "h": 2
+      }
+    },
+    {
+      "type": "wall",
+      "x": 0,
+      "y": 10,
+      "params": {
+        "w": 7,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 8,
+      "y": 10,
+      "params": {
+        "w": 7,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 16,
+      "y": 10,
+      "params": {
+        "w": 6,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 10,
+      "y": 11,
+      "params": {
+        "w": 1,
+        "h": 4
+      }
+    },
+    {
+      "type": "gate",
+      "x": 10,
+      "y": 7,
+      "params": {
+        "by": [
+          "k1",
+          "k2"
+        ]
+      }
+    },
+    {
+      "type": "gate",
+      "x": 15,
+      "y": 10,
+      "params": {
+        "by": "k3"
+      }
+    },
+    {
+      "type": "polarizer",
+      "x": 4,
+      "y": 4,
+      "angle": 60
+    },
+    {
+      "type": "polarizer",
+      "x": 7,
+      "y": 10,
+      "angle": 60
+    },
+    {
+      "id": "k1",
+      "type": "photocell",
+      "x": 4,
+      "y": 1,
+      "params": {
+        "required": 0.13
+      }
+    },
+    {
+      "id": "k2",
+      "type": "photocell",
+      "x": 7,
+      "y": 13,
+      "params": {
+        "required": 0.13
+      }
+    },
+    {
+      "id": "k3",
+      "type": "photocell",
+      "x": 13,
+      "y": 1,
+      "params": {
+        "required": 0.2
+      }
+    },
+    {
+      "type": "sink",
+      "x": 15,
+      "y": 13,
+      "params": {
+        "required": 0.2
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "splitter",
+      "count": 3
+    },
+    {
+      "type": "polarizer",
+      "count": 1
+    },
+    {
+      "type": "mirror",
+      "count": 3
+    }
+  ],
+  "solution": [
+    {
+      "type": "splitter",
+      "x": 4,
+      "y": 7,
+      "angle": 45
+    },
+    {
+      "type": "polarizer",
+      "x": 4,
+      "y": 6,
+      "angle": 30
+    },
+    {
+      "type": "splitter",
+      "x": 4,
+      "y": 5,
+      "angle": 45
+    },
+    {
+      "type": "mirror",
+      "x": 7,
+      "y": 5,
+      "angle": 135
+    },
+    {
+      "type": "splitter",
+      "x": 13,
+      "y": 7,
+      "angle": 45
+    },
+    {
+      "type": "mirror",
+      "x": 15,
+      "y": 7,
+      "angle": 135
+    }
+  ]
+}

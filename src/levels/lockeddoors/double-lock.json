@@ -1,0 +1,182 @@
+{
+  "schema": 1,
+  "id": "double-lock",
+  "name": {
+    "en": "Double Lock",
+    "de": "Doppelschloss"
+  },
+  "intro": {
+    "en": "The east door needs both keys. You have one polarizer for two windows.",
+    "de": "Die Osttür braucht beide Schlüssel. Du hast einen Polarisator für zwei Fenster."
+  },
+  "grid": {
+    "w": 20,
+    "h": 14
+  },
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 10,
+      "angle": 0,
+      "params": {
+        "pol": 0
+      }
+    },
+    {
+      "type": "wall",
+      "x": 10,
+      "y": 0,
+      "params": {
+        "w": 1,
+        "h": 3
+      }
+    },
+    {
+      "type": "wall",
+      "x": 0,
+      "y": 3,
+      "params": {
+        "w": 3,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 4,
+      "y": 3,
+      "params": {
+        "w": 7,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 10,
+      "y": 4,
+      "params": {
+        "w": 1,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 10,
+      "y": 6,
+      "params": {
+        "w": 1,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 10,
+      "y": 7,
+      "params": {
+        "w": 10,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 10,
+      "y": 8,
+      "params": {
+        "w": 1,
+        "h": 2
+      }
+    },
+    {
+      "type": "wall",
+      "x": 10,
+      "y": 11,
+      "params": {
+        "w": 1,
+        "h": 3
+      }
+    },
+    {
+      "type": "polarizer",
+      "x": 3,
+      "y": 3,
+      "angle": 60
+    },
+    {
+      "type": "polarizer",
+      "x": 10,
+      "y": 5,
+      "angle": 120
+    },
+    {
+      "type": "gate",
+      "x": 10,
+      "y": 10,
+      "params": {
+        "by": [
+          "k1",
+          "k2"
+        ]
+      }
+    },
+    {
+      "id": "k1",
+      "type": "photocell",
+      "x": 3,
+      "y": 1,
+      "params": {
+        "required": 0.13
+      }
+    },
+    {
+      "id": "k2",
+      "type": "photocell",
+      "x": 15,
+      "y": 5,
+      "params": {
+        "required": 0.13
+      }
+    },
+    {
+      "type": "sink",
+      "x": 15,
+      "y": 10,
+      "params": {
+        "required": 0.45
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "splitter",
+      "count": 2
+    },
+    {
+      "type": "polarizer",
+      "count": 1
+    },
+    {
+      "type": "mirror",
+      "count": 2
+    }
+  ],
+  "solution": [
+    {
+      "type": "splitter",
+      "x": 3,
+      "y": 10,
+      "angle": 45
+    },
+    {
+      "type": "polarizer",
+      "x": 3,
+      "y": 8,
+      "angle": 30
+    },
+    {
+      "type": "splitter",
+      "x": 3,
+      "y": 5,
+      "angle": 45
+    }
+  ]
+}
