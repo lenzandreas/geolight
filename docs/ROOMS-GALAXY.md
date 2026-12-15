@@ -131,7 +131,7 @@ The first world opens from **Spectrometer** (decided). Galaxy "Rooms" / "Räume"
 | 3 | Through the Wall | (prototype "Relay") Fibre introduction: two beams must meet in the fibre's mouth. Par 4. | 3, 6, 8 |
 | 4 | Guest Rooms | Two lasers, red and blue; each guest room needs its own colour, and the magenta ring in the middle needs both combined by a splitter. Par 4. | 3, 5, 8 |
 | 5 | Night Shift | (prototype) Exact shares with nothing to spare and a detour round a sensor. Par 8. | 5, 6, 8, 10 |
-| 6 | Grand Tour | Everything: key cell, gate, fibre, a red filter, five rooms. Par 6 plus turning the fibre exit. | 3, 5, 8, 10 |
+| 6 | Grand Tour | Everything: key cell, gate, fibre, a red filter, five rooms. Par 5 (one mirror spare) plus turning the fibre exit. A deep `check` (25 min) found no win with up to 4 tray pieces, but that was a search, not a proof, and the layout count did not finish. | 3, 5, 8, 10 |
 | ☾ | Two Windows | Shadow level: two light patches on a screen, one through a slit, one by fibre. | — |
 
 `check` ratings: Entrance Hall trivial, Guest Rooms medium (32), Grand Tour very hard (306); for this galaxy those numbers mean little (see testing above), playtests decide the order.
