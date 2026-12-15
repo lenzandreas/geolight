@@ -343,5 +343,15 @@
     "parents": ["halls"],
     "levels": ["polarized-door", "two-bounces", "key-behind-glass", "opposite-windows", "double-lock", "master-key"],
     "shadow": "shadow-lockeddoors"
+  },
+  {
+    "id": "movinghouse",
+    "galaxy": "rooms",
+    "map": {"x": 1.6, "y": 0.8},
+    "name": {"en": "Moving House", "de": "Umzug"},
+    "about": {"en": "The house comes furnished: mirrors, splitters and filters stand in the rooms, and the player carries them where they are needed. The puzzle is the allocation: which room gets the one piece that two rooms want, and which working piece has to give up its job.", "de": "Das Haus ist möbliert: Spiegel, Strahlteiler und Filter stehen in den Zimmern, und man trägt sie dorthin, wo sie gebraucht werden. Das Rätsel ist die Verteilung: Welches Zimmer bekommt das eine Teil, das zwei Zimmer wollen, und welches Teil muss seine Arbeit aufgeben."},
+    "parents": ["halls"],
+    "levels": ["moving-in", "swap", "quiet-please", "short-of-mirrors", "night-nursery", "moving-day"],
+    "shadow": "shadow-movinghouse"
   }
 ]
