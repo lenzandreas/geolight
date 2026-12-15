@@ -145,3 +145,21 @@ What it showed:
 - The south-east room lies behind a gate whose key cell is in the south-middle room, and its only way in is through the north-east hall. So two beams have to reach the north-east hall, one of them round the sensor (three mirrors in the middle hall).
 - **Doors are slits.** With open doorways, the plan hunt found 6-piece wins in which slanted beams (15° steps) threaded through doors and past the sensor in ways no plan foresaw. A slit only lets through a beam that meets its gap, which from a piece in a cell's centre means a straight or a 45° beam, so light crosses from room to room in plannable lines while it can still run on a slant inside a room. No piece can stand in a slit.
 - `rooms`: no win with up to 2 pieces (3 did not finish in 80 s), and the plan hunt found no other plan. The hunt is weak exactly where this galaxy is strong: a detour of several mirrors looks like no progress until its last mirror, so a greedy search drops it. It lost even the reference. Playtests decide.
+
+## Fibres (built)
+
+Chosen behaviour (my suggestion, open to change after playtests): a fibre is a pair of fixed ends that the level places; an end may be turnable (`lock: rotate`) so the player aims what comes out. It loses nothing. Light that goes into an end's mouth (from the side it faces) leaves the other end along the way that end faces, and light from behind is lost. Fibres work both ways.
+
+The strategic point is that a fibre **adds up** what goes into its mouth: beams that went separate ways come out as one. That makes amounts the planning problem (points 3 and 8): what share of the light to send into the fibre, and by which routes.
+
+Engine: `fibre` type in `src/core/entities/index.ts` (round body, so a beam meets it the same way at every angle); surfaces can look up other entities by id (`find`), which the fibre uses to find its partner. Validation requires named pairs. On the overview the light leaving a fibre end gets a label like a doorway's.
+
+Tools: the floor plan lists a fibre as a doorway (`F`) between the rooms of its ends, and plans show the light through it. The plan hunt now also turns the level's own turnable pieces (once each, at no cost in pieces); before, it could not find a plan that needs a pre-placed piece turned.
+
+## Prototype: Relay
+
+`prototypes/rooms/relay.json`, 22×14, five rooms. The east hall (C) has no door: the only way in is a fibre from the middle room below (E), whose exit end the player turns.
+
+Idea: the east hall needs ¾ of the laser (two rings at 0.35, so 3/8 each), the south-west room needs ¼ (0.2). No single route carries ¾, so two beams, ½ down from the north room and ¼ from the west, must meet in the fibre's mouth (points 3 and 8). Sending a plain half into the fibre is the tempting route that fails (point 6).
+
+Par 4 (3 splitters, 1 mirror; 1 mirror spare) plus turning the exit end. `check`: no win with 0–2 tray pieces (exact); 3 not finished. `rooms`: no shortcut with up to 2 pieces; the plan hunt finds only the reference plan (3 layouts, the east splitter at slightly different places and angles). Expected to be easier than Night Shift: it is the fibre's introduction.

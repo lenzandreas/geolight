@@ -86,6 +86,7 @@ export const en = {
   piece_heater: 'Hot plate',
   piece_diffuser: 'Frosted glass',
   piece_phosphor: 'Glow stone',
+  piece_fibre: 'Fibre',
   piece_slit: 'Slit',
   shadowLevel: 'Shadow level',
   shadowLockedHint: 'Solve {n} levels here to open it',

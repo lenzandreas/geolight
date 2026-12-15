@@ -39,7 +39,9 @@ export interface Port {
   rooms: number[];
   /** Light crosses it along x (a door in an up-down wall) or along y. */
   axis: 'x' | 'y';
-  kind: 'door' | 'gate' | 'slit';
+  kind: 'door' | 'gate' | 'slit' | 'fibre';
+  /** A fibre: its two ends (cell and the way each faces). It has no cells of its own: light jumps from one end to the other. */
+  ends?: { cell: number; angle: number }[];
 }
 
 export interface Room {
@@ -165,7 +167,16 @@ export function floorPlan(level: LevelDef): FloorPlan {
     rooms.push({ id, name: '', cells: cells.sort((a, b) => a - b) });
   }
   rooms.forEach((r, i) => (r.name = i < 26 ? String.fromCharCode(65 + i) : `R${i}`));
+  // A fibre links the rooms of its two ends.
+  for (const e of level.entities) {
+    if (e.type !== 'fibre' || !e.id) continue;
+    const other = level.entities.find((x) => x.id === e.params?.to && x.type === 'fibre');
+    if (!other?.id || other.id < e.id) continue;
+    const ends = [e, other].map((x) => ({ cell: x.y * w + x.x, angle: x.angle ?? 0 }));
+    ports.push({ id: ports.length, cells: [], rooms: [...new Set(ends.map((x) => roomOf[x.cell]).filter((r) => r >= 0))].sort((a, b) => a - b), axis: 'x', kind: 'fibre', ends });
+  }
   for (const p of ports) {
+    if (p.kind === 'fibre') continue;
     const set = new Set<number>();
     for (const c of p.cells) {
       const x = c % w;
@@ -204,7 +215,19 @@ export function drawPlan(plan: FloorPlan): string {
 export function planOf(plan: FloorPlan, t: TraceResult): Map<string, [number, number, number]> {
   const out = new Map<string, [number, number, number]>();
   const cells = new Set<number>();
+  const fibres = plan.ports.filter((p) => p.kind === 'fibre');
   for (const s of t.segments) {
+    // Light that starts at a fibre end came through the fibre, into that end's room.
+    for (const f of fibres)
+      for (const end of f.ends!) {
+        const cx = (end.cell % plan.w) + 0.5;
+        const cy = Math.floor(end.cell / plan.w) + 0.5;
+        if (Math.hypot(s.a.x - cx, s.a.y - cy) > 0.4) continue;
+        const key = `${f.id}>${plan.roomOf[end.cell]}`;
+        const v = out.get(key) ?? [0, 0, 0];
+        for (let i = 0; i < 3; i++) v[i] += s.c[i];
+        out.set(key, v);
+      }
     cells.clear();
     cellsCrossed(s.a, s.b, plan.w, plan.h, cells);
     const seen = new Set<number>();
@@ -267,6 +290,20 @@ export function doorwayFlows(plan: FloorPlan, t: TraceResult): DoorwayFlow[] {
     const pw = power(rgb);
     if (into < 0 || pw < 1e-3) continue;
     const port = plan.ports[p];
+    if (port.kind === 'fibre') {
+      // Drawn at the end the light leaves, along the way it faces.
+      const end = port.ends!.find((e) => plan.roomOf[e.cell] === into);
+      if (!end) continue;
+      const cx = (end.cell % plan.w) + 0.5;
+      const cy = Math.floor(end.cell / plan.w) + 0.5;
+      // The end may have been turned since the level started: take the way from the light that leaves it.
+      const seg = t.segments.find((g) => Math.hypot(g.a.x - cx, g.a.y - cy) <= 0.4);
+      if (!seg) continue;
+      const len = Math.hypot(seg.b.x - seg.a.x, seg.b.y - seg.a.y) || 1;
+      // Set a little further out than a doorway's label, so it doesn't hide the end.
+      out.push({ port: p, into, x: cx + ((seg.b.x - seg.a.x) / len) * 0.6, y: cy + ((seg.b.y - seg.a.y) / len) * 0.6, dx: (seg.b.x - seg.a.x) / len, dy: (seg.b.y - seg.a.y) / len, rgb, power: pw });
+      continue;
+    }
     let x = 0;
     let y = 0;
     for (const c of port.cells) {
@@ -293,7 +330,7 @@ export function describePlan(plan: FloorPlan, flows: Map<string, [number, number
     const [p, into] = k.split('>').map(Number);
     const port = plan.ports[p];
     const from = port.rooms.find((r) => r !== into);
-    const label = `${port.kind === 'gate' ? 'gate' : port.kind === 'slit' ? 'slit' : 'door'} ${port.kind[0].toUpperCase()}${p}`;
+    const label = `${port.kind === 'door' ? 'door' : port.kind} ${port.kind[0].toUpperCase()}${p}`;
     const rn = (r: number | undefined) => (r === undefined || r < 0 ? 'outside' : plan.rooms[r].name);
     return `${label} ${rn(from)} → ${rn(into)}: ${amount(power(c))} ${colourName(c)}`;
   });
@@ -650,7 +687,7 @@ export function roomReport(level: LevelDef, ms: number, perRoom = 3): string {
   out.push('');
   out.push(drawPlan(plan));
   out.push('');
-  out.push('Rooms (lower-case letters above), doorways (D = door, G = gate, S = slit):');
+  out.push('Rooms (lower-case letters above), doorways (D = door, G = gate, S = slit, F = fibre):');
   for (const r of plan.rooms) {
     const doors = plan.ports.filter((p) => p.rooms.includes(r.id)).map((p) => `${p.kind[0].toUpperCase()}${p.id}`);
     const things = level.entities.filter((e) => plan.roomOf[e.y * plan.w + e.x] === r.id && e.type !== 'wall').map((e) => e.type);
@@ -853,51 +890,74 @@ export function planHunt(level: LevelDef, opts: PlanHuntOptions = {}): { solutio
       .map((s) => `${Math.round(s.a.x * 1e3)},${Math.round(s.a.y * 1e3)},${Math.round(s.b.x * 1e3)},${Math.round(s.b.y * 1e3)},${s.c.map((v) => Math.round(v * 1e4)).join(',')}`)
       .sort()
       .join(';');
-  type State = { ents: Entity[]; left: number[]; score: number; plan: string };
+  type State = { ents: Entity[]; left: number[]; turned: number; score: number; plan: string };
   const perPlan = opts.perPlan ?? 4;
-  let frontier: State[] = [{ ents: [...initial], left: [...counts], score: 0, plan: '' }];
+  // The level's own pieces that may be turned (a fibre end, a pre-placed mirror): each can be turned once, at no cost in pieces.
+  const turnable = initial.map((_, i) => i).filter((i) => (level.entities[i].lock === 'rotate' || level.entities[i].lock === 'free') && getType(initial[i].type).symmetry !== 360).slice(0, 30);
+  let frontier: State[] = [{ ents: [...initial], left: [...counts], turned: 0, score: 0, plan: '' }];
   const seen = new Set<string>();
-  for (let depth = 0; depth < maxPieces && frontier.length && Date.now() < deadline; depth++) {
-    const next: State[] = [];
+  const next: State[] = [];
+  /** Look at one new board: keep it as a win, or as a candidate for the next round. */
+  const consider = (ents: Entity[], moved: string, left: number[], turned: number) => {
+    boards++;
+    const t = trace(ents, board);
+    if (moved && !t.touched.has(moved)) return;
+    const key = sig(t);
+    if (seen.has(key)) return;
+    seen.add(key);
+    const ev = evaluate(ents, t, level.goal);
+    if (ev.won) {
+      const te = trace(ents, exact);
+      if (!evaluate(ents, te, level.goal).won) return;
+      // Keep only wins that need every piece: the smaller ones show up at their own depth.
+      if (ents.slice(base).some((p) => evaluate(ents.filter((x) => x !== p), trace(ents.filter((x) => x !== p), exact), level.goal).won)) return;
+      const turns = turnable.filter((i) => turned & (1 << turnable.indexOf(i))).map((i) => ents[i]);
+      const k = ents.slice(base).map((p) => `${p.type}@${p.x},${p.y},${p.angle}`).concat(turns.map((p) => `${p.id}@${p.angle}`)).sort().join('|');
+      if (seenWin.has(k)) return;
+      seenWin.add(k);
+      solutions.push({
+        steps: [
+          ...turns.map((p) => ({ id: p.id, x: p.x, y: p.y, angle: p.angle })),
+          ...ents.slice(base).map((p) => ({ type: p.type, params: Object.keys(p.params).length ? p.params : undefined, x: p.x, y: p.y, angle: p.angle })),
+        ],
+        pieces: ents.length - base,
+        plan: describePlan(plan, planOf(plan, te)).key,
+      });
+      return;
+    }
+    next.push({ ents, left, turned, score: score(ents, t, ev), plan: describePlan(plan, planOf(plan, t)).key });
+  };
+  for (let depth = 0; depth < maxPieces + turnable.length && frontier.length && Date.now() < deadline; depth++) {
+    next.length = 0;
     for (const st of frontier) {
       if (Date.now() > deadline) break;
       const t0 = trace(st.ents, board);
       const lit = litCells(t0, w, h);
       const occ = new Set<number>();
       for (const e of st.ents) for (const [x, y] of footprint(e)) occ.add(y * w + x);
+      turnable.forEach((i, bit) => {
+        const e = st.ents[i];
+        // Worth turning once light reaches it, or, for a fibre end, its partner (the light comes out of it).
+        const partner = e.type === 'fibre' ? (e.params.to as string) : '';
+        if (st.turned & (1 << bit) || !(t0.touched.has(e.id) || (partner && t0.touched.has(partner)))) return;
+        for (const angle of anglesFor(e.type, step)) {
+          if (angle === e.angle) continue;
+          const ents = [...st.ents];
+          ents[i] = { ...e, angle };
+          consider(ents, '', st.left, st.turned | (1 << bit));
+        }
+      });
+      if (st.ents.length - base >= maxPieces) continue;
       for (let i = 0; i < trayItems.length; i++) {
         if (!st.left[i]) continue;
         const item = trayItems[i];
+        const left = [...st.left];
+        left[i]--;
         for (const cell of lit) {
           if (occ.has(cell)) continue;
           for (const angle of item.angles) {
             const e: Entity = { id: `s${st.ents.length}`, type: item.type, x: cell % w, y: Math.floor(cell / w), angle, params: item.params };
-            const ents = [...st.ents, e];
-            boards++;
-            const t = trace(ents, board);
-            if (!t.touched.has(e.id)) continue;
-            const key = sig(t);
-            if (seen.has(key)) continue;
-            seen.add(key);
-            const ev = evaluate(ents, t, level.goal);
-            const left = [...st.left];
-            left[i]--;
-            if (ev.won) {
-              const te = trace(ents, exact);
-              if (!evaluate(ents, te, level.goal).won) continue;
-              // Keep only wins that need every piece: the smaller ones show up at their own depth.
-              if (ents.slice(base).some((p) => evaluate(ents.filter((x) => x !== p), trace(ents.filter((x) => x !== p), exact), level.goal).won)) continue;
-              const k = ents.slice(base).map((p) => `${p.type}@${p.x},${p.y},${p.angle}`).sort().join('|');
-              if (seenWin.has(k)) continue;
-              seenWin.add(k);
-              solutions.push({
-                steps: ents.slice(base).map((p) => ({ type: p.type, params: Object.keys(p.params).length ? p.params : undefined, x: p.x, y: p.y, angle: p.angle })),
-                pieces: ents.length - base,
-                plan: describePlan(plan, planOf(plan, te)).key,
-              });
-              continue;
-            }
-            next.push({ ents, left, score: score(ents, t, ev), plan: describePlan(plan, planOf(plan, t)).key });
+            consider([...st.ents, e], e.id, left, st.turned);
           }
         }
       }

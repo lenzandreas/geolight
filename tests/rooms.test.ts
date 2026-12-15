@@ -124,3 +124,16 @@ describe('saving a rooms level half done', () => {
     expect(new BoardSaves(kv).get(level.id)).toBeNull();
   });
 });
+
+describe('fibres in the floor plan', () => {
+  it('link the rooms of their two ends and show in the plan', () => {
+    const level = load('prototypes/rooms/relay.json');
+    const plan = floorPlan(level);
+    const fibre = plan.ports.find((p) => p.kind === 'fibre');
+    expect(fibre?.rooms.map((r) => plan.rooms[r].name)).toEqual(['C', 'E']);
+    const s = new Session(level);
+    s.applySolution();
+    expect(s.won).toBe(true);
+    expect(describePlan(plan, planOf(plan, s.result().trace)).lines).toContain(`fibre F${fibre!.id} E → C: 3/4 white`);
+  });
+});

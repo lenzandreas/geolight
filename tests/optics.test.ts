@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { registerBuiltins } from '../src/core/entities';
 import { trace } from '../src/core/tracer';
+import { power } from '../src/core/color';
 import { evaluate } from '../src/core/rules';
 import type { Entity } from '../src/core/types';
 
@@ -330,6 +331,41 @@ describe('tracer', () => {
         const out = r.segments.filter((g) => Math.abs(g.a.x - 6.5) < 0.5 && g.a.x > 5.5).reduce((s, g) => s + g.c[0] + g.c[1] + g.c[2], 0);
         expect(out).toBeCloseTo(1, 6);
       }
+    });
+  });
+
+  describe('fibres', () => {
+    const pair = (ax: number, ay: number, aAngle: number, bx: number, by: number, bAngle: number) => {
+      const a = ent('fibre', ax, ay, aAngle);
+      const b = ent('fibre', bx, by, bAngle);
+      a.params.to = b.id;
+      b.params.to = a.id;
+      return [a, b];
+    };
+
+    it('carry all the light from one end to the other, out the way that end faces', () => {
+      // The laser shines right into end A (its mouth faces left); end B faces down onto the ring.
+      const sink = ent('sink', 8, 6, 0, { required: 1 });
+      const es = [ent('laser', 1, 3, 0), ...pair(4, 3, 180, 8, 1, 90), sink];
+      const r = trace(es, opts);
+      expect(power(r.received.get(sink.id)!)).toBeCloseTo(1, 6);
+      expect(evaluate(es, r).won).toBe(true);
+    });
+
+    it('work both ways, keep the colour and lose light that comes from behind', () => {
+      const sink = ent('sink', 1, 6, 0, { required: 1, color: 'red', strict: true });
+      // Light goes into B (facing up towards the laser above it) and leaves A facing down onto the ring.
+      const both = [ent('laser', 8, 0, 90, { color: 'red' }), ...pair(1, 3, 90, 8, 4, 270), sink];
+      expect(evaluate(both, trace(both, opts)).won).toBe(true);
+      // Turned away from the laser, B catches the light from behind: nothing comes out.
+      const behind = [ent('laser', 8, 0, 90, { color: 'red' }), ...pair(1, 3, 90, 8, 4, 90), sink];
+      expect(trace(behind, opts).received.get(sink.id)).toBeUndefined();
+    });
+
+    it('without a partner an end only blocks light', () => {
+      const sink = ent('sink', 9, 3);
+      const es = [ent('laser', 1, 3, 0), ent('fibre', 5, 3, 180, { to: 'nobody' }), sink];
+      expect(trace(es, opts).received.get(sink.id)).toBeUndefined();
     });
   });
 
