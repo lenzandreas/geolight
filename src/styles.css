@@ -696,6 +696,8 @@ button {
 /* The box the zoomed near map is scaled in: as large as the map is drawn, so it scrolls natively. */
 .sky-zoom {
   position: relative;
+  /* A pinch under way scales this box from its corner (see liveZoom in universeScreen.ts). */
+  transform-origin: 0 0;
 }
 .sky-zoom > .sky-map {
   position: absolute;
