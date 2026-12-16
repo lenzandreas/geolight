@@ -314,6 +314,16 @@
     "shadow": "shadow-afterglow"
   },
   {
+    "id": "beacons",
+    "galaxy": "glow",
+    "map": {"x": 4.2, "y": 3.5},
+    "name": {"en": "Beacons", "de": "Leuchtfeuer"},
+    "about": {"en": "Lasers meet glow stones: a grating, a prism, frosted glass or a black hole has to put laser light where a stone turns it into the colour a ring wants, or opens a gate, and the laser light that is left has to do a second job.", "de": "Laser treffen auf Leuchtsteine: Ein Gitter, ein Prisma, Milchglas oder ein Schwarzes Loch muss Laserlicht dorthin bringen, wo ein Stein es in die Farbe verwandelt, die ein Ring will, oder ein Tor öffnet, und das übrige Laserlicht muss eine zweite Aufgabe erfüllen."},
+    "parents": ["afterglow", "haze"],
+    "levels": ["first-spark", "ember", "kindling", "last-ember", "watchfire", "changing-guard"],
+    "shadow": "shadow-beacons"
+  },
+  {
     "id": "quasar",
     "galaxy": "loop",
     "map": {"x": 0, "y": -1.5},

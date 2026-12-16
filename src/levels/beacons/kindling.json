@@ -1,0 +1,87 @@
+{
+  "schema": 1,
+  "id": "kindling",
+  "name": {
+    "en": "Kindling",
+    "de": "Anz\u00fcnder"
+  },
+  "intro": {
+    "en": "Both stones want blue light, and only one beam comes in.",
+    "de": "Beide Steine wollen blaues Licht, und nur ein Strahl kommt herein."
+  },
+  "grid": {
+    "w": 11,
+    "h": 7
+  },
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 3,
+      "angle": 0,
+      "params": {
+        "color": "blue"
+      }
+    },
+    {
+      "type": "phosphor",
+      "x": 4,
+      "y": 1,
+      "params": {
+        "color": "green"
+      }
+    },
+    {
+      "type": "phosphor",
+      "x": 8,
+      "y": 6,
+      "params": {
+        "color": "red"
+      }
+    },
+    {
+      "type": "sink",
+      "x": 3,
+      "y": 0,
+      "params": {
+        "required": 0.015,
+        "color": "green",
+        "strict": true
+      }
+    },
+    {
+      "type": "sink",
+      "x": 9,
+      "y": 5,
+      "params": {
+        "required": 0.015,
+        "color": "red",
+        "strict": true
+      }
+    },
+    {
+      "type": "sink",
+      "x": 10,
+      "y": 3,
+      "params": {
+        "required": 0.3,
+        "color": "blue",
+        "strict": true
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "grating",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "grating",
+      "x": 2,
+      "y": 3,
+      "angle": 30
+    }
+  ]
+}

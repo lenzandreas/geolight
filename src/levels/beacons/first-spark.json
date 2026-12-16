@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "id": "first-spark",
+  "name": {
+    "en": "First Spark",
+    "de": "Erster Funke"
+  },
+  "intro": {
+    "en": "The stone glows green when blue light finds it. The blue ring wants more of the beam than a grating usually leaves.",
+    "de": "Der Stein leuchtet gr\u00fcn, wenn blaues Licht ihn trifft. Der blaue Ring will mehr vom Strahl, als ein Gitter sonst \u00fcbrig l\u00e4sst."
+  },
+  "grid": {
+    "w": 10,
+    "h": 7
+  },
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 4,
+      "angle": 0,
+      "params": {
+        "color": "blue"
+      }
+    },
+    {
+      "type": "phosphor",
+      "x": 8,
+      "y": 1,
+      "params": {
+        "color": "green"
+      }
+    },
+    {
+      "type": "sink",
+      "x": 9,
+      "y": 0,
+      "params": {
+        "required": 0.02,
+        "color": "green",
+        "strict": true
+      }
+    },
+    {
+      "type": "sink",
+      "x": 9,
+      "y": 4,
+      "params": {
+        "required": 0.6,
+        "color": "blue",
+        "strict": true
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "grating",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "grating",
+      "x": 4,
+      "y": 4,
+      "angle": 120
+    }
+  ]
+}
