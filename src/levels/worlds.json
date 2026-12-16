@@ -234,8 +234,7 @@
     "map": {"x": 1.2, "y": 2},
     "name": {"en": "Infinity Room", "de": "Unendlicher Raum"},
     "about": {"en": "Mirrored edges meet lenses and curved mirrors, behind prisms, gratings and black holes.", "de": "Spiegelnde Ränder treffen auf Linsen und Hohlspiegel, hinter Prismen, Gittern und Schwarzen Löchern."},
-    "extra": "divergingLens",
-    "parents": ["funhouse", "concave"],
+    "parents": ["funhouse", "haze"],
     "levels": ["off-centre", "event-horizon", "spread-thin", "colour-dish", "blue-ceiling", "green-pull", "burning-mirror", "second-focus"],
     "shadow": "shadow-infinity"
   },
