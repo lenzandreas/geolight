@@ -45,7 +45,7 @@ Versioned JSON (`schema: 1`, format in `LEVELS.md`), validated by `parseLevel`; 
 - While nothing turns or is dragged, the game screen reuses the session's trace.
 - `drawers.ts` holds one drawer per entity type, each saying whether it draws under the light (walls, gates) or over it; `theme.ts` holds board and interface colours (a piece's own artwork keeps its colours in its drawer).
 - Portrait screens rotate the board 90°; input uses the same view transform.
-- Screens are plain DOM/SVG: the universe (every galaxy on one map, seen up close as world cards or from afar as dots, with a camera move between them; how it stays cheap on phones is in the headers of `universeScreen.ts` and `farCanvas.ts`), a world's constellation, the notebook (one page per piece, its scene drawn by the real tracer) and settings. `universeGeometry.ts` places the galaxies and `skyGeometry.ts` routes trails around worlds; both are tested.
+- Screens are plain DOM/SVG: the universe (every galaxy on one map, seen up close as world cards or from afar as dots, with a camera move between them that a wheel, a pinch or + and - also drive as one seamless zoom; how it stays cheap on phones is in the headers of `universeScreen.ts` and `farCanvas.ts`), a world's constellation, the notebook (one page per piece, its scene drawn by the real tracer) and settings. `universeGeometry.ts` places the galaxies and `skyGeometry.ts` routes trails around worlds; both are tested.
 - Audio is synthesised (Web Audio): each lit ring holds a pentatonic note (`harmony.ts`). Strings in `i18n/en.ts` and `de.ts` (`en` is the fallback).
 
 ## Extension points

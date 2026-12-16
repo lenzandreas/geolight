@@ -6,6 +6,9 @@
  * flies and drifts only a little while the near view is panned. Switching views is a camera move
  * on the far drawing alone (light to draw, so it runs smoothly): it zooms until each dot sits where
  * its card is, and the cards fade in there at the end. Nothing is rebuilt on the way.
+ * The two views are also one zoom: a wheel, a pinch or + and - scale the near map, and zooming out
+ * past its smallest size runs that same camera move at the pace of the gesture, into the far view
+ * (and back in, towards the point under the pointer).
  */
 import type { Campaign } from '../game/campaign';
 import type { Progress } from '../game/progress';
@@ -57,6 +60,13 @@ const MOVE = { duration: 640, bezier: [0.45, 0.05, 0.25, 1] as const };
 const SKY_MARGIN = 96;
 /** How far the stars drift per pixel the near view is panned (at most SKY_MARGIN either way). */
 const PARALLAX = 0.08;
+/**
+ * Zooming: the near view's smallest and largest zoom (below the smallest, the far view takes over;
+ * on a large screen it takes over sooner, so that it is always the smaller picture), how fast a wheel
+ * step and a trackpad pinch zoom (per pixel of delta), one + or - key press, and how long a gesture
+ * must rest before a half-done switch glides on (ms).
+ */
+const ZOOM = { nearMin: 0.5, nearMax: 1.6, wheelRate: 0.0015, pinchRate: 0.01, keyStep: 1.25, restAfter: 180 };
 
 export function universeScreen(o: UniverseOptions): UniverseScreen {
   const { campaign } = o;
@@ -114,7 +124,10 @@ export function universeScreen(o: UniverseOptions): UniverseScreen {
     const box = `left:${r.bounds.x0}px;top:${r.bounds.y0}px;width:${r.bounds.x1 - r.bounds.x0}px;height:${r.bounds.y1 - r.bounds.y0}px`;
     worldsLayer.append(h('div', { class: 'galaxy-fog', style: box }));
   }
-  const scroller = h('div', { class: 'sky-scroll' }, sky);
+  // The near view can be zoomed: the map is scaled inside a box as large as it is drawn, so the
+  // scroller still pans it natively. `pad` centres a map smaller than the screen.
+  const sizer = h('div', { class: 'sky-zoom', style: `width:${skyW}px;height:${skyH}px` }, sky);
+  const scroller = h('div', { class: 'sky-scroll' }, sizer);
   dragToPan(scroller);
   const near = h('div', { class: 'universe-near' }, scroller);
 
@@ -185,8 +198,37 @@ export function universeScreen(o: UniverseOptions): UniverseScreen {
     banner.textContent = hint ?? '';
     banner.hidden = !hint;
   };
+  /* ---------- Zooming the near view ---------- */
+  /** The near view's zoom, at which the far view takes over when zooming out further, and its largest. */
+  const NEAR_MIN = Math.min(0.9, Math.max(ZOOM.nearMin, k * 1.6));
+  const NEAR_MAX = ZOOM.nearMax;
+  let zoom = 1;
+  let pad: Point = { x: 0, y: 0 };
+  /** Where a point of the screen (relative to it) lies on the sky at full size. */
+  const skyPoint = (p: Point): Point => ({ x: (scroller.scrollLeft + p.x - pad.x) / zoom, y: (scroller.scrollTop + p.y - pad.y) / zoom });
+  /** The middle of the near view below the header, on screen. */
+  const viewMiddle = (): Point => ({ x: scroller.clientWidth / 2, y: (scroller.clientHeight + HEADER_SPACE) / 2 });
+  /** Zooms the near view to `z`, keeping the sky point under `at` (on screen) where it is. */
+  const setZoom = (z: number, at: Point = viewMiddle()) => {
+    const s = skyPoint(at);
+    zoom = z;
+    const w = Math.max(skyW * z, scroller.clientWidth);
+    const ht = Math.max(skyH * z, scroller.clientHeight);
+    pad = { x: (w - skyW * z) / 2, y: (ht - skyH * z) / 2 };
+    sizer.style.width = `${w}px`;
+    sizer.style.height = `${ht}px`;
+    sky.style.left = `${pad.x}px`;
+    sky.style.top = `${pad.y}px`;
+    sky.style.transform = z === 1 ? '' : `scale(${z})`;
+    scroller.scrollLeft = pad.x + s.x * z - at.x;
+    scroller.scrollTop = pad.y + s.y * z - at.y;
+  };
+
   /** Where the middle of the near view is, in map coordinates. */
-  const middle = (): Point => ({ x: scroller.scrollLeft + scroller.clientWidth / 2 - offset.x, y: scroller.scrollTop + (scroller.clientHeight + HEADER_SPACE) / 2 - offset.y });
+  const middle = (): Point => {
+    const s = skyPoint(viewMiddle());
+    return { x: s.x - offset.x, y: s.y - offset.y };
+  };
   let pending = 0;
   let gone = false;
   scroller.addEventListener(
@@ -207,10 +249,14 @@ export function universeScreen(o: UniverseOptions): UniverseScreen {
     { passive: true },
   );
   /** Scroll so a point of the map sits in the middle of the view below the header. */
-  const centreOn = (p: Point) => {
-    scroller.scrollLeft = offset.x + p.x - scroller.clientWidth / 2;
-    scroller.scrollTop = offset.y + p.y - (scroller.clientHeight + HEADER_SPACE) / 2;
+  const centreOn = (p: Point) => placeAt(p, viewMiddle());
+  /** Scroll so a point of the map sits at a point of the screen. */
+  const placeAt = (p: Point, at: Point) => {
+    scroller.scrollLeft = pad.x + zoom * (offset.x + p.x) - at.x;
+    scroller.scrollTop = pad.y + zoom * (offset.y + p.y) - at.y;
   };
+  /** Where the near view puts the map's corner on screen, and its scale. */
+  const nearCamera = () => ({ t: { x: pad.x + zoom * offset.x - scroller.scrollLeft, y: pad.y + zoom * offset.y - scroller.scrollTop }, z: zoom });
 
   /* ---------- Switching views ---------- */
   let running: Animation[] = [];
@@ -257,14 +303,19 @@ export function universeScreen(o: UniverseOptions): UniverseScreen {
   let heading = false;
   /** Ends the canvas's frames for the move under way. */
   let stopFlight = () => undefined as void;
+  /** Ends a move still under way at once, where it was heading. */
+  const finishMove = () => {
+    if (!running.length) return;
+    stopFlight();
+    for (const a of running) a.cancel();
+    running = [];
+    settle(heading);
+  };
   const show = (view: UniverseView, animate: boolean) => {
-    // A move still under way ends at once, where it was heading.
-    if (running.length) {
-      stopFlight();
-      for (const a of running) a.cancel();
-      running = [];
-      settle(heading);
-    }
+    // The view a zoom gesture has just come to rest in: the screen shows it already.
+    if (quiet) return;
+    endScrub(null);
+    finishMove();
     const wasNear = el.classList.contains('is-near');
     const toNear = !!view.galaxy;
     if (toNear) {
@@ -283,7 +334,7 @@ export function universeScreen(o: UniverseOptions): UniverseScreen {
       far.append(flight.el);
     }
     fly(true);
-    const { animations: move, stop } = cameraMove(toNear, flight, { far, near, sky: skyEl, farHeader, nearHeader, k, fo, offset, scroll: { x: scroller.scrollLeft, y: scroller.scrollTop }, drift: drift() });
+    const { animations: move, stop } = cameraMove(toNear, flight, { far, near, sky: skyEl, farHeader, nearHeader, k, fo, nearView: nearCamera(), drift: drift() });
     running = move;
     stopFlight = stop;
     Promise.all(move.map((a) => a.finished))
@@ -297,6 +348,171 @@ export function universeScreen(o: UniverseOptions): UniverseScreen {
       })
       .catch(() => undefined);
   };
+
+  /* ---------- Zoom gestures ---------- */
+  // Zooming out past the near view's smallest zoom runs the camera move between the views, at the
+  // pace of the gesture instead of the clock (a scrub), and zooming in on the far view runs it back
+  // towards the point under the pointer. Let go half-way, and it glides on to the nearer view.
+  /** A camera move driven by a gesture: `e` runs from 0 (far) to 1 (near), as in `cameraMove`. */
+  let scrub: { aEnd: number; b1: Point; drift: Point; e: number; fromNear: boolean } | null = null;
+  /** Set while a gesture tells the app where it came to rest, so `show` leaves the screen as it is. */
+  let quiet = false;
+  let glide = 0;
+  let restTimer = 0;
+  const scrubTo = (e: number) => {
+    const m = scrub!;
+    m.e = e;
+    flight!.draw({ a: 1 + (m.aEnd - 1) * e, b: { x: m.b1.x * e, y: m.b1.y * e } });
+    far.style.opacity = String(fade(e, 0.62, 1, true));
+    near.style.opacity = String(fade(e, 0.55, 0.92, false));
+    farHeader.style.opacity = String(fade(e, 0, 0.4, true));
+    nearHeader.style.opacity = String(fade(e, 0.6, 1, false));
+    placeSky({ x: m.drift.x * e, y: m.drift.y * e });
+  };
+  /** Starts a scrub from the view on screen; from the far view, towards the point `at` on screen. */
+  const startScrub = (at: Point) => {
+    finishMove();
+    const fromNear = el.classList.contains('is-near');
+    if (!fromNear) {
+      // The near view the move heads for: the point under the pointer stays under it.
+      setZoom(NEAR_MIN);
+      placeAt({ x: (at.x - fo.x) / k, y: (at.y - fo.y) / k }, at);
+      name(galaxyAt(geo, middle()));
+    }
+    if (!flight) {
+      flight = farCanvas(farMap.scene);
+      far.append(flight.el);
+    }
+    const cam = nearCamera();
+    const aEnd = cam.z / k;
+    scrub = { aEnd, b1: { x: cam.t.x - aEnd * fo.x, y: cam.t.y - aEnd * fo.y }, drift: drift(), e: fromNear ? 1 : 0, fromNear };
+    fly(true);
+    scrubTo(scrub.e);
+  };
+  /** Ends a scrub in the near view (true), the far one (false), or just stops it where it is heading (null). */
+  const endScrub = (toNear: boolean | null) => {
+    cancelAnimationFrame(glide);
+    glide = 0;
+    clearTimeout(restTimer);
+    if (!scrub) return;
+    const m = scrub;
+    scrub = null;
+    for (const part of [far, near, farHeader, nearHeader]) part.style.opacity = '';
+    const isNear = toNear ?? m.e >= 0.5;
+    settle(isNear);
+    if (toNear === null || isNear === m.fromNear) return;
+    // Tell the app where the gesture came to rest, for its history and address.
+    quiet = true;
+    try {
+      o.onView(isNear ? { galaxy: galaxyAt(geo, middle()) } : {});
+    } finally {
+      quiet = false;
+    }
+  };
+  /** Lets a scrub glide on to the nearer view once the gesture rests. */
+  const rest = () => {
+    if (!scrub || glide) return;
+    const from = scrub.e;
+    const to = from >= 0.5 ? 1 : 0;
+    const start = performance.now();
+    const duration = Math.abs(to - from) * MOVE.duration;
+    const step = (now: number) => {
+      const t = Math.min(1, (now - start) / Math.max(1, duration));
+      scrubTo(from + (to - from) * (1 - (1 - t) * (1 - t)));
+      if (t < 1) glide = requestAnimationFrame(step);
+      else {
+        glide = 0;
+        endScrub(to === 1);
+      }
+    };
+    glide = requestAnimationFrame(step);
+  };
+  /** Zooms by a factor about a point of the screen: the near view, then the move to the far view, and back. */
+  const zoomBy = (f: number, at: Point) => {
+    if (gone || !el.isConnected || (running.length && !scrub)) return;
+    cancelAnimationFrame(glide);
+    glide = 0;
+    if (!scrub) {
+      if (el.classList.contains('is-near')) {
+        if (zoom * f >= NEAR_MIN - 1e-6 || f >= 1) return setZoom(Math.min(NEAR_MAX, Math.max(NEAR_MIN, zoom * f)), at);
+        // Past the smallest zoom, the far view takes over.
+        f *= zoom / NEAR_MIN;
+        if (zoom !== NEAR_MIN) setZoom(NEAR_MIN, at);
+      } else if (f <= 1) return;
+      if (document.documentElement.classList.contains('reduce-motion')) {
+        // Without motion, a zoom past the edge switches views at once.
+        const toNear = !el.classList.contains('is-near');
+        startScrub(at);
+        return endScrub(toNear);
+      }
+      startScrub(at);
+    }
+    const m = scrub!;
+    const e = (((1 + m.e * (m.aEnd - 1)) * f) - 1) / (m.aEnd - 1);
+    if (e >= 1) return endScrub(true);
+    if (e <= 0) return endScrub(false);
+    scrubTo(e);
+  };
+  const screenPoint = (x: number, y: number): Point => {
+    const r = el.getBoundingClientRect();
+    return { x: x - r.left, y: y - r.top };
+  };
+  el.addEventListener(
+    'wheel',
+    (e) => {
+      // Ctrl + wheel (and a trackpad pinch, which arrives as one) always zooms, and so does a mouse
+      // wheel, which moves in whole lines or large steps. A trackpad's small smooth steps pan the near map.
+      const wheelish = e.deltaMode !== 0 || (Math.abs(e.deltaY) >= 40 && e.deltaX === 0 && Number.isInteger(e.deltaY));
+      if (!e.ctrlKey && !wheelish && !scrub && el.classList.contains('is-near')) return;
+      e.preventDefault();
+      const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * 400 : e.deltaY;
+      zoomBy(Math.exp(-dy * (e.ctrlKey ? ZOOM.pinchRate : ZOOM.wheelRate)), screenPoint(e.clientX, e.clientY));
+      clearTimeout(restTimer);
+      restTimer = window.setTimeout(rest, ZOOM.restAfter);
+    },
+    { passive: false },
+  );
+  /** Two fingers on the screen: their distance and midpoint. */
+  let pinch: number | null = null;
+  const spread = (t: TouchList) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  el.addEventListener(
+    'touchstart',
+    (e) => {
+      if (e.touches.length === 2) pinch = spread(e.touches);
+    },
+    { passive: true },
+  );
+  el.addEventListener(
+    'touchmove',
+    (e) => {
+      if (pinch === null || e.touches.length !== 2) return;
+      if (e.cancelable) e.preventDefault();
+      const d = spread(e.touches);
+      if (d < 1) return;
+      const f = d / pinch;
+      pinch = d;
+      zoomBy(f, screenPoint((e.touches[0].clientX + e.touches[1].clientX) / 2, (e.touches[0].clientY + e.touches[1].clientY) / 2));
+    },
+    { passive: false },
+  );
+  const lift = (e: TouchEvent) => {
+    if (pinch === null || e.touches.length >= 2) return;
+    pinch = null;
+    rest();
+  };
+  el.addEventListener('touchend', lift);
+  el.addEventListener('touchcancel', lift);
+  // The keyboard: + and - zoom about the middle of the screen.
+  el.addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const f = e.key === '+' || e.key === '=' ? ZOOM.keyStep : e.key === '-' ? 1 / ZOOM.keyStep : 0;
+    if (!f) return;
+    e.preventDefault();
+    zoomBy(f, scrub || el.classList.contains('is-near') ? viewMiddle() : { x: window.innerWidth / 2, y: window.innerHeight / 2 });
+    clearTimeout(restTimer);
+    restTimer = window.setTimeout(rest, ZOOM.restAfter * 2);
+  });
+
   show(o.view, false);
   return {
     el,
@@ -304,10 +520,18 @@ export function universeScreen(o: UniverseOptions): UniverseScreen {
     destroy: () => {
       gone = true;
       cancelAnimationFrame(pending);
+      cancelAnimationFrame(glide);
+      clearTimeout(restTimer);
       stopFlight();
       for (const a of running) a.cancel();
     },
   };
+}
+
+/** An opacity that fades from 1 to 0 between `a` and `b` of a camera move (or in, from 0 to 1). */
+function fade(e: number, a: number, b: number, out: boolean): number {
+  const t = Math.min(1, Math.max(0, (e - a) / (b - a)));
+  return out ? 1 - t : t;
 }
 
 /** Lit, open or neither: how a trail is drawn, from the world it leads to. */
@@ -526,8 +750,9 @@ function placeLabels(geo: Universe, k: number, fo: Point, galaxyOf: Map<string, 
 
 /**
  * The camera move between the views. A map point u sits at `fo + k·u` in the far view and at
- * `offset + u − scroll` in the near one. The far drawing is scaled by `a` and shifted by `b`, with
- * `a` running from 1 to 1/k and `b` from 0 to where the near view puts the map, so each dot ends
+ * `t + z·u` in the near one (`nearView`: z its zoom, t where it puts the map's corner). The far
+ * drawing is scaled by `a` and shifted by `b`, with `a` running from 1 to z/k and `b` from 0 to
+ * where the near view puts the map, so each dot ends
  * where its card is. The far drawing is painted on a canvas each frame at that camera (see
  * farCanvas): the browser has nothing large to redraw at a new size. The near view (sky clouds and
  * cards) stays where it will be and fades in at the end as the drawing fades out. The stars drift
@@ -537,17 +762,18 @@ function placeLabels(geo: Universe, k: number, fo: Point, galaxyOf: Map<string, 
 function cameraMove(
   toNear: boolean,
   flight: FarCanvas,
-  m: { far: HTMLElement; near: HTMLElement; sky: HTMLElement; farHeader: HTMLElement; nearHeader: HTMLElement; k: number; fo: Point; offset: Point; scroll: Point; drift: Point },
+  m: { far: HTMLElement; near: HTMLElement; sky: HTMLElement; farHeader: HTMLElement; nearHeader: HTMLElement; k: number; fo: Point; nearView: { t: Point; z: number }; drift: Point },
 ): { animations: Animation[]; stop(): void } {
-  const { k, fo, offset, scroll, drift } = m;
-  const b1 = { x: offset.x - scroll.x - fo.x / k, y: offset.y - scroll.y - fo.y / k };
+  const { k, fo, drift } = m;
+  const aEnd = m.nearView.z / k;
+  const b1 = { x: m.nearView.t.x - aEnd * fo.x, y: m.nearView.t.y - aEnd * fo.y };
   const ease = cubicBezier(...MOVE.bezier);
   /** Keyframes over the whole move, with the easing baked in. */
   const sampled = (frame: (e: number) => Keyframe): Keyframe[] => Array.from({ length: 25 }, (_, i) => ({ ...frame(ease(i / 24)), offset: i / 24 }));
   const whole: KeyframeAnimationOptions = { duration: MOVE.duration, easing: 'linear', direction: toNear ? 'normal' : 'reverse', fill: 'forwards' };
   // The camera at eased progress e (0 far, 1 near), as the far drawing's transform would have it.
   const draw = (e: number) => {
-    const a = 1 + (1 / k - 1) * e;
+    const a = 1 + (aEnd - 1) * e;
     flight.draw({ a, b: { x: b1.x * e, y: b1.y * e } });
   };
   draw(toNear ? 0 : 1);

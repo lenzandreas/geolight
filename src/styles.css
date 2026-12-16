@@ -693,6 +693,24 @@ button {
   position: relative;
   margin: 0 auto;
 }
+/* The box the zoomed near map is scaled in: as large as the map is drawn, so it scrolls natively. */
+.sky-zoom {
+  position: relative;
+}
+.sky-zoom > .sky-map {
+  position: absolute;
+  left: 0;
+  top: 0;
+  margin: 0;
+  transform-origin: 0 0;
+}
+/* Two fingers zoom the map (see universeScreen.ts), not the page. */
+.universe-screen .sky-scroll {
+  touch-action: pan-x pan-y;
+}
+.universe-screen .universe-far {
+  touch-action: none;
+}
 .sky-worlds {
   position: absolute;
 }
