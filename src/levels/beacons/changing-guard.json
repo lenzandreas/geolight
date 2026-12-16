@@ -1,0 +1,129 @@
+{
+  "schema": 1,
+  "id": "changing-guard",
+  "name": {
+    "en": "Changing of the Guard",
+    "de": "Wachwechsel"
+  },
+  "intro": {
+    "en": "The gate wants the stone burning bright, and the blue ring wants to stay lit. Someone has to leave their post.",
+    "de": "Das Tor will den Stein hell gl\u00fchen sehen, und der blaue Ring will leuchten. Einer muss seinen Posten verlassen."
+  },
+  "grid": {
+    "w": 12,
+    "h": 8
+  },
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 2,
+      "angle": 0
+    },
+    {
+      "type": "laser",
+      "x": 11,
+      "y": 7,
+      "angle": 180,
+      "params": {
+        "color": "blue"
+      }
+    },
+    {
+      "id": "m1",
+      "type": "mirror",
+      "x": 2,
+      "y": 7,
+      "angle": 135,
+      "lock": "rotate"
+    },
+    {
+      "type": "blackHole",
+      "x": 6,
+      "y": 3
+    },
+    {
+      "type": "gate",
+      "x": 9,
+      "y": 0,
+      "params": {
+        "h": 6,
+        "by": "p"
+      }
+    },
+    {
+      "type": "phosphor",
+      "x": 7,
+      "y": 0,
+      "params": {
+        "color": "red"
+      }
+    },
+    {
+      "id": "p",
+      "type": "photocell",
+      "x": 8,
+      "y": 0,
+      "params": {
+        "required": 0.08
+      }
+    },
+    {
+      "type": "sink",
+      "x": 2,
+      "y": 1,
+      "params": {
+        "required": 0.1,
+        "color": "blue",
+        "strict": true,
+        "radius": 0.1
+      }
+    },
+    {
+      "type": "sink",
+      "x": 10,
+      "y": 4,
+      "params": {
+        "required": 0.6
+      }
+    },
+    {
+      "type": "wall",
+      "x": 8,
+      "y": 1
+    },
+    {
+      "type": "wall",
+      "x": 7,
+      "y": 1
+    }
+  ],
+  "inventory": [
+    {
+      "type": "grating",
+      "count": 1
+    },
+    {
+      "type": "grating",
+      "count": 1,
+      "params": {
+        "spacing": 1300
+      }
+    }
+  ],
+  "solution": [
+    {
+      "id": "m1",
+      "x": 2,
+      "y": 7,
+      "angle": 150
+    },
+    {
+      "type": "grating",
+      "x": 1,
+      "y": 2,
+      "angle": 105
+    }
+  ],
+  "par": 1
+}

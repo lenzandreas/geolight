@@ -1,0 +1,103 @@
+{
+  "schema": 1,
+  "id": "watchfire",
+  "name": {
+    "en": "Watchfire",
+    "de": "Wachfeuer"
+  },
+  "intro": {
+    "en": "The gate opens only while its solar cell sees a red glow.",
+    "de": "Das Tor \u00f6ffnet sich nur, solange seine Solarzelle einen roten Schein sieht."
+  },
+  "grid": {
+    "w": 11,
+    "h": 8
+  },
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 5,
+      "angle": 0
+    },
+    {
+      "type": "laser",
+      "x": 10,
+      "y": 0,
+      "angle": 180,
+      "params": {
+        "color": "blue"
+      }
+    },
+    {
+      "id": "m1",
+      "type": "mirror",
+      "x": 5,
+      "y": 0,
+      "angle": 0,
+      "lock": "rotate"
+    },
+    {
+      "type": "phosphor",
+      "x": 5,
+      "y": 3,
+      "params": {
+        "color": "red"
+      }
+    },
+    {
+      "id": "p",
+      "type": "photocell",
+      "x": 6,
+      "y": 2,
+      "params": {
+        "required": 0.03
+      }
+    },
+    {
+      "type": "gate",
+      "x": 8,
+      "y": 1,
+      "params": {
+        "h": 7,
+        "by": "p"
+      }
+    },
+    {
+      "type": "blackHole",
+      "x": 5,
+      "y": 6
+    },
+    {
+      "type": "sink",
+      "x": 10,
+      "y": 1,
+      "params": {
+        "required": 0.1,
+        "color": "red",
+        "strict": true,
+        "radius": 0.1
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "grating",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "id": "m1",
+      "x": 5,
+      "y": 0,
+      "angle": 45
+    },
+    {
+      "type": "grating",
+      "x": 4,
+      "y": 5,
+      "angle": 135
+    }
+  ]
+}

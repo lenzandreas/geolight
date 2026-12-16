@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "id": "shadow-beacons",
+  "name": {
+    "en": "Signal Fire",
+    "de": "Signalfeuer"
+  },
+  "intro": {
+    "en": "Light one square green and keep blue light off the screen.",
+    "de": "Lass ein Feld gr\u00fcn leuchten und halte blaues Licht vom Schirm fern."
+  },
+  "grid": {
+    "w": 10,
+    "h": 5
+  },
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 1,
+      "angle": 0,
+      "params": {
+        "color": "blue",
+        "power": 2
+      }
+    },
+    {
+      "type": "phosphor",
+      "x": 6,
+      "y": 3,
+      "params": {
+        "color": "green"
+      }
+    },
+    {
+      "type": "screen",
+      "x": 0,
+      "y": 4,
+      "angle": 270,
+      "params": {
+        "pattern": "......g...",
+        "need": 0.12,
+        "limit": 0.03
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "grating",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "grating",
+      "x": 3,
+      "y": 1,
+      "angle": 45
+    }
+  ]
+}
