@@ -147,37 +147,24 @@ export function skyBackground(width: number, height: number, cloudiness = 1): HT
 }
 
 /** Nebula pictures already painted, by size and clouds (the map is rebuilt often, the picture rarely changes). */
-const nebulaPictures = new Map<string, Promise<string>>();
+const nebulaPictures = new Map<string, { image: OffscreenCanvas | HTMLCanvasElement; ready: boolean }>();
 
 /**
- * The galaxies' own clouds over an area of the given size. They are painted once into a picture
- * that becomes the area's background, not a canvas: a canvas would be a layer of its own, and lift
- * every card and trail over it into layers too, which the browser then has to blend each frame
- * whenever the view fades.
+ * The galaxies' own clouds over an area of the given size, painted once at low resolution (it is
+ * all haze) for the universe canvas to draw stretched over the map.
  */
-export function nebulaLayer(width: number, height: number, nebulae: Nebula[]): HTMLElement {
-  const el = h('div', { class: 'sky-backdrop nebulae', 'aria-hidden': 'true' });
-  const key = JSON.stringify([width, height, nebulae]);
+export function nebulaPicture(width: number, height: number, nebulae: Nebula[]): { image: OffscreenCanvas | HTMLCanvasElement; ready: boolean } {
+  const key = JSON.stringify([Math.round(width), Math.round(height), nebulae]);
   let picture = nebulaPictures.get(key);
   if (!picture) {
     const haze = scratchCanvas(width, height, HAZE_SCALE);
-    if (!haze) return el;
-    for (const n of nebulae) paintNebula(haze.ctx, n);
-    const c = haze.canvas;
-    const blob = 'convertToBlob' in c ? c.convertToBlob() : new Promise<Blob | null>((done) => c.toBlob(done));
-    picture = blob.then((b) => (b ? URL.createObjectURL(b) : ''));
+    if (haze) for (const n of nebulae) paintNebula(haze.ctx, n);
+    picture = { image: haze?.canvas ?? document.createElement('canvas'), ready: !!haze };
     // Keep the last few (one per screen size and card size the player has used).
-    if (nebulaPictures.size >= 4) {
-      const [oldest, url] = nebulaPictures.entries().next().value!;
-      nebulaPictures.delete(oldest);
-      void url.then((u) => u && URL.revokeObjectURL(u));
-    }
+    if (nebulaPictures.size >= 4) nebulaPictures.delete(nebulaPictures.keys().next().value!);
     nebulaPictures.set(key, picture);
   }
-  void picture.then((url) => {
-    if (url) el.style.backgroundImage = `url(${url})`;
-  });
-  return el;
+  return picture;
 }
 
 /**
