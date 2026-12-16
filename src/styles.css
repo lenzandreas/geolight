@@ -710,8 +710,15 @@ button {
 /* The box the zoomed near map is scaled in: as large as the map is drawn, so it scrolls natively. */
 .sky-zoom {
   position: relative;
-  /* A pinch under way scales this box from its corner (see liveZoom in universeScreen.ts). */
-  transform-origin: 0 0;
+}
+/* While a zoom gesture runs, a canvas paints the map in its place (see nearCanvas.ts). */
+.universe-near-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: none;
+  pointer-events: none;
 }
 .sky-zoom > .sky-map {
   position: absolute;
@@ -804,7 +811,13 @@ button {
   stroke: rgba(255, 220, 160, 0.8);
   stroke-width: 3;
   stroke-dasharray: 0.1 8;
-  filter: drop-shadow(0 0 3px rgba(255, 216, 143, 0.6));
+}
+/* The glow under a lit trail (a wide faint stroke, not a blur filter: see universeScreen.ts). */
+.sky-lines path.trail-glow {
+  stroke: rgba(255, 216, 143, 0.13);
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-dasharray: none;
 }
 /* While a world at either end is pointed at, its trails stand out. */
 .sky-lines path.trail:not(.bridge) {
@@ -883,24 +896,40 @@ button {
 .world-node.open {
   border-color: color-mix(in srgb, var(--g, #bec8ff) 50%, transparent);
   background: linear-gradient(180deg, #232a66, #191d4c);
-  /* One halo, not two: a second, wider one doubled the time a phone takes to draw the map. */
-  box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--g, #96a5ff) 14%, transparent),
-    0 0 30px 7px color-mix(in srgb, var(--g, #8296ff) 30%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--g, #96a5ff) 14%, transparent);
 }
 .world-node.open:hover {
   background: linear-gradient(180deg, #2f387f, #232a66);
-  box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--g, #aab9ff) 25%, transparent),
-    0 0 36px 9px color-mix(in srgb, var(--g, #96a5ff) 42%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--g, #aab9ff) 25%, transparent);
   transform: translateX(-50%) translateY(-2px);
 }
 .world-node.locked {
   cursor: default;
   background: #141735;
-  box-shadow:
-    0 0 0 1px rgba(0, 0, 0, 0.3),
-    0 0 18px 6px rgba(8, 10, 30, 0.75);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.3);
+}
+/*
+ * A card's halo: a soft gradient behind it (the card comes right after it, one layer up). A blurred
+ * box-shadow looked the same but took a phone far longer to draw, dozens of times over.
+ */
+.world-halo {
+  position: absolute;
+  z-index: 0;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--halo) 45%, transparent);
+  transition: opacity 0.2s;
+  --halo: color-mix(in srgb, var(--g, #8296ff) 30%, transparent);
+}
+.world-halo.locked {
+  --halo: rgba(8, 10, 30, 0.6);
+}
+.world-halo.complete {
+  --halo: rgba(255, 206, 130, 0.34);
+}
+.world-node.open:hover + .world-halo {
+  --halo: color-mix(in srgb, var(--g, #96a5ff) 42%, transparent);
 }
 .world-node.locked > * {
   opacity: 0.45;
@@ -908,9 +937,7 @@ button {
 .world-node.complete {
   border-color: rgba(255, 216, 143, 0.6);
   background: linear-gradient(180deg, #2c2a5e, #1c1d4a);
-  box-shadow:
-    0 0 0 1px rgba(255, 216, 143, 0.18),
-    0 0 30px 7px rgba(255, 206, 130, 0.34);
+  box-shadow: 0 0 0 1px rgba(255, 216, 143, 0.18);
 }
 .mini-sky {
   width: 72px;

@@ -19,6 +19,7 @@ import { h, icon, iconButton, svg } from './dom';
 import { dragToPan, galaxyLockedHint, miniSky } from './mapScreens';
 import { nebulaLayer, skyBackground } from './skyBackground';
 import { farCanvas, rgba, type FarCanvas, type FarItem, type FarScene } from './farCanvas';
+import { captureNear, nearCanvas, type NearCamera, type NearCanvas } from './nearCanvas';
 import { bezierAt, trailPath, type Trail } from './skyGeometry';
 import { galaxyAt, universeGeometry, type Universe } from './universeGeometry';
 
@@ -66,6 +67,10 @@ const PARALLAX = 0.08;
  * step and a trackpad pinch zoom (per pixel of delta), one + or - key press, and how long a gesture
  * must rest before a half-done switch glides on (ms).
  */
+/** How far a world card's halo reaches beyond the card (map pixels). */
+const HALO = 34;
+/** How long the painted map stays after a gesture, while the browser draws the map at its new zoom (ms). */
+const STAND_IN_LINGER = 160;
 const ZOOM = { nearMin: 0.5, nearMax: 1.6, wheelRate: 0.0015, pinchRate: 0.01, keyStep: 1.25, restAfter: 180 };
 
 export function universeScreen(o: UniverseOptions): UniverseScreen {
@@ -102,6 +107,8 @@ export function universeScreen(o: UniverseOptions): UniverseScreen {
     const state = trailState(campaign, trail);
     if (!trail.bridge) {
       const path = svg('path', { d: trailPath(trail), class: `trail ${state}`, style: `--g:${colour.get(galaxyOf.get(trail.to)!)}`, 'data-from': trail.from, 'data-to': trail.to });
+      // A lit trail glows: a wide, faint stroke under it, far cheaper for a phone to draw than a blur filter.
+      if (state === 'lit') lines.append(svg('path', { d: trailPath(trail), class: 'trail-glow' }));
       trails.push(path);
       lines.append(path);
       return;
@@ -117,7 +124,7 @@ export function universeScreen(o: UniverseOptions): UniverseScreen {
     lines.append(path);
   });
   const galaxyOpen = new Map(campaign.galaxies.map((g) => [g.id, campaign.galaxyOpen(g)]));
-  for (const w of campaign.worlds) worldsLayer.append(worldCard(o, geo, w, galaxyOpen.get(w.galaxy)!, trails));
+  for (const w of campaign.worlds) worldsLayer.append(...worldCard(o, geo, w, galaxyOpen.get(w.galaxy)!, trails));
   // A closed galaxy lies under a darker veil (the banner under the title says what opens it).
   for (const r of geo.regions) {
     if (galaxyOpen.get(r.galaxy)) continue;
@@ -205,10 +212,10 @@ export function universeScreen(o: UniverseOptions): UniverseScreen {
   let zoom = 1;
   let pad: Point = { x: 0, y: 0 };
   /**
-   * A zoom gesture under way. Redrawing the whole map at a new size for every step of a pinch is
-   * far too slow on a phone, so while the fingers move the box is only scaled by `r` and shifted by
-   * `t` (its own pixels) as a picture on the GPU, and the map is drawn at the new zoom once the
-   * gesture rests (`commitZoom`).
+   * A zoom gesture under way: the map as it would be scaled by `r` and shifted by `t` (in its box's
+   * own pixels). Redrawing the map at a new size for every step of a pinch is far too slow on a
+   * phone, so while the fingers move the map hides and a canvas paints what is on screen at that
+   * zoom (`standIn`, nearCanvas.ts); the map is drawn at the new zoom once the gesture rests (`commitZoom`).
    */
   let live: { r: number; t: Point } | null = null;
   /** The zoom on screen, the gesture under way included. */
@@ -242,10 +249,7 @@ export function universeScreen(o: UniverseOptions): UniverseScreen {
    */
   const liveZoom = (z: number, at: Point) => {
     const s = skyPoint(at);
-    if (!live) {
-      live = { r: 1, t: { x: 0, y: 0 } };
-      sizer.style.willChange = 'transform';
-    }
+    live ??= { r: 1, t: { x: 0, y: 0 } };
     const r = z / zoom;
     // Where the map's corner will lie on screen at zoom z, along one axis.
     const corner = (skySize: number, client: number, sky: number, anchor: number) => {
@@ -259,16 +263,52 @@ export function universeScreen(o: UniverseOptions): UniverseScreen {
       x: corner(skyW, scroller.clientWidth, s.x, at.x) + scroller.scrollLeft - r * pad.x,
       y: corner(skyH, scroller.clientHeight, s.y, at.y) + scroller.scrollTop - r * pad.y,
     };
-    sizer.style.transform = `translate(${live.t.x}px, ${live.t.y}px) scale(${r})`;
+    standIn(true);
   };
-  /** Draws the map at the zoom a gesture has come to (or at `z`), keeping the sky point under `at` in place. */
-  const commitZoom = (z = shownZoom(), at: Point = viewMiddle()) => {
+  /**
+   * Draws the map at the zoom a gesture has come to (or at `z`), keeping the sky point under `at` in
+   * place. The painted stand-in stays a moment longer while the browser draws the map (or for good
+   * with `keep`, for a move to the far view that follows).
+   */
+  const commitZoom = (z = shownZoom(), at: Point = viewMiddle(), keep = false) => {
     if (!live) return;
     const s = skyPoint(at);
     live = null;
-    sizer.style.transform = '';
-    sizer.style.willChange = '';
     setZoom(z, at, s);
+    if (keep) standIn(true);
+    else standIn(false);
+  };
+
+  /* ---------- The painted stand-in for the map ---------- */
+  let painter: NearCanvas | null = null;
+  let standInTimer = 0;
+  /** Where the sky's corner is on screen and its scale, the gesture under way included. */
+  const skyCamera = (): NearCamera => {
+    const r = live?.r ?? 1;
+    const t = live?.t ?? { x: 0, y: 0 };
+    return { s: r * zoom, t: { x: r * pad.x + t.x - scroller.scrollLeft, y: r * pad.y + t.y - scroller.scrollTop } };
+  };
+  /**
+   * Shows the painted map in place of the map (painted at the present camera), or hides it again a
+   * moment later, once the browser has had time to draw the map at its new zoom.
+   */
+  const standIn = (on: boolean) => {
+    clearTimeout(standInTimer);
+    if (on) {
+      if (!painter) {
+        painter = nearCanvas(captureNear(sky, zoom));
+        near.append(painter.el);
+      }
+      painter.el.style.display = 'block';
+      scroller.style.opacity = '0';
+      painter.draw(skyCamera());
+      return;
+    }
+    if (!painter || painter.el.style.display !== 'block') return;
+    standInTimer = window.setTimeout(() => {
+      painter!.el.style.display = '';
+      scroller.style.opacity = '';
+    }, STAND_IN_LINGER);
   };
 
   /** Where the middle of the near view is, in map coordinates. */
@@ -282,6 +322,8 @@ export function universeScreen(o: UniverseOptions): UniverseScreen {
     'scroll',
     () => {
       // A scroll can still arrive after the app has moved on (clicking a card scrolls it into view).
+      // While a gesture runs, the painted map follows a pan at once.
+      if (live && painter) painter.draw(skyCamera());
       if (pending || gone || !el.classList.contains('is-near')) return;
       pending = requestAnimationFrame(() => {
         pending = 0;
@@ -427,6 +469,8 @@ export function universeScreen(o: UniverseOptions): UniverseScreen {
       setZoom(NEAR_MIN);
       placeAt({ x: (at.x - fo.x) / k, y: (at.y - fo.y) / k }, at);
       name(galaxyAt(geo, middle()));
+      // The near view fades in on the way: painted, so the browser need not draw the map mid-move.
+      standIn(true);
     }
     if (!flight) {
       flight = farCanvas(farMap.scene);
@@ -449,6 +493,7 @@ export function universeScreen(o: UniverseOptions): UniverseScreen {
     for (const part of [far, near, farHeader, nearHeader]) part.style.opacity = '';
     const isNear = toNear ?? m.e >= 0.5;
     settle(isNear);
+    standIn(false);
     if (toNear === null || isNear === m.fromNear) return;
     // Tell the app where the gesture came to rest, for its history and address.
     quiet = true;
@@ -488,8 +533,11 @@ export function universeScreen(o: UniverseOptions): UniverseScreen {
         if (shown * f >= NEAR_MIN - 1e-6 || f >= 1) return liveZoom(Math.min(NEAR_MAX, Math.max(NEAR_MIN, shown * f)), at);
         // Past the smallest zoom, the far view takes over.
         f *= shown / NEAR_MIN;
-        if (live) commitZoom(NEAR_MIN, at);
-        else if (zoom !== NEAR_MIN) setZoom(NEAR_MIN, at);
+        if (live) commitZoom(NEAR_MIN, at, true);
+        else {
+          if (zoom !== NEAR_MIN) setZoom(NEAR_MIN, at);
+          standIn(true);
+        }
       } else if (f <= 1) return;
       if (document.documentElement.classList.contains('reduce-motion')) {
         // Without motion, a zoom past the edge switches views at once.
@@ -574,6 +622,7 @@ export function universeScreen(o: UniverseOptions): UniverseScreen {
       cancelAnimationFrame(pending);
       cancelAnimationFrame(glide);
       clearTimeout(restTimer);
+      clearTimeout(standInTimer);
       stopFlight();
       for (const a of running) a.cancel();
     },
@@ -601,8 +650,11 @@ function focusWorld(campaign: Campaign, galaxy: GalaxyDef, focus?: string): Worl
   return asked ?? [...shown].reverse().find((w) => campaign.worldOpen(w) && campaign.solvedCount(w) < campaign.total(w)) ?? shown[0];
 }
 
-/** A world's card on the near map. Pointing at it lights the trails and bridges that end in it. */
-function worldCard(o: UniverseOptions, geo: Universe, w: WorldDef, galaxyOpen: boolean, trails: SVGPathElement[]): HTMLElement {
+/**
+ * A world's card on the near map, and its halo behind it. Pointing at it lights the trails and
+ * bridges that end in it.
+ */
+function worldCard(o: UniverseOptions, geo: Universe, w: WorldDef, galaxyOpen: boolean, trails: SVGPathElement[]): HTMLElement[] {
   const { campaign } = o;
   const c = geo.centres.get(w.id)!;
   const open = campaign.worldOpen(w);
@@ -630,6 +682,14 @@ function worldCard(o: UniverseOptions, geo: Universe, w: WorldDef, galaxyOpen: b
   );
   if (open) node.addEventListener('click', () => o.onWorld(w));
   else node.setAttribute('aria-disabled', 'true');
+  // The halo is a soft gradient of its own rather than a blurred shadow on the card: a phone draws a
+  // blur of that size slowly, and the map has dozens of them.
+  const pad = HALO;
+  const halo = h('div', {
+    class: `world-halo ${node.className.replace('world-node', '').trim()}`,
+    'aria-hidden': 'true',
+    style: `left:${c.x}px;top:${c.y}px;width:${geo.nodeW + 2 * pad}px;height:${geo.nodeH + 2 * pad}px;--g:${campaign.galaxy(w.galaxy)!.colour}`,
+  });
   const mine = trails.filter((b) => b.dataset.from === w.id || b.dataset.to === w.id);
   if (mine.length) {
     const hot = (on: boolean) => () => mine.forEach((b) => b.classList.toggle('hot', on));
@@ -638,7 +698,7 @@ function worldCard(o: UniverseOptions, geo: Universe, w: WorldDef, galaxyOpen: b
     node.addEventListener('focus', hot(true));
     node.addEventListener('blur', hot(false));
   }
-  return node;
+  return [node, halo];
 }
 
 /**
