@@ -55,6 +55,7 @@ export const en = {
   exportData: 'Export',
   copyData: 'Copy',
   copied: 'Copied',
+  build: 'Build',
   exportHelp: 'Your progress, difficulty ratings and solve times as a file, to share for tuning the puzzles. Nothing is sent anywhere.',
   sensorTripped: 'A sensor sees light!',
   wrongColor: 'Wrong colour in a ring',

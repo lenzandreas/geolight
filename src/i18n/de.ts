@@ -57,6 +57,7 @@ export const de: Strings = {
   exportData: 'Exportieren',
   copyData: 'Kopieren',
   copied: 'Kopiert',
+  build: 'Build',
   exportHelp: 'Dein Fortschritt, deine Einschätzungen und Lösungszeiten als Datei, um sie zum Abstimmen der Rätsel weiterzugeben. Es wird nichts gesendet.',
   sensorTripped: 'Ein Sensor sieht Licht!',
   wrongColor: 'Falsche Farbe in einem Ring',

@@ -74,6 +74,14 @@ export function settingsOverlay(o: SettingsOptions): HTMLElement {
       () => undefined,
     );
   });
+  // Which build is running: the commit it was made from (tap to copy it).
+  const build = h('button', { class: 'build-id', type: 'button', title: t('copyData') }, `${t('build')} ${__BUILD__.id}${__BUILD__.date ? ` · ${__BUILD__.date}` : ''}`);
+  build.addEventListener('click', () => {
+    navigator.clipboard?.writeText(__BUILD__.id).then(
+      () => (build.textContent = `${t('build')} ${__BUILD__.id} · ${t('copied')}`),
+      () => undefined,
+    );
+  });
   const card = h(
     'div',
     { class: 'card settings-card', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'settings-title' },
@@ -98,6 +106,7 @@ export function settingsOverlay(o: SettingsOptions): HTMLElement {
     h('div', { class: 'setting' }, h('span', {}, t('playtest')), h('div', { class: 'setting-buttons' }, download, copy)),
     h('p', { class: 'help' }, t('exportHelp')),
     reset,
+    build,
   );
   const overlay = h('div', { class: 'overlay' }, card);
   overlay.addEventListener('click', (e) => e.target === overlay && o.onClose());
