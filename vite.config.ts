@@ -1,3 +1,4 @@
+import { execSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { defineConfig, type Plugin } from 'vitest/config';
@@ -16,7 +17,19 @@ function serviceWorker(): Plugin {
   };
 }
 
+/** The commit the build is made from and its date, shown in Settings; `dev` without git. */
+function buildInfo(): { id: string; date: string } {
+  try {
+    const [id, date] = execSync('git log -1 --format=%h%n%cs', { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim().split('\n');
+    const dirty = execSync('git status --porcelain --untracked-files=no', { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim() !== '';
+    return { id: dirty ? `${id}+` : id, date };
+  } catch {
+    return { id: 'dev', date: '' };
+  }
+}
+
 export default defineConfig({
+  define: { __BUILD__: JSON.stringify(buildInfo()) },
   // Relative base so the build runs from any sub-path (GitHub Pages, itch.io, plain file servers).
   base: './',
   plugins: [serviceWorker()],

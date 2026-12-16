@@ -602,6 +602,20 @@ button {
   font-size: 0.82rem;
   line-height: 1.5;
 }
+/* The build the game runs (Settings, last line): small and quiet. */
+.build-id {
+  display: block;
+  margin: 12px auto 0;
+  padding: 4px 8px;
+  border: 0;
+  background: none;
+  color: var(--text-dim);
+  font: inherit;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  opacity: 0.7;
+  cursor: pointer;
+}
 .settings-card .btn.danger {
   width: 100%;
   margin-top: 4px;
