@@ -689,62 +689,12 @@ button {
   pointer-events: none;
   text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6);
 }
-.sky-scroll {
-  position: absolute;
-  inset: 0;
-  overflow: auto;
-  overscroll-behavior: contain;
-  cursor: grab;
-}
-.sky-scroll.dragging {
-  cursor: grabbing;
-  user-select: none;
-}
-.sky-scroll.dragging .world-node {
-  pointer-events: none;
-}
-.sky-map {
-  position: relative;
-  margin: 0 auto;
-}
-/* The box the zoomed near map is scaled in: as large as the map is drawn, so it scrolls natively. */
-.sky-zoom {
-  position: relative;
-}
-/* While a zoom gesture runs, a canvas paints the map in its place (see nearCanvas.ts). */
-.universe-near-canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: none;
-  pointer-events: none;
-}
-.sky-zoom > .sky-map {
-  position: absolute;
-  left: 0;
-  top: 0;
-  margin: 0;
-  transform-origin: 0 0;
-}
-/* Two fingers zoom the map (see universeScreen.ts), not the page. */
-.universe-screen .sky-scroll {
-  touch-action: pan-x pan-y;
-}
-.universe-screen .universe-far {
-  touch-action: none;
-}
-.sky-worlds {
-  position: absolute;
-}
+
 .sky-backdrop {
   position: absolute;
   inset: 0;
   overflow: hidden;
   pointer-events: none;
-}
-.sky-backdrop.nebulae {
-  background-size: 100% 100%;
 }
 .sky-canvas {
   position: absolute;
@@ -783,195 +733,22 @@ button {
   overflow: visible;
   pointer-events: none;
 }
-.sky-lines line,
-.sky-lines path {
+.sky-lines line {
   fill: none;
   stroke: rgba(170, 180, 255, 0.26);
   stroke-width: 1.5;
   stroke-dasharray: 3 5;
   vector-effect: non-scaling-stroke;
 }
-.sky-lines line.open,
-.sky-lines path.open {
+.sky-lines line.open {
   stroke: rgba(190, 200, 255, 0.4);
   stroke-dasharray: none;
 }
-/* Trails take their galaxy's colour (--g) until they are lit. */
-.sky-lines path.trail {
-  stroke: color-mix(in srgb, var(--g, #aab4ff) 32%, transparent);
-  stroke-width: 2.5;
-  stroke-linecap: round;
-  stroke-dasharray: 0.1 9;
-}
-.sky-lines path.trail.open {
-  stroke: color-mix(in srgb, var(--g, #bec8ff) 65%, transparent);
-  stroke-dasharray: 0.1 9;
-}
-.sky-lines path.trail.lit {
-  stroke: rgba(255, 220, 160, 0.8);
-  stroke-width: 3;
-  stroke-dasharray: 0.1 8;
-}
-/* The glow under a lit trail (a wide faint stroke, not a blur filter: see universeScreen.ts). */
-.sky-lines path.trail-glow {
-  stroke: rgba(255, 216, 143, 0.13);
-  stroke-width: 6;
-  stroke-linecap: round;
-  stroke-dasharray: none;
-}
-/* While a world at either end is pointed at, its trails stand out. */
-.sky-lines path.trail:not(.bridge) {
-  transition: stroke 0.2s, stroke-width 0.2s;
-}
-.sky-lines path.trail.hot:not(.bridge) {
-  stroke: var(--g, #bec8ff);
-  stroke-width: 3.5;
-  stroke-dasharray: 0.1 7;
-  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--g, #bec8ff) 70%, transparent));
-}
-.sky-lines path.trail.lit.hot:not(.bridge) {
-  stroke: rgba(255, 232, 190, 1);
-  filter: drop-shadow(0 0 4px rgba(255, 216, 143, 0.9));
-}
-/*
- * Bridges between galaxies run from one galaxy's colour into the other's. They stay faint, so the
- * long ones don't crowd the map, until lit, or while a world at either end is pointed at.
- */
-.sky-lines path.trail.bridge {
-  stroke: var(--bridge);
-  stroke-width: 2.5;
-  stroke-dasharray: 0.1 11;
-  opacity: 0.28;
-  filter: none;
-  transition: opacity 0.2s, stroke-width 0.2s;
-}
-.sky-lines path.trail.bridge.open {
-  opacity: 0.45;
-}
-.sky-lines path.trail.bridge.lit {
-  stroke-width: 3;
-  stroke-dasharray: 0.1 7;
-  opacity: 0.8;
-}
-.sky-lines path.trail.bridge.hot {
-  stroke-width: 3.5;
-  stroke-dasharray: 0.1 7;
-  opacity: 1;
-}
+
 .sky-lines line.lit {
   stroke: rgba(255, 220, 160, 0.75);
   stroke-dasharray: none;
   stroke-width: 2;
-}
-.world-node {
-  position: absolute;
-  transform: translateX(-50%);
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  padding: 8px 6px 10px;
-  border-radius: 18px;
-  border: 1px solid var(--panel-edge);
-  background: #191d48;
-  cursor: pointer;
-  transition: transform 0.15s, background 0.2s, box-shadow 0.2s;
-  box-sizing: border-box;
-  justify-content: center;
-}
-.sky-map.compact .world-node {
-  padding: 6px 3px 7px;
-  border-radius: 14px;
-  gap: 1px;
-}
-.sky-map.compact .mini-sky {
-  width: 56px;
-  height: 34px;
-}
-.sky-map.compact .world-name {
-  font-size: 0.72rem;
-}
-/* Each world glows so it stands out from the nebulae: in its galaxy's colour (--g) while open, gold once complete. */
-.world-node.open {
-  border-color: color-mix(in srgb, var(--g, #bec8ff) 50%, transparent);
-  background: linear-gradient(180deg, #232a66, #191d4c);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--g, #96a5ff) 14%, transparent);
-}
-.world-node.open:hover {
-  background: linear-gradient(180deg, #2f387f, #232a66);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--g, #aab9ff) 25%, transparent);
-  transform: translateX(-50%) translateY(-2px);
-}
-.world-node.locked {
-  cursor: default;
-  background: #141735;
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.3);
-}
-/*
- * A card's halo: a soft gradient behind it (the card comes right after it, one layer up). A blurred
- * box-shadow looked the same but took a phone far longer to draw, dozens of times over.
- */
-.world-halo {
-  position: absolute;
-  z-index: 0;
-  transform: translate(-50%, -50%);
-  pointer-events: none;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, var(--halo) 45%, transparent);
-  transition: opacity 0.2s;
-  --halo: color-mix(in srgb, var(--g, #8296ff) 30%, transparent);
-}
-.world-halo.locked {
-  --halo: rgba(8, 10, 30, 0.6);
-}
-.world-halo.complete {
-  --halo: rgba(255, 206, 130, 0.34);
-}
-.world-node.open:hover + .world-halo {
-  --halo: color-mix(in srgb, var(--g, #96a5ff) 42%, transparent);
-}
-.world-node.locked > * {
-  opacity: 0.45;
-}
-.world-node.complete {
-  border-color: rgba(255, 216, 143, 0.6);
-  background: linear-gradient(180deg, #2c2a5e, #1c1d4a);
-  box-shadow: 0 0 0 1px rgba(255, 216, 143, 0.18);
-}
-.mini-sky {
-  width: 72px;
-  height: 45px;
-}
-.mini-sky line {
-  stroke: rgba(170, 180, 255, 0.3);
-  stroke-width: 1;
-}
-.mini-sky line.lit {
-  stroke: rgba(255, 220, 160, 0.8);
-}
-.mini-sky circle {
-  fill: rgba(200, 210, 255, 0.55);
-}
-.mini-sky circle.lit {
-  fill: var(--warm);
-  filter: drop-shadow(0 0 2px rgba(255, 216, 143, 0.9));
-}
-.world-name {
-  font-size: 0.82rem;
-  line-height: 1.15;
-  text-align: center;
-  max-width: 100%;
-  hyphens: auto;
-  overflow-wrap: anywhere;
-}
-.world-status {
-  font-size: 0.72rem;
-  color: var(--text-dim);
-}
-.world-status .icon {
-  width: 14px;
-  height: 14px;
 }
 
 /* ---------- World view ---------- */
@@ -1233,8 +1010,7 @@ button {
   background: rgba(46, 54, 110, 0.8);
 }
 .moon-btn.solved .icon,
-.star.moon,
-.world-status .icon {
+.star.moon {
   color: #dfe6ff;
   filter: drop-shadow(0 0 8px rgba(200, 212, 255, 0.8));
 }
@@ -1338,6 +1114,18 @@ button {
   width: 16px;
   height: 16px;
 }
+/* Out of sight, for the keyboard and screen readers (the universe's worlds and galaxies as buttons). */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
 .galaxy-banner {
   margin: 0;
   max-width: 34em;
@@ -1351,179 +1139,26 @@ button {
 .universe-screen {
   overflow: hidden;
 }
-.universe-near,
-.universe-far {
-  position: absolute;
-  inset: 0;
-}
-/* The stars behind both views: they stay put while the camera moves (inset is set inline). */
+/* The stars behind the map: they stay put while the camera moves. */
 .universe-sky {
   position: absolute;
+  inset: 0;
   pointer-events: none;
 }
-/* The far view lies on top: moving in, it fades away as the near view fades in under it. */
-.universe-far {
-  z-index: 1;
-}
-/* Only the view in use shows, but both are there, so switching never rebuilds. The view and header
-   not in use are transparent rather than hidden, each on a layer of its own all the time: when a
-   camera move fades them, nothing about the page's layers changes, so the browser has nothing to
-   redraw (a phone stalls when it has to redraw the near map as the move starts). */
-.universe-near,
-.universe-far,
-.universe-header {
-  will-change: opacity;
-}
-.universe-screen.is-far .universe-near,
-.universe-screen.is-near .universe-far,
-.universe-screen.is-far .near-header,
-.universe-screen.is-near .far-header {
-  opacity: 0;
-  pointer-events: none;
-}
-/* While the camera moves, this takes the pointer (the views keep theirs, so they are not redrawn).
-   The move shows it, and the canvas below, with inline styles on them alone (see universeScreen.ts). */
-.universe-shield {
-  position: absolute;
-  inset: 0;
-  z-index: 10;
-  display: none;
-}
-.universe-far-camera {
-  position: absolute;
-  inset: 0;
-}
-/* While the camera moves, a canvas paints the far drawing in its place (see farCanvas.ts). */
-.universe-far-canvas {
+/* The whole map, near and far, is painted on this canvas (see universeScreen.ts); it takes every gesture. */
+.universe-canvas {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  display: none;
+  display: block;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+/* The headers fade with the camera (their opacity is set as it moves); the one not in use takes no pointer. */
+.universe-screen.is-far .near-header,
+.universe-screen.is-near .far-header {
   pointer-events: none;
 }
-.universe-far-map {
-  position: absolute;
-  overflow: visible;
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
-}
-/* Bridges between galaxies, far away: barely there until open, then like the trails. */
-.far-bridge {
-  fill: none;
-  stroke: rgba(190, 200, 255, 0.07);
-  stroke-width: 1;
-  vector-effect: non-scaling-stroke;
-}
-.far-bridge.open {
-  stroke: rgba(190, 200, 255, 0.3);
-}
-.far-bridge.lit {
-  stroke: rgba(255, 220, 160, 0.55);
-}
-.far-trail {
-  fill: none;
-  stroke: color-mix(in srgb, var(--g) 40%, transparent);
-  stroke-width: 1;
-  vector-effect: non-scaling-stroke;
-}
-.far-trail.lit {
-  stroke: rgba(255, 220, 160, 0.6);
-}
-/* Each galaxy's name, written large and faint across its part of the map. */
-.galaxy-title {
-  position: absolute;
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  pointer-events: none;
-}
-.galaxy-title span {
-  transform: translateY(-58%);
-  font-size: 4.6rem;
-  font-weight: 300;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  color: var(--g);
-  opacity: 0.14;
-}
-.sky-map.compact .galaxy-title span {
-  font-size: 3rem;
-}
-/* A galaxy not open yet lies under a darker veil. */
-.galaxy-fog {
-  position: absolute;
-  z-index: 2;
-  pointer-events: none;
-  background: radial-gradient(closest-side, rgba(6, 8, 24, 0.55), rgba(6, 8, 24, 0.45) 65%, rgba(6, 8, 24, 0));
-}
-.galaxy-cluster {
-  cursor: pointer;
-  outline: none;
-}
-.galaxy-cluster .haze {
-  transition: opacity 0.2s;
-  opacity: 0.85;
-}
-.galaxy-cluster:hover .haze,
-.galaxy-cluster.hot .haze,
-.galaxy-cluster:focus-visible .haze {
-  opacity: 1;
-}
-.galaxy-cluster line {
-  stroke: rgba(170, 180, 255, 0.28);
-  stroke-width: 1;
-}
-.galaxy-cluster line.lit {
-  stroke: rgba(255, 220, 160, 0.6);
-}
-.galaxy-cluster circle {
-  fill: rgba(200, 210, 255, 0.35);
-}
-.galaxy-cluster circle.open {
-  fill: #dfe4ff;
-  filter: drop-shadow(0 0 3px rgba(170, 185, 255, 0.9));
-}
-.galaxy-cluster circle.lit {
-  fill: var(--warm);
-  filter: drop-shadow(0 0 4px rgba(255, 216, 143, 0.95));
-}
-.galaxy-cluster.locked .haze {
-  opacity: 0.4;
-}
-/* A galaxy's label in the far view: its name, and how many worlds are lit (or a lock). */
-.galaxy-label {
-  position: absolute;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
-  cursor: pointer;
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
-  white-space: nowrap;
-}
-.galaxy-label-name {
-  font-size: 20px;
-  font-weight: 500;
-  line-height: 24px;
-  letter-spacing: 0.02em;
-  color: var(--text);
-}
-.galaxy-label-count {
-  font-size: 13px;
-  line-height: 18px;
-  color: var(--text-dim);
-  font-variant-numeric: tabular-nums;
-}
-.galaxy-label-star {
-  color: var(--warm);
-}
-.galaxy-label .icon {
-  width: 14px;
-  height: 14px;
-  margin-top: 2px;
-  color: var(--text-dim);
-}
-.galaxy-label.locked .galaxy-label-name {
-  color: var(--text-dim);
-}
+

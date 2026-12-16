@@ -1,10 +1,8 @@
 /**
- * The far view of the universe painted on one canvas, for the camera move between the views.
- * At rest the far view is an SVG with HTML labels (sharp, and its galaxies can be clicked). Zooming
- * that SVG up to ten times its size makes the browser redraw it at each new size, every frame, which
- * a phone cannot keep up with. So while the camera moves, the SVG hides and this canvas, the size of
- * the screen, paints the same picture at the camera's present zoom: a few hundred shapes a frame,
- * sharp at every size, and nothing large to redraw.
+ * The universe from afar, painted on the universe screen's canvas: each galaxy a cluster of dots
+ * (gold once lit, blue-white while open, dim while locked) in its haze, joined by its trails, with a
+ * label (its name and how many of its worlds are lit, or a lock). It is painted at the camera's zoom
+ * and fades out as the camera comes close, where the near layer (nearLayer.ts) takes over.
  */
 import type { Point } from './constellation';
 import { PATHS } from './dom';
@@ -41,30 +39,20 @@ const TEXT = '#e9ecff';
 const TEXT_DIM = '#a3a9d6';
 const WARM = '#ffd88f';
 
-export interface FarCanvas {
-  el: HTMLCanvasElement;
-  draw(camera: FarCamera): void;
+export interface FarLayer {
+  /** Paints the far drawing at the camera, at the given opacity, over what the canvas holds. */
+  paint(ctx: CanvasRenderingContext2D, camera: FarCamera, size: { w: number; h: number }, alpha: number): void;
 }
 
-export function farCanvas(scene: FarScene): FarCanvas {
-  const el = document.createElement('canvas');
-  el.className = 'universe-far-canvas';
-  el.setAttribute('aria-hidden', 'true');
-  // Finer than 2 canvas pixels a screen pixel is not worth the fill on a phone, for a picture in motion.
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const w = window.innerWidth;
-  const ht = window.innerHeight;
-  el.width = Math.round(w * dpr);
-  el.height = Math.round(ht * dpr);
-  const ctx = el.getContext('2d');
-  // Made on the first draw: the paths, the hazes' gradients and the dot pictures.
+export function farLayer(scene: FarScene): FarLayer {
+  // Made on the first paint: the paths, the hazes' gradients and the dot pictures.
   let ready: ReturnType<typeof prepare> | null = null;
   return {
-    el,
-    draw(camera) {
-      if (!ctx) return;
+    paint(ctx, camera, size, alpha) {
+      if (alpha <= 0) return;
+      const dpr = ctx.canvas.width / size.w;
       ready ??= prepare(ctx, scene, dpr);
-      paint(ctx, scene, ready, camera, dpr, w, ht);
+      paint(ctx, scene, ready, camera, dpr, size.w, size.h, alpha);
     },
   };
 }
@@ -114,10 +102,9 @@ function dotPicture(d: { r: number; fill: string; glow: string; blur: number }, 
   return { image, half };
 }
 
-function paint(ctx: CanvasRenderingContext2D, scene: FarScene, ready: ReturnType<typeof prepare>, cam: FarCamera, dpr: number, w: number, ht: number): void {
+function paint(ctx: CanvasRenderingContext2D, scene: FarScene, ready: ReturnType<typeof prepare>, cam: FarCamera, dpr: number, w: number, ht: number, alpha: number): void {
   const { k, fo } = scene;
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+  ctx.globalAlpha = alpha;
   /** The camera, in canvas pixels: from the far view at rest. */
   const view = (): void => ctx.setTransform(dpr * cam.a, 0, 0, dpr * cam.a, dpr * cam.b.x, dpr * cam.b.y);
   /** What lies outside the screen is skipped (most of it, once the camera is close). */
@@ -135,12 +122,12 @@ function paint(ctx: CanvasRenderingContext2D, scene: FarScene, ready: ReturnType
       view();
       ctx.translate(x, y);
       ctx.scale(k * it.rx, k * it.ry);
-      ctx.globalAlpha = it.alpha;
+      ctx.globalAlpha = alpha * it.alpha;
       ctx.fillStyle = ready.gradients.get(it)!;
       ctx.beginPath();
       ctx.arc(0, 0, 1, 0, 2 * Math.PI);
       ctx.fill();
-      ctx.globalAlpha = 1;
+      ctx.globalAlpha = alpha;
     } else if (it.kind === 'line') {
       view();
       ctx.translate(fo.x, fo.y);
@@ -162,6 +149,7 @@ function paint(ctx: CanvasRenderingContext2D, scene: FarScene, ready: ReturnType
     }
   }
   ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalAlpha = 1;
 }
 
 /** A galaxy's label, laid out as its HTML is: the name on a 24px line, under it the count (or a lock). */
