@@ -204,13 +204,25 @@ export function universeScreen(o: UniverseOptions): UniverseScreen {
   const NEAR_MAX = ZOOM.nearMax;
   let zoom = 1;
   let pad: Point = { x: 0, y: 0 };
+  /**
+   * A zoom gesture under way. Redrawing the whole map at a new size for every step of a pinch is
+   * far too slow on a phone, so while the fingers move the box is only scaled by `r` and shifted by
+   * `t` (its own pixels) as a picture on the GPU, and the map is drawn at the new zoom once the
+   * gesture rests (`commitZoom`).
+   */
+  let live: { r: number; t: Point } | null = null;
+  /** The zoom on screen, the gesture under way included. */
+  const shownZoom = () => zoom * (live?.r ?? 1);
   /** Where a point of the screen (relative to it) lies on the sky at full size. */
-  const skyPoint = (p: Point): Point => ({ x: (scroller.scrollLeft + p.x - pad.x) / zoom, y: (scroller.scrollTop + p.y - pad.y) / zoom });
+  const skyPoint = (p: Point): Point => {
+    const c = { x: scroller.scrollLeft + p.x, y: scroller.scrollTop + p.y };
+    const q = live ? { x: (c.x - live.t.x) / live.r, y: (c.y - live.t.y) / live.r } : c;
+    return { x: (q.x - pad.x) / zoom, y: (q.y - pad.y) / zoom };
+  };
   /** The middle of the near view below the header, on screen. */
   const viewMiddle = (): Point => ({ x: scroller.clientWidth / 2, y: (scroller.clientHeight + HEADER_SPACE) / 2 });
   /** Zooms the near view to `z`, keeping the sky point under `at` (on screen) where it is. */
-  const setZoom = (z: number, at: Point = viewMiddle()) => {
-    const s = skyPoint(at);
+  const setZoom = (z: number, at: Point = viewMiddle(), s: Point = skyPoint(at)) => {
     zoom = z;
     const w = Math.max(skyW * z, scroller.clientWidth);
     const ht = Math.max(skyH * z, scroller.clientHeight);
@@ -222,6 +234,41 @@ export function universeScreen(o: UniverseOptions): UniverseScreen {
     sky.style.transform = z === 1 ? '' : `scale(${z})`;
     scroller.scrollLeft = pad.x + s.x * z - at.x;
     scroller.scrollTop = pad.y + s.y * z - at.y;
+  };
+  /**
+   * Shows the near view at zoom `z` during a gesture, about the point `at` on screen, without
+   * redrawing the map: the picture is put exactly where `setZoom` will draw the map (scroll limits
+   * included), so nothing jumps when the gesture rests.
+   */
+  const liveZoom = (z: number, at: Point) => {
+    const s = skyPoint(at);
+    if (!live) {
+      live = { r: 1, t: { x: 0, y: 0 } };
+      sizer.style.willChange = 'transform';
+    }
+    const r = z / zoom;
+    // Where the map's corner will lie on screen at zoom z, along one axis.
+    const corner = (skySize: number, client: number, sky: number, anchor: number) => {
+      const size = Math.max(skySize * z, client);
+      const p = (size - skySize * z) / 2;
+      const scroll = Math.min(Math.max(0, p + sky * z - anchor), size - client);
+      return p - scroll;
+    };
+    live.r = r;
+    live.t = {
+      x: corner(skyW, scroller.clientWidth, s.x, at.x) + scroller.scrollLeft - r * pad.x,
+      y: corner(skyH, scroller.clientHeight, s.y, at.y) + scroller.scrollTop - r * pad.y,
+    };
+    sizer.style.transform = `translate(${live.t.x}px, ${live.t.y}px) scale(${r})`;
+  };
+  /** Draws the map at the zoom a gesture has come to (or at `z`), keeping the sky point under `at` in place. */
+  const commitZoom = (z = shownZoom(), at: Point = viewMiddle()) => {
+    if (!live) return;
+    const s = skyPoint(at);
+    live = null;
+    sizer.style.transform = '';
+    sizer.style.willChange = '';
+    setZoom(z, at, s);
   };
 
   /** Where the middle of the near view is, in map coordinates. */
@@ -314,6 +361,7 @@ export function universeScreen(o: UniverseOptions): UniverseScreen {
   const show = (view: UniverseView, animate: boolean) => {
     // The view a zoom gesture has just come to rest in: the screen shows it already.
     if (quiet) return;
+    commitZoom();
     endScrub(null);
     finishMove();
     const wasNear = el.classList.contains('is-near');
@@ -371,6 +419,7 @@ export function universeScreen(o: UniverseOptions): UniverseScreen {
   };
   /** Starts a scrub from the view on screen; from the far view, towards the point `at` on screen. */
   const startScrub = (at: Point) => {
+    commitZoom();
     finishMove();
     const fromNear = el.classList.contains('is-near');
     if (!fromNear) {
@@ -411,6 +460,7 @@ export function universeScreen(o: UniverseOptions): UniverseScreen {
   };
   /** Lets a scrub glide on to the nearer view once the gesture rests. */
   const rest = () => {
+    commitZoom();
     if (!scrub || glide) return;
     const from = scrub.e;
     const to = from >= 0.5 ? 1 : 0;
@@ -434,10 +484,12 @@ export function universeScreen(o: UniverseOptions): UniverseScreen {
     glide = 0;
     if (!scrub) {
       if (el.classList.contains('is-near')) {
-        if (zoom * f >= NEAR_MIN - 1e-6 || f >= 1) return setZoom(Math.min(NEAR_MAX, Math.max(NEAR_MIN, zoom * f)), at);
+        const shown = shownZoom();
+        if (shown * f >= NEAR_MIN - 1e-6 || f >= 1) return liveZoom(Math.min(NEAR_MAX, Math.max(NEAR_MIN, shown * f)), at);
         // Past the smallest zoom, the far view takes over.
-        f *= zoom / NEAR_MIN;
-        if (zoom !== NEAR_MIN) setZoom(NEAR_MIN, at);
+        f *= shown / NEAR_MIN;
+        if (live) commitZoom(NEAR_MIN, at);
+        else if (zoom !== NEAR_MIN) setZoom(NEAR_MIN, at);
       } else if (f <= 1) return;
       if (document.documentElement.classList.contains('reduce-motion')) {
         // Without motion, a zoom past the edge switches views at once.
