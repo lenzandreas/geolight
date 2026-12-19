@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "id": "coming-home",
+  "name": {
+    "en": "Coming Home",
+    "de": "Heimkehr"
+  },
+  "intro": {
+    "en": "Both rings sit right by the laser. Its light has to leave, come back off the walls, and be pulled home on the way.",
+    "de": "Beide Ringe liegen direkt beim Laser. Sein Licht muss fort, von den Wänden zurückkommen und unterwegs nach Hause gezogen werden."
+  },
+  "grid": {
+    "w": 12,
+    "h": 8
+  },
+  "edges": "mirror",
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 2,
+      "angle": 0,
+      "params": {
+        "color": "yellow"
+      }
+    },
+    {
+      "id": "q1",
+      "type": "prism",
+      "x": 4,
+      "y": 2,
+      "angle": 60,
+      "lock": "rotate"
+    },
+    {
+      "type": "sink",
+      "x": 1,
+      "y": 0,
+      "params": {
+        "color": "green",
+        "strict": true,
+        "required": 0.11
+      }
+    },
+    {
+      "type": "sink",
+      "x": 3,
+      "y": 1,
+      "params": {
+        "color": "red",
+        "strict": true,
+        "required": 0.11
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "blackHole",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "blackHole",
+      "x": 3,
+      "y": 3,
+      "angle": 0
+    },
+    {
+      "id": "q1",
+      "x": 4,
+      "y": 2,
+      "angle": 0
+    }
+  ]
+}

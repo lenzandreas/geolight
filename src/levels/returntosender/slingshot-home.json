@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "id": "slingshot-home",
+  "name": {
+    "en": "Slingshot Home",
+    "de": "Schleuder nach Hause"
+  },
+  "intro": {
+    "en": "Each ring wants the colour of the other laser. One black hole can swap them, but only if the light passes it twice.",
+    "de": "Jeder Ring will die Farbe des anderen Lasers. Ein Schwarzes Loch kann sie tauschen, aber nur, wenn das Licht zweimal daran vorbeikommt."
+  },
+  "grid": {
+    "w": 12,
+    "h": 7
+  },
+  "edges": "mirror",
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 3,
+      "angle": 0,
+      "params": {
+        "color": "red"
+      }
+    },
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 5,
+      "angle": 0,
+      "params": {
+        "color": "blue"
+      }
+    },
+    {
+      "type": "sink",
+      "x": 2,
+      "y": 6,
+      "params": {
+        "color": "red",
+        "strict": true,
+        "required": 0.45
+      }
+    },
+    {
+      "type": "sink",
+      "x": 3,
+      "y": 2,
+      "params": {
+        "color": "blue",
+        "strict": true,
+        "required": 0.45
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "blackHole",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "blackHole",
+      "x": 9,
+      "y": 4,
+      "angle": 0
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "id": "back-again",
+  "name": {
+    "en": "Back Again",
+    "de": "Wieder zurück"
+  },
+  "intro": {
+    "en": "The ring sits behind you. Send the light away: the wall sends half of it back, through the prism a second time.",
+    "de": "Der Ring liegt hinter dir. Schick das Licht weg: Die Wand schickt die Hälfte zurück, ein zweites Mal durch das Prisma."
+  },
+  "grid": {
+    "w": 10,
+    "h": 7
+  },
+  "edges": "mirror",
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 3,
+      "angle": 0
+    },
+    {
+      "type": "sink",
+      "x": 3,
+      "y": 0,
+      "params": {
+        "color": "green",
+        "strict": true,
+        "required": 0.038
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "prism",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "prism",
+      "x": 5,
+      "y": 3,
+      "angle": 75
+    }
+  ]
+}

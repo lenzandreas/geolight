@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "id": "both-ways",
+  "name": {
+    "en": "Both Ways",
+    "de": "In beide Richtungen"
+  },
+  "intro": {
+    "en": "The rainbow the grating throws flies away from both rings. What goes straight through comes back, and the grating can split it again.",
+    "de": "Der Regenbogen, den das Gitter wirft, fliegt von beiden Ringen weg. Was geradeaus durchgeht, kommt zurück, und das Gitter kann es noch einmal teilen."
+  },
+  "grid": {
+    "w": 10,
+    "h": 7
+  },
+  "edges": "mirror",
+  "entities": [
+    {
+      "type": "laser",
+      "x": 2,
+      "y": 6,
+      "angle": 270
+    },
+    {
+      "id": "m1",
+      "type": "mirror",
+      "x": 2,
+      "y": 2,
+      "angle": 0,
+      "lock": "rotate"
+    },
+    {
+      "type": "sink",
+      "x": 3,
+      "y": 4,
+      "params": {
+        "color": "blue",
+        "strict": true,
+        "required": 0.033,
+        "radius": 0.15
+      }
+    },
+    {
+      "type": "sink",
+      "x": 4,
+      "y": 4,
+      "params": {
+        "color": "red",
+        "strict": true,
+        "required": 0.033,
+        "radius": 0.15
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "grating",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "grating",
+      "x": 6,
+      "y": 2,
+      "angle": 120
+    },
+    {
+      "id": "m1",
+      "x": 2,
+      "y": 2,
+      "angle": 45
+    }
+  ]
+}
