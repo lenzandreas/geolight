@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "id": "crossing-back",
+  "name": {
+    "en": "Crossing Back",
+    "de": "Kreuzung auf dem Rückweg"
+  },
+  "intro": {
+    "en": "Red and blue cross only once on their way out. Their rings take only light that has come back and been split on the way.",
+    "de": "Rot und Blau kreuzen sich auf dem Hinweg nur einmal. Ihre Ringe nehmen nur Licht, das zurückgekommen und unterwegs geteilt worden ist."
+  },
+  "grid": {
+    "w": 11,
+    "h": 8
+  },
+  "edges": "mirror",
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 2,
+      "angle": 0,
+      "params": {
+        "color": "red"
+      }
+    },
+    {
+      "type": "laser",
+      "x": 5,
+      "y": 7,
+      "angle": 270,
+      "params": {
+        "color": "blue"
+      }
+    },
+    {
+      "type": "sink",
+      "x": 1,
+      "y": 5,
+      "params": {
+        "color": "red",
+        "strict": true,
+        "required": 0.1,
+        "radius": 0.2
+      }
+    },
+    {
+      "type": "sink",
+      "x": 2,
+      "y": 6,
+      "params": {
+        "color": "blue",
+        "strict": true,
+        "required": 0.1,
+        "radius": 0.2
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "grating",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "grating",
+      "x": 5,
+      "y": 2,
+      "angle": 150
+    }
+  ]
+}

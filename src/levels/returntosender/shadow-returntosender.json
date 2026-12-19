@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "id": "shadow-returntosender",
+  "name": {
+    "en": "Postcards Home",
+    "de": "Grüße nach Hause"
+  },
+  "intro": {
+    "en": "Three colours, each a little apart. Some of them reach the screen only after the far wall has sent them back.",
+    "de": "Drei Farben, jede ein Stück von der anderen entfernt. Manche erreichen den Schirm erst, nachdem die ferne Wand sie zurückgeschickt hat."
+  },
+  "grid": {
+    "w": 10,
+    "h": 6
+  },
+  "edges": "mirror",
+  "par": 1,
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 3,
+      "angle": 0
+    },
+    {
+      "type": "screen",
+      "x": 1,
+      "y": 0,
+      "angle": 90,
+      "params": {
+        "pattern": "g.r.b...",
+        "need": 0.035,
+        "limit": 0.005
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "prism",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "prism",
+      "x": 8,
+      "y": 3,
+      "angle": 45
+    }
+  ]
+}

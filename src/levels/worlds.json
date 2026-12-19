@@ -372,5 +372,35 @@
     "parents": ["lockeddoors", "movinghouse"],
     "levels": ["red-wing", "three-wings", "repainting", "colour-key", "turning-colours", "half-of-everything", "making-white", "open-house"],
     "shadow": "shadow-wingsofcolour"
+  },
+  {
+    "id": "returntosender",
+    "galaxy": "echo",
+    "map": {"x": 2.4, "y": 1},
+    "name": {"en": "Return to Sender", "de": "Zurück an Absender"},
+    "about": {"en": "Every answer uses one piece twice: the light leaves it, bounces off the border and comes back to the same piece, which then sends it somewhere nobody expected.", "de": "Jede Lösung braucht ein Teil zweimal: Das Licht verlässt es, prallt vom Rand ab und kommt zum selben Teil zurück, das es dann ganz woandershin schickt."},
+    "parents": ["infinity"],
+    "levels": ["back-again", "slingshot-home", "coming-home", "crossing-back", "both-ways", "prism-echo"],
+    "shadow": "shadow-returntosender"
+  },
+  {
+    "id": "laps",
+    "galaxy": "loop",
+    "map": {"x": 0, "y": -2.9},
+    "name": {"en": "Laps That Add Up", "de": "Runden, die sich addieren"},
+    "about": {"en": "A splitter on a board that wraps round sends part of the light round again and again. Rings need the sum of several laps, each one half of the last.", "de": "Ein Strahlteiler auf einem Brett, das sich schließt, schickt einen Teil des Lichts immer wieder herum. Ringe brauchen die Summe mehrerer Runden, jede halb so stark wie die vorige."},
+    "parents": ["quasar"],
+    "levels": ["both-greens", "green-from-both", "twice-round", "rainbows-meet", "three-reds", "clear-the-way"],
+    "shadow": "shadow-laps"
+  },
+  {
+    "id": "prismhouse",
+    "galaxy": "rooms",
+    "map": {"x": 1.6, "y": 4.2},
+    "name": {"en": "House of Prisms", "de": "Haus der Prismen"},
+    "about": {"en": "The prism comes back: one white beam becomes red, green and blue, and each wing of the house wants its own. A planning puzzle, not an angle puzzle: which colour leaves through which door, and how much of it is left.", "de": "Das Prisma kommt zurück: Aus einem weißen Strahl werden Rot, Grün und Blau, und jeder Flügel des Hauses will seine eigene Farbe. Ein Planungsrätsel, kein Winkelrätsel: Welche Farbe geht durch welche Tür, und wie viel ist noch übrig?"},
+    "parents": ["wingsofcolour"],
+    "levels": ["rainbow-room", "half-for-the-hall", "the-gallery", "paid-in-blue", "two-rainbows", "rainbow-key"],
+    "shadow": "shadow-prismhouse"
   }
 ]

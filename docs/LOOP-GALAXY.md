@@ -107,11 +107,29 @@ Ordered from easy to hard (effort from `npm run level -- check`; every level has
 
 The check does not count amounts, so Second Lap and Shooting Star, whose rings need light from two laps, may play harder than rated. Feeding Time is just below the bar (77 tries); it is the step between the tutorials and the hard levels.
 
+## Laps That Add Up: the levels
+
+Fifth world, `laps`, deepening **Quasar** (no piece of its own; mirrors, splitters, filters, glass, prisms, gratings and black holes). Its idea in one sentence: every level has a ring that wants more of its colour than any one line can bring, so two or three lines of the same colour have to meet in it, and on a wrapped board they meet again only after crossing a seam, each with half its power (points 1, 2 and 8; 3 and 9 in two levels). A grating's two side lines, a prism's upper and lower fans, or two lasers' shares of one colour are what add up.
+
+Ordered from easy to hard (effort from `npm run level -- check --deep`; all have a single winning layout except Clear the Way, which has two mirror-image ones).
+
+| # | Level | Idea | Par | Effort |
+| --- | --- | --- | --- | --- |
+| 1 | Both Greens | Tutorial: a cyan laser and a grating. The ring needs both green side lines, one of them over a seam (1/6 + 1/12). | 1 | 39 |
+| 2 | Green from Both | A yellow and a cyan laser cross; the grating at the crossing serves both (point 3), and the green ring needs a line from each laser. | 1 | 87 |
+| 3 | Twice Round | A magenta laser, a mirror to turn and a prism: each ring takes its colour once from a short lap and once from a long one (¼ + ⅛). | 1 | 107 |
+| 4 | Where Rainbows Meet | A prism splits the beam into an upper and a lower fan; over the top and under the bottom edge the two blues, and the two reds, meet again. | 1 | 114 |
+| 5 | Three Reds | Yellow light: the green ring needs two lines, the red ring three. | 1 | 119 |
+| 6 | Clear the Way | A white laser, a grating and a mirror. The two greens meet on the far row; the blue ring sits in the white beam, so the mirror has to send the white away, and its light then adds blue laps (point 9). | 2 | 307 |
+| ☾ | Side by Side (shadow) | A green and a blue dot next to each other, far from where the beam starts. | 1 | 28 |
+
+Splitter laps (½ + ⅛ + …) were tried first: they are easy to picture and the check rates them trivial, and every board tried was won by placements that ignore the lap, so the sums come from gratings and prisms instead. A splitter level with exact amounts is still a good idea for a playtest, where amounts are known to be hard.
+
 ## What comes next in Loop
 
 Ideas for the following worlds, each a combination like Echo's:
 
-- **Interference of laps** (wrap + splitters): a splitter on a closed loop sends part of the light round again and again; rings that need ¾ or ⅝ of the light ask the player to add up laps. Point 8.
+- **Interference of laps** (wrap + splitters): partly built as *Laps That Add Up*, with gratings and prisms instead of splitters (see above).
 - **Polar loop** (wrap + polarizers): each lap passes the same polarizer again, so amounts follow cos² twice. Points 3 and 8.
 - **Mixed borders** (a later rule): some sides wrap and some reflect, shown by the seam or the silver frame. Only once players know both rules well.
 

@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "id": "green-from-both",
+  "name": {
+    "en": "Green from Both",
+    "de": "Grün von beiden"
+  },
+  "intro": {
+    "en": "Yellow and cyan both carry green. The green ring wants some from each laser, the red ring two lines of red.",
+    "de": "Gelb und Cyan tragen beide Grün. Der grüne Ring will etwas von jedem Laser, der rote Ring zwei Linien Rot."
+  },
+  "grid": {
+    "w": 11,
+    "h": 8
+  },
+  "edges": "wrap",
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 2,
+      "angle": 0,
+      "params": {
+        "color": "yellow"
+      }
+    },
+    {
+      "type": "laser",
+      "x": 6,
+      "y": 7,
+      "angle": 270,
+      "params": {
+        "color": "cyan"
+      }
+    },
+    {
+      "type": "sink",
+      "x": 10,
+      "y": 5,
+      "params": {
+        "color": "red",
+        "strict": true,
+        "required": 0.233
+      }
+    },
+    {
+      "type": "sink",
+      "x": 2,
+      "y": 5,
+      "params": {
+        "color": "green",
+        "strict": true,
+        "required": 0.077
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "grating",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "grating",
+      "x": 6,
+      "y": 2,
+      "angle": 195
+    }
+  ]
+}
