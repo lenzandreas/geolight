@@ -178,7 +178,7 @@ export function universeScreen(o: UniverseOptions): UniverseScreen {
   }
 
   const sky = h('div', { class: 'universe-sky' }, skyBackground(size.w, size.h, 0.5));
-  const el = h('section', { class: 'screen universe-screen' }, sky, canvas, galaxyList, worldList, farHeader, nearHeader);
+  const el = h('section', { class: 'screen universe-screen' }, sky, near.backdrop, canvas, galaxyList, worldList, farHeader, nearHeader);
 
   /* ---------- Painting ---------- */
   let frame = 0;
@@ -193,7 +193,9 @@ export function universeScreen(o: UniverseOptions): UniverseScreen {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     const e = nearness(cam.s);
-    near.paint(ctx, cam, size, fade(e, 0.55, 0.92, false), lit);
+    const nearAlpha = fade(e, 0.55, 0.92, false);
+    near.place(cam, nearAlpha);
+    near.paint(ctx, cam, size, nearAlpha, lit);
     const a = cam.s / k;
     far.paint(ctx, { a, b: { x: cam.t.x - a * fo.x, y: cam.t.y - a * fo.y } }, size, fade(e, 0.62, 1, true));
     nearHeader.style.opacity = String(fade(e, 0.6, 1, false));

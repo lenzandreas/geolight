@@ -1,8 +1,9 @@
 /**
- * The universe up close, painted on the universe screen's canvas: each galaxy's nebula and title,
- * the trails, and every world's card with its halo, small constellation, name and progress. It is
- * painted from the map's data at the camera's zoom, each frame, and only what is on screen: a few
- * dozen cards, trails and texts, sharp at any zoom, with nothing for the browser to redraw.
+ * The universe up close, painted on the universe screen's canvas: each galaxy's title, the trails,
+ * and every world's card with its small constellation, name and progress. It is painted from the
+ * map's data at the camera's zoom, each frame, and only what is on screen: a few dozen cards, trails
+ * and texts, sharp at any zoom, with nothing for the browser to redraw. The nebulae and the cards'
+ * halos, all soft haze, are painted once on a backdrop under the canvas that the camera only moves.
  * The look follows what the cards' CSS used to be.
  */
 import type { Campaign } from '../game/campaign';
@@ -54,6 +55,14 @@ interface Line {
 }
 
 export interface NearLayer {
+  /**
+   * The nebulae and the cards' halos, painted once on a canvas of their own that goes under the map's
+   * canvas: `place` moves it with the camera as a whole, so the browser's compositor moves it, and
+   * none of that haze is painted again on any frame.
+   */
+  backdrop: HTMLCanvasElement;
+  /** Puts the backdrop where the camera shows it, at the near view's opacity. */
+  place(cam: Camera, alpha: number): void;
   paint(ctx: CanvasRenderingContext2D, cam: Camera, size: { w: number; h: number }, alpha: number, lit: Highlight): void;
   /** The world whose card is at a map point, if any. */
   worldAt(p: Point): WorldDef | null;
@@ -124,20 +133,6 @@ export function nearLayer(o: { campaign: Campaign; solved(id: string): boolean; 
     };
   });
 
-  // The nebulae: one picture of the galaxies' clouds, painted once (low resolution: it is all haze).
-  const nebulaBox = { x: -geo.width * 0.15, y: -geo.height * 0.15, w: geo.width * 1.3, h: geo.height * 1.3 };
-  const nebula = nebulaPicture(
-    nebulaBox.w,
-    nebulaBox.h,
-    geo.regions.map((r) => ({
-      x: r.centre.x - nebulaBox.x,
-      y: r.centre.y - nebulaBox.y,
-      rx: (r.bounds.x1 - r.bounds.x0) / 2,
-      ry: (r.bounds.y1 - r.bounds.y0) / 2,
-      colour: colourOf.get(r.galaxy)!,
-    })),
-  );
-
   // A halo's picture, drawn once per colour and stretched to each card.
   const halos = new Map<string, HTMLCanvasElement>();
   const halo = (c: string) => {
@@ -156,6 +151,44 @@ export function nearLayer(o: { campaign: Campaign; solved(id: string): boolean; 
     }
     return pic;
   };
+  // The nebulae: one picture of the galaxies' clouds, painted once (low resolution: it is all haze).
+  const nebulaBox = { x: -geo.width * 0.15, y: -geo.height * 0.15, w: geo.width * 1.3, h: geo.height * 1.3 };
+  const nebula = nebulaPicture(
+    nebulaBox.w,
+    nebulaBox.h,
+    geo.regions.map((r) => ({
+      x: r.centre.x - nebulaBox.x,
+      y: r.centre.y - nebulaBox.y,
+      rx: (r.bounds.x1 - r.bounds.x0) / 2,
+      ry: (r.bounds.y1 - r.bounds.y0) / 2,
+      colour: colourOf.get(r.galaxy)!,
+    })),
+  );
+
+  /** A card's halo: in the galaxy's colour while open, gold once complete. A locked world has none. */
+  const haloColour = (c: Card, pointed: boolean) => (c.state === 'complete' ? 'rgba(255, 206, 130, 0.34)' : rgba(c.colour, pointed ? 0.42 : 0.3));
+  const drawHalo = (g: CanvasRenderingContext2D, c: Card, colour: string) =>
+    g.drawImage(halo(colour), c.box.x0 - HALO, c.box.y0 - HALO, c.box.x1 - c.box.x0 + 2 * HALO, c.box.y1 - c.box.y0 + 2 * HALO);
+  // The backdrop: the nebulae, and over them every halo as it is when no card is pointed at.
+  const backdrop = document.createElement('canvas');
+  backdrop.className = 'universe-backdrop';
+  backdrop.setAttribute('aria-hidden', 'true');
+  backdrop.width = nebula.image.width;
+  backdrop.height = nebula.image.height;
+  backdrop.style.width = `${backdrop.width}px`;
+  backdrop.style.height = `${backdrop.height}px`;
+  const bk = { x: backdrop.width / nebulaBox.w, y: backdrop.height / nebulaBox.h };
+  const bg = backdrop.getContext('2d');
+  if (bg) {
+    if (nebula.ready) bg.drawImage(nebula.image, 0, 0);
+    bg.setTransform(bk.x, 0, 0, bk.y, -nebulaBox.x * bk.x, -nebulaBox.y * bk.y);
+    for (const c of cards) if (c.state !== 'locked') drawHalo(bg, c, haloColour(c, false));
+  }
+  // A pointed open card's halo is brighter: this much more of its colour over the one on the backdrop
+  // makes it so (0.3 and then this give 0.42, as the opacities of two layers combine).
+  const HALO_MORE = 1 - (1 - 0.42) / (1 - 0.3);
+  let placed = { transform: '', opacity: '' };
+
   // A lit star of a small constellation, with its glow.
   const star = (() => {
     const pic = document.createElement('canvas');
@@ -174,6 +207,14 @@ export function nearLayer(o: { campaign: Campaign; solved(id: string): boolean; 
   const hot = (l: Line, lit: Highlight) => [lit.hover, lit.focus].some((id) => id === l.trail.from || id === l.trail.to);
 
   return {
+    backdrop,
+    place(cam, alpha) {
+      const transform = `translate(${cam.t.x + cam.s * nebulaBox.x}px, ${cam.t.y + cam.s * nebulaBox.y}px) scale(${cam.s / bk.x}, ${cam.s / bk.y})`;
+      const opacity = String(Math.max(0, Math.min(1, alpha)));
+      if (transform !== placed.transform) backdrop.style.transform = transform;
+      if (opacity !== placed.opacity) backdrop.style.opacity = opacity;
+      placed = { transform, opacity };
+    },
     worldAt(p) {
       for (const c of cards) if (p.x >= c.box.x0 && p.x <= c.box.x1 && p.y >= c.box.y0 && p.y <= c.box.y1) return c.world;
       return null;
@@ -189,8 +230,6 @@ export function nearLayer(o: { campaign: Campaign; solved(id: string): boolean; 
       const seen = (b: Rect, pad = 0) => b.x0 - pad < view.x1 && b.x1 + pad > view.x0 && b.y0 - pad < view.y1 && b.y1 + pad > view.y0;
 
       ctx.globalAlpha = alpha;
-      if (nebula.ready) ctx.drawImage(nebula.image, nebulaBox.x, nebulaBox.y, nebulaBox.w, nebulaBox.h);
-
       // Each galaxy's name, large and faint over its top edge.
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
@@ -198,6 +237,7 @@ export function nearLayer(o: { campaign: Campaign; solved(id: string): boolean; 
       const spacing = (compact ? 48 : 73.6) * 0.24;
       if ('letterSpacing' in ctx) (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = `${spacing}px`;
       for (const r of geo.regions) {
+        if (!seen(r.bounds)) continue;
         const g = campaign.galaxy(r.galaxy)!;
         ctx.globalAlpha = alpha * 0.14;
         ctx.fillStyle = g.colour;
@@ -247,13 +287,11 @@ export function nearLayer(o: { campaign: Campaign; solved(id: string): boolean; 
       }
       ctx.setLineDash([]);
 
-      // Halos behind the cards: in the galaxy's colour while open, gold once complete. A locked world has none.
+      // The halos are on the backdrop; a pointed open card's is brighter.
+      ctx.globalAlpha = alpha;
       for (const c of cards) {
-        if (c.state === 'locked' || !seen(c.box, HALO)) continue;
         const pointed = lit.hover === c.world.id || lit.focus === c.world.id;
-        const colour = c.state === 'complete' ? 'rgba(255, 206, 130, 0.34)' : rgba(c.colour, pointed ? 0.42 : 0.3);
-        ctx.globalAlpha = alpha;
-        ctx.drawImage(halo(colour), c.box.x0 - HALO, c.box.y0 - HALO, c.box.x1 - c.box.x0 + 2 * HALO, c.box.y1 - c.box.y0 + 2 * HALO);
+        if (pointed && c.state === 'open' && seen(c.box, HALO)) drawHalo(ctx, c, rgba(c.colour, HALO_MORE));
       }
 
       for (const c of cards) if (seen(c.box, 4)) card(c, lit.hover === c.world.id && c.state !== 'locked', lit.focus === c.world.id);
