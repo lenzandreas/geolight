@@ -1145,6 +1145,15 @@ button {
   inset: 0;
   pointer-events: none;
 }
+/* The nebulae and halos under the near view: painted once, moved and scaled with the camera (nearLayer.ts). */
+.universe-backdrop {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
 /* The whole map, near and far, is painted on this canvas (see universeScreen.ts); it takes every gesture. */
 .universe-canvas {
   position: absolute;
