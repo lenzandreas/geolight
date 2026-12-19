@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "id": "shadow-prismhouse",
+  "name": {
+    "en": "Green on the Floor",
+    "de": "Grün auf dem Boden"
+  },
+  "intro": {
+    "en": "One green spot on the floor of the next room, and no other colour anywhere on it.",
+    "de": "Ein grüner Fleck auf dem Boden des Nachbarzimmers und sonst keine Farbe darauf."
+  },
+  "grid": {
+    "w": 18,
+    "h": 10
+  },
+  "par": 1,
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 3,
+      "angle": 0
+    },
+    {
+      "type": "wall",
+      "x": 7,
+      "y": 0,
+      "params": {
+        "w": 1,
+        "h": 4
+      }
+    },
+    {
+      "type": "wall",
+      "x": 7,
+      "y": 7,
+      "params": {
+        "w": 1,
+        "h": 3
+      }
+    },
+    {
+      "type": "screen",
+      "x": 8,
+      "y": 9,
+      "angle": 270,
+      "params": {
+        "pattern": "...g......",
+        "need": 0.25
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "prism",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "prism",
+      "x": 4,
+      "y": 3,
+      "angle": 60
+    }
+  ]
+}

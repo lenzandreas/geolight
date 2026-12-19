@@ -72,6 +72,7 @@ Locked Doors  Moving House
 2. **Locked Doors**: gates and photocells, and the rediscovered **polarizer**: a dimmer that pays a key exactly what it needs. Order, and light spent on keys.
 3. **Moving House**: `free` furniture to carry between rooms. Allocation: which room gets the one piece that two rooms want.
 4. **Wings of Colour** (merges 2 and 3): filters and the rediscovered **colour mirror**. A colour budget per wing.
+5. **House of Prisms** (after 4): the rediscovered **prism**, one house whose rooms change their wishes.
 
 Difficulty: each world opens at about 2–3 of 5 and ends at 4–5; the last levels of the galaxy are among the hardest in the game. Dimmer and a combining world were dropped from the sketch.
 
@@ -197,6 +198,22 @@ The tray is empty; mirrors, splitters and filters stand in the house as `free` p
 | 7 | Making White | Three coloured lasers: split red and blue, merge them with turned-round colour mirrors into white and magenta. | 3, 8, 11 | very hard (236) |
 | 8 | Open House | Everything: polarizing windows, a green key, furniture splitters, four colours. | 3, 8, 10, 12 | very hard (421) |
 | ☾ | Stained Glass | A cyan and a red window. | — | — |
+
+## World 5: House of Prisms (prism comes back)
+
+`prismhouse`, deepening **Wings of Colour**. The prism comes back as the doc planned: one white beam becomes red, green and blue, each for its own room. A prism's fan is narrow (its three colours leave 10° to 25° apart), so it cannot aim colours at doors spread across a building; instead each fan lands in the rooms next to it, and the plan is about the white light *before* the prism: how much of it reaches the prism, which room gets the white that is left, and which colour pays a key. All six levels share one house of four rooms (entrance hall, north gallery, south-west room, south-east hall), whose tenants change their wishes from level to level ("the sequel that breaks").
+
+| # | Level | Idea | Points | `check` |
+|---|---|---|---|---|
+| 1 | Rainbow Room | Introduction: one prism sends red into the gallery, green stays in the hall, blue goes down into the south-west room. Par 1. | 1, 2 | medium (74), 1 layout |
+| 2 | Half for the Hall | The south-east hall wants white: split first, the prism only gets the other half (⅙ per colour). Par 3. | 6, 8, 10 | very hard (188) |
+| 3 | The Gallery | The entrance hall wants white this time: the prism moves up into the gallery, and its blue goes down into the south-east hall. Par 2. | 5, 6 | hard (97), 1 plan (4 layouts) |
+| 4 | Paid in Blue | The door to the south-east hall is a gate; the prism's blue pays its key in the south-west room while the white goes the long way round through the gallery. Par 4. | 8, 10 | very hard (441) |
+| 5 | Two Rainbows | Five strict rings: one prism cannot reach them all, so the white is split and each half gets its own prism. Par 4. | 3, 8 | very hard (473) |
+| 6 | The Rainbow Key | Two Rainbows behind the gate: the first rainbow's blue pays the key that lets the second rainbow's blue in. Par 4. | 8, 10 | very hard (436) |
+| ☾ | Green on the Floor | Shadow level: one green spot on the floor of the next room; where the prism sits along the beam decides which tile. | — | medium |
+
+`rooms`: no shortcut with up to 2 pieces in any level; for the par-4 levels a 5-minute search of 3 pieces (about 2.4 million boards each) found none either, which is evidence, not proof. As in the other Rooms worlds the effort numbers mean little here; the prism steps are rated as unforeseen moves, the splitters and mirrors as foreseen ones.
 
 ## Prototype: The East Wing (now Halls 2)
 
