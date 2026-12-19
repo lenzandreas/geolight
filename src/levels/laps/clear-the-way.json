@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "id": "clear-the-way",
+  "name": {
+    "en": "Clear the Way",
+    "de": "Weg frei"
+  },
+  "intro": {
+    "en": "Two greens can meet again on the far side of the board. The blue ring sits right in the white beam: send the white somewhere it can do some good.",
+    "de": "Zwei Grüns können sich auf der anderen Seite des Bretts wieder treffen. Der blaue Ring liegt mitten im weißen Strahl: Schick das Weiß dorthin, wo es etwas nützt."
+  },
+  "grid": {
+    "w": 11,
+    "h": 8
+  },
+  "edges": "wrap",
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 5,
+      "angle": 0
+    },
+    {
+      "type": "sink",
+      "x": 7,
+      "y": 1,
+      "params": {
+        "color": "green",
+        "strict": true,
+        "required": 0.155
+      }
+    },
+    {
+      "type": "sink",
+      "x": 6,
+      "y": 5,
+      "params": {
+        "color": "blue",
+        "strict": true,
+        "required": 0.056
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "mirror",
+      "count": 1
+    },
+    {
+      "type": "grating",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "grating",
+      "x": 1,
+      "y": 5,
+      "angle": 0
+    },
+    {
+      "type": "mirror",
+      "x": 3,
+      "y": 5,
+      "angle": 120
+    }
+  ]
+}

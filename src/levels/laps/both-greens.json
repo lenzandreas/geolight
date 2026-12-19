@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "id": "both-greens",
+  "name": {
+    "en": "Both Greens",
+    "de": "Beide Grüns"
+  },
+  "intro": {
+    "en": "The ring wants more green than one line of the rainbow can bring. A grating throws two, one to each side.",
+    "de": "Der Ring will mehr Grün, als eine Linie des Regenbogens bringen kann. Ein Gitter wirft zwei, eine zu jeder Seite."
+  },
+  "grid": {
+    "w": 10,
+    "h": 7
+  },
+  "edges": "wrap",
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 3,
+      "angle": 0,
+      "params": {
+        "color": "cyan"
+      }
+    },
+    {
+      "type": "sink",
+      "x": 6,
+      "y": 6,
+      "params": {
+        "color": "green",
+        "strict": true,
+        "required": 0.23
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "grating",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "grating",
+      "x": 1,
+      "y": 3,
+      "angle": 15
+    }
+  ]
+}

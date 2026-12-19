@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "id": "shadow-laps",
+  "name": {
+    "en": "Side by Side",
+    "de": "Seite an Seite"
+  },
+  "intro": {
+    "en": "Green and blue, right next to each other, far from where the beam starts. The edge brings them there.",
+    "de": "Grün und Blau, direkt nebeneinander, weit weg vom Anfang des Strahls. Der Rand bringt sie dorthin."
+  },
+  "grid": {
+    "w": 9,
+    "h": 6
+  },
+  "edges": "wrap",
+  "par": 1,
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 5,
+      "angle": 0,
+      "params": {
+        "color": "cyan"
+      }
+    },
+    {
+      "type": "screen",
+      "x": 0,
+      "y": 0,
+      "angle": 90,
+      "params": {
+        "pattern": ".......gb",
+        "need": 0.03,
+        "limit": 0.005
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "grating",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "grating",
+      "x": 3,
+      "y": 5,
+      "angle": 105
+    }
+  ]
+}
