@@ -114,7 +114,7 @@ export function worldScreen(o: WorldScreenOptions): HTMLElement {
   const small = window.innerWidth < 520;
   // The world's picture, scaled to the space below the header, but never so small that its stars crowd.
   const availW = Math.min(820, window.innerWidth - 28);
-  const availH = Math.max(320, window.innerHeight - 150);
+  const availH = Math.max(320, window.innerHeight - 164);
   const pic = worldPicture(world);
   const size = pictureSize(pic);
   const r = small ? 18 : 22;
@@ -124,13 +124,7 @@ export function worldScreen(o: WorldScreenOptions): HTMLElement {
   const fit = Math.min(fitW, (availH - room.top - room.bottom) / (size.height || 1));
   const closest = closestStars(pic);
   const k = Math.min(fitW, Math.max(fit, (small ? 62 : 96) / closest), (small ? 120 : 170) / closest);
-  // On a narrow screen a wide picture leaves most of the height empty: stretch it a little to use it.
-  const ky = small ? k * Math.min(1.5, Math.max(1, (availH - room.top - room.bottom) / ((size.height || 1) * k))) : k;
-  const dots = [...pic.stars, ...pic.extra].map((p) => ({ x: p.x * k, y: p.y * ky }));
-  const at = (ref: StarRef) => ('level' in ref ? dots[ref.level] : dots[pic.stars.length + ref.extra]);
-  const segments = pic.lines.map(([a, b]): [Point, Point] => [at(a), at(b)]);
-
-  // Each name goes on the side of its star where it is clear of the other stars, names and lines.
+  // The names, wrapped, and how much room they take.
   const font = `${small ? 11.5 : 12.5}px ${getComputedStyle(document.body).fontFamily}`;
   const lineH = small ? 13.5 : 14.5;
   const sizes = ids.map((id) => {
@@ -138,6 +132,16 @@ export function worldScreen(o: WorldScreenOptions): HTMLElement {
     const m = measureLabel(loc(level.name), font, small ? 84 : 104);
     return { w: m.w + 14, h: m.lines * lineH + 4 + (solved(id) ? 14 : 0) };
   });
+  // A wide picture leaves most of the height empty: stretch it, up to twice its height, to fill the
+  // screen (less a name's height above and below), which gives the names more room between the lines.
+  const nameRoom = r + 3 + Math.max(...sizes.map((s) => s.h)) + room.top;
+  const ky = k * Math.min(2, Math.max(1, (availH - nameRoom) / ((size.height || 1) * k)));
+  const dots = [...pic.stars, ...pic.extra].map((p) => ({ x: p.x * k, y: p.y * ky }));
+  const at = (ref: StarRef) => ('level' in ref ? dots[ref.level] : dots[pic.stars.length + ref.extra]);
+  const segments = pic.lines.map(([a, b]): [Point, Point] => [at(a), at(b)]);
+
+  // Each name goes on the side of its star where it is clear of the other stars, names and lines.
+
   // Names may use the whole width of the screen beside the picture, and the height left below the header.
   const spareX = Math.max(room.x, (availW - size.width * k) / 2);
   const spareY = Math.max(0, availH - size.height * ky - room.top - room.bottom) / 2;
