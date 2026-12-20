@@ -63,7 +63,7 @@ try {
   // A path that splits is shown as "a, b, [c, d | e, f]".
   const showPath = (path) => path.map((item) => (typeof item === 'string' ? item : `[${item.map(showPath).join(' | ')}]`)).join(', ');
   if (cmd === 'list') {
-    for (const w of WORLDS) console.log(`${w.id}  (${w.object ? `new piece: ${w.object}` : `${w.parents.length > 1 ? 'combines ' + w.parents.join(' + ') : 'deepens ' + w.parents[0]}${w.extra ? `, extra piece: ${w.extra}` : ''}`})\n    ${showPath(w.levels)}`);
+    for (const w of WORLDS) console.log(`${w.id}  (${w.object ? `new piece: ${w.object}` : `${w.parents.length > 1 ? 'combines ' + w.parents.join(' + ') : 'deepens ' + w.parents[0]}${w.extra ? `, extra piece: ${w.extra}` : ''}`})\n    ${showPath(w.levels)}${w.bonus?.length ? `; bonus: ${w.bonus.join(', ')}` : ''}`);
   } else if (cmd === 'pieces') {
     const w = WORLDS.find((x) => x.id === target);
     if (!w) throw new Error(`No world "${target}". Worlds: ${WORLDS.map((x) => x.id).join(', ')}`);

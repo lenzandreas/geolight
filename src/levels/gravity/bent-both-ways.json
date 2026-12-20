@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "bent-both-ways",
+  "name": { "en": "Bent Both Ways", "de": "In beide Richtungen" },
+  "intro": { "en": "Two tiny rings, neither on any straight line from a splitter. One black hole.", "de": "Zwei winzige Ringe, keiner auf einer geraden Linie von einem Teiler aus. Ein Schwarzes Loch." },
+  "grid": { "w": 12, "h": 9 },
+  "entities": [
+    { "type": "laser", "x": 0, "y": 5, "angle": 0 },
+    { "type": "sink", "x": 11, "y": 2, "params": { "required": 0.45, "radius": 0.2 } },
+    { "type": "sink", "x": 6, "y": 0, "params": { "required": 0.45, "radius": 0.2 } }
+  ],
+  "par": 2,
+  "inventory": [{ "type": "splitter", "count": 1 }, { "type": "blackHole", "count": 1 }],
+  "solution": [
+    { "type": "splitter", "x": 4, "y": 5, "angle": 45 },
+    { "type": "blackHole", "x": 5, "y": 4, "angle": 0 }
+  ]
+}

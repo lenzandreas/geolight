@@ -5,8 +5,8 @@
  */
 import type { LevelDef, Localized } from './schema';
 
-/** Every regular level of a world (not its shadow level), path by path: before a split, then each of its paths in turn. */
-export function worldLevels(world: Pick<WorldDef, 'levels'>): string[] {
+/** Every regular level of a world (not its shadow level), path by path: before a split, then each of its paths in turn, then its bonus levels. */
+export function worldLevels(world: Pick<WorldDef, 'levels' | 'bonus'>): string[] {
   const out: string[] = [];
   const walk = (path: LevelPath) => {
     for (const item of path) {
@@ -15,11 +15,12 @@ export function worldLevels(world: Pick<WorldDef, 'levels'>): string[] {
     }
   };
   walk(world.levels);
+  out.push(...(world.bonus ?? []));
   return out;
 }
 
-/** For each level of a world, the levels on the way to it from the world's start, in order. */
-export function levelRoutes(world: Pick<WorldDef, 'levels'>): Map<string, string[]> {
+/** For each level of a world, the levels on the way to it from the world's start, in order (none for a bonus level). */
+export function levelRoutes(world: Pick<WorldDef, 'levels' | 'bonus'>): Map<string, string[]> {
   const out = new Map<string, string[]>();
   const walk = (path: LevelPath, before: string[]) => {
     const route = [...before];
@@ -31,6 +32,7 @@ export function levelRoutes(world: Pick<WorldDef, 'levels'>): Map<string, string
     }
   };
   walk(world.levels, []);
+  for (const id of world.bonus ?? []) out.set(id, []);
   return out;
 }
 
@@ -57,7 +59,7 @@ export function skyLines(sky: SkyPicture): Array<[StarRef, StarRef]> {
  * The levels joined to each level by a line of the world's constellation (a line through extra stars
  * counts as joining its ends). Without a constellation, each level is joined to the one before it on its path.
  */
-export function levelNeighbours(world: Pick<WorldDef, 'levels' | 'sky'>): Map<string, Set<string>> {
+export function levelNeighbours(world: Pick<WorldDef, 'levels' | 'bonus' | 'sky'>): Map<string, Set<string>> {
   const ids = worldLevels(world);
   const out = new Map(ids.map((id) => [id, new Set<string>()]));
   const join = (a: string, b: string) => {
@@ -93,7 +95,7 @@ export function levelNeighbours(world: Pick<WorldDef, 'levels' | 'sky'>): Map<st
 }
 
 /** How many lines each level is from the world's first level, its start (Infinity if not joined). */
-export function levelDepths(world: Pick<WorldDef, 'levels' | 'sky'>): Map<string, number> {
+export function levelDepths(world: Pick<WorldDef, 'levels' | 'bonus' | 'sky'>): Map<string, number> {
   const next = levelNeighbours(world);
   const start = worldLevels(world)[0];
   const depth = new Map(worldLevels(world).map((id) => [id, Infinity]));
@@ -186,6 +188,12 @@ export interface WorldDef {
    * a list of equal paths that all continue from the level before it (and may split again).
    */
   levels: LevelPath;
+  /**
+   * Optional bonus levels: harder than their place on the map suggests, they hang off the
+   * constellation as stars of their own near the start (a balance's feet, a palm's horizon) and lead
+   * nowhere. They open like any other level and count for the world.
+   */
+  bonus?: string[];
   /**
    * An optional extra level where a given silhouette has to be cast on a screen. It opens once
    * the world's children would, earns a moon instead of stars and never counts towards unlocking.

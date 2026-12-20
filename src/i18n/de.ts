@@ -90,6 +90,7 @@ export const de: Strings = {
   piece_fibre: 'Glasfaser',
   piece_slit: 'Spalt',
   shadowLevel: 'Schattenlevel',
+  bonusLevel: 'Bonuslevel',
   shadowLockedHint: 'Löse hier {n} Level, um es zu öffnen',
   shadowOpened: 'In {world} ist ein Schattenlevel offen.',
   shadowDone: 'Der Schatten fiel, wohin er sollte. Dieses Sternbild hat seinen Mond.',

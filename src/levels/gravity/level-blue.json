@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "level-blue",
+  "name": { "en": "Level Blue", "de": "Blau im Lot" },
+  "intro": { "en": "Only blue may reach the ring, and only level through both slits. A prism sends its colours off at odd angles.", "de": "Nur Blau darf den Ring erreichen, und nur waagerecht durch beide Schlitze. Ein Prisma schickt seine Farben in schrägen Winkeln fort." },
+  "grid": { "w": 11, "h": 9 },
+  "entities": [
+    { "type": "laser", "x": 0, "y": 1, "angle": 0 },
+    { "type": "slit", "x": 8, "y": 6, "angle": 0, "params": { "offset": -0.2 } },
+    { "type": "slit", "x": 9, "y": 6, "angle": 0, "params": { "offset": -0.2 } },
+    { "type": "wall", "x": 8, "y": 5, "params": { "w": 3 } },
+    { "type": "wall", "x": 8, "y": 7, "params": { "w": 3 } },
+    { "type": "sink", "x": 10, "y": 6, "params": { "color": "blue", "strict": true, "required": 0.3 } }
+  ],
+  "par": 2,
+  "inventory": [{ "type": "prism", "count": 1 }, { "type": "blackHole", "count": 1 }],
+  "solution": [
+    { "type": "prism", "x": 1, "y": 1, "angle": 45 },
+    { "type": "blackHole", "x": 5, "y": 5, "angle": 0 }
+  ]
+}

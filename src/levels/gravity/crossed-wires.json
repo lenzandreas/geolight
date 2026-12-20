@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "id": "crossed-wires",
+  "name": { "en": "Crossed Wires", "de": "Über Kreuz" },
+  "intro": { "en": "The gate opens only while its solar cell gets light, and the tiny ring sits behind the gate.", "de": "Das Tor öffnet sich nur, solange seine Solarzelle Licht bekommt, und der winzige Ring liegt hinter dem Tor." },
+  "grid": { "w": 12, "h": 9 },
+  "entities": [
+    { "type": "laser", "x": 0, "y": 3, "angle": 0 },
+    { "type": "laser", "x": 0, "y": 5, "angle": 0 },
+    { "id": "p", "type": "photocell", "x": 10, "y": 2, "params": { "required": 0.5 } },
+    { "type": "gate", "x": 9, "y": 5, "params": { "w": 1, "h": 1, "by": "p" } },
+    { "type": "sink", "x": 10, "y": 6, "params": { "required": 0.9, "radius": 0.2 } }
+  ],
+  "par": 1,
+  "inventory": [{ "type": "blackHole", "count": 1 }],
+  "solution": [
+    { "type": "blackHole", "x": 4, "y": 4, "angle": 0 }
+  ]
+}

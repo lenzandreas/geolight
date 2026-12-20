@@ -262,6 +262,12 @@ describe('constellations as maps of a world', () => {
       for (const [id, d] of depth) expect(Number.isFinite(d), `${id} is cut off`).toBe(true);
       // The levels are listed easy to hard: along each path, the distance from the start never shrinks.
       for (const [id, route] of levelRoutes(w)) for (const before of route) expect(depth.get(before)!, `${before} lies further out than ${id}`).toBeLessThanOrEqual(depth.get(id)!);
+      // Bonus levels lead nowhere: every other level can be reached without them.
+      const bonus = new Set(w.bonus ?? []);
+      const next = levelNeighbours(w);
+      const seen = new Set([worldLevels(w)[0]]);
+      for (const id of seen) for (const n of next.get(id)!) if (!bonus.has(n)) seen.add(n);
+      expect(worldLevels(w).filter((id) => !bonus.has(id) && !seen.has(id)), 'levels only reachable through a bonus level').toEqual([]);
     });
 });
 

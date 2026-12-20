@@ -27,6 +27,7 @@
     "about": {"en": "Every ring wants its own share of the light. Split it, count the halves, and pay the gates first.", "de": "Jeder Ring will seinen Anteil am Licht. Teile es auf, zähle die Hälften und bezahle zuerst die Tore."},
     "parents": ["splitter"],
     "levels": ["pay-the-toll", "quarter-shares", "meeting-point", "nothing-to-spare", "second-helping", "colour-accounts", "overdrawn", "pooling"],
+    "bonus": ["thirds", "even-scales"],
     "shadow": "shadow-shares"
   },
   {
@@ -77,6 +78,7 @@
     "object": "heater",
     "parents": ["glass"],
     "levels": ["warm-air", "detour", "even-out", "hot-corner", "tilted-fork", "fata-morgana", "hot-spot"],
+    "bonus": ["second-wind", "heat-shield"],
     "shadow": "shadow-mirage"
   },
   {
@@ -116,7 +118,7 @@
     "name": {"en": "Polarity", "de": "Polarität"},
     "object": "polarizer",
     "parents": ["prism"],
-    "levels": ["crossed", "paradox", "slow-turn", "crossed-corridor", "sort-the-light", "small-steps", "polarized-rainbow", "shared-twist", "optical-bench", "double-rainbow", "turned-over"],
+    "levels": ["crossed", "paradox", "slow-turn", "shutter", "reflected-swing", "crossed-corridor", "sort-the-light", "key-light", "bounce-back", "small-steps", "polarized-rainbow", "shared-twist", "optical-bench", "double-rainbow", "turned-over"],
     "shadow": "shadow-polarizer"
   },
   {
@@ -126,7 +128,7 @@
     "name": {"en": "Event Horizon", "de": "Ereignishorizont"},
     "object": "blackHole",
     "parents": ["prism"],
-    "levels": ["gentle-pull", "two-jobs", "close-shave", "slingshot", "sorting-the-rainbow", "chain-reaction", "pulled-together"],
+    "levels": ["gentle-pull", "two-jobs", "crossed-wires", "second-pass", "close-shave", "bent-both-ways", "slingshot", "sorting-the-rainbow", "level-blue", "chain-reaction", "pulled-together"],
     "shadow": "shadow-gravity"
   },
   {

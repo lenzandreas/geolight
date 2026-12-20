@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "id": "second-wind",
+  "name": { "en": "Second Wind", "de": "Zweiter Wind" },
+  "intro": { "en": "Over the wall, then level through both slits. One hot plate tilts a beam by an angle no mirror can undo.", "de": "Über die Mauer, dann waagerecht durch beide Schlitze. Eine Heizplatte kippt einen Strahl um einen Winkel, den kein Spiegel zurücknimmt." },
+  "grid": { "w": 12, "h": 8 },
+  "entities": [
+    { "type": "laser", "x": 0, "y": 6, "angle": 0 },
+    { "type": "wall", "x": 4, "y": 6, "params": { "h": 2 } },
+    { "type": "slit", "x": 9, "y": 3, "angle": 0 },
+    { "type": "slit", "x": 10, "y": 3, "angle": 0 },
+    { "type": "sink", "x": 11, "y": 3, "params": { "required": 0.9, "radius": 0.1 } },
+    { "type": "wall", "x": 9, "y": 2, "params": { "w": 3 } },
+    { "type": "wall", "x": 9, "y": 4, "params": { "w": 3 } }
+  ],
+  "par": 3,
+  "inventory": [{ "type": "heater", "count": 2 }, { "type": "mirror", "count": 1 }],
+  "solution": [
+    { "type": "heater", "x": 1, "y": 7, "angle": 270 },
+    { "type": "heater", "x": 2, "y": 7, "angle": 270 },
+    { "type": "mirror", "x": 7, "y": 3, "angle": 75 }
+  ]
+}

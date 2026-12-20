@@ -840,6 +840,14 @@ button {
     box-shadow: 0 0 26px rgba(169, 184, 255, 0.85);
   }
 }
+/* A bonus level: a dashed ring round its star. */
+.star-btn.bonus .star-dot::before {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(214, 170, 255, 0.7);
+}
 /* The world's start: a second ring round its star. */
 .star-btn.start .star-dot::after {
   content: '';

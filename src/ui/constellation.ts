@@ -59,7 +59,7 @@ export interface Picture {
 }
 
 /** The world's constellation in the unit box (its longer side 1), or a generated chain if it has none. */
-export function worldPicture(world: Pick<WorldDef, 'id' | 'levels' | 'sky'>): Picture {
+export function worldPicture(world: Pick<WorldDef, 'id' | 'levels' | 'bonus' | 'sky'>): Picture {
   const n = worldLevels(world).length;
   const sky = world.sky;
   if (!sky) {

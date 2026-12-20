@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "thirds",
+  "name": { "en": "Thirds", "de": "Drittel" },
+  "intro": { "en": "A splitter only ever halves. Yet these rings want two thirds and one third.", "de": "Ein Teiler halbiert immer nur. Doch diese Ringe wollen zwei Drittel und ein Drittel." },
+  "grid": { "w": 10, "h": 6 },
+  "rotationStep": 45,
+  "entities": [
+    { "type": "laser", "x": 0, "y": 2, "angle": 0 },
+    { "type": "sink", "x": 9, "y": 2, "params": { "required": 0.65 } },
+    { "type": "sink", "x": 6, "y": 0, "params": { "required": 0.32 } },
+    { "type": "mirror", "x": 3, "y": 4, "angle": 135 },
+    { "type": "mirror", "x": 6, "y": 4, "angle": 45 }
+  ],
+  "par": 3,
+  "inventory": [{ "type": "splitter", "count": 2 }, { "type": "mirror", "count": 1 }],
+  "solution": [
+    { "type": "splitter", "x": 3, "y": 2, "angle": 135 },
+    { "type": "splitter", "x": 6, "y": 1, "angle": 135 },
+    { "type": "mirror", "x": 3, "y": 1, "angle": 45 }
+  ]
+}
