@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "rainbow-rebound",
+  "name": { "en": "Rainbow Rebound", "de": "Regenbogen-Abpraller" },
+  "intro": { "en": "A grating throws a rainbow to each side, and the box throws it back. Blue and green each want their own small ring.", "de": "Ein Gitter wirft zu jeder Seite einen Regenbogen, und der Kasten wirft ihn zurück. Blau und Grün wollen je ihren eigenen kleinen Ring." },
+  "grid": { "w": 10, "h": 7 },
+  "edges": "mirror",
+  "entities": [
+    { "type": "laser", "x": 0, "y": 4, "angle": 0 },
+    { "type": "sink", "x": 7, "y": 6, "params": { "required": 0.1, "color": "blue", "strict": true, "radius": 0.2 } },
+    { "type": "sink", "x": 8, "y": 1, "params": { "required": 0.1, "color": "green", "strict": true, "radius": 0.2 } }
+  ],
+  "inventory": [{ "type": "grating", "count": 1 }],
+  "par": 1,
+  "solution": [
+    { "type": "grating", "x": 3, "y": 4, "angle": 0 }
+  ]
+}

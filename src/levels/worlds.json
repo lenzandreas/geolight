@@ -217,7 +217,7 @@
     "about": {"en": "The edges of the board are mirrors that keep half the light: mirrors, splitters, glass, filters and polarizers in a closed box.", "de": "Die Ränder des Bretts sind Spiegel, die die Hälfte des Lichts behalten: Spiegel, Strahlteiler, Glas, Filter und Polarisatoren in einem geschlossenen Kasten."},
     "extra": "block",
     "parents": ["polarizer"],
-    "levels": ["off-the-wall", "three-panes", "last-green", "magenta-turn", "polar-box", "thirty-degrees"],
+    "levels": ["off-the-wall", "echo-share", "three-panes", "last-green", "magenta-turn", "polar-box", "thirty-degrees"],
     "shadow": "shadow-mirrorbox"
   },
   {
@@ -228,7 +228,7 @@
     "about": {"en": "Mirrored edges meet prisms, gratings, black holes, glass and polarized light.", "de": "Spiegelnde Ränder treffen auf Prismen, Gitter, Schwarze Löcher, Glas und polarisiertes Licht."},
     "extra": "blackHole",
     "parents": ["mirrorbox", "kaleidoscope"],
-    "levels": ["gravity-well", "scattered-rainbow", "prism-turn", "window-light", "second-window", "blue-glass", "polar-lights"],
+    "levels": ["gravity-well", "swing-home", "scattered-rainbow", "red-returns", "prism-turn", "yellow-apart", "window-light", "rainbow-rebound", "second-window", "blue-glass", "polar-lights"],
     "shadow": "shadow-funhouse"
   },
   {
@@ -271,7 +271,7 @@
     "about": {"en": "The board has no end: light that leaves one side comes back in on the other. Mirrors, splitters, filters, glass and prisms on a board that wraps round.", "de": "Das Brett hat kein Ende: Licht, das eine Seite verlässt, kommt auf der anderen wieder herein. Spiegel, Strahlteiler, Filter, Glas und Prismen auf einem Brett, das sich schließt."},
     "extra": "block",
     "parents": ["prism"],
-    "levels": ["round-the-back", "corner-pocket", "two-seams", "needles-eye", "spectrum-loop", "turn-your-back", "next-door"],
+    "levels": ["round-the-back", "corner-pocket", "two-seams", "needles-eye", "spectrum-loop", "turn-your-back", "next-door", "seam-count", "double-green"],
     "shadow": "shadow-wraparound"
   },
   {
@@ -394,7 +394,7 @@
     "name": {"en": "Laps That Add Up", "de": "Runden, die sich addieren"},
     "about": {"en": "A splitter on a board that wraps round sends part of the light round again and again. Rings need the sum of several laps, each one half of the last.", "de": "Ein Strahlteiler auf einem Brett, das sich schließt, schickt einen Teil des Lichts immer wieder herum. Ringe brauchen die Summe mehrerer Runden, jede halb so stark wie die vorige."},
     "parents": ["quasar"],
-    "levels": ["both-greens", "green-from-both", "twice-round", "rainbows-meet", "three-reds", "clear-the-way"],
+    "levels": ["both-greens", "green-from-both", "twice-round", "meeting-again", "rainbows-meet", "three-reds", "clear-the-way", "yellow-laps"],
     "shadow": "shadow-laps"
   },
   {

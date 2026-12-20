@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "yellow-apart",
+  "name": { "en": "Yellow Apart", "de": "Gelb zerlegt" },
+  "intro": { "en": "Yellow is red and green. Each ring wants its colour alone, and neither sits where a prism points.", "de": "Gelb ist Rot und Grün. Jeder Ring will seine Farbe allein, und keiner liegt dort, wohin ein Prisma zeigt." },
+  "grid": { "w": 10, "h": 7 },
+  "edges": "mirror",
+  "entities": [
+    { "type": "laser", "x": 0, "y": 1, "angle": 0, "params": { "color": "yellow" } },
+    { "type": "sink", "x": 8, "y": 5, "params": { "required": 0.115, "color": "green", "strict": true, "radius": 0.2 } },
+    { "type": "sink", "x": 6, "y": 3, "params": { "required": 0.115, "color": "red", "strict": true, "radius": 0.2 } }
+  ],
+  "inventory": [{ "type": "prism", "count": 1 }],
+  "par": 1,
+  "solution": [
+    { "type": "prism", "x": 4, "y": 1, "angle": 90 }
+  ]
+}

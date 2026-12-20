@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "swing-home",
+  "name": { "en": "Swing Home", "de": "Heimwärts geschwungen" },
+  "intro": { "en": "The ring hangs on the ceiling. The black hole can't send the beam up there by itself, but the walls help, at half the light each time.", "de": "Der Ring hängt an der Decke. Das Schwarze Loch schickt den Strahl nicht allein dorthin, aber die Wände helfen, mit halbem Licht bei jedem Mal." },
+  "grid": { "w": 10, "h": 7 },
+  "edges": "mirror",
+  "entities": [
+    { "type": "laser", "x": 0, "y": 5, "angle": 0, "params": { "color": "red" } },
+    { "type": "sink", "x": 6, "y": 0, "params": { "required": 0.23, "radius": 0.2 } }
+  ],
+  "par": 1,
+  "inventory": [{ "type": "blackHole", "count": 1 }],
+  "solution": [
+    { "type": "blackHole", "x": 9, "y": 6, "angle": 0 }
+  ]
+}

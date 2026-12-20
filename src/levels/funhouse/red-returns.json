@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "red-returns",
+  "name": { "en": "Red Returns", "de": "Rot kehrt zurück" },
+  "intro": { "en": "The red ring hangs on the wall beside the laser. Red never leaves a prism backwards, but walls send light home.", "de": "Der rote Ring hängt an der Wand neben dem Laser. Rot verlässt ein Prisma nie rückwärts, doch Wände schicken Licht heim." },
+  "grid": { "w": 10, "h": 7 },
+  "edges": "mirror",
+  "entities": [
+    { "type": "laser", "x": 0, "y": 3, "angle": 0 },
+    { "type": "sink", "x": 0, "y": 2, "params": { "required": 0.075, "color": "red", "strict": true, "radius": 0.2 } },
+    { "type": "sink", "x": 7, "y": 5, "params": { "required": 0.3, "color": "green", "strict": true, "radius": 0.2 } }
+  ],
+  "inventory": [{ "type": "prism", "count": 1 }],
+  "par": 1,
+  "solution": [
+    { "type": "prism", "x": 5, "y": 3, "angle": 30 }
+  ]
+}

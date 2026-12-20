@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "seam-count",
+  "name": { "en": "Seam Count", "de": "Nähte zählen" },
+  "intro": { "en": "Red has to cross two seams, green only one. Each crossing costs half.", "de": "Rot muss zwei Nähte überqueren, Grün nur eine. Jede Überquerung kostet die Hälfte." },
+  "grid": { "w": 10, "h": 7 },
+  "edges": "wrap",
+  "entities": [
+    { "type": "laser", "x": 0, "y": 3, "angle": 0 },
+    { "type": "sink", "x": 1, "y": 1, "params": { "required": 0.075, "color": "red", "strict": true, "radius": 0.2 } },
+    { "type": "sink", "x": 7, "y": 1, "params": { "required": 0.15, "color": "green", "strict": true, "radius": 0.2 } }
+  ],
+  "par": 1,
+  "inventory": [{ "type": "prism", "count": 1 }],
+  "solution": [
+    { "type": "prism", "x": 2, "y": 3, "angle": 30 }
+  ]
+}
