@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "id": "the-other-half",
+  "name": { "en": "The Other Half", "de": "Die andere Hälfte" },
+  "intro": { "en": "Two rings and one prism. The splitter's other half has a long way to go.", "de": "Zwei Ringe und ein Prisma. Die andere Hälfte des Strahlteilers hat einen weiten Weg vor sich." },
+  "grid": { "w": 12, "h": 8 },
+  "edges": "wrap",
+  "entities": [
+    { "type": "laser", "x": 0, "y": 3, "angle": 0, "params": { "color": "magenta" } },
+    { "id": "s1", "type": "splitter", "x": 2, "y": 3, "angle": 45, "lock": "rotate" },
+    { "type": "sink", "x": 6, "y": 6, "params": { "required": 0.06, "color": "red", "strict": true, "radius": 0.2 } },
+    { "type": "sink", "x": 8, "y": 6, "params": { "required": 0.12, "color": "blue", "strict": true, "radius": 0.2 } }
+  ],
+  "par": 1,
+  "inventory": [{ "type": "prism", "count": 1 }],
+  "solution": [
+    { "id": "s1", "x": 2, "y": 3, "angle": 105 },
+    { "type": "prism", "x": 4, "y": 3, "angle": 75 }
+  ]
+}
