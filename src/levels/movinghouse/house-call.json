@@ -1,38 +1,197 @@
 {
   "schema": 1,
   "id": "house-call",
-  "name": {"en": "House Call", "de": "Hausbesuch"},
+  "name": {
+    "en": "House Call",
+    "de": "Hausbesuch"
+  },
   "intro": {
     "en": "The hall ring is happy already. The back room is locked, and its key hangs next door.",
     "de": "Der Ring im Flur ist schon zufrieden. Das Hinterzimmer ist verschlossen, und sein Schlüssel hängt nebenan."
   },
-  "grid": {"w": 16, "h": 10},
+  "grid": {
+    "w": 16,
+    "h": 10
+  },
   "entities": [
-    {"type": "laser", "x": 0, "y": 1, "angle": 0},
-    {"type": "wall", "x": 8, "y": 0, "params": {"w": 1, "h": 1}},
-    {"type": "wall", "x": 8, "y": 2, "params": {"w": 1, "h": 1}},
-    {"type": "wall", "x": 8, "y": 4, "params": {"w": 1, "h": 4}},
-    {"type": "wall", "x": 8, "y": 9, "params": {"w": 1, "h": 1}},
-    {"type": "wall", "x": 9, "y": 5, "params": {"w": 7, "h": 1}},
-    {"type": "gate", "x": 8, "y": 8, "params": {"by": "key"}},
-    {"id": "key", "type": "photocell", "x": 15, "y": 1, "params": {"required": 0.1}},
-    {"type": "sink", "x": 5, "y": 9, "params": {"required": 0.45}},
-    {"type": "sink", "x": 14, "y": 0, "params": {"required": 0.1}},
-    {"type": "sink", "x": 14, "y": 8, "params": {"required": 0.2}},
-    {"id": "m1", "type": "mirror", "x": 5, "y": 1, "angle": 135, "lock": "free"},
-    {"id": "m2", "type": "mirror", "x": 2, "y": 7, "angle": 45, "lock": "free"},
-    {"id": "m3", "type": "mirror", "x": 11, "y": 3, "angle": 0, "lock": "free"},
-    {"id": "s1", "type": "splitter", "x": 2, "y": 4, "angle": 0, "lock": "free"},
-    {"id": "s2", "type": "splitter", "x": 11, "y": 7, "angle": 45, "lock": "free"},
-    {"id": "s3", "type": "splitter", "x": 13, "y": 6, "angle": 135, "lock": "free"}
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 1,
+      "angle": 0
+    },
+    {
+      "type": "wall",
+      "x": 8,
+      "y": 0,
+      "params": {
+        "w": 1,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 8,
+      "y": 2,
+      "params": {
+        "w": 1,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 8,
+      "y": 4,
+      "params": {
+        "w": 1,
+        "h": 4
+      }
+    },
+    {
+      "type": "wall",
+      "x": 8,
+      "y": 9,
+      "params": {
+        "w": 1,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 9,
+      "y": 5,
+      "params": {
+        "w": 7,
+        "h": 1
+      }
+    },
+    {
+      "type": "gate",
+      "x": 8,
+      "y": 8,
+      "params": {
+        "by": "key"
+      }
+    },
+    {
+      "id": "key",
+      "type": "photocell",
+      "x": 15,
+      "y": 1,
+      "params": {
+        "required": 0.1
+      }
+    },
+    {
+      "type": "sink",
+      "x": 5,
+      "y": 9,
+      "params": {
+        "required": 0.3
+      }
+    },
+    {
+      "type": "sink",
+      "x": 14,
+      "y": 0,
+      "params": {
+        "required": 0.1
+      }
+    },
+    {
+      "type": "sink",
+      "x": 14,
+      "y": 8,
+      "params": {
+        "required": 0.2
+      }
+    },
+    {
+      "id": "m1",
+      "type": "mirror",
+      "x": 5,
+      "y": 1,
+      "angle": 135,
+      "lock": "free"
+    },
+    {
+      "id": "m2",
+      "type": "mirror",
+      "x": 2,
+      "y": 7,
+      "angle": 45,
+      "lock": "free"
+    },
+    {
+      "id": "m3",
+      "type": "mirror",
+      "x": 11,
+      "y": 3,
+      "angle": 0,
+      "lock": "free"
+    },
+    {
+      "id": "s1",
+      "type": "splitter",
+      "x": 2,
+      "y": 4,
+      "angle": 0,
+      "lock": "free"
+    },
+    {
+      "id": "s2",
+      "type": "splitter",
+      "x": 11,
+      "y": 7,
+      "angle": 45,
+      "lock": "free"
+    },
+    {
+      "id": "s3",
+      "type": "splitter",
+      "x": 13,
+      "y": 6,
+      "angle": 135,
+      "lock": "free"
+    }
   ],
   "inventory": [],
   "solution": [
-    {"id": "m1", "x": 12, "y": 3, "angle": 45},
-    {"id": "s1", "x": 5, "y": 1, "angle": 135},
-    {"id": "s2", "x": 12, "y": 1, "angle": 135},
-    {"id": "s3", "x": 14, "y": 1, "angle": 45},
-    {"id": "m2", "x": 6, "y": 3, "angle": 45},
-    {"id": "m3", "x": 6, "y": 8, "angle": 135}
+    {
+      "id": "m1",
+      "x": 12,
+      "y": 3,
+      "angle": 45
+    },
+    {
+      "id": "s1",
+      "x": 5,
+      "y": 1,
+      "angle": 135
+    },
+    {
+      "id": "s2",
+      "x": 12,
+      "y": 1,
+      "angle": 135
+    },
+    {
+      "id": "s3",
+      "x": 14,
+      "y": 1,
+      "angle": 45
+    },
+    {
+      "id": "m2",
+      "x": 6,
+      "y": 3,
+      "angle": 45
+    },
+    {
+      "id": "m3",
+      "x": 6,
+      "y": 8,
+      "angle": 135
+    }
   ]
 }

@@ -31,7 +31,7 @@
         "color": "green",
         "strict": true,
         "required": 0.45,
-        "radius": 0.15
+        "radius": 0.25
       }
     },
     {
@@ -42,7 +42,7 @@
         "color": "green",
         "strict": true,
         "required": 0.45,
-        "radius": 0.15
+        "radius": 0.25
       }
     }
   ],

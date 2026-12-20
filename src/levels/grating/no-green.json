@@ -6,8 +6,8 @@
     "de": "Kein Grün"
   },
   "intro": {
-    "en": "The guards watch where green light would go. Take the green out before the grating splits the beam.",
-    "de": "Die Wächter achten darauf, wohin grünes Licht ginge. Nimm das Grün heraus, bevor das Gitter den Strahl teilt."
+    "en": "The guards are watching for green light, and a grating would send green straight past them.",
+    "de": "Die Wächter achten auf grünes Licht, und ein Gitter würde Grün direkt an ihnen vorbeischicken."
   },
   "grid": {"w": 12, "h": 9},
   "entities": [

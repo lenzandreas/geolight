@@ -6,8 +6,8 @@
     "de": "Schiefe Gabel"
   },
   "intro": {
-    "en": "No ring sits where a straight beam and a splitter could reach it. One plate has to tilt the beam first, and two others are only in the way.",
-    "de": "Kein Ring sitzt dort, wo ein gerader Strahl und ein Strahlteiler hinkämen. Eine Platte muss den Strahl erst neigen, und zwei andere sind nur im Weg."
+    "en": "No ring sits where a straight beam and a splitter could reach it, and the hot plates are already standing.",
+    "de": "Kein Ring sitzt dort, wo ein gerader Strahl und ein Strahlteiler hinkämen, und die Heizplatten stehen schon."
   },
   "grid": {"w": 11, "h": 8},
   "par": 2,

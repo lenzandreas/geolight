@@ -6,8 +6,8 @@
     "de": "Zwei aus Gelb"
   },
   "intro": {
-    "en": "There is no red glass and no green glass, only one yellow pane for two beams. Where do they meet, and which way must the pane face to catch both?",
-    "de": "Es gibt kein rotes und kein grünes Glas, nur eine gelbe Scheibe für zwei Strahlen. Wo treffen sie sich, und wohin muss die Scheibe zeigen, um beide zu fangen?"
+    "en": "There is no red glass and no green glass, only one yellow pane for two beams.",
+    "de": "Es gibt kein rotes und kein grünes Glas, nur eine gelbe Scheibe für zwei Strahlen."
   },
   "grid": {"w": 7, "h": 6},
   "par": 3,

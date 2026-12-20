@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "burning-glass",
   "name": {"en": "Burning Glass", "de": "Brennglas"},
-  "intro": {"en": "Two beams pass each other in mid-air, and each misses its ring by a hair. One strong lens can bend them both, if it sits exactly where they meet.", "de": "Zwei Strahlen kreuzen sich mitten im Raum, und jeder verfehlt seinen Ring um Haaresbreite. Eine starke Linse kann beide biegen, wenn sie genau dort sitzt, wo sie sich treffen."},
+  "intro": {"en": "Two beams, two rings, each missed by a hair, and only one lens in the box.", "de": "Zwei Strahlen, zwei Ringe, jeder um Haaresbreite verfehlt, und nur eine Linse in der Kiste."},
   "grid": {"w": 12, "h": 9},
   "par": 2,
   "entities": [

@@ -6,8 +6,8 @@
     "de": "Zwillingsstrahlen"
   },
   "intro": {
-    "en": "Tame the bulb into one straight beam first. Then share it between two small rings.",
-    "de": "Bändige die Glühbirne zuerst zu einem geraden Strahl. Dann teile ihn zwischen zwei kleinen Ringen auf."
+    "en": "One bulb, two small rings far away, and a single splitter.",
+    "de": "Eine Glühbirne, zwei kleine Ringe weit weg und ein einziger Strahlteiler."
   },
   "grid": {"w": 11, "h": 8},
   "entities": [

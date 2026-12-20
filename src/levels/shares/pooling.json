@@ -1,25 +1,89 @@
 {
   "schema": 1,
   "id": "pooling",
-  "name": {"en": "Pooling", "de": "Zusammengelegt"},
+  "name": {
+    "en": "Pooling",
+    "de": "Zusammengelegt"
+  },
   "intro": {
     "en": "The weak laser can't fill the top ring on its own, and the strong one has two more rings to pay.",
     "de": "Der schwache Laser füllt den oberen Ring nicht allein, und der starke muss noch zwei weitere Ringe bezahlen."
   },
-  "grid": {"w": 10, "h": 7},
+  "grid": {
+    "w": 10,
+    "h": 7
+  },
   "rotationStep": 45,
   "entities": [
-    {"type": "laser", "x": 0, "y": 1, "angle": 0},
-    {"type": "laser", "x": 4, "y": 6, "angle": 270, "params": {"power": 0.5}},
-    {"type": "sink", "x": 9, "y": 1, "params": {"required": 0.3}},
-    {"type": "sink", "x": 4, "y": 0, "params": {"required": 0.6}},
-    {"type": "sink", "x": 9, "y": 4, "params": {"required": 0.3}}
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 1,
+      "angle": 0
+    },
+    {
+      "type": "laser",
+      "x": 9,
+      "y": 6,
+      "angle": 180,
+      "params": {
+        "power": 0.5
+      }
+    },
+    {
+      "type": "sink",
+      "x": 9,
+      "y": 1,
+      "params": {
+        "required": 0.3
+      }
+    },
+    {
+      "type": "sink",
+      "x": 4,
+      "y": 0,
+      "params": {
+        "required": 0.6
+      }
+    },
+    {
+      "type": "sink",
+      "x": 7,
+      "y": 4,
+      "params": {
+        "required": 0.3
+      }
+    }
   ],
   "par": 3,
-  "inventory": [{"type": "splitter", "count": 2}, {"type": "mirror", "count": 1}],
+  "inventory": [
+    {
+      "type": "splitter",
+      "count": 2
+    },
+    {
+      "type": "mirror",
+      "count": 1
+    }
+  ],
   "solution": [
-    {"type": "splitter", "x": 4, "y": 1, "angle": 45},
-    {"type": "splitter", "x": 6, "y": 1, "angle": 135},
-    {"type": "mirror", "x": 6, "y": 4, "angle": 135}
+    {
+      "type": "mirror",
+      "x": 4,
+      "y": 6,
+      "angle": 135
+    },
+    {
+      "type": "splitter",
+      "x": 4,
+      "y": 1,
+      "angle": 45
+    },
+    {
+      "type": "splitter",
+      "x": 7,
+      "y": 1,
+      "angle": 135
+    }
   ]
 }

@@ -1,22 +1,87 @@
 {
   "schema": 1,
   "id": "rendezvous",
-  "name": {"en": "Rendezvous", "de": "Treffpunkt"},
-  "intro": {
-    "en": "A prism bends a beam of a single colour like a crooked mirror, and every colour by its own amount.",
-    "de": "Ein Prisma lenkt einen einfarbigen Strahl ab wie ein schiefer Spiegel, und jede Farbe um ihr eigenes Maß."
+  "name": {
+    "en": "Rendezvous",
+    "de": "Treffpunkt"
   },
-  "grid": {"w": 10, "h": 8},
+  "intro": {
+    "en": "A red laser, a blue laser, two strict rings and one prism. The easy way round trips the alarm.",
+    "de": "Ein roter Laser, ein blauer Laser, zwei strenge Ringe und ein Prisma. Der bequeme Weg löst den Alarm aus."
+  },
+  "grid": {
+    "w": 10,
+    "h": 8
+  },
   "entities": [
-    {"type": "laser", "x": 0, "y": 5, "angle": 0, "params": {"color": "red"}},
-    {"type": "laser", "x": 9, "y": 7, "angle": 180, "params": {"color": "blue"}},
-    {"type": "sink", "x": 9, "y": 3, "params": {"color": "red", "strict": true, "required": 0.9, "radius": 0.15}},
-    {"type": "sink", "x": 9, "y": 2, "params": {"color": "blue", "strict": true, "required": 0.9, "radius": 0.15}},
-    {"type": "sensor", "x": 9, "y": 4}
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 5,
+      "angle": 0,
+      "params": {
+        "color": "red"
+      }
+    },
+    {
+      "type": "laser",
+      "x": 9,
+      "y": 7,
+      "angle": 180,
+      "params": {
+        "color": "blue"
+      }
+    },
+    {
+      "type": "sink",
+      "x": 9,
+      "y": 3,
+      "params": {
+        "color": "red",
+        "strict": true,
+        "required": 0.9,
+        "radius": 0.15
+      }
+    },
+    {
+      "type": "sink",
+      "x": 9,
+      "y": 2,
+      "params": {
+        "color": "blue",
+        "strict": true,
+        "required": 0.9,
+        "radius": 0.15
+      }
+    },
+    {
+      "type": "sensor",
+      "x": 9,
+      "y": 4
+    }
   ],
-  "inventory": [{"type": "mirror", "count": 1}, {"type": "prism", "count": 1}],
+  "inventory": [
+    {
+      "type": "mirror",
+      "count": 1
+    },
+    {
+      "type": "prism",
+      "count": 1
+    }
+  ],
   "solution": [
-    {"type": "mirror", "x": 5, "y": 7, "angle": 135},
-    {"type": "prism", "x": 5, "y": 5, "angle": 75}
+    {
+      "type": "mirror",
+      "x": 5,
+      "y": 7,
+      "angle": 135
+    },
+    {
+      "type": "prism",
+      "x": 5,
+      "y": 5,
+      "angle": 75
+    }
   ]
 }
