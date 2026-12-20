@@ -304,7 +304,7 @@
     "about": {"en": "Sunlight and lamps meet prisms and gratings: diffuse light fans out into its colours, and mirrors and lenses send each colour where it belongs.", "de": "Sonnenlicht und Lampen treffen auf Prismen und Gitter: Diffuses Licht fächert in seine Farben auf, und Spiegel und Linsen schicken jede Farbe dorthin, wo sie hingehört."},
     "parents": ["grating", "concave"],
     "levels": ["window-rainbow", "prism-window", "green-detour", "spectroscope", "both-sides", "green-splinters", "last-drop"],
-    "bonus": ["steep-grating", "steeper-still", "steepest"],
+    "bonus": ["steep-grating", "green-reunion", "blue-turns-aside"],
     "shadow": "shadow-sunbow"
   },
   {

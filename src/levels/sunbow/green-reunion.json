@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "green-reunion",
+  "name": { "en": "Green Reunion", "de": "Grünes Wiedersehen" },
+  "intro": { "en": "A grating throws green to both sides, a little each way. The ring wants more green than one side brings, and nothing else.", "de": "Ein Gitter wirft Grün zu beiden Seiten, ein wenig in jede Richtung. Der Ring will mehr Grün, als eine Seite bringt, und nichts anderes." },
+  "grid": { "w": 12, "h": 10 },
+  "entities": [
+    { "type": "sun", "x": 0, "y": 4, "angle": 0, "params": { "width": 0.6, "rays": 20 } },
+    { "type": "sink", "x": 6, "y": 2, "params": { "required": 0.12, "color": "green", "strict": true, "radius": 0.2 } }
+  ],
+  "par": 2,
+  "inventory": [{ "type": "grating", "count": 1 }, { "type": "mirror", "count": 1 }],
+  "solution": [
+    { "type": "grating", "x": 3, "y": 4, "angle": 0 },
+    { "type": "mirror", "x": 6, "y": 6, "angle": 60 }
+  ]
+}
