@@ -6,8 +6,8 @@
     "de": "Polarisierter Regenbogen"
   },
   "intro": {
-    "en": "Every colour keeps the laser's swing. Turn blue a little, turn red all the way, and stop green cold: a crossed polarizer is a perfect wall.",
-    "de": "Jede Farbe behält die Schwingung des Lasers. Dreh Blau ein wenig, Rot ganz und halt Grün auf: Ein gekreuzter Polarisator ist eine perfekte Wand."
+    "en": "Every colour keeps the laser's swing. Each ring wants its own colour swinging its own way, and green must not get through at all.",
+    "de": "Jede Farbe behält die Schwingung des Lasers. Jeder Ring will seine Farbe in seiner eigenen Richtung schwingend, und Grün darf gar nicht durchkommen."
   },
   "grid": {"w": 11, "h": 9},
   "entities": [

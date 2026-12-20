@@ -1,0 +1,121 @@
+{
+  "schema": 1,
+  "id": "swing-door",
+  "name": {
+    "en": "Swing Door",
+    "de": "Pendeltür"
+  },
+  "intro": {
+    "en": "The key hangs behind a door that only lets light swinging its way through, and the ring beyond the gate wants light swinging another way. The box holds one polarizer more than you need.",
+    "de": "Der Schlüssel hängt hinter einer Tür, die nur Licht durchlässt, das in ihre Richtung schwingt, und der Ring hinter dem Tor will Licht, das anders schwingt. In der Kiste liegt ein Polarisator mehr, als du brauchst."
+  },
+  "grid": {
+    "w": 18,
+    "h": 12
+  },
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 8,
+      "angle": 0,
+      "params": {
+        "pol": 30
+      }
+    },
+    {
+      "type": "wall",
+      "x": 0,
+      "y": 3,
+      "params": {
+        "w": 4,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 5,
+      "y": 3,
+      "params": {
+        "w": 4,
+        "h": 1
+      }
+    },
+    {
+      "type": "polarizer",
+      "x": 4,
+      "y": 3,
+      "angle": 60
+    },
+    {
+      "type": "wall",
+      "x": 9,
+      "y": 0,
+      "params": {
+        "w": 1,
+        "h": 8
+      }
+    },
+    {
+      "type": "wall",
+      "x": 9,
+      "y": 9,
+      "params": {
+        "w": 1,
+        "h": 3
+      }
+    },
+    {
+      "type": "gate",
+      "x": 9,
+      "y": 8,
+      "params": {
+        "by": "key"
+      }
+    },
+    {
+      "id": "key",
+      "type": "photocell",
+      "x": 4,
+      "y": 1,
+      "params": {
+        "required": 0.1
+      }
+    },
+    {
+      "type": "sink",
+      "x": 15,
+      "y": 8,
+      "params": {
+        "required": 0.2,
+        "pol": 165,
+        "strict": true
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "splitter",
+      "count": 1
+    },
+    {
+      "type": "polarizer",
+      "count": 2
+    }
+  ],
+  "solution": [
+    {
+      "type": "polarizer",
+      "x": 2,
+      "y": 8,
+      "angle": 165
+    },
+    {
+      "type": "splitter",
+      "x": 4,
+      "y": 8,
+      "angle": 45
+    }
+  ],
+  "par": 2
+}

@@ -1,0 +1,133 @@
+{
+  "schema": 1,
+  "id": "one-seat-each",
+  "name": {
+    "en": "One Seat Each",
+    "de": "Jedem ein Platz"
+  },
+  "intro": {
+    "en": "Two green rings behind two narrow openings. The board is small, and everything you would like to put on it wants the same few cells.",
+    "de": "Zwei grüne Ringe hinter zwei engen Öffnungen. Das Brett ist klein, und alles, was du darauf stellen möchtest, will dieselben wenigen Felder."
+  },
+  "grid": {
+    "w": 8,
+    "h": 5
+  },
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 4,
+      "angle": 0
+    },
+    {
+      "type": "splitter",
+      "x": 2,
+      "y": 4,
+      "angle": 45
+    },
+    {
+      "type": "mirror",
+      "x": 2,
+      "y": 2,
+      "angle": 45
+    },
+    {
+      "type": "mirror",
+      "x": 4,
+      "y": 4,
+      "angle": 45
+    },
+    {
+      "type": "slit",
+      "x": 4,
+      "y": 1,
+      "angle": 270,
+      "params": {
+        "gap": 0.05,
+        "offset": -0.078
+      }
+    },
+    {
+      "type": "sink",
+      "x": 4,
+      "y": 0,
+      "params": {
+        "color": "green",
+        "strict": true,
+        "required": 0.15
+      }
+    },
+    {
+      "type": "slit",
+      "x": 6,
+      "y": 2,
+      "angle": 0,
+      "params": {
+        "gap": 0.05,
+        "offset": 0.227
+      }
+    },
+    {
+      "type": "sink",
+      "x": 7,
+      "y": 2,
+      "params": {
+        "color": "green",
+        "strict": true,
+        "required": 0.15
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "block",
+      "count": 2
+    },
+    {
+      "type": "filter",
+      "params": {
+        "color": "green"
+      },
+      "count": 1
+    },
+    {
+      "type": "filter",
+      "params": {
+        "color": "yellow"
+      },
+      "count": 1
+    },
+    {
+      "type": "filter",
+      "params": {
+        "color": "cyan"
+      },
+      "count": 1
+    }
+  ],
+  "par": 3,
+  "solution": [
+    {
+      "type": "block",
+      "x": 1,
+      "y": 4,
+      "angle": 15
+    },
+    {
+      "type": "block",
+      "x": 3,
+      "y": 2,
+      "angle": 30
+    },
+    {
+      "type": "filter",
+      "x": 4,
+      "y": 2,
+      "angle": 45,
+      "params": {
+        "color": "green"
+      }
+    }
+  ]
+}

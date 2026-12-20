@@ -1,25 +1,100 @@
 {
-  "schema": 1,
-  "id": "shared-shift",
-  "name": { "en": "Shared Shift", "de": "Geteilter Versatz" },
-  "intro": {
-    "en": "Both slits are narrower than a hair, and each wants the beam shifted by its own amount. A pane before the fork shifts both halves.",
-    "de": "Beide Spalte sind schmaler als ein Haar, und jeder will den Strahl um sein eigenes Maß versetzt. Eine Scheibe vor der Gabelung versetzt beide Hälften."
+ "schema": 1,
+ "id": "shared-shift",
+ "name": {
+  "en": "Shared Shift",
+  "de": "Geteilter Versatz"
+ },
+ "intro": {
+  "en": "Each opening sits off its beam by its own amount, and the box holds only two panes of glass.",
+  "de": "Jede Öffnung liegt um ihr eigenes Maß neben ihrem Strahl, und in der Kiste sind nur zwei Glasscheiben."
+ },
+ "grid": {
+  "w": 10,
+  "h": 5
+ },
+ "entities": [
+  {
+   "type": "laser",
+   "x": 0,
+   "y": 3,
+   "angle": 0
   },
-  "grid": { "w": 10, "h": 5 },
-  "entities": [
-    { "type": "laser", "x": 0, "y": 3, "angle": 0 },
-    { "type": "slit", "x": 5, "y": 1, "angle": 90, "params": { "gap": 0.02, "offset": 0.155 } },
-    { "type": "sink", "x": 5, "y": 0, "params": { "required": 0.45 } },
-    { "type": "sensor", "x": 6, "y": 2 },
-    { "type": "sensor", "x": 4, "y": 1 },
-    { "type": "slit", "x": 8, "y": 3, "angle": 0, "params": { "gap": 0.02, "offset": 0.227 } },
-    { "type": "sink", "x": 9, "y": 3, "params": { "required": 0.45 } }
-  ],
-  "inventory": [{ "type": "block", "count": 2 }, { "type": "splitter", "count": 1 }],
-  "solution": [
-    { "type": "block", "x": 2, "y": 3, "angle": 30 },
-    { "type": "splitter", "x": 5, "y": 3, "angle": 45 },
-    { "type": "block", "x": 7, "y": 3, "angle": 15 }
-  ]
+  {
+   "type": "slit",
+   "x": 5,
+   "y": 1,
+   "angle": 90,
+   "params": {
+    "gap": 0.05,
+    "offset": 0.155
+   }
+  },
+  {
+   "type": "sink",
+   "x": 5,
+   "y": 0,
+   "params": {
+    "required": 0.45
+   }
+  },
+  {
+   "type": "sensor",
+   "x": 6,
+   "y": 2
+  },
+  {
+   "type": "sensor",
+   "x": 4,
+   "y": 1
+  },
+  {
+   "type": "slit",
+   "x": 8,
+   "y": 3,
+   "angle": 0,
+   "params": {
+    "gap": 0.05,
+    "offset": 0.227
+   }
+  },
+  {
+   "type": "sink",
+   "x": 9,
+   "y": 3,
+   "params": {
+    "required": 0.45
+   }
+  }
+ ],
+ "inventory": [
+  {
+   "type": "block",
+   "count": 2
+  },
+  {
+   "type": "splitter",
+   "count": 1
+  }
+ ],
+ "solution": [
+  {
+   "type": "block",
+   "x": 2,
+   "y": 3,
+   "angle": 30
+  },
+  {
+   "type": "splitter",
+   "x": 5,
+   "y": 3,
+   "angle": 45
+  },
+  {
+   "type": "block",
+   "x": 7,
+   "y": 3,
+   "angle": 15
+  }
+ ]
 }

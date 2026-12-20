@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "crossed-panes",
   "name": {"en": "Crossed Panes", "de": "Gekreuzte Scheiben"},
-  "intro": {"en": "Two beams, two panes, and every pane you place must serve both. Where the beams cross, a small shift for one is a different shift for the other.", "de": "Zwei Strahlen, zwei Scheiben, und jede Scheibe muss beiden dienen. Wo sich die Strahlen kreuzen, ist eine kleine Verschiebung für den einen eine andere für den anderen."},
+  "intro": {"en": "Two beams, two hungry rings, a narrow slit, and only two panes of glass between them.", "de": "Zwei Strahlen, zwei hungrige Ringe, ein enger Spalt und nur zwei Glasscheiben für beide."},
   "grid": {"w": 10, "h": 13},
   "par": 2,
   "entities": [

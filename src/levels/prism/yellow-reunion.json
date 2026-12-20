@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "id": "yellow-reunion",
+  "name": {
+    "en": "Reunion",
+    "de": "Wiedersehen"
+  },
+  "intro": {
+    "en": "The yellow ring wants red and green together, and the prism sends them apart.",
+    "de": "Der gelbe Ring will Rot und Grün zusammen, und das Prisma schickt sie auseinander."
+  },
+  "grid": {
+    "w": 14,
+    "h": 9
+  },
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 4,
+      "angle": 0
+    },
+    {
+      "type": "sink",
+      "x": 7,
+      "y": 7,
+      "params": {
+        "color": "yellow",
+        "each": true,
+        "strict": true,
+        "required": 0.6,
+        "radius": 0.15
+      }
+    },
+    {
+      "type": "sink",
+      "x": 6,
+      "y": 8,
+      "params": {
+        "color": "blue",
+        "strict": true,
+        "required": 0.3,
+        "radius": 0.15
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "prism",
+      "count": 1
+    },
+    {
+      "type": "mirror",
+      "count": 2
+    }
+  ],
+  "solution": [
+    {
+      "type": "prism",
+      "x": 3,
+      "y": 4,
+      "angle": 45
+    },
+    {
+      "type": "mirror",
+      "x": 9,
+      "y": 7,
+      "angle": 15
+    }
+  ]
+}

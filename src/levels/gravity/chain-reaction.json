@@ -6,8 +6,8 @@
     "de": "Kettenreaktion"
   },
   "intro": {
-    "en": "Each solar cell hides behind the gate before it. Open them one after another.",
-    "de": "Jede Solarzelle versteckt sich hinter dem Tor davor. Öffne sie eins nach dem anderen."
+    "en": "Each solar cell hides behind the gate before it.",
+    "de": "Jede Solarzelle versteckt sich hinter dem Tor davor."
   },
   "grid": {"w": 12, "h": 8},
   "entities": [

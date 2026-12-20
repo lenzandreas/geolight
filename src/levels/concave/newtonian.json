@@ -6,8 +6,8 @@
     "de": "Newton-Teleskop"
   },
   "intro": {
-    "en": "Telescopes fold light with dishes. Turn and focus the sunlight into the slit, then catch it again below.",
-    "de": "Teleskope falten Licht mit Schalen. Lenk und bündle das Sonnenlicht in den Spalt und fang es darunter wieder auf."
+    "en": "Telescopes fold light with dishes. The ring is tiny and wants nearly all the sunlight.",
+    "de": "Teleskope falten Licht mit Schalen. Der Ring ist winzig und will fast das ganze Sonnenlicht."
   },
   "grid": {"w": 10, "h": 9},
   "entities": [

@@ -64,6 +64,27 @@ Lessons from the second export (December 14):
 
 Before trusting a level, also check that turning its pre-placed pieces alone does not win: `check` does not try that with an empty tray. Close Company could be won by turning one hot plate (fixed by locking that plate).
 
+## Fun and surprise
+
+Hard is not the same as fun. A level is hard when the player takes long; it is fun when that time ends in an *aha*: the player's picture of a piece breaks and a better one takes its place. A level that is only hard (a long search through angles, a hairline amount nobody can see) wears players out; a level with a good twist is remembered and shown to others. Aim for both: the 12 points above make the search long, the twist makes the end of it worth it.
+
+What a good twist looks like:
+
+1. **A piece does a job nobody expected of it.** The twist changes what a piece is *for*, not just where it goes. From the December levels: a prism turned the right way splits a single-colour beam in half (Fork of Glass, there is no splitter in the tray); a prism bends a one-colour laser like a crooked mirror, each colour by its own amount (Rendezvous); a splitter's reflection turns the polarization over, so one polarizer before the split serves a key and a ring that want different swings (Swing Door); a glass shift made before a fork reaches both beams, in opposite directions (Off by Two); one filter on a crossing colours two beams at once (Lattice, Crossed Colours). This is point 11 made the centre of the level.
+2. **A first idea that is reasonable and fails in plain sight.** The player should try the obvious thing, see it *almost* work, and learn from how it fails: a ring at 94 %, a strict ring spoiled by one stray colour, a sensor lit by the short way round. Swing Door: matching the polarizer to the door leaves the key at 0.094 of the 0.1 it needs. Crossed Colours: splitting the yellow beam, the natural move, leaves the green ring short. A trap that fails silently (nothing lights at all) teaches nothing; a trap that fails by a little points at the twist. This is points 5, 6 and 8 working together.
+3. **Fair: the twist follows rules the player can see.** Everything the solution relies on must be visible on the board or already known from earlier levels in the world. Don't let a level hinge on a difference the player can't see: Off by Two first separated two glass shifts of 0.072 and 0.083 cells, which look the same; the slit was widened to accept both.
+4. **A clean solution.** The winning board should look simple, even elegant, once found: few pieces doing a lot (par lower than the number of jobs), a symmetric split, a beam that leaves a room and comes back. If the reference solution is a heap of pieces that happens to work, the level is a search, not a surprise.
+5. **A twist on something familiar.** The best surprises reuse what the player already trusts: the board of the level before with one change (the sequel that breaks), a piece from early in the world asked to do something new, a pre-placed piece that is doing a good job and has to give it up (House Call).
+
+What spoils the fun:
+
+- **Pure search.** Sweeping a piece through every cell and angle until something lights is long but not interesting. Light the player can't picture (point 1) is good for difficulty; give the search a reason, so that the player who thinks finds it faster than the one who sweeps.
+- **Hairline precision.** A ring of radius 0.1 or a slit gap of 0.02 closes extra solutions, but if the right placement and a wrong one look the same, the win feels like luck. Use small targets to close *other ideas*, not to make the right idea fiddly.
+- **Decoys as the puzzle.** A decoy that tempts toward a real wrong idea (two filters that make green together, where one green filter on a crossing does it) is part of the twist; a decoy that is merely useless is noise.
+- **Walls that do the thinking.** A corridor tells the player where the light goes and leaves nothing to discover.
+
+Before building, write two sentences next to the idea of Step 1: **the twist** (what the player will realise) and **the trap** (what they will try first, and how it visibly fails). When the level is done, play it through in your head as a newcomer: does the trap come first, does it fail by a little, and does the solution make sense the moment it is seen? If you can't name the twist, the level isn't finished, however high its effort.
+
 ## The procedure
 
 ### Step 1. Choose the world and the idea
@@ -74,6 +95,8 @@ npm run level -- pieces <world>
 ```
 
 Pick a world. Read two of its later levels with `show <id> --solve` to see what is normal there. Then write down, in one sentence, the idea: which items from the list above the level will use. Example: "Two beams cross on one colour mirror (3), which sends the red one off at a slant to a strict ring, while a red colour mirror in the tray looks like the right piece (2)."
+
+Then write the twist and the trap (see "Fun and surprise"). Example: twist "the prism, turned 60°, splits the green beam in half"; trap "the player looks for a splitter, then tries the prism as a mirror and fills only one ring".
 
 Pick an id (lower-case words with hyphens) that `list` does not show yet.
 
