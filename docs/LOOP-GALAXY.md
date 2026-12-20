@@ -1,6 +1,6 @@
 # Loop: a galaxy with wrapped edges
 
-Proposal and build. The galaxy and its first four worlds, *Wraparound*, *Orbit*, *Lattice* and *Quasar*, are playable; the worlds after them are ideas.
+Proposal and build. The galaxy and its first five worlds, *Wraparound*, *Orbit*, *Lattice*, *Quasar* and *Overlap*, are playable; the worlds after them are ideas.
 
 ## The idea
 
@@ -107,7 +107,7 @@ Ordered from easy to hard (effort from `npm run level -- check`; every level has
 
 The check does not count amounts, so Second Lap and Shooting Star, whose rings need light from two laps, may play harder than rated. Feeding Time is just below the bar (77 tries); it is the step between the tutorials and the hard levels.
 
-## Laps That Add Up: the levels
+## Overlap: the levels
 
 Fifth world, `laps`, deepening **Quasar** (no piece of its own; mirrors, splitters, filters, glass, prisms, gratings and black holes). Its idea in one sentence: every level has a ring that wants more of its colour than any one line can bring, so two or three lines of the same colour have to meet in it, and on a wrapped board they meet again only after crossing a seam, each with half its power (points 1, 2 and 8; 3 and 9 in two levels). A grating's two side lines, a prism's upper and lower fans, or two lasers' shares of one colour are what add up.
 
@@ -129,7 +129,7 @@ Splitter laps (½ + ⅛ + …) were tried first: they are easy to picture and th
 
 Ideas for the following worlds, each a combination like Echo's:
 
-- **Interference of laps** (wrap + splitters): partly built as *Laps That Add Up*, with gratings and prisms instead of splitters (see above).
+- **Interference of laps** (wrap + splitters): partly built as *Overlap*, with gratings and prisms instead of splitters (see above).
 - **Polar loop** (wrap + polarizers): each lap passes the same polarizer again, so amounts follow cos² twice. Points 3 and 8.
 - **Mixed borders** (a later rule): some sides wrap and some reflect, shown by the seam or the silver frame. Only once players know both rules well.
 

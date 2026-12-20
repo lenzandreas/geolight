@@ -393,8 +393,8 @@
     "id": "laps",
     "galaxy": "loop",
     "map": {"x": 0, "y": -2.9},
-    "name": {"en": "Laps That Add Up", "de": "Runden, die sich addieren"},
-    "about": {"en": "A splitter on a board that wraps round sends part of the light round again and again. Rings need the sum of several laps, each one half of the last.", "de": "Ein Strahlteiler auf einem Brett, das sich schließt, schickt einen Teil des Lichts immer wieder herum. Ringe brauchen die Summe mehrerer Runden, jede halb so stark wie die vorige."},
+    "name": {"en": "Overlap", "de": "Überlagerung"},
+    "about": {"en": "Each ring wants more of its colour than one line brings. Gratings, prisms and second lasers send lines of the same colour round the board, and every seam they cross halves them: bring two or three together on the ring.", "de": "Jeder Ring will mehr von seiner Farbe, als eine Linie bringt. Gitter, Prismen und zweite Laser schicken Linien derselben Farbe um das Brett, und jede Naht halbiert sie: Bring zwei oder drei auf dem Ring zusammen."},
     "parents": ["quasar"],
     "levels": ["both-greens", "green-from-both", "twice-round", "meeting-again", "rainbows-meet", "three-reds", "clear-the-way", "yellow-laps"],
     "shadow": "shadow-laps"
