@@ -180,13 +180,13 @@ export function worldScreen(o: WorldScreenOptions): HTMLElement {
     const btn = h(
       'button',
       {
-        class: `star-btn ${done ? 'solved' : isOpen ? 'open' : 'locked'} ${id === nextId ? 'next' : ''}`,
+        class: `star-btn ${done ? 'solved' : isOpen ? 'open' : 'locked'} ${id === nextId ? 'next' : ''} ${i === 0 ? 'start' : ''}`,
         type: 'button',
         style: `left:${p.x}px;top:${p.y}px`,
         disabled: !isOpen,
-        'aria-label': `${i + 1}. ${loc(level.name)}${isOpen ? '' : ` (${t('locked')})`}`,
+        'aria-label': `${loc(level.name)}${isOpen ? '' : ` (${t('locked')})`}`,
       },
-      h('span', { class: 'star-dot' }, String(i + 1)),
+      h('span', { class: 'star-dot' }),
       h(
         'span',
         { class: `star-tag ${sides[i]}`, style: `left:${tag.x0 - dots[i].x}px;top:${tag.y0 - dots[i].y}px;width:${tag.x1 - tag.x0}px` },

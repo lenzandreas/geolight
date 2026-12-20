@@ -4,7 +4,9 @@
  * A world without one gets a meandering chain generated from its id.
  */
 import { seeded } from '../core/random';
-import { worldLevels, type WorldDef } from '../level/worlds';
+import { skyLines, worldLevels, type StarRef, type WorldDef } from '../level/worlds';
+
+export type { StarRef };
 
 export interface Point {
   x: number;
@@ -49,9 +51,6 @@ function normalise(pts: Point[]): Point[] {
   return pts.map((p) => ({ x: x1 > x0 ? (p.x - x0) / (x1 - x0) : 0.5, y: y1 > y0 ? (p.y - y0) / (y1 - y0) : 0.5 }));
 }
 
-/** A star of a picture: a level by its index in `worldLevels`, or an extra star by its index. */
-export type StarRef = { level: number } | { extra: number };
-
 /** A world's constellation, read and scaled into a box: stars by level, extra stars, and its lines. */
 export interface Picture {
   stars: Point[];
@@ -74,19 +73,8 @@ export function worldPicture(world: Pick<WorldDef, 'id' | 'levels' | 'sky'>): Pi
   const y0 = Math.min(...ys);
   const size = Math.max(Math.max(...xs) - x0, Math.max(...ys) - y0) || 1;
   const at = ([x, y]: [number, number]): Point => ({ x: (x - x0) / size, y: (y - y0) / size });
-  const lines: Array<[StarRef, StarRef]> = [];
-  for (const chain of sky.lines) {
-    const refs = chain.split('-').map(parseStarRef);
-    for (let i = 1; i < refs.length; i++) lines.push([refs[i - 1], refs[i]]);
-  }
+  const lines = skyLines(sky);
   return { stars: sky.stars.map(at), extra: (sky.extra ?? []).map(at), lines };
-}
-
-/** A star in a picture's `lines`: a level number from 1, or a letter for an extra star. */
-export function parseStarRef(token: string): StarRef {
-  if (/^[1-9][0-9]*$/.test(token)) return { level: Number(token) - 1 };
-  if (/^[a-z]$/.test(token)) return { extra: token.charCodeAt(0) - 97 };
-  throw new Error(`Bad star "${token}" in a constellation's lines`);
 }
 
 /** Width and height of a picture's stars (the longer side is 1 for a world's own picture). */

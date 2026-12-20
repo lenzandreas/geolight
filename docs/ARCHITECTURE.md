@@ -35,7 +35,7 @@ Versioned JSON (`schema: 1`, format in `LEVELS.md`), validated by `parseLevel`; 
 ## Game (`src/game`)
 
 - **Session**: headless state of one attempt: pieces, tray, snapshot undo/redo, hints from the reference solution, stars. UI, solver and tests share it.
-- **Campaign**: progression over "is this level solved?": a world is lit after `UNLOCK_AFTER` (4) solves, opens when its parents are lit; a galaxy only groups worlds and counts as open once one of its worlds is; a level opens while fewer than `OPEN_LEVELS` (2) levels on its way from the world's start are unsolved, so split paths open side by side.
+- **Campaign**: progression over "is this level solved?": a world is lit after `UNLOCK_AFTER` (4) solves, opens when its parents are lit; a galaxy only groups worlds and counts as open once one of its worlds is; inside a world the first level (the start of its constellation) is open, and any other once a level joined to it by a line of the constellation is solved (`levelNeighbours`).
 - **Progress**: the save, behind `KeyValueStore` (localStorage now).
 
 ## Rendering and UI

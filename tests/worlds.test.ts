@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { GALAXIES, LEVELS, UNLISTED, WORLDS } from '../src/levels';
-import { ancestors, featuredPieces, isBridge, knownPieces, levelRoutes, parentPieces, piecesUsed, worldLevels, type LevelPath } from '../src/level/worlds';
-import { Campaign, OPEN_LEVELS, UNLOCK_AFTER } from '../src/game/campaign';
+import { ancestors, featuredPieces, isBridge, knownPieces, levelDepths, levelNeighbours, levelRoutes, parentPieces, piecesUsed, worldLevels, type LevelPath } from '../src/level/worlds';
+import { Campaign, UNLOCK_AFTER } from '../src/game/campaign';
 import { isRoomsLevel } from '../src/level/rooms';
 
 describe('world structure', () => {
@@ -213,18 +213,19 @@ describe('campaign progression', () => {
   const make = (solved: string[]) => new Campaign(WORLDS, LEVELS, (id) => solved.includes(id));
   const root = WORLDS[0];
 
-  it('opens only the root world and its first levels at the start', () => {
+  it('opens only the root world and its start at the start', () => {
     const c = make([]);
     expect(WORLDS.filter((w) => c.worldOpen(w)).map((w) => w.id)).toEqual([root.id]);
-    expect(worldLevels(root).map((id) => c.levelOpen(id))).toEqual(worldLevels(root).map((_, i) => i < OPEN_LEVELS));
+    expect(worldLevels(root).filter((id) => c.levelOpen(id))).toEqual([worldLevels(root)[0]]);
     expect(c.next()?.level.id).toBe(worldLevels(root)[0]);
   });
 
-  it('lets players skip a level', () => {
-    const c = make([worldLevels(root)[1]]);
-    // Level 0 unsolved, level 1 solved: levels 2 is open as the second open level.
-    expect(c.levelOpen(worldLevels(root)[2])).toBe(true);
-    expect(c.levelOpen(worldLevels(root)[3])).toBe(false);
+  it('opens the levels joined to a solved one in the constellation, and no others', () => {
+    const [start] = worldLevels(root);
+    const c = make([start]);
+    const joined = levelNeighbours(root).get(start)!;
+    expect(joined.size).toBeGreaterThan(0);
+    for (const id of worldLevels(root)) expect(c.levelOpen(id), id).toBe(id === start || joined.has(id));
   });
 
   it('opens child worlds after enough levels of the parent', () => {
@@ -254,6 +255,16 @@ describe('campaign progression', () => {
   });
 });
 
+describe('constellations as maps of a world', () => {
+  for (const w of WORLDS)
+    it(`${w.id}: every level can be reached from the start, harder levels no nearer to it`, () => {
+      const depth = levelDepths(w);
+      for (const [id, d] of depth) expect(Number.isFinite(d), `${id} is cut off`).toBe(true);
+      // The levels are listed easy to hard: along each path, the distance from the start never shrinks.
+      for (const [id, route] of levelRoutes(w)) for (const before of route) expect(depth.get(before)!, `${before} lies further out than ${id}`).toBeLessThanOrEqual(depth.get(id)!);
+    });
+});
+
 describe('paths that split', () => {
   const split = WORLDS.find((w) => w.levels.some((item) => typeof item !== 'string'))!;
   // Every other world solved, so the world with the split is open.
@@ -264,21 +275,21 @@ describe('paths that split', () => {
     expect(split).toBeDefined();
   });
 
-  it('open their paths side by side, each counting only the levels on its own way', () => {
+  it('open their paths side by side, each from the level before the split', () => {
     const routes = levelRoutes(split);
     const before = split.levels.filter((item): item is string => typeof item === 'string');
     const paths = split.levels.find((item) => typeof item !== 'string') as LevelPath[];
     const firsts = paths.map((p) => p[0] as string);
     const seconds = paths.map((p) => p[1] as string);
     for (const id of firsts) expect(routes.get(id)).toEqual(before);
-    // Everything before the split solved: every path's first two levels are open, the third is not.
+    // Everything before the split solved: every path's first level is open, the second is not.
     const c = make(before);
-    for (const id of [...firsts, ...seconds]) expect(c.levelOpen(id), id).toBe(true);
-    for (const p of paths) if (typeof p[2] === 'string') expect(c.levelOpen(p[2]), p[2]).toBe(false);
-    // Solving one path does not open the next levels of another.
-    const deep = make([...before, ...paths[0].filter((x): x is string => typeof x === 'string')]);
-    const other = paths[1];
-    if (typeof other[2] === 'string') expect(deep.levelOpen(other[2])).toBe(false);
+    for (const id of firsts) expect(c.levelOpen(id), id).toBe(true);
+    for (const id of seconds) expect(c.levelOpen(id), id).toBe(false);
+    // Solving one path's first level opens its second, not another path's.
+    const one = make([...before, firsts[0]]);
+    expect(one.levelOpen(seconds[0])).toBe(true);
+    expect(one.levelOpen(seconds[1])).toBe(false);
   });
 
   it('count every path towards the world', () => {

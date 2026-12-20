@@ -34,6 +34,83 @@ export function levelRoutes(world: Pick<WorldDef, 'levels'>): Map<string, string
   return out;
 }
 
+/** A star in a constellation's `lines`: a level number from 1, or a letter for an extra star. */
+export type StarRef = { level: number } | { extra: number };
+
+export function parseStarRef(token: string): StarRef {
+  if (/^[1-9][0-9]*$/.test(token)) return { level: Number(token) - 1 };
+  if (/^[a-z]$/.test(token)) return { extra: token.charCodeAt(0) - 97 };
+  throw new Error(`Bad star "${token}" in a constellation's lines`);
+}
+
+/** Every line of a constellation, as pairs of stars. */
+export function skyLines(sky: SkyPicture): Array<[StarRef, StarRef]> {
+  const out: Array<[StarRef, StarRef]> = [];
+  for (const chain of sky.lines) {
+    const refs = chain.split('-').map(parseStarRef);
+    for (let i = 1; i < refs.length; i++) out.push([refs[i - 1], refs[i]]);
+  }
+  return out;
+}
+
+/**
+ * The levels joined to each level by a line of the world's constellation (a line through extra stars
+ * counts as joining its ends). Without a constellation, each level is joined to the one before it on its path.
+ */
+export function levelNeighbours(world: Pick<WorldDef, 'levels' | 'sky'>): Map<string, Set<string>> {
+  const ids = worldLevels(world);
+  const out = new Map(ids.map((id) => [id, new Set<string>()]));
+  const join = (a: string, b: string) => {
+    if (a === b) return;
+    out.get(a)?.add(b);
+    out.get(b)?.add(a);
+  };
+  if (!world.sky) {
+    for (const [id, route] of levelRoutes(world)) if (route.length) join(route[route.length - 1], id);
+    return out;
+  }
+  const n = ids.length;
+  const key = (r: StarRef) => ('level' in r ? r.level : n + r.extra);
+  const adj = new Map<number, Set<number>>();
+  for (const [a, b] of skyLines(world.sky)) {
+    for (const [x, y] of [[key(a), key(b)], [key(b), key(a)]]) {
+      if (!adj.has(x)) adj.set(x, new Set());
+      adj.get(x)!.add(y);
+    }
+  }
+  for (let i = 0; i < n; i++) {
+    const seen = new Set([i]);
+    const todo = [...(adj.get(i) ?? [])];
+    while (todo.length) {
+      const j = todo.pop()!;
+      if (seen.has(j)) continue;
+      seen.add(j);
+      if (j < n) join(ids[i], ids[j]);
+      else todo.push(...(adj.get(j) ?? []));
+    }
+  }
+  return out;
+}
+
+/** How many lines each level is from the world's first level, its start (Infinity if not joined). */
+export function levelDepths(world: Pick<WorldDef, 'levels' | 'sky'>): Map<string, number> {
+  const next = levelNeighbours(world);
+  const start = worldLevels(world)[0];
+  const depth = new Map(worldLevels(world).map((id) => [id, Infinity]));
+  depth.set(start, 0);
+  const queue = [start];
+  while (queue.length) {
+    const id = queue.shift()!;
+    for (const n of next.get(id)!) {
+      if (depth.get(n)! > depth.get(id)! + 1) {
+        depth.set(n, depth.get(id)! + 1);
+        queue.push(n);
+      }
+    }
+  }
+  return depth;
+}
+
 /** Placeable piece kinds, as the player sees them (a diverging lens counts as its own piece). */
 export type PieceKind = (typeof PIECES)[number] | 'divergingLens';
 const PIECES = ['mirror', 'splitter', 'lens', 'curvedMirror', 'filter', 'prism', 'block', 'blocker', 'polarizer', 'blackHole', 'grating', 'heater', 'dichroic', 'diffuser', 'phosphor'] as const;
@@ -125,7 +202,11 @@ export interface WorldDef {
 export interface SkyPicture {
   /** What it shows, for level makers (the game does not show it). */
   picture: string;
-  /** One star per regular level, in the order of `worldLevels`; any units, y grows downwards. */
+  /**
+   * One star per regular level, in the order of `worldLevels`; any units, y grows downwards. The first
+   * is the world's start; the levels are ordered easy to hard, so their stars lie no nearer the start
+   * than those of the levels before them on their path.
+   */
   stars: Array<[number, number]>;
   /** Stars that are no level and only finish the picture, named a, b, c… in `lines`. */
   extra?: Array<[number, number]>;

@@ -840,6 +840,14 @@ button {
     box-shadow: 0 0 26px rgba(169, 184, 255, 0.85);
   }
 }
+/* The world's start: a second ring round its star. */
+.star-btn.start .star-dot::after {
+  content: '';
+  position: absolute;
+  inset: -7px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 216, 143, 0.55);
+}
 .star-btn.locked {
   opacity: 0.38;
   cursor: default;

@@ -3,12 +3,10 @@
  * so it is testable and independent of storage and UI.
  */
 import type { LevelDef } from '../level/schema';
-import { levelRoutes, worldLevels, type GalaxyDef, type WorldDef } from '../level/worlds';
+import { levelNeighbours, levelRoutes, worldLevels, type GalaxyDef, type WorldDef } from '../level/worlds';
 
 /** Levels a parent world needs solved before its children open. */
 export const UNLOCK_AFTER = 4;
-/** Unsolved levels that may be open at once inside a world (lets players skip one). */
-export const OPEN_LEVELS = 2;
 
 export interface LevelRef {
   world: WorldDef;
@@ -132,9 +130,16 @@ export class Campaign {
     if (ref.shadow) return this.shadowOpen(ref.world);
     if (this.unlockAll || this.solved(levelId)) return true;
     if (!this.worldOpen(ref.world)) return false;
-    // Only the levels on the way to this one count: paths after a split open side by side.
-    const unsolvedBefore = ref.route.filter((id) => !this.solved(id)).length;
-    return unsolvedBefore < OPEN_LEVELS;
+    // The world's start is open; any other level once a level joined to it in the constellation is solved.
+    if (ref.index === 0) return true;
+    return [...this.neighbours(ref.world).get(levelId)!].some((id) => this.solved(id));
+  }
+
+  private neighbourCache = new Map<WorldDef, Map<string, Set<string>>>();
+  private neighbours(world: WorldDef): Map<string, Set<string>> {
+    let n = this.neighbourCache.get(world);
+    if (!n) this.neighbourCache.set(world, (n = levelNeighbours(world)));
+    return n;
   }
 
   /** The next level to play: first open unsolved level in `prefer`, then in any open world. */
