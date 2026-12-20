@@ -445,7 +445,7 @@ export function universeScreen(o: UniverseOptions): UniverseScreen {
     const g = gesture;
     gesture = null;
     if (e.type === 'pointercancel') return rest();
-    if (!g.moved && !g.pinched) return activate(screenPoint(e.clientX, e.clientY));
+    if (!g.moved && !g.pinched) return tapped(screenPoint(e.clientX, e.clientY));
     // A drag that was still moving when it ended flings the map on (in the near view).
     const s = g.samples;
     const recent = s.length >= 2 && e.timeStamp - s[s.length - 1].time < 80;
@@ -458,6 +458,22 @@ export function universeScreen(o: UniverseOptions): UniverseScreen {
     }
     rest();
   };
+  // A tap opens what it is on only at its click, not at pointerup: the click that follows a touch
+  // would otherwise land on the screen just opened and press whatever lies under the finger there (a
+  // level's star). If no click comes (a browser that sends none), the tap goes through a little later.
+  let tap: { p: Point; timer: number } | null = null;
+  const tapped = (p: Point) => {
+    if (tap) clearTimeout(tap.timer);
+    tap = { p, timer: window.setTimeout(() => endTap(), 400) };
+  };
+  const endTap = () => {
+    if (!tap) return;
+    const { p, timer } = tap;
+    tap = null;
+    clearTimeout(timer);
+    activate(p);
+  };
+  canvas.addEventListener('click', endTap);
   canvas.addEventListener('pointerup', lift);
   canvas.addEventListener('pointercancel', lift);
   canvas.addEventListener('pointerleave', (e) => {
@@ -522,6 +538,7 @@ export function universeScreen(o: UniverseOptions): UniverseScreen {
       stop();
       cancelAnimationFrame(frame);
       clearTimeout(restTimer);
+      if (tap) clearTimeout(tap.timer);
     },
   };
 }

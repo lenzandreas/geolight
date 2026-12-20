@@ -101,12 +101,21 @@ describe("label placement", () => {
   it("keeps labels apart when there is room", () => {
     const dots = [{ x: 0, y: 0 }, { x: 60, y: 0 }, { x: 120, y: 0 }];
     const sizes = dots.map(() => ({ w: 90, h: 20 }));
-    const sides = placeLabels(dots, sizes, 20, []);
-    const rects = dots.map((d, i) => labelRect(d, sides[i], 90, 20, 20));
+    const spots = placeLabels(dots, sizes, 20, []);
+    const rects = dots.map((d, i) => labelRect(d, spots[i], 90, 20, 20));
     for (let i = 0; i < rects.length; i++)
       for (let j = i + 1; j < rects.length; j++) {
         const [a, b] = [rects[i], rects[j]];
         expect(a.x1 <= b.x0 || b.x1 <= a.x0 || a.y1 <= b.y0 || b.y1 <= a.y0, `${i} / ${j}`).toBe(true);
       }
+  });
+
+  it("moves a label off another star's line", () => {
+    // A line passes just below the star, between two other stars: the label goes elsewhere.
+    const dots = [{ x: 0, y: 0 }, { x: -200, y: 40 }, { x: 200, y: 40 }];
+    const sizes = [{ w: 90, h: 20 }];
+    const [spot] = placeLabels(dots, sizes, 20, [[dots[1], dots[2]]]);
+    const box = labelRect(dots[0], spot, 90, 20, 20);
+    expect(box.y1 <= 40 || box.y0 >= 40, spot.side).toBe(true);
   });
 });
