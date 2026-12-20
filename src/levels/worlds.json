@@ -86,7 +86,7 @@
     "name": {"en": "Colours", "de": "Farben"},
     "object": "filter",
     "parents": ["splitter"],
-    "levels": ["red-light", "seeing-red", "traffic-light", "two-from-yellow", "split-colours", "unmix", "colour-lock", "shared-fork", "crossed-colours"],
+    "levels": ["red-light", "seeing-red", "traffic-light", "two-from-yellow", "split-colours", "unmix", "colour-lock", "shared-fork", "crossed-colours", "colour-lattice"],
     "shadow": "shadow-filter"
   },
   {
@@ -106,7 +106,7 @@
     "name": {"en": "Rainbows", "de": "Regenbögen"},
     "object": "prism",
     "parents": ["filter"],
-    "levels": ["rainbow", "blue-hour", "make-yellow", "purple-rain", "white-again", "spectrum-sorter", "prism-lock", "blue-turns-back", "yellow-reunion", "rendezvous"],
+    "levels": ["rainbow", "blue-hour", "make-yellow", "purple-rain", "white-again", "spectrum-sorter", "prism-lock", "blue-turns-back", "glass-fork", "yellow-reunion", "rendezvous"],
     "shadow": "shadow-prism"
   },
   {

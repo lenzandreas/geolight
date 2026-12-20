@@ -1,0 +1,158 @@
+{
+  "schema": 1,
+  "id": "colour-lattice",
+  "name": {
+    "en": "Lattice",
+    "de": "Gitterwerk"
+  },
+  "intro": {
+    "en": "Four white beams, four rings, four colours, and only three filters.",
+    "de": "Vier weiße Strahlen, vier Ringe, vier Farben und nur drei Filter."
+  },
+  "grid": {
+    "w": 14,
+    "h": 10
+  },
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 3,
+      "angle": 0
+    },
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 7,
+      "angle": 0
+    },
+    {
+      "type": "laser",
+      "x": 4,
+      "y": 9,
+      "angle": 270
+    },
+    {
+      "type": "laser",
+      "x": 9,
+      "y": 9,
+      "angle": 270
+    },
+    {
+      "type": "sink",
+      "x": 13,
+      "y": 3,
+      "params": {
+        "color": "red",
+        "strict": true,
+        "required": 0.3
+      }
+    },
+    {
+      "type": "sink",
+      "x": 13,
+      "y": 7,
+      "params": {
+        "color": "cyan",
+        "strict": true,
+        "each": true,
+        "required": 0.6
+      }
+    },
+    {
+      "type": "sink",
+      "x": 4,
+      "y": 0,
+      "params": {
+        "color": "green",
+        "strict": true,
+        "required": 0.3
+      }
+    },
+    {
+      "type": "sink",
+      "x": 9,
+      "y": 0,
+      "params": {
+        "color": "magenta",
+        "strict": true,
+        "each": true,
+        "required": 0.6
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "filter",
+      "params": {
+        "color": "yellow"
+      },
+      "count": 1
+    },
+    {
+      "type": "filter",
+      "params": {
+        "color": "magenta"
+      },
+      "count": 1
+    },
+    {
+      "type": "filter",
+      "params": {
+        "color": "cyan"
+      },
+      "count": 1
+    },
+    {
+      "type": "filter",
+      "params": {
+        "color": "red"
+      },
+      "count": 1
+    },
+    {
+      "type": "filter",
+      "params": {
+        "color": "green"
+      },
+      "count": 1
+    },
+    {
+      "type": "filter",
+      "params": {
+        "color": "blue"
+      },
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "filter",
+      "x": 4,
+      "y": 3,
+      "angle": 45,
+      "params": {
+        "color": "yellow"
+      }
+    },
+    {
+      "type": "filter",
+      "x": 9,
+      "y": 3,
+      "angle": 45,
+      "params": {
+        "color": "magenta"
+      }
+    },
+    {
+      "type": "filter",
+      "x": 4,
+      "y": 7,
+      "angle": 45,
+      "params": {
+        "color": "cyan"
+      }
+    }
+  ],
+  "par": 3
+}

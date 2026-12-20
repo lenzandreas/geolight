@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "id": "glass-fork",
+  "name": {
+    "en": "Fork of Glass",
+    "de": "Gläserne Gabel"
+  },
+  "intro": {
+    "en": "One green beam, two rings that each want half of it, and no splitter in the box.",
+    "de": "Ein grüner Strahl, zwei Ringe, die jeder die Hälfte wollen, und kein Strahlteiler in der Kiste."
+  },
+  "grid": {
+    "w": 15,
+    "h": 9
+  },
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 4,
+      "angle": 0,
+      "params": {
+        "color": "green"
+      }
+    },
+    {
+      "type": "sink",
+      "x": 12,
+      "y": 0,
+      "params": {
+        "color": "green",
+        "strict": true,
+        "required": 0.45,
+        "radius": 0.15
+      }
+    },
+    {
+      "type": "sink",
+      "x": 12,
+      "y": 8,
+      "params": {
+        "color": "green",
+        "strict": true,
+        "required": 0.45,
+        "radius": 0.15
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "prism",
+      "count": 1
+    },
+    {
+      "type": "mirror",
+      "count": 2
+    }
+  ],
+  "par": 1,
+  "solution": [
+    {
+      "type": "prism",
+      "x": 7,
+      "y": 4,
+      "angle": 60
+    }
+  ]
+}
