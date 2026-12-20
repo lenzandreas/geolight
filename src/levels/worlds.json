@@ -48,6 +48,7 @@
     "object": "curvedMirror",
     "parents": ["lens"],
     "levels": ["dish", "mirror-image", "searchlight", "solar-furnace", "newtonian", "solar-lock", "focal-point"],
+    "bonus": ["hungry-lock", "parasol"],
     "shadow": "shadow-concave"
   },
   {
@@ -186,7 +187,7 @@
     "extra": "curvedMirror",
     "parents": ["diverging", "curved", "kaleidoscope"],
     "shadow": "shadow-observatory",
-    "levels": ["summer-road", [["observatory", "crossed-panes", "burning-glass", "heat-haze", "leaded-light"], ["einstein-ring", "squeeze-and-turn", "binary", "elbow-room"]]]
+    "levels": ["summer-road", [["observatory", "crossed-panes", "burning-glass", "heat-haze", "wide-field", "leaded-light"], ["einstein-ring", "squeeze-and-turn", "binary", "elbow-room"]]]
   },
   {
     "id": "frosted",
@@ -195,7 +196,7 @@
     "name": {"en": "Frosted Glass", "de": "Milchglas"},
     "object": "diffuser",
     "parents": ["observatory"],
-    "levels": ["frosted-pane", "bring-it-back", "shared-glow", "event-glow", "frosted-key", "frosted-rainbow"],
+    "levels": ["frosted-pane", "round-the-guard", "bring-it-back", "shadow-play", "shared-glow", "split-then-frost", "event-glow", "frosted-key", "close-quarters", "frosted-rainbow"],
     "shadow": "shadow-frosted"
   },
   {
@@ -205,7 +206,7 @@
     "name": {"en": "Haze", "de": "Dunst"},
     "about": {"en": "Frosted glass meets hot air and polarizers.", "de": "Milchglas trifft auf heiße Luft und Polarisatoren."},
     "parents": ["frosted"],
-    "levels": ["scrambled", [["crossed-glow", "polar-haze", "blue-sky"], ["bent-glow", "two-sided", "warm-crossing"]]],
+    "levels": ["scrambled", [["crossed-glow", "polar-haze", "blue-sky", "polar-night"], ["bent-glow", "two-sided", "warm-crossing", "warm-shield"]]],
     "shadow": "shadow-haze"
   },
   {
@@ -303,6 +304,7 @@
     "about": {"en": "Sunlight and lamps meet prisms and gratings: diffuse light fans out into its colours, and mirrors and lenses send each colour where it belongs.", "de": "Sonnenlicht und Lampen treffen auf Prismen und Gitter: Diffuses Licht fächert in seine Farben auf, und Spiegel und Linsen schicken jede Farbe dorthin, wo sie hingehört."},
     "parents": ["grating", "concave"],
     "levels": ["window-rainbow", "prism-window", "green-detour", "spectroscope", "both-sides", "green-splinters", "last-drop"],
+    "bonus": ["steep-grating", "steeper-still", "steepest"],
     "shadow": "shadow-sunbow"
   },
   {
@@ -322,7 +324,7 @@
     "name": {"en": "Beacons", "de": "Leuchtfeuer"},
     "about": {"en": "Lasers meet glow stones: a grating, a prism, frosted glass or a black hole has to put laser light where a stone turns it into the colour a ring wants, or opens a gate, and the laser light that is left has to do a second job.", "de": "Laser treffen auf Leuchtsteine: Ein Gitter, ein Prisma, Milchglas oder ein Schwarzes Loch muss Laserlicht dorthin bringen, wo ein Stein es in die Farbe verwandelt, die ein Ring will, oder ein Tor öffnet, und das übrige Laserlicht muss eine zweite Aufgabe erfüllen."},
     "parents": ["afterglow", "haze"],
-    "levels": ["first-spark", "ember", "kindling", "last-ember", "watchfire", "changing-guard"],
+    "levels": ["first-spark", "ember", "kindling", "last-ember", "watchfire", "changing-guard", "two-stones", "stone-ladder", "stones-in-hand"],
     "shadow": "shadow-beacons"
   },
   {

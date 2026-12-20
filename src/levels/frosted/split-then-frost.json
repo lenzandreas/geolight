@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "id": "split-then-frost",
+  "name": { "en": "Split, Then Frost", "de": "Erst teilen, dann trüben" },
+  "intro": { "en": "The far ring wants a real beam. The two near the top only want a glow.", "de": "Der ferne Ring will einen echten Strahl. Die beiden oben wollen nur ein Leuchten." },
+  "grid": { "w": 11, "h": 8 },
+  "entities": [
+    { "type": "laser", "x": 0, "y": 5, "angle": 0 },
+    { "type": "sink", "x": 10, "y": 5, "params": { "required": 0.45 } },
+    { "type": "sink", "x": 9, "y": 1, "params": { "required": 0.03 } },
+    { "type": "sink", "x": 5, "y": 0, "params": { "required": 0.055 } }
+  ],
+  "par": 2,
+  "inventory": [{ "type": "splitter", "count": 1 }, { "type": "diffuser", "count": 1 }],
+  "solution": [
+    { "type": "splitter", "x": 3, "y": 5, "angle": 45 },
+    { "type": "diffuser", "x": 3, "y": 3, "angle": 315 }
+  ]
+}

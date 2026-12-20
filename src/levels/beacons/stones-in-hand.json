@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "id": "stones-in-hand",
+  "name": { "en": "Stones in Hand", "de": "Steine in der Hand" },
+  "intro": { "en": "Two stones to place. The guard must not see the beam, and the red ring wants red and nothing else.", "de": "Zwei Steine zum Setzen. Der Wächter darf den Strahl nicht sehen, und der rote Ring will Rot und nichts anderes." },
+  "grid": { "w": 10, "h": 7 },
+  "entities": [
+    { "type": "laser", "x": 0, "y": 3, "angle": 0, "params": { "color": "blue" } },
+    { "type": "sensor", "x": 9, "y": 3, "params": { "limit": 0.05 } },
+    { "type": "sink", "x": 6, "y": 1, "params": { "required": 0.01, "color": "green", "strict": true } },
+    { "type": "sink", "x": 6, "y": 6, "params": { "required": 0.004, "color": "red", "strict": true } }
+  ],
+  "par": 2,
+  "inventory": [{ "type": "phosphor", "count": 1 }, { "type": "phosphor", "count": 1, "params": { "color": "red" } }],
+  "solution": [
+    { "type": "phosphor", "x": 6, "y": 3, "angle": 0 },
+    { "type": "phosphor", "x": 6, "y": 4, "angle": 0, "params": { "color": "red" } }
+  ]
+}

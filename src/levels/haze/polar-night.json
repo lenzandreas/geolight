@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "id": "polar-night",
+  "name": { "en": "Polar Night", "de": "Polarnacht" },
+  "intro": { "en": "The laser swings straight across. One ring wants exactly that, the other only light swinging upright.", "de": "Der Laser schwingt waagerecht. Ein Ring will genau das, der andere nur Licht, das senkrecht schwingt." },
+  "grid": { "w": 10, "h": 7 },
+  "entities": [
+    { "type": "laser", "x": 0, "y": 5, "angle": 0, "params": { "pol": 0 } },
+    { "type": "sink", "x": 9, "y": 5, "params": { "required": 0.45, "pol": 0, "strict": true } },
+    { "type": "sink", "x": 5, "y": 1, "params": { "required": 0.035, "pol": 90 } }
+  ],
+  "par": 3,
+  "inventory": [{ "type": "splitter", "count": 1 }, { "type": "diffuser", "count": 1 }, { "type": "polarizer", "count": 1 }],
+  "solution": [
+    { "type": "splitter", "x": 3, "y": 5, "angle": 45 },
+    { "type": "diffuser", "x": 3, "y": 3, "angle": 315 },
+    { "type": "polarizer", "x": 4, "y": 2, "angle": 90 }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "steeper-still",
+  "name": { "en": "Steeper Still", "de": "Noch steiler" },
+  "intro": { "en": "The ring ahead wants more than before, and the small blue ring sits lower.", "de": "Der Ring geradeaus will mehr als zuvor, und der kleine blaue Ring sitzt tiefer." },
+  "grid": { "w": 12, "h": 10 },
+  "entities": [
+    { "type": "sun", "x": 0, "y": 1, "angle": 0, "params": { "width": 0.6, "rays": 20 } },
+    { "type": "sink", "x": 11, "y": 1, "params": { "required": 0.6 } },
+    { "type": "sink", "x": 9, "y": 5, "params": { "required": 0.08, "color": "blue", "strict": true } }
+  ],
+  "par": 1,
+  "inventory": [{ "type": "grating", "count": 1 }],
+  "solution": [
+    { "type": "grating", "x": 2, "y": 1, "angle": 45 }
+  ]
+}
