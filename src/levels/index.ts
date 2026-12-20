@@ -5,8 +5,9 @@
 import { registerBuiltins } from '../core/entities';
 import type { LevelDef } from '../level/schema';
 import { parseLevel } from '../level/validate';
-import { topoOrder, worldLevels, type GalaxyDef, type WorldDef } from '../level/worlds';
+import { topoOrder, worldLevels, type GalaxyDef, type SkyPicture, type WorldDef } from '../level/worlds';
 import galaxiesJson from './galaxies.json';
+import skiesJson from './skies.json';
 import worldsJson from './worlds.json';
 
 const files = import.meta.glob<{ default: unknown }>('./*/*.json', { eager: true });
@@ -23,8 +24,13 @@ for (const k of Object.keys(files)) {
 /** Galaxies in the order they open; each is a star map of its own. */
 export const GALAXIES: GalaxyDef[] = galaxiesJson as GalaxyDef[];
 
-/** Worlds in tree order (every world after its parents). */
-export const WORLDS: WorldDef[] = topoOrder(worldsJson as WorldDef[]);
+const SKIES = skiesJson as unknown as Record<string, SkyPicture>;
+
+/** Worlds in tree order (every world after its parents), each with its constellation from skies.json. */
+export const WORLDS: WorldDef[] = topoOrder((worldsJson as WorldDef[]).map((w) => (SKIES[w.id] ? { ...w, sky: SKIES[w.id] } : w)));
+
+/** Constellations in skies.json for a world that does not exist (caught by tests). */
+export const UNUSED_SKIES: string[] = Object.keys(SKIES).filter((id) => !WORLDS.some((w) => w.id === id));
 
 /** All campaign levels, world by world; a world's shadow level comes after its regular ones. */
 export const LEVELS: LevelDef[] = WORLDS.flatMap((w) =>

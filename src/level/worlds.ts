@@ -114,6 +114,23 @@ export interface WorldDef {
    * the world's children would, earns a moon instead of stars and never counts towards unlocking.
    */
   shadow?: string;
+  /** The world's constellation, from skies.json (see `SkyPicture`). */
+  sky?: SkyPicture;
+}
+
+/**
+ * A world's constellation: a picture drawn in stars that fits the world, shown on its card on the
+ * universe map and, scaled up, on the world screen. Kept in `src/levels/skies.json` by world id.
+ */
+export interface SkyPicture {
+  /** What it shows, for level makers (the game does not show it). */
+  picture: string;
+  /** One star per regular level, in the order of `worldLevels`; any units, y grows downwards. */
+  stars: Array<[number, number]>;
+  /** Stars that are no level and only finish the picture, named a, b, c… in `lines`. */
+  extra?: Array<[number, number]>;
+  /** The picture's lines, each a chain of stars: level numbers from 1, extra stars by letter, e.g. "1-2-3-a-4". */
+  lines: string[];
 }
 
 /** Piece kind of an entity type, or null for sources, targets and structures. */
