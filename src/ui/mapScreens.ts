@@ -138,8 +138,11 @@ export function worldScreen(o: WorldScreenOptions): HTMLElement {
     const m = measureLabel(loc(level.name), font, small ? 84 : 104);
     return { w: m.w + 14, h: m.lines * lineH + 4 + (solved(id) ? 14 : 0) };
   });
-  const sides = placeLabels(dots, sizes, r, segments, { x0: -room.x, y0: -room.top, x1: size.width * k + room.x, y1: size.height * ky + room.bottom });
-  const tags = ids.map((_, i) => labelRect(dots[i], sides[i], sizes[i].w, sizes[i].h, r));
+  // Names may use the whole width of the screen beside the picture, and the height left below the header.
+  const spareX = Math.max(room.x, (availW - size.width * k) / 2);
+  const spareY = Math.max(0, availH - size.height * ky - room.top - room.bottom) / 2;
+  const spots = placeLabels(dots, sizes, r, segments, { x0: -spareX, y0: -room.top - spareY, x1: size.width * k + spareX, y1: size.height * ky + room.bottom + spareY });
+  const tags = ids.map((_, i) => labelRect(dots[i], spots[i], sizes[i].w, sizes[i].h, r));
   // Fit the sky round its stars and names.
   const box: Rect = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
   for (const q of [...tags, ...dots.map((d) => ({ x0: d.x - r, y0: d.y - r, x1: d.x + r, y1: d.y + r }))]) {
@@ -148,9 +151,11 @@ export function worldScreen(o: WorldScreenOptions): HTMLElement {
     box.x1 = Math.max(box.x1, q.x1);
     box.y1 = Math.max(box.y1, q.y1);
   }
-  const width = Math.ceil(box.x1 - box.x0) + 8;
+  // A little padding round it, less at the sides where the screen is tight, so it never scrolls sideways.
+  const padX = Math.max(0, Math.min(4, Math.floor((availW - Math.ceil(box.x1 - box.x0)) / 2)));
+  const width = Math.ceil(box.x1 - box.x0) + 2 * padX;
   const height = Math.ceil(box.y1 - box.y0) + 8;
-  const shift = (p: Point) => ({ x: p.x - box.x0 + 4, y: p.y - box.y0 + 4 });
+  const shift = (p: Point) => ({ x: p.x - box.x0 + padX, y: p.y - box.y0 + 4 });
 
   const lit = pictureLit(pic, (i) => solved(ids[i]));
   const open = (ref: StarRef) => ('level' in ref ? campaign.levelOpen(ids[ref.level]) : true);
@@ -189,7 +194,7 @@ export function worldScreen(o: WorldScreenOptions): HTMLElement {
       h('span', { class: 'star-dot' }),
       h(
         'span',
-        { class: `star-tag ${sides[i]}`, style: `left:${tag.x0 - dots[i].x}px;top:${tag.y0 - dots[i].y}px;width:${tag.x1 - tag.x0}px` },
+        { class: `star-tag ${spots[i].side}`, style: `left:${tag.x0 - dots[i].x}px;top:${tag.y0 - dots[i].y}px;width:${tag.x1 - tag.x0}px` },
         h('span', { class: 'star-label' }, loc(level.name)),
         stars,
       ),

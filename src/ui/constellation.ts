@@ -112,17 +112,27 @@ export interface Rect {
 export type LabelSide = 'below' | 'above' | 'right' | 'left' | 'below-right' | 'below-left' | 'above-right' | 'above-left';
 const SIDES: Array<[LabelSide, number]> = [['below', 0], ['above', 3], ['right', 6], ['left', 6], ['below-right', 9], ['below-left', 9], ['above-right', 12], ['above-left', 12]];
 
-/** The box of a label of size `w` × `h` on `side` of a dot of radius `r` at `p`. */
-export function labelRect(p: Point, side: LabelSide, w: number, h: number, r: number): Rect {
-  const gap = 3;
-  let x = p.x - w / 2;
+/** A label's place: the side of its dot, and how far it is moved from there (in pixels). */
+export interface LabelSpot {
+  side: LabelSide;
+  /** Further from the dot, on that side. */
+  push: number;
+  /** Along the dot's edge: sideways above and below it, up and down beside it. */
+  slide: number;
+}
+
+/** The box of a label of size `w` × `h` at `spot` (or on `side`) of a dot of radius `r` at `p`. */
+export function labelRect(p: Point, spot: LabelSide | LabelSpot, w: number, h: number, r: number): Rect {
+  const { side, push, slide } = typeof spot === 'string' ? { side: spot, push: 0, slide: 0 } : spot;
+  const gap = 3 + push;
+  let x = p.x - w / 2 + slide;
   let y = p.y + r + gap;
   if (side.startsWith('above')) y = p.y - r - gap - h;
-  if (side === 'right' || side === 'left') y = p.y - h / 2;
+  if (side === 'right' || side === 'left') y = p.y - h / 2 + slide;
   if (side === 'right') x = p.x + r + gap;
   if (side === 'left') x = p.x - r - gap - w;
-  if (side.endsWith('-right')) x = p.x - r * 0.6;
-  if (side.endsWith('-left')) x = p.x + r * 0.6 - w;
+  if (side.endsWith('-right')) x = p.x - r * 0.6 + push;
+  if (side.endsWith('-left')) x = p.x + r * 0.6 - w - push;
   return { x0: x, y0: y, x1: x + w, y1: y + h };
 }
 
@@ -146,38 +156,67 @@ function segmentIn(a: Point, b: Point, r: Rect): number {
   return t1 > t0 ? (t1 - t0) * Math.hypot(dx, dy) : 0;
 }
 
+/** Distance from a point to a rectangle (0 inside it). */
+const pointGap = (p: Point, r: Rect) => Math.hypot(Math.max(r.x0 - p.x, 0, p.x - r.x1), Math.max(r.y0 - p.y, 0, p.y - r.y1));
+/** How much nearer a label is to its own star than to any other (in pixels). */
+const NEARER = 8;
+
+/** A line under a label up to this long (in pixels) only grazes its edge, and costs little. */
+const GRAZE = 4;
+
 /**
- * Picks a side for every star's label so that labels keep off the other dots, each other and, where
- * they can, the lines; below the star where there is room. `dots` may hold more dots than labels
- * (extra stars come after the labelled ones).
+ * Picks a place for every star's label so that labels keep off the other dots, each other and the
+ * lines (a line grazing a label's edge is let pass); below the star where that is clear. A label
+ * that would cover a line moves to another side, slides along its dot or steps a little further
+ * out. `dots` may hold more dots than labels (extra stars come after the labelled ones).
  */
-export function placeLabels(dots: Point[], sizes: Array<{ w: number; h: number }>, r: number, lines: Array<[Point, Point]>, bounds?: Rect): LabelSide[] {
-  const sides: LabelSide[] = sizes.map(() => 'below');
-  const cost = (i: number, side: LabelSide, pref: number) => {
-    const box = labelRect(dots[i], side, sizes[i].w, sizes[i].h, r);
+export function placeLabels(dots: Point[], sizes: Array<{ w: number; h: number }>, r: number, lines: Array<[Point, Point]>, bounds?: Rect): LabelSpot[] {
+  const spots: LabelSpot[] = sizes.map(() => ({ side: 'below', push: 0, slide: 0 }));
+  const candidates = (i: number): Array<[LabelSpot, number]> => {
+    const { w, h } = sizes[i];
+    const out: Array<[LabelSpot, number]> = [];
+    for (const [side, pref] of SIDES) {
+      const along = side === 'below' || side === 'above' ? w * 0.3 : side === 'left' || side === 'right' ? h * 0.5 : 0;
+      for (const [push, p1] of [[0, 0], [r * 0.4, 2], [r * 0.8, 5], [r * 1.2, 9]])
+        for (const [slide, p2] of along ? [[0, 0], [-along, 2], [along, 2], [-along * 1.6, 5], [along * 1.6, 5]] : [[0, 0]]) out.push([{ side, push, slide }, pref + p1 + p2]);
+    }
+    return out;
+  };
+  const cost = (i: number, spot: LabelSpot, pref: number) => {
+    const box = labelRect(dots[i], spot, sizes[i].w, sizes[i].h, r);
     let c = pref * 40;
     dots.forEach((d, j) => {
       if (j !== i) c += 30 * overlap(box, { x0: d.x - r - 2, y0: d.y - r - 2, x1: d.x + r + 2, y1: d.y + r + 2 });
     });
     sizes.forEach((s, j) => {
-      if (j !== i) c += 20 * overlap(box, labelRect(dots[j], sides[j], s.w, s.h, r));
+      if (j !== i) c += 60 * overlap(box, labelRect(dots[j], spots[j], s.w, s.h, r));
     });
-    for (const [a, b] of lines) c += 12 * segmentIn(a, b, box);
+    // A label must read as its own star's: no other star nearer it.
+    const own = pointGap(dots[i], box);
+    for (let j = 0; j < sizes.length; j++) if (j !== i) c += 300 * Math.max(0, own + NEARER - pointGap(dots[j], box));
+    // A line from the label's own star under it still reads as its star's; another star's line less so.
+    const p = dots[i];
+    for (const [a, b] of lines) {
+      const under = segmentIn(a, b, box);
+      const mine = (a.x === p.x && a.y === p.y) || (b.x === p.x && b.y === p.y);
+      c += under <= GRAZE ? 4 * under : (mine ? 40 : 100) * under;
+    }
     if (bounds) c += 50 * ((box.x1 - box.x0) * (box.y1 - box.y0) - overlap(box, bounds));
     return c;
   };
-  for (let pass = 0; pass < 4; pass++) {
+  for (let pass = 0; pass < 6; pass++) {
     let changed = false;
     for (let i = 0; i < sizes.length; i++) {
-      let best = { side: sides[i], c: Infinity };
-      for (const [side, pref] of SIDES) {
-        const c = cost(i, side, pref);
-        if (c < best.c - 1e-6) best = { side, c };
+      let best = { spot: spots[i], c: Infinity };
+      for (const [spot, pref] of candidates(i)) {
+        const c = cost(i, spot, pref);
+        if (c < best.c - 1e-6) best = { spot, c };
       }
-      if (best.side !== sides[i]) changed = true;
-      sides[i] = best.side;
+      const was = spots[i];
+      if (best.spot.side !== was.side || best.spot.push !== was.push || best.spot.slide !== was.slide) changed = true;
+      spots[i] = best.spot;
     }
     if (!changed) break;
   }
-  return sides;
+  return spots;
 }
