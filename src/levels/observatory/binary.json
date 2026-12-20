@@ -6,8 +6,8 @@
     "de": "Doppelstern"
   },
   "intro": {
-    "en": "Between two equal black holes the pulls cancel and light flies straight. Focus the sunlight to open the gate, then bend the beam home.",
-    "de": "Zwischen zwei gleichen Schwarzen Löchern heben sich die Kräfte auf, und das Licht fliegt geradeaus. Bündle das Sonnenlicht, um das Tor zu öffnen, und lenke dann den Strahl ins Ziel."
+    "en": "Between two equal black holes the pulls cancel and light flies straight. The gate wants focused sunlight, and the ring wants nearly all of the laser.",
+    "de": "Zwischen zwei gleichen Schwarzen Löchern heben sich die Kräfte auf, und das Licht fliegt geradeaus. Das Tor will gebündeltes Sonnenlicht, und der Ring will fast den ganzen Laser."
   },
   "grid": {"w": 12, "h": 8},
   "entities": [

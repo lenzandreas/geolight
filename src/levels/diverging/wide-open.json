@@ -6,8 +6,8 @@
     "de": "Weit offen"
   },
   "intro": {
-    "en": "Both solar cells must catch the same thin sunbeam. Spread it, then gather what passes the gate.",
-    "de": "Beide Solarzellen müssen denselben schmalen Sonnenstrahl fangen. Weite ihn auf und sammle dann, was durchs Tor kommt."
+    "en": "Two solar cells hold the gate, one thin sunbeam has to feed them both, and the ring behind the gate is hungry too.",
+    "de": "Zwei Solarzellen halten das Tor, ein dünner Sonnenstrahl muss beide versorgen, und der Ring hinter dem Tor ist auch hungrig."
   },
   "grid": {"w": 11, "h": 9},
   "entities": [
