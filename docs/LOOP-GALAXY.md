@@ -48,9 +48,13 @@ Ordered from easy to hard (`npm run level -- check <id>` gives each level's curr
 | 5 | Spectrum Loop | One prism, three strict colour rings, each on a wrapped lap of its colour (red on its second lap). | 1 |
 | 6 | Turn Your Back | The rings sit next to the light, but it has to arrive from the far side: a mirror sends it away, a prism behind the seam fans it onto them. | 2 |
 | 7 | Next Door | The blue ring sits right beside the laser; a prism sends blue the long way, and a pane of glass far off sets it on its course back. | 2 |
+| 8 | Seam Count | One prism, two strict rings: red has to cross two seams and green one, and each crossing halves the light. | 1 |
+| 9 | Double Green | One prism and two green rings: green leaves it once, and its wrapped lap reaches the second ring. | 1 |
+| 10 | Upstream | A slanted white laser, a prism and a red filter. The prism brings red to the ring on the beam's second lap, but green and blue wrap round onto two sensors: the filter belongs before the prism, not in front of the ring (points 1, 6 and 9). | 2 |
+| 11 | The Other Half | A magenta laser and a pre-placed splitter to turn. The half it sends off the board crosses two seams and passes the same prism a second time; only that second fan reaches the red ring (points 1, 3 and 5). | 1 |
 | ☾ | Sunrise from Below (shadow) | The sun shines up, away from the screen; its light comes back in at the bottom. | 2 |
 
-The effort model does not know about wrapping: it rates any 15° turn as foreseen, even when the beam then crosses one or two seams, and it misses glass sums. Levels 2–4 rate trivial but are probably harder for real players; their ratings are the first thing to collect.
+The effort model does not know about wrapping: it rates any 15° turn as foreseen, even when the beam then crosses one or two seams, and it misses glass sums. Levels 2–4 rate trivial but are probably harder for real players; their ratings are the first thing to collect. Upstream (about 200 tries, 2 layouts) and The Other Half (about 370 tries, 1 layout) meet the bar; they close the world and form the head of its arrow-shaped constellation.
 
 ## Orbit: the levels
 
