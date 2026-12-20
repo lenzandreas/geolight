@@ -1,0 +1,103 @@
+{
+  "schema": 1,
+  "id": "red-first",
+  "name": {
+    "en": "Red First",
+    "de": "Erst Rot"
+  },
+  "intro": {
+    "en": "Two magenta rings want red and blue together. The red ring wants red and nothing else.",
+    "de": "Zwei magentafarbene Ringe wollen Rot und Blau zusammen. Der rote Ring will Rot und sonst nichts."
+  },
+  "grid": {
+    "w": 10,
+    "h": 7
+  },
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 2,
+      "angle": 0,
+      "params": {
+        "color": "red"
+      }
+    },
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 5,
+      "angle": 0,
+      "params": {
+        "color": "blue"
+      }
+    },
+    {
+      "type": "sink",
+      "x": 9,
+      "y": 2,
+      "params": {
+        "required": 0.45,
+        "color": "magenta",
+        "each": true,
+        "strict": true
+      }
+    },
+    {
+      "type": "sink",
+      "x": 6,
+      "y": 0,
+      "params": {
+        "required": 0.45,
+        "color": "magenta",
+        "each": true,
+        "strict": true
+      }
+    },
+    {
+      "type": "sink",
+      "x": 3,
+      "y": 0,
+      "params": {
+        "required": 0.45,
+        "color": "red",
+        "strict": true
+      }
+    },
+    {
+      "type": "sensor",
+      "x": 6,
+      "y": 1
+    }
+  ],
+  "inventory": [
+    {
+      "type": "splitter",
+      "count": 2
+    },
+    {
+      "type": "mirror",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "splitter",
+      "x": 2,
+      "y": 2,
+      "angle": 60
+    },
+    {
+      "type": "mirror",
+      "x": 9,
+      "y": 5,
+      "angle": 30
+    },
+    {
+      "type": "splitter",
+      "x": 7,
+      "y": 2,
+      "angle": 30
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "id": "old-mirrors",
+  "name": {
+    "en": "Old Mirrors",
+    "de": "Alte Spiegel"
+  },
+  "intro": {
+    "en": "These old mirrors swallow some light at every bounce. The ring can't wait for a long way round.",
+    "de": "Diese alten Spiegel schlucken bei jeder Spiegelung etwas Licht. Der Ring kann nicht auf einen langen Umweg warten."
+  },
+  "grid": {
+    "w": 10,
+    "h": 7
+  },
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 6,
+      "angle": 0
+    },
+    {
+      "type": "sink",
+      "x": 9,
+      "y": 0,
+      "params": {
+        "required": 0.45
+      }
+    },
+    {
+      "type": "sensor",
+      "x": 8,
+      "y": 0
+    },
+    {
+      "type": "sensor",
+      "x": 9,
+      "y": 1
+    },
+    {
+      "type": "sensor",
+      "x": 8,
+      "y": 1
+    },
+    {
+      "type": "sensor",
+      "x": 7,
+      "y": 1
+    }
+  ],
+  "inventory": [
+    {
+      "type": "mirror",
+      "params": {
+        "reflectance": 0.7
+      },
+      "count": 3
+    }
+  ],
+  "solution": [
+    {
+      "type": "mirror",
+      "params": {
+        "reflectance": 0.7
+      },
+      "x": 8,
+      "y": 6,
+      "angle": 45
+    },
+    {
+      "type": "mirror",
+      "params": {
+        "reflectance": 0.7
+      },
+      "x": 8,
+      "y": 2,
+      "angle": 15
+    }
+  ],
+  "par": 2
+}

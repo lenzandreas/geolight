@@ -1,0 +1,129 @@
+{
+  "schema": 1,
+  "id": "crossed-colours",
+  "name": {
+    "en": "Crossed Colours",
+    "de": "Gekreuzte Farben"
+  },
+  "intro": {
+    "en": "Two green rings, one red ring, and only one filter of each colour.",
+    "de": "Zwei grüne Ringe, ein roter Ring und von jeder Farbe nur ein Filter."
+  },
+  "grid": {
+    "w": 10,
+    "h": 8
+  },
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 2,
+      "angle": 0
+    },
+    {
+      "type": "laser",
+      "x": 5,
+      "y": 7,
+      "angle": 270,
+      "params": {
+        "color": "yellow"
+      }
+    },
+    {
+      "type": "sink",
+      "x": 9,
+      "y": 2,
+      "params": {
+        "color": "green",
+        "strict": true,
+        "required": 0.15
+      }
+    },
+    {
+      "type": "sink",
+      "x": 5,
+      "y": 0,
+      "params": {
+        "color": "green",
+        "strict": true,
+        "required": 0.45
+      }
+    },
+    {
+      "type": "sink",
+      "x": 9,
+      "y": 5,
+      "params": {
+        "color": "red",
+        "strict": true,
+        "required": 0.15
+      }
+    },
+    {
+      "type": "sensor",
+      "x": 7,
+      "y": 4
+    },
+    {
+      "type": "sensor",
+      "x": 4,
+      "y": 4
+    }
+  ],
+  "inventory": [
+    {
+      "type": "splitter",
+      "count": 1
+    },
+    {
+      "type": "mirror",
+      "count": 1
+    },
+    {
+      "type": "filter",
+      "params": {
+        "color": "red"
+      },
+      "count": 1
+    },
+    {
+      "type": "filter",
+      "params": {
+        "color": "green"
+      },
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "splitter",
+      "x": 3,
+      "y": 2,
+      "angle": 135
+    },
+    {
+      "type": "mirror",
+      "x": 3,
+      "y": 5,
+      "angle": 135
+    },
+    {
+      "type": "filter",
+      "x": 7,
+      "y": 5,
+      "angle": 0,
+      "params": {
+        "color": "red"
+      }
+    },
+    {
+      "type": "filter",
+      "x": 5,
+      "y": 2,
+      "angle": 45,
+      "params": {
+        "color": "green"
+      }
+    }
+  ]
+}

@@ -6,7 +6,7 @@
     "name": {"en": "Reflections", "de": "Spiegelungen"},
     "object": "mirror",
     "parents": [],
-    "levels": ["first-light", "around-the-corner", "turnstiles", "dont-wake-the-guard", "teamwork", "lock-and-key", "crossover", "long-way-up", "double-duty"],
+    "levels": ["first-light", "around-the-corner", "turnstiles", "dont-wake-the-guard", "teamwork", "lock-and-key", "crossover", "long-way-up", "double-duty", "old-mirrors"],
     "shadow": "shadow-mirror"
   },
   {
@@ -16,7 +16,7 @@
     "name": {"en": "Forks", "de": "Gabelungen"},
     "object": "splitter",
     "parents": ["mirror"],
-    "levels": ["half-and-half", "fork", "merge", "both-halves", "twin-forks", "chandelier", "power-grid", "slanted-blend", "even-split"],
+    "levels": ["half-and-half", "fork", "merge", "both-halves", "twin-forks", "chandelier", "power-grid", "slanted-blend", "even-split", "red-first"],
     "shadow": "shadow-splitter"
   },
   {
@@ -26,7 +26,7 @@
     "name": {"en": "Shares", "de": "Anteile"},
     "about": {"en": "Every ring wants its own share of the light. Split it, count the halves, and pay the gates first.", "de": "Jeder Ring will seinen Anteil am Licht. Teile es auf, zähle die Hälften und bezahle zuerst die Tore."},
     "parents": ["splitter"],
-    "levels": ["pay-the-toll", "quarter-shares", "meeting-point", "nothing-to-spare", "second-helping", "colour-accounts", "overdrawn"],
+    "levels": ["pay-the-toll", "quarter-shares", "meeting-point", "nothing-to-spare", "second-helping", "colour-accounts", "overdrawn", "pooling"],
     "shadow": "shadow-shares"
   },
   {
@@ -66,7 +66,7 @@
     "name": {"en": "Through the Glass", "de": "Durch das Glas"},
     "object": "block",
     "parents": ["splitter"],
-    "levels": ["nudge", "thread-the-needle", "shared-pane", "zigzag", "split-decision", "glass-maze", "glass-key", "shared-shift"],
+    "levels": ["nudge", "thread-the-needle", "shared-pane", "zigzag", "split-decision", "glass-maze", "glass-key", "shared-shift", "off-by-two"],
     "shadow": "shadow-glass"
   },
   {
@@ -86,7 +86,7 @@
     "name": {"en": "Colours", "de": "Farben"},
     "object": "filter",
     "parents": ["splitter"],
-    "levels": ["red-light", "seeing-red", "traffic-light", "two-from-yellow", "split-colours", "unmix", "colour-lock", "shared-fork"],
+    "levels": ["red-light", "seeing-red", "traffic-light", "two-from-yellow", "split-colours", "unmix", "colour-lock", "shared-fork", "crossed-colours"],
     "shadow": "shadow-filter"
   },
   {
@@ -106,7 +106,7 @@
     "name": {"en": "Rainbows", "de": "Regenbögen"},
     "object": "prism",
     "parents": ["filter"],
-    "levels": ["rainbow", "blue-hour", "make-yellow", "purple-rain", "white-again", "spectrum-sorter", "prism-lock", "blue-turns-back"],
+    "levels": ["rainbow", "blue-hour", "make-yellow", "purple-rain", "white-again", "spectrum-sorter", "prism-lock", "blue-turns-back", "yellow-reunion", "rendezvous"],
     "shadow": "shadow-prism"
   },
   {
@@ -145,7 +145,7 @@
     "map": {"x": 3.2, "y": 1.7},
     "name": {"en": "Stained Glass", "de": "Buntglas"},
     "parents": ["glass", "filter"],
-    "levels": ["crossroads", "glass-lock", "night-watch", "two-cells-two-jobs", "green-from-gold", "two-for-one", "eclipse", "rose-window"],
+    "levels": ["crossroads", "glass-lock", "night-watch", "two-cells-two-jobs", "green-from-gold", "two-for-one", "eclipse", "rose-window", "one-seat-each"],
     "shadow": "shadow-stained"
   },
   {
@@ -350,7 +350,7 @@
     "name": {"en": "Locked Doors", "de": "Verschlossene Türen"},
     "about": {"en": "Doors that open only to the right light: gates whose key cells take their share first, and polarizing doors that let through only light that swings their way. The polarizer comes back as the key.", "de": "Türen, die sich nur dem richtigen Licht öffnen: Tore, deren Schlüsselzellen zuerst ihren Anteil nehmen, und polarisierende Türen, die nur Licht durchlassen, das in ihre Richtung schwingt. Der Polarisator kehrt als Schlüssel zurück."},
     "parents": ["halls"],
-    "levels": ["polarized-door", "two-bounces", "key-behind-glass", "opposite-windows", "enfilade", "double-lock", "particular-guests", "master-key"],
+    "levels": ["polarized-door", "two-bounces", "key-behind-glass", "opposite-windows", "enfilade", "double-lock", "particular-guests", "master-key", "swing-door"],
     "shadow": "shadow-lockeddoors"
   },
   {
@@ -360,7 +360,7 @@
     "name": {"en": "Moving House", "de": "Umzug"},
     "about": {"en": "The house comes furnished: mirrors, splitters and filters stand in the rooms, and the player carries them where they are needed. The puzzle is the allocation: which room gets the one piece that two rooms want, and which working piece has to give up its job.", "de": "Das Haus ist möbliert: Spiegel, Strahlteiler und Filter stehen in den Zimmern, und man trägt sie dorthin, wo sie gebraucht werden. Das Rätsel ist die Verteilung: Welches Zimmer bekommt das eine Teil, das zwei Zimmer wollen, und welches Teil muss seine Arbeit aufgeben."},
     "parents": ["halls"],
-    "levels": ["moving-in", "swap", "quiet-please", "short-of-mirrors", "coloured-panes", "night-nursery", "moving-day"],
+    "levels": ["moving-in", "swap", "quiet-please", "short-of-mirrors", "coloured-panes", "night-nursery", "moving-day", "house-call"],
     "shadow": "shadow-movinghouse"
   },
   {
