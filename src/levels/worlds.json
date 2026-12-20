@@ -27,6 +27,7 @@
     "about": {"en": "Every ring wants its own share of the light. Split it, count the halves, and pay the gates first.", "de": "Jeder Ring will seinen Anteil am Licht. Teile es auf, zähle die Hälften und bezahle zuerst die Tore."},
     "parents": ["splitter"],
     "levels": ["pay-the-toll", "quarter-shares", "meeting-point", "nothing-to-spare", "second-helping", "colour-accounts", "overdrawn", "pooling"],
+    "bonus": ["thirds", "even-scales"],
     "shadow": "shadow-shares"
   },
   {
@@ -47,6 +48,7 @@
     "object": "curvedMirror",
     "parents": ["lens"],
     "levels": ["dish", "mirror-image", "searchlight", "solar-furnace", "newtonian", "solar-lock", "focal-point"],
+    "bonus": ["hungry-lock", "parasol"],
     "shadow": "shadow-concave"
   },
   {
@@ -77,6 +79,7 @@
     "object": "heater",
     "parents": ["glass"],
     "levels": ["warm-air", "detour", "even-out", "hot-corner", "tilted-fork", "fata-morgana", "hot-spot"],
+    "bonus": ["second-wind", "heat-shield"],
     "shadow": "shadow-mirage"
   },
   {
@@ -116,7 +119,7 @@
     "name": {"en": "Polarity", "de": "Polarität"},
     "object": "polarizer",
     "parents": ["prism"],
-    "levels": ["crossed", "paradox", "slow-turn", "crossed-corridor", "sort-the-light", "small-steps", "polarized-rainbow", "shared-twist", "optical-bench", "double-rainbow", "turned-over"],
+    "levels": ["crossed", "paradox", "slow-turn", "shutter", "reflected-swing", "crossed-corridor", "sort-the-light", "key-light", "bounce-back", "small-steps", "polarized-rainbow", "shared-twist", "optical-bench", "double-rainbow", "turned-over"],
     "shadow": "shadow-polarizer"
   },
   {
@@ -126,7 +129,7 @@
     "name": {"en": "Event Horizon", "de": "Ereignishorizont"},
     "object": "blackHole",
     "parents": ["prism"],
-    "levels": ["gentle-pull", "two-jobs", "close-shave", "slingshot", "sorting-the-rainbow", "chain-reaction", "pulled-together"],
+    "levels": ["gentle-pull", "two-jobs", "crossed-wires", "second-pass", "close-shave", "bent-both-ways", "slingshot", "sorting-the-rainbow", "level-blue", "chain-reaction", "pulled-together"],
     "shadow": "shadow-gravity"
   },
   {
@@ -184,7 +187,7 @@
     "extra": "curvedMirror",
     "parents": ["diverging", "curved", "kaleidoscope"],
     "shadow": "shadow-observatory",
-    "levels": ["summer-road", [["observatory", "crossed-panes", "burning-glass", "heat-haze", "leaded-light"], ["einstein-ring", "squeeze-and-turn", "binary", "elbow-room"]]]
+    "levels": ["summer-road", [["observatory", "crossed-panes", "burning-glass", "heat-haze", "wide-field", "leaded-light"], ["einstein-ring", "squeeze-and-turn", "binary", "elbow-room"]]]
   },
   {
     "id": "frosted",
@@ -193,7 +196,7 @@
     "name": {"en": "Frosted Glass", "de": "Milchglas"},
     "object": "diffuser",
     "parents": ["observatory"],
-    "levels": ["frosted-pane", "bring-it-back", "shared-glow", "event-glow", "frosted-key", "frosted-rainbow"],
+    "levels": ["frosted-pane", "round-the-guard", "bring-it-back", "shadow-play", "shared-glow", "split-then-frost", "event-glow", "frosted-key", "close-quarters", "frosted-rainbow"],
     "shadow": "shadow-frosted"
   },
   {
@@ -203,7 +206,7 @@
     "name": {"en": "Haze", "de": "Dunst"},
     "about": {"en": "Frosted glass meets hot air and polarizers.", "de": "Milchglas trifft auf heiße Luft und Polarisatoren."},
     "parents": ["frosted"],
-    "levels": ["scrambled", [["crossed-glow", "polar-haze", "blue-sky"], ["bent-glow", "two-sided", "warm-crossing"]]],
+    "levels": ["scrambled", [["crossed-glow", "polar-haze", "blue-sky", "polar-night"], ["bent-glow", "two-sided", "warm-crossing", "warm-shield"]]],
     "shadow": "shadow-haze"
   },
   {
@@ -214,7 +217,7 @@
     "about": {"en": "The edges of the board are mirrors that keep half the light: mirrors, splitters, glass, filters and polarizers in a closed box.", "de": "Die Ränder des Bretts sind Spiegel, die die Hälfte des Lichts behalten: Spiegel, Strahlteiler, Glas, Filter und Polarisatoren in einem geschlossenen Kasten."},
     "extra": "block",
     "parents": ["polarizer"],
-    "levels": ["off-the-wall", "three-panes", "last-green", "magenta-turn", "polar-box", "thirty-degrees"],
+    "levels": ["off-the-wall", "echo-share", "three-panes", "last-green", "magenta-turn", "polar-box", "thirty-degrees"],
     "shadow": "shadow-mirrorbox"
   },
   {
@@ -225,7 +228,7 @@
     "about": {"en": "Mirrored edges meet prisms, gratings, black holes, glass and polarized light.", "de": "Spiegelnde Ränder treffen auf Prismen, Gitter, Schwarze Löcher, Glas und polarisiertes Licht."},
     "extra": "blackHole",
     "parents": ["mirrorbox", "kaleidoscope"],
-    "levels": ["gravity-well", "scattered-rainbow", "prism-turn", "window-light", "second-window", "blue-glass", "polar-lights"],
+    "levels": ["gravity-well", "swing-home", "scattered-rainbow", "red-returns", "prism-turn", "yellow-apart", "window-light", "rainbow-rebound", "second-window", "blue-glass", "polar-lights"],
     "shadow": "shadow-funhouse"
   },
   {
@@ -268,7 +271,7 @@
     "about": {"en": "The board has no end: light that leaves one side comes back in on the other. Mirrors, splitters, filters, glass and prisms on a board that wraps round.", "de": "Das Brett hat kein Ende: Licht, das eine Seite verlässt, kommt auf der anderen wieder herein. Spiegel, Strahlteiler, Filter, Glas und Prismen auf einem Brett, das sich schließt."},
     "extra": "block",
     "parents": ["prism"],
-    "levels": ["round-the-back", "corner-pocket", "two-seams", "needles-eye", "spectrum-loop", "turn-your-back", "next-door"],
+    "levels": ["round-the-back", "corner-pocket", "two-seams", "needles-eye", "spectrum-loop", "turn-your-back", "next-door", "seam-count", "double-green"],
     "shadow": "shadow-wraparound"
   },
   {
@@ -301,6 +304,7 @@
     "about": {"en": "Sunlight and lamps meet prisms and gratings: diffuse light fans out into its colours, and mirrors and lenses send each colour where it belongs.", "de": "Sonnenlicht und Lampen treffen auf Prismen und Gitter: Diffuses Licht fächert in seine Farben auf, und Spiegel und Linsen schicken jede Farbe dorthin, wo sie hingehört."},
     "parents": ["grating", "concave"],
     "levels": ["window-rainbow", "prism-window", "green-detour", "spectroscope", "both-sides", "green-splinters", "last-drop"],
+    "bonus": ["steep-grating", "green-reunion", "blue-turns-aside"],
     "shadow": "shadow-sunbow"
   },
   {
@@ -320,7 +324,7 @@
     "name": {"en": "Beacons", "de": "Leuchtfeuer"},
     "about": {"en": "Lasers meet glow stones: a grating, a prism, frosted glass or a black hole has to put laser light where a stone turns it into the colour a ring wants, or opens a gate, and the laser light that is left has to do a second job.", "de": "Laser treffen auf Leuchtsteine: Ein Gitter, ein Prisma, Milchglas oder ein Schwarzes Loch muss Laserlicht dorthin bringen, wo ein Stein es in die Farbe verwandelt, die ein Ring will, oder ein Tor öffnet, und das übrige Laserlicht muss eine zweite Aufgabe erfüllen."},
     "parents": ["afterglow", "haze"],
-    "levels": ["first-spark", "ember", "kindling", "last-ember", "watchfire", "changing-guard"],
+    "levels": ["first-spark", "ember", "kindling", "last-ember", "watchfire", "changing-guard", "two-stones", "stone-ladder", "stones-in-hand"],
     "shadow": "shadow-beacons"
   },
   {
@@ -341,6 +345,7 @@
     "about": {"en": "Large houses of rooms and doorways: plan which share of the light each room gets and by which way it comes, with mirrors and splitters; fibres carry light to rooms without a door.", "de": "Große Häuser aus Räumen und Durchgängen: plane, welchen Anteil des Lichts jeder Raum bekommt und auf welchem Weg, mit Spiegeln und Strahlteilern; Glasfasern bringen Licht in Räume ohne Tür."},
     "parents": ["spectrometer"],
     "levels": ["entrance-hall", "the-east-wing", "through-the-wall", "guest-rooms", "night-shift", "grand-tour"],
+    "bonus": ["three-eighths"],
     "shadow": "shadow-halls"
   },
   {
@@ -370,7 +375,8 @@
     "name": {"en": "Wings of Colour", "de": "Farbige Flügel"},
     "about": {"en": "Each wing of the house wants its own colour. The colour mirror comes back to sort white light by colour without losing any, and filters, polarizing doors, gates and furniture from both parent worlds set the budget: which colour goes where, and how much of it.", "de": "Jeder Flügel des Hauses will seine eigene Farbe. Der Farbspiegel kehrt zurück und sortiert weißes Licht nach Farben, ohne etwas zu verlieren; Filter, polarisierende Türen, Tore und Möbel aus beiden Elternwelten bestimmen das Budget: welche Farbe wohin geht und wie viel davon."},
     "parents": ["lockeddoors", "movinghouse"],
-    "levels": ["red-wing", "three-wings", "repainting", "colour-key", "turning-colours", "half-of-everything", "making-white", "open-house"],
+    "levels": ["red-wing", "three-wings", "repainting", "colour-key", "turning-colours", "half-of-everything", "making-white", "open-house", "halves-first"],
+    "bonus": ["spare-blue", "mixed-doubles"],
     "shadow": "shadow-wingsofcolour"
   },
   {
@@ -390,7 +396,7 @@
     "name": {"en": "Laps That Add Up", "de": "Runden, die sich addieren"},
     "about": {"en": "A splitter on a board that wraps round sends part of the light round again and again. Rings need the sum of several laps, each one half of the last.", "de": "Ein Strahlteiler auf einem Brett, das sich schließt, schickt einen Teil des Lichts immer wieder herum. Ringe brauchen die Summe mehrerer Runden, jede halb so stark wie die vorige."},
     "parents": ["quasar"],
-    "levels": ["both-greens", "green-from-both", "twice-round", "rainbows-meet", "three-reds", "clear-the-way"],
+    "levels": ["both-greens", "green-from-both", "twice-round", "meeting-again", "rainbows-meet", "three-reds", "clear-the-way", "yellow-laps"],
     "shadow": "shadow-laps"
   },
   {
@@ -400,7 +406,7 @@
     "name": {"en": "House of Prisms", "de": "Haus der Prismen"},
     "about": {"en": "The prism comes back: one white beam becomes red, green and blue, and each wing of the house wants its own. A planning puzzle, not an angle puzzle: which colour leaves through which door, and how much of it is left.", "de": "Das Prisma kommt zurück: Aus einem weißen Strahl werden Rot, Grün und Blau, und jeder Flügel des Hauses will seine eigene Farbe. Ein Planungsrätsel, kein Winkelrätsel: Welche Farbe geht durch welche Tür, und wie viel ist noch übrig?"},
     "parents": ["wingsofcolour"],
-    "levels": ["rainbow-room", "half-for-the-hall", "the-gallery", "paid-in-blue", "two-rainbows", "rainbow-key"],
+    "levels": ["rainbow-room", "half-for-the-hall", "the-gallery", "paid-in-blue", "quiet-gallery", "two-rainbows", "rainbow-key"],
     "shadow": "shadow-prismhouse"
   }
 ]

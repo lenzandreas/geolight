@@ -35,7 +35,7 @@ Versioned JSON (`schema: 1`, format in `LEVELS.md`), validated by `parseLevel`; 
 ## Game (`src/game`)
 
 - **Session**: headless state of one attempt: pieces, tray, snapshot undo/redo, hints from the reference solution, stars. UI, solver and tests share it.
-- **Campaign**: progression over "is this level solved?": a world is lit after `UNLOCK_AFTER` (4) solves, opens when its parents are lit; a galaxy only groups worlds and counts as open once one of its worlds is; a level opens while fewer than `OPEN_LEVELS` (2) levels on its way from the world's start are unsolved, so split paths open side by side.
+- **Campaign**: progression over "is this level solved?": a world is lit after `UNLOCK_AFTER` (4) solves, opens when its parents are lit; a galaxy only groups worlds and counts as open once one of its worlds is; inside a world the first level (the start of its constellation) is open, and any other once a level joined to it by a line of the constellation is solved (`levelNeighbours`).
 - **Progress**: the save, behind `KeyValueStore` (localStorage now).
 
 ## Rendering and UI
@@ -45,7 +45,7 @@ Versioned JSON (`schema: 1`, format in `LEVELS.md`), validated by `parseLevel`; 
 - While nothing turns or is dragged, the game screen reuses the session's trace.
 - `drawers.ts` holds one drawer per entity type, each saying whether it draws under the light (walls, gates) or over it; `theme.ts` holds board and interface colours (a piece's own artwork keeps its colours in its drawer).
 - Portrait screens rotate the board 90°; input uses the same view transform.
-- Screens are plain DOM/SVG: the universe (every galaxy on one map, painted on one canvas through one camera: world cards up close (`nearLayer.ts`), dots from afar (`farLayer.ts`), one seamless zoom between them; clicks are found on the canvas, and hidden buttons serve the keyboard and screen readers; see the header of `universeScreen.ts`), a world's constellation, the notebook (one page per piece, its scene drawn by the real tracer) and settings. `universeGeometry.ts` places the galaxies and `skyGeometry.ts` routes trails around worlds; both are tested.
+- Screens are plain DOM/SVG: the universe (every galaxy on one map, painted on one canvas through one camera: world cards up close (`nearLayer.ts`), dots from afar (`farLayer.ts`), one seamless zoom between them; clicks are found on the canvas, and hidden buttons serve the keyboard and screen readers; see the header of `universeScreen.ts`), a world's constellation (its picture from `skies.json`, scaled to the screen, with each level's name placed clear of the other stars by `placeLabels` in `constellation.ts`; the card on the map draws the same picture), the notebook (one page per piece, its scene drawn by the real tracer) and settings. `universeGeometry.ts` places the galaxies and `skyGeometry.ts` routes trails around worlds; both are tested.
 - Audio is synthesised (Web Audio): each lit ring holds a pentatonic note (`harmony.ts`). Strings in `i18n/en.ts` and `de.ts` (`en` is the fallback).
 
 ## Extension points

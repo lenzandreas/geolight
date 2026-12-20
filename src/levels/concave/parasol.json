@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "parasol",
+  "name": { "en": "Parasol", "de": "Sonnenschirm" },
+  "intro": { "en": "The guard in the sunshine must go dark, and the ring in the shade wants a good deal of sunlight. One dish.", "de": "Der Wächter in der Sonne muss dunkel werden, und der Ring im Schatten will reichlich Sonnenlicht. Eine Schale." },
+  "grid": { "w": 10, "h": 7 },
+  "entities": [
+    { "type": "sun", "x": 0, "y": 4, "angle": 0, "params": { "width": 3, "power": 3, "rays": 45 } },
+    { "type": "sensor", "x": 9, "y": 4 },
+    { "type": "sink", "x": 4, "y": 1, "params": { "required": 0.45 } }
+  ],
+  "par": 1,
+  "inventory": [{ "type": "curvedMirror", "count": 1 }],
+  "solution": [
+    { "type": "curvedMirror", "x": 6, "y": 4, "angle": 210 }
+  ]
+}

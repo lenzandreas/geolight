@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "wide-field",
+  "name": { "en": "Wide Field", "de": "Weites Feld" },
+  "intro": { "en": "A thin ray of sunlight, and three rings that each want nearly a third of it.", "de": "Ein dünner Sonnenstrahl und drei Ringe, die jeder fast ein Drittel davon wollen." },
+  "grid": { "w": 10, "h": 9 },
+  "entities": [
+    { "type": "sun", "x": 0, "y": 4, "angle": 0, "params": { "width": 1, "power": 1, "rays": 15 } },
+    { "type": "sink", "x": 9, "y": 3, "params": { "required": 0.2 } },
+    { "type": "sink", "x": 9, "y": 4, "params": { "required": 0.2 } },
+    { "type": "sink", "x": 9, "y": 5, "params": { "required": 0.2 } }
+  ],
+  "par": 1,
+  "inventory": [{ "type": "lens", "count": 1, "params": { "f": -2 } }, { "type": "lens", "count": 1, "params": { "f": 2 } }],
+  "solution": [
+    { "type": "lens", "x": 1, "y": 4, "angle": 0, "params": { "f": 2 } }
+  ]
+}

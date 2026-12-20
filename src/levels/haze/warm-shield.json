@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "warm-shield",
+  "name": { "en": "Warm Shield", "de": "Warmer Schild" },
+  "intro": { "en": "The glow reaches the guard below as well as the ring above, and the ring wants more of it.", "de": "Das Leuchten erreicht den Wächter unten ebenso wie den Ring oben, und der Ring will mehr davon." },
+  "grid": { "w": 10, "h": 7 },
+  "entities": [
+    { "type": "laser", "x": 0, "y": 3, "angle": 0 },
+    { "type": "diffuser", "x": 3, "y": 3, "angle": 0 },
+    { "type": "sensor", "x": 8, "y": 4, "params": { "limit": 0.03 } },
+    { "type": "sink", "x": 8, "y": 2, "params": { "required": 0.15 } }
+  ],
+  "par": 1,
+  "inventory": [{ "type": "heater", "count": 1 }],
+  "solution": [
+    { "type": "heater", "x": 6, "y": 4, "angle": 270 }
+  ]
+}

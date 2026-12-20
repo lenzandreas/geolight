@@ -1,10 +1,12 @@
 /**
- * Star layouts for worlds. Each world gets its own stable "constellation":
- * a meandering chain of points generated from its id, so it never changes
- * between visits but needs no hand-placed coordinates.
+ * Star layouts for worlds. Each world has its own constellation, a picture drawn in stars
+ * (`SkyPicture`, from skies.json), the same on its card on the universe map and on its own screen.
+ * A world without one gets a meandering chain generated from its id.
  */
 import { seeded } from '../core/random';
-import type { LevelPath } from '../level/worlds';
+import { skyLines, worldLevels, type StarRef, type WorldDef } from '../level/worlds';
+
+export type { StarRef };
 
 export interface Point {
   x: number;
@@ -49,100 +51,133 @@ function normalise(pts: Point[]): Point[] {
   return pts.map((p) => ({ x: x1 > x0 ? (p.x - x0) / (x1 - x0) : 0.5, y: y1 > y0 ? (p.y - y0) / (y1 - y0) : 0.5 }));
 }
 
-export interface SkyLayout {
-  /** Star centres in pixels inside a box of `width` × `height`. */
-  points: Point[];
-  width: number;
-  height: number;
+/** A world's constellation, read and scaled into a box: stars by level, extra stars, and its lines. */
+export interface Picture {
+  stars: Point[];
+  extra: Point[];
+  lines: Array<[StarRef, StarRef]>;
+}
+
+/** The world's constellation in the unit box (its longer side 1), or a generated chain if it has none. */
+export function worldPicture(world: Pick<WorldDef, 'id' | 'levels' | 'bonus' | 'sky'>): Picture {
+  const n = worldLevels(world).length;
+  const sky = world.sky;
+  if (!sky) {
+    const pts = constellation(world.id, n, 0.7).map((p) => ({ x: p.x, y: p.y * 0.7 }));
+    return { stars: pts, extra: [], lines: pts.slice(1).map((_, i) => [{ level: i }, { level: i + 1 }]) };
+  }
+  const all = [...sky.stars, ...(sky.extra ?? [])];
+  const xs = all.map((p) => p[0]);
+  const ys = all.map((p) => p[1]);
+  const x0 = Math.min(...xs);
+  const y0 = Math.min(...ys);
+  const size = Math.max(Math.max(...xs) - x0, Math.max(...ys) - y0) || 1;
+  const at = ([x, y]: [number, number]): Point => ({ x: (x - x0) / size, y: (y - y0) / size });
+  const lines = skyLines(sky);
+  return { stars: sky.stars.map(at), extra: (sky.extra ?? []).map(at), lines };
+}
+
+/** Width and height of a picture's stars (the longer side is 1 for a world's own picture). */
+export function pictureSize(pic: Picture): { width: number; height: number } {
+  const all = [...pic.stars, ...pic.extra];
+  return { width: Math.max(...all.map((p) => p.x)), height: Math.max(...all.map((p) => p.y)) };
+}
+
+/** The closest two stars of a picture, extra stars included. */
+export function closestStars(pic: Picture): number {
+  const all = [...pic.stars, ...pic.extra];
+  let best = Infinity;
+  for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) best = Math.min(best, Math.hypot(all[i].x - all[j].x, all[i].y - all[j].y));
+  return best;
+}
+
+/** Lighting of a picture: a level star is lit once solved, an extra star once every level it is joined to is. */
+export function pictureLit(pic: Picture, solved: (level: number) => boolean): { stars: boolean[]; extra: boolean[] } {
+  const stars = pic.stars.map((_, i) => solved(i));
+  const extra = pic.extra.map((_, e) => {
+    const next = pic.lines.flatMap(([a, b]) => ('extra' in a && a.extra === e ? [b] : 'extra' in b && b.extra === e ? [a] : [])).filter((r): r is { level: number } => 'level' in r);
+    return next.length ? next.every((r) => stars[r.level]) : stars.every(Boolean);
+  });
+  return { stars, extra };
+}
+
+export interface Rect {
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+}
+
+/** Where a star's name goes, around its dot. */
+export type LabelSide = 'below' | 'above' | 'right' | 'left' | 'below-right' | 'below-left' | 'above-right' | 'above-left';
+const SIDES: Array<[LabelSide, number]> = [['below', 0], ['above', 3], ['right', 6], ['left', 6], ['below-right', 9], ['below-left', 9], ['above-right', 12], ['above-left', 12]];
+
+/** The box of a label of size `w` × `h` on `side` of a dot of radius `r` at `p`. */
+export function labelRect(p: Point, side: LabelSide, w: number, h: number, r: number): Rect {
+  const gap = 3;
+  let x = p.x - w / 2;
+  let y = p.y + r + gap;
+  if (side.startsWith('above')) y = p.y - r - gap - h;
+  if (side === 'right' || side === 'left') y = p.y - h / 2;
+  if (side === 'right') x = p.x + r + gap;
+  if (side === 'left') x = p.x - r - gap - w;
+  if (side.endsWith('-right')) x = p.x - r * 0.6;
+  if (side.endsWith('-left')) x = p.x + r * 0.6 - w;
+  return { x0: x, y0: y, x1: x + w, y1: y + h };
+}
+
+const overlap = (a: Rect, b: Rect) => Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0)) * Math.max(0, Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0));
+
+/** Length of the part of segment a–b inside rectangle r (Liang–Barsky clipping). */
+function segmentIn(a: Point, b: Point, r: Rect): number {
+  let t0 = 0;
+  let t1 = 1;
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  for (const [p, q] of [[-dx, a.x - r.x0], [dx, r.x1 - a.x], [-dy, a.y - r.y0], [dy, r.y1 - a.y]]) {
+    if (p === 0) {
+      if (q < 0) return 0;
+    } else {
+      const t = q / p;
+      if (p < 0) t0 = Math.max(t0, t);
+      else t1 = Math.min(t1, t);
+    }
+  }
+  return t1 > t0 ? (t1 - t0) * Math.hypot(dx, dy) : 0;
 }
 
 /**
- * Readable star layout for a world view: stars snake through a grid sized to the
- * available space (row by row, alternating direction, so neighbours stay close and
- * lines never cross), each nudged by a stable random offset so it still looks like
- * a constellation. Cells are at least `minCell` wide/tall, so labels never collide;
- * if the space is too small the layout grows taller (the view scrolls).
+ * Picks a side for every star's label so that labels keep off the other dots, each other and, where
+ * they can, the lines; below the star where there is room. `dots` may hold more dots than labels
+ * (extra stars come after the labelled ones).
  */
-export function skyLayout(id: string, n: number, availW: number, availH: number, minCell = { w: 124, h: 116 }): SkyLayout {
-  const random = seeded(`sky:${id}`);
-  const maxCols = Math.max(1, Math.floor(availW / minCell.w));
-  // Pick the column count whose cells come closest to square, within the limits.
-  let best = { cols: 1, score: Infinity };
-  for (let cols = 1; cols <= Math.min(maxCols, n); cols++) {
-    const rows = Math.ceil(n / cols);
-    const cw = availW / cols;
-    const ch = Math.max(minCell.h, availH / rows);
-    const score = Math.abs(Math.log(cw / ch)) + (rows * minCell.h > availH ? 1 : 0);
-    if (score < best.score) best = { cols, score };
-  }
-  const cols = best.cols;
-  const rows = Math.ceil(n / cols);
-  const width = availW;
-  const height = Math.max(availH, rows * minCell.h);
-  const cw = width / cols;
-  const ch = height / rows;
-  const points: Point[] = [];
-  for (let i = 0; i < n; i++) {
-    const row = Math.floor(i / cols);
-    const inRow = Math.min(cols, n - row * cols);
-    let col = i % cols;
-    if (row % 2 === 1) col = inRow - 1 - col;
-    // Centre a short last row.
-    const offset = (cols - inRow) / 2;
-    const jx = (random() - 0.5) * 0.36;
-    const jy = (random() - 0.5) * 0.3;
-    points.push({ x: (col + offset + 0.5 + jx) * cw, y: (row + 0.42 + jy) * ch });
-  }
-  return { points, width, height };
-}
-
-export interface PathLayout {
-  /** Star centre of every level, in pixels inside a box of `width` × `height`. */
-  points: Map<string, Point>;
-  /** Lines between stars: each level is joined to the one before it on its path. */
-  links: Array<[string, string]>;
-  width: number;
-  height: number;
-}
-
-/**
- * Star layout for a world whose path may split. The levels before a split snake through the width
- * as in `skyLayout`; the paths after it sit side by side below (or one under the other when the
- * width is too narrow for that), each joined to the last star before the split. A world without a
- * split gets exactly its `skyLayout`.
- */
-export function pathLayout(id: string, levels: LevelPath, availW: number, availH: number, minCell = { w: 124, h: 116 }): PathLayout {
-  const points = new Map<string, Point>();
-  const links: Array<[string, string]> = [];
-  // Lays out `path` in the band x0..x0+w from y0 down; returns the band's bottom.
-  const place = (path: LevelPath, x0: number, w: number, y0: number, key: string, prev: string | undefined, fillTo: number): number => {
-    const ids = path.filter((item): item is string => typeof item === 'string');
-    const split = path.find((item): item is LevelPath[] => typeof item !== 'string');
-    let y = y0;
-    let last = prev;
-    if (ids.length) {
-      const l = skyLayout(key, ids.length, w, split ? 0 : Math.max(0, fillTo - y0), minCell);
-      // Start next to the star this path continues from: mirror the band if that star is on its right.
-      const from = last ? points.get(last) : undefined;
-      const mirror = !!from && l.points.length > 0 && Math.abs(from.x - (x0 + w - l.points[0].x)) < Math.abs(from.x - (x0 + l.points[0].x));
-      ids.forEach((lid, i) => {
-        points.set(lid, { x: x0 + (mirror ? w - l.points[i].x : l.points[i].x), y: y0 + l.points[i].y });
-        if (last) links.push([last, lid]);
-        last = lid;
-      });
-      y = y0 + l.height;
-    }
-    if (split) {
-      const side = w / split.length >= minCell.w;
-      let bottom = y;
-      split.forEach((sub, k) => {
-        const b = side ? place(sub, x0 + (k * w) / split.length, w / split.length, y, `${key}/${k}`, last, fillTo) : place(sub, x0, w, bottom, `${key}/${k}`, last, 0);
-        bottom = Math.max(bottom, b);
-      });
-      y = bottom;
-    }
-    return y;
+export function placeLabels(dots: Point[], sizes: Array<{ w: number; h: number }>, r: number, lines: Array<[Point, Point]>, bounds?: Rect): LabelSide[] {
+  const sides: LabelSide[] = sizes.map(() => 'below');
+  const cost = (i: number, side: LabelSide, pref: number) => {
+    const box = labelRect(dots[i], side, sizes[i].w, sizes[i].h, r);
+    let c = pref * 40;
+    dots.forEach((d, j) => {
+      if (j !== i) c += 30 * overlap(box, { x0: d.x - r - 2, y0: d.y - r - 2, x1: d.x + r + 2, y1: d.y + r + 2 });
+    });
+    sizes.forEach((s, j) => {
+      if (j !== i) c += 20 * overlap(box, labelRect(dots[j], sides[j], s.w, s.h, r));
+    });
+    for (const [a, b] of lines) c += 12 * segmentIn(a, b, box);
+    if (bounds) c += 50 * ((box.x1 - box.x0) * (box.y1 - box.y0) - overlap(box, bounds));
+    return c;
   };
-  const height = place(levels, 0, availW, 0, id, undefined, availH);
-  return { points, links, width: availW, height: Math.max(height, availH) };
+  for (let pass = 0; pass < 4; pass++) {
+    let changed = false;
+    for (let i = 0; i < sizes.length; i++) {
+      let best = { side: sides[i], c: Infinity };
+      for (const [side, pref] of SIDES) {
+        const c = cost(i, side, pref);
+        if (c < best.c - 1e-6) best = { side, c };
+      }
+      if (best.side !== sides[i]) changed = true;
+      sides[i] = best.side;
+    }
+    if (!changed) break;
+  }
+  return sides;
 }

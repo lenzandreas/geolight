@@ -7,7 +7,7 @@ import type { Progress } from '../game/progress';
 import { loc, t } from '../i18n';
 import type { LevelDef } from '../level/schema';
 import { worldLevels, type GalaxyDef, type WorldDef } from '../level/worlds';
-import { constellation, pathLayout, type Point } from './constellation';
+import { closestStars, labelRect, pictureLit, pictureSize, placeLabels, worldPicture, type Point, type Rect, type StarRef } from './constellation';
 import { h, icon, iconButton, svg } from './dom';
 import { PAGES, type NotebookPage } from '../notebook/pages';
 
@@ -17,39 +17,32 @@ export interface MiniSky {
   width: number;
   height: number;
   lines: Array<{ a: Point; b: Point; lit: boolean }>;
-  dots: Array<{ p: Point; lit: boolean }>;
+  /** Level stars, then the extra stars that only finish the picture. */
+  dots: Array<{ p: Point; lit: boolean; extra?: boolean }>;
 }
 
-/** The small constellation for a world's card: one star per level, lit once solved. */
+/** The small constellation for a world's card: its picture, each level's star lit once solved. */
 export function miniSky(world: WorldDef, solved: (id: string) => boolean): MiniSky {
   const W = 84;
   const H = 52;
   const P = 7;
   const ids = worldLevels(world);
-  // A single path gets a free-form constellation; a path that splits keeps its shape from the world screen.
-  let pos: Map<string, Point>;
-  let links: Array<[string, string]>;
-  if (ids.length === world.levels.length) {
-    const pts = constellation(world.id, ids.length, 0.7);
-    pos = new Map(ids.map((id, i) => [id, pts[i]]));
-    links = ids.slice(1).map((id, i) => [ids[i], id]);
-  } else {
-    const l = pathLayout(world.id, world.levels, 120, 70, { w: 24, h: 20 });
-    pos = new Map([...l.points].map(([id, p]) => [id, { x: p.x / l.width, y: p.y / l.height }]));
-    links = l.links;
-  }
-  const xs = [...pos.values()].map((p) => p.x);
-  const ys = [...pos.values()].map((p) => p.y);
-  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
-  const at = (id: string) => {
-    const p = pos.get(id)!;
-    return { x: P + (x1 > x0 ? (p.x - x0) / (x1 - x0) : 0.5) * (W - 2 * P), y: P + (y1 > y0 ? (p.y - y0) / (y1 - y0) : 0.5) * (H - 2 * P) };
-  };
+  const pic = worldPicture(world);
+  const size = pictureSize(pic);
+  const k = Math.min((W - 2 * P) / (size.width || 1), (H - 2 * P) / (size.height || 1));
+  const ox = (W - size.width * k) / 2;
+  const oy = (H - size.height * k) / 2;
+  const at = (p: Point) => ({ x: ox + p.x * k, y: oy + p.y * k });
+  const lit = pictureLit(pic, (i) => solved(ids[i]));
+  const ref = (r: StarRef) => ('level' in r ? { p: at(pic.stars[r.level]), lit: lit.stars[r.level] } : { p: at(pic.extra[r.extra]), lit: lit.extra[r.extra] });
   return {
     width: W,
     height: H,
-    lines: links.map(([from, to]) => ({ a: at(from), b: at(to), lit: solved(from) && solved(to) })),
-    dots: ids.map((id) => ({ p: at(id), lit: solved(id) })),
+    lines: pic.lines.map(([from, to]) => {
+      const [a, b] = [ref(from), ref(to)];
+      return { a: a.p, b: b.p, lit: a.lit && b.lit };
+    }),
+    dots: [...pic.stars.map((p, i) => ({ p: at(p), lit: lit.stars[i] })), ...pic.extra.map((p, e) => ({ p: at(p), lit: lit.extra[e], extra: true }))],
   };
 }
 
@@ -93,44 +86,113 @@ function shadowButton(o: WorldScreenOptions): HTMLElement | null {
   return btn;
 }
 
+/** Width of a star's name on the world screen, wrapped to at most `max` pixels: its lines and widest line. */
+function measureLabel(text: string, font: string, max: number): { w: number; lines: number } {
+  const ctx = (measureLabel.canvas ??= document.createElement('canvas')).getContext('2d');
+  if (!ctx) return { w: Math.min(max, text.length * 7), lines: Math.ceil((text.length * 7) / max) };
+  ctx.font = font;
+  let lines = 1;
+  let line = '';
+  let w = 0;
+  for (const word of text.split(/\s+/)) {
+    const next = line ? `${line} ${word}` : word;
+    if (line && ctx.measureText(next).width > max) {
+      w = Math.max(w, ctx.measureText(line).width);
+      lines++;
+      line = word;
+    } else line = next;
+  }
+  w = Math.max(w, ctx.measureText(line).width);
+  return { w: Math.min(max, Math.ceil(w)), lines };
+}
+measureLabel.canvas = undefined as HTMLCanvasElement | undefined;
+
 export function worldScreen(o: WorldScreenOptions): HTMLElement {
   const { world, campaign } = o;
+  const ids = worldLevels(world);
   const solved = (id: string) => !!o.progress.level(id);
-  // Lay the stars out for the space actually available below the header.
+  const small = window.innerWidth < 520;
+  // The world's picture, scaled to the space below the header, but never so small that its stars crowd.
   const availW = Math.min(820, window.innerWidth - 28);
   const availH = Math.max(320, window.innerHeight - 150);
-  const layout = pathLayout(world.id, world.levels, availW, availH, window.innerWidth < 520 ? { w: 104, h: 112 } : { w: 132, h: 124 });
-  const at = (id: string) => layout.points.get(id)!;
+  const pic = worldPicture(world);
+  const size = pictureSize(pic);
+  const r = small ? 18 : 22;
+  const room = { x: small ? 30 : 64, top: 28, bottom: 56 };
+  // As large as fits, up to a comfortable spacing; taller than the screen if the stars would crowd, never wider.
+  const fitW = (availW - 2 * room.x) / (size.width || 1);
+  const fit = Math.min(fitW, (availH - room.top - room.bottom) / (size.height || 1));
+  const closest = closestStars(pic);
+  const k = Math.min(fitW, Math.max(fit, (small ? 62 : 96) / closest), (small ? 120 : 170) / closest);
+  // On a narrow screen a wide picture leaves most of the height empty: stretch it a little to use it.
+  const ky = small ? k * Math.min(1.5, Math.max(1, (availH - room.top - room.bottom) / ((size.height || 1) * k))) : k;
+  const dots = [...pic.stars, ...pic.extra].map((p) => ({ x: p.x * k, y: p.y * ky }));
+  const at = (ref: StarRef) => ('level' in ref ? dots[ref.level] : dots[pic.stars.length + ref.extra]);
+  const segments = pic.lines.map(([a, b]): [Point, Point] => [at(a), at(b)]);
 
-  const sky = h('div', { class: 'world-sky', style: `width:${layout.width}px;height:${layout.height}px` });
-  const lines = svg('svg', { class: 'sky-lines', viewBox: `0 0 ${layout.width} ${layout.height}`, 'aria-hidden': 'true' });
-  for (const [from, to] of layout.links) {
-    const a = at(from);
-    const b = at(to);
-    lines.append(svg('line', { x1: a.x, y1: a.y, x2: b.x, y2: b.y, class: solved(from) && solved(to) ? 'lit' : campaign.levelOpen(to) ? 'open' : '' }));
+  // Each name goes on the side of its star where it is clear of the other stars, names and lines.
+  const font = `${small ? 11.5 : 12.5}px ${getComputedStyle(document.body).fontFamily}`;
+  const lineH = small ? 13.5 : 14.5;
+  const sizes = ids.map((id) => {
+    const level = o.levels.find((l) => l.id === id)!;
+    const m = measureLabel(loc(level.name), font, small ? 84 : 104);
+    return { w: m.w + 14, h: m.lines * lineH + 4 + (solved(id) ? 14 : 0) };
+  });
+  const sides = placeLabels(dots, sizes, r, segments, { x0: -room.x, y0: -room.top, x1: size.width * k + room.x, y1: size.height * ky + room.bottom });
+  const tags = ids.map((_, i) => labelRect(dots[i], sides[i], sizes[i].w, sizes[i].h, r));
+  // Fit the sky round its stars and names.
+  const box: Rect = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
+  for (const q of [...tags, ...dots.map((d) => ({ x0: d.x - r, y0: d.y - r, x1: d.x + r, y1: d.y + r }))]) {
+    box.x0 = Math.min(box.x0, q.x0);
+    box.y0 = Math.min(box.y0, q.y0);
+    box.x1 = Math.max(box.x1, q.x1);
+    box.y1 = Math.max(box.y1, q.y1);
   }
+  const width = Math.ceil(box.x1 - box.x0) + 8;
+  const height = Math.ceil(box.y1 - box.y0) + 8;
+  const shift = (p: Point) => ({ x: p.x - box.x0 + 4, y: p.y - box.y0 + 4 });
+
+  const lit = pictureLit(pic, (i) => solved(ids[i]));
+  const open = (ref: StarRef) => ('level' in ref ? campaign.levelOpen(ids[ref.level]) : true);
+  const isLit = (ref: StarRef) => ('level' in ref ? lit.stars[ref.level] : lit.extra[ref.extra]);
+  const sky = h('div', { class: 'world-sky', style: `width:${width}px;height:${height}px` });
+  const lines = svg('svg', { class: 'sky-lines', viewBox: `0 0 ${width} ${height}`, 'aria-hidden': 'true' });
+  pic.lines.forEach(([from, to], i) => {
+    const [a, b] = segments[i].map(shift);
+    const state = isLit(from) && isLit(to) ? 'lit' : open(from) && open(to) ? 'open' : '';
+    lines.append(svg('line', { x1: a.x, y1: a.y, x2: b.x, y2: b.y, class: state }));
+  });
+  pic.extra.forEach((_, e) => {
+    const p = shift(dots[pic.stars.length + e]);
+    lines.append(svg('circle', { cx: p.x, cy: p.y, r: 3.5, class: `sky-extra ${lit.extra[e] ? 'lit' : ''}` }));
+  });
   sky.append(lines);
 
   const nextId = campaign.next(world)?.world === world ? campaign.next(world)!.level.id : null;
-  worldLevels(world).forEach((id, i) => {
+  ids.forEach((id, i) => {
     const level = o.levels.find((l) => l.id === id)!;
-    const p = at(id);
+    const p = shift(dots[i]);
+    const tag = tags[i];
     const done = o.progress.level(id);
-    const open = campaign.levelOpen(id);
+    const isOpen = campaign.levelOpen(id);
     const stars = h('span', { class: 'mini-stars' });
     if (done) for (let s = 0; s < 3; s++) stars.append(h('span', { class: s < done.stars ? 'on' : '' }, '★'));
     const btn = h(
       'button',
       {
-        class: `star-btn ${done ? 'solved' : open ? 'open' : 'locked'} ${id === nextId ? 'next' : ''}`,
+        class: `star-btn ${done ? 'solved' : isOpen ? 'open' : 'locked'} ${id === nextId ? 'next' : ''} ${i === 0 ? 'start' : ''} ${world.bonus?.includes(id) ? 'bonus' : ''}`,
         type: 'button',
         style: `left:${p.x}px;top:${p.y}px`,
-        disabled: !open,
-        'aria-label': `${i + 1}. ${loc(level.name)}${open ? '' : ` (${t('locked')})`}`,
+        disabled: !isOpen,
+        'aria-label': `${loc(level.name)}${world.bonus?.includes(id) ? ` (${t('bonusLevel')})` : ''}${isOpen ? '' : ` (${t('locked')})`}`,
       },
-      h('span', { class: 'star-dot' }, String(i + 1)),
-      h('span', { class: 'star-label' }, loc(level.name)),
-      stars,
+      h('span', { class: 'star-dot' }),
+      h(
+        'span',
+        { class: `star-tag ${sides[i]}`, style: `left:${tag.x0 - dots[i].x}px;top:${tag.y0 - dots[i].y}px;width:${tag.x1 - tag.x0}px` },
+        h('span', { class: 'star-label' }, loc(level.name)),
+        stars,
+      ),
     );
     btn.addEventListener('click', () => o.onLevel(level));
     sky.append(btn);

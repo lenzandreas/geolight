@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "second-pass",
+  "name": { "en": "Second Pass", "de": "Zweiter Vorbeiflug" },
+  "intro": { "en": "The tiny ring sits behind the laser. A mirror alone never quite finds it.", "de": "Der winzige Ring liegt hinter dem Laser. Ein Spiegel allein trifft ihn nie ganz." },
+  "grid": { "w": 12, "h": 9 },
+  "entities": [
+    { "type": "laser", "x": 0, "y": 4, "angle": 0 },
+    { "type": "sink", "x": 2, "y": 2, "params": { "required": 0.9, "radius": 0.15 } },
+    { "type": "wall", "x": 0, "y": 3, "params": { "w": 3 } },
+    { "type": "sensor", "x": 8, "y": 4 },
+    { "type": "sensor", "x": 6, "y": 3 },
+    { "type": "sensor", "x": 4, "y": 2 }
+  ],
+  "par": 2,
+  "inventory": [{ "type": "blackHole", "count": 1 }, { "type": "mirror", "count": 1 }],
+  "solution": [
+    { "type": "blackHole", "x": 5, "y": 5, "angle": 0 },
+    { "type": "mirror", "x": 9, "y": 6, "angle": 30 }
+  ]
+}

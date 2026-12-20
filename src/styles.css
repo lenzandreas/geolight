@@ -755,11 +755,11 @@ button {
 
 .world-body {
   flex: 1;
-  overflow-y: auto;
+  overflow: auto;
   padding: 0 14px 24px;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: safe center;
 }
 .world-intro {
   display: flex;
@@ -773,18 +773,33 @@ button {
   position: relative;
   flex: none;
 }
+.sky-extra {
+  fill: rgba(170, 180, 255, 0.45);
+}
+.sky-extra.lit {
+  fill: rgba(255, 220, 160, 0.9);
+}
+/* A level's star: the button sits on the star's centre; its dot and name hang off it. */
 .star-btn {
   position: absolute;
-  transform: translate(-50%, -22px);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 3px;
+  width: 0;
+  height: 0;
   border: none;
   background: none;
   cursor: pointer;
   padding: 0;
-  width: 112px;
+}
+.star-btn .star-dot {
+  position: absolute;
+  left: -22px;
+  top: -22px;
+}
+.star-tag {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
 }
 .star-dot {
   width: 44px;
@@ -825,12 +840,28 @@ button {
     box-shadow: 0 0 26px rgba(169, 184, 255, 0.85);
   }
 }
+/* A bonus level: a dashed ring round its star. */
+.star-btn.bonus .star-dot::before {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(214, 170, 255, 0.7);
+}
+/* The world's start: a second ring round its star. */
+.star-btn.start .star-dot::after {
+  content: '';
+  position: absolute;
+  inset: -7px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 216, 143, 0.55);
+}
 .star-btn.locked {
   opacity: 0.38;
   cursor: default;
 }
 .star-label {
-  font-size: 0.78rem;
+  font-size: 12.5px;
   line-height: 1.15;
   text-align: center;
   color: var(--text);
@@ -851,15 +882,17 @@ button {
 }
 
 @media (max-width: 520px) {
-  .star-btn {
-    width: 92px;
-  }
   .star-dot {
-    width: 40px;
-    height: 40px;
+    width: 36px;
+    height: 36px;
+    font-size: 0.88rem;
+  }
+  .star-btn .star-dot {
+    left: -18px;
+    top: -18px;
   }
   .star-label {
-    font-size: 0.72rem;
+    font-size: 11.5px;
   }
 }
 

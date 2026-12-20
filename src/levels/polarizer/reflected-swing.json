@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "reflected-swing",
+  "name": { "en": "Reflected Swing", "de": "Gespiegelter Schwung" },
+  "intro": { "en": "A mirror turns a swing over: 30° comes back as 150°. The ring counts only light swinging at 30°, and nothing else may reach it.", "de": "Ein Spiegel dreht die Schwingung um: aus 30° werden 150°. Der Ring zählt nur Licht, das unter 30° schwingt, und nichts anderes darf ihn erreichen." },
+  "grid": { "w": 10, "h": 6 },
+  "entities": [
+    { "type": "laser", "x": 0, "y": 4, "angle": 0 },
+    { "type": "sink", "x": 8, "y": 3, "params": { "required": 0.45, "pol": 30, "strict": true } }
+  ],
+  "par": 2,
+  "inventory": [{ "type": "polarizer", "count": 1 }, { "type": "mirror", "count": 1 }],
+  "solution": [
+    { "type": "polarizer", "x": 4, "y": 4, "angle": 150 },
+    { "type": "mirror", "x": 8, "y": 4, "angle": 45 }
+  ]
+}

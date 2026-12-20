@@ -88,6 +88,7 @@ export const en = {
   piece_fibre: 'Fibre',
   piece_slit: 'Slit',
   shadowLevel: 'Shadow level',
+  bonusLevel: 'bonus level',
   shadowLockedHint: 'Solve {n} levels here to open it',
   shadowOpened: 'A shadow level opened in {world}.',
   shadowDone: 'The shadow fell where it should. This constellation has its moon.',

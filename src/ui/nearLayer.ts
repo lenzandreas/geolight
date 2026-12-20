@@ -380,15 +380,16 @@ export function nearLayer(o: { campaign: Campaign; solved(id: string): boolean; 
         for (const d of c.sky.dots) {
           if (d.lit) continue;
           const p = q(d.p);
-          ctx.moveTo(p.x + 1.8 * k, p.y);
-          ctx.arc(p.x, p.y, 1.8 * k, 0, 2 * Math.PI);
+          const r = (d.extra ? 1.1 : 1.8) * k;
+          ctx.moveTo(p.x + r, p.y);
+          ctx.arc(p.x, p.y, r, 0, 2 * Math.PI);
         }
         ctx.fillStyle = 'rgba(200, 210, 255, 0.55)';
         ctx.fill();
         for (const d of c.sky.dots) {
           if (!d.lit) continue;
           const p = q(d.p);
-          const r = 2.6 * k * (16 / 6);
+          const r = (d.extra ? 1.6 : 2.6) * k * (16 / 6);
           ctx.drawImage(star, p.x - r, p.y - r, 2 * r, 2 * r);
         }
         top += skyH + gap;

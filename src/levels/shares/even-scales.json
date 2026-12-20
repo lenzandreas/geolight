@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "even-scales",
+  "name": { "en": "Even Scales", "de": "Gleiche Waagschalen" },
+  "intro": { "en": "The top ring wants more than the strong laser's half. There is just enough light, if none of it is wasted.", "de": "Der obere Ring will mehr als die Hälfte des starken Lasers. Das Licht reicht gerade, wenn nichts davon verloren geht." },
+  "grid": { "w": 10, "h": 7 },
+  "rotationStep": 45,
+  "entities": [
+    { "type": "laser", "x": 0, "y": 2, "angle": 0 },
+    { "type": "laser", "x": 3, "y": 6, "angle": 270, "params": { "power": 0.5 } },
+    { "type": "sink", "x": 9, "y": 2, "params": { "required": 0.7 } },
+    { "type": "sink", "x": 9, "y": 0, "params": { "required": 0.35 } },
+    { "type": "sink", "x": 6, "y": 6, "params": { "required": 0.35 } }
+  ],
+  "par": 3,
+  "inventory": [{ "type": "splitter", "count": 2 }, { "type": "mirror", "count": 2 }],
+  "solution": [
+    { "type": "splitter", "x": 3, "y": 2, "angle": 45 },
+    { "type": "mirror", "x": 3, "y": 0, "angle": 45 },
+    { "type": "splitter", "x": 6, "y": 0, "angle": 135 }
+  ]
+}

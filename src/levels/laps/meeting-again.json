@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "meeting-again",
+  "name": { "en": "Meeting Again", "de": "Wiedersehen" },
+  "intro": { "en": "Each ring wants more of its colour than one line of a rainbow brings. Lines that leave at different times can meet again.", "de": "Jeder Ring will mehr von seiner Farbe, als eine Linie eines Regenbogens bringt. Linien, die zu verschiedenen Zeiten aufbrechen, können sich wiedertreffen." },
+  "grid": { "w": 10, "h": 7 },
+  "edges": "wrap",
+  "entities": [
+    { "type": "laser", "x": 0, "y": 3, "angle": 0 },
+    { "type": "sink", "x": 6, "y": 6, "params": { "required": 0.15, "color": "green", "strict": true, "radius": 0.2 } },
+    { "type": "sink", "x": 3, "y": 2, "params": { "required": 0.13, "color": "blue", "strict": true, "radius": 0.2 } }
+  ],
+  "par": 1,
+  "inventory": [{ "type": "grating", "count": 1 }],
+  "solution": [
+    { "type": "grating", "x": 1, "y": 3, "angle": 15 }
+  ]
+}

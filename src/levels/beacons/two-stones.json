@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "id": "two-stones",
+  "name": { "en": "Two Stones", "de": "Zwei Steine" },
+  "intro": { "en": "Both stones have to glow, and the blue ring at the end wants what's left of the beam. One pane for all three.", "de": "Beide Steine müssen leuchten, und der blaue Ring am Ende will, was vom Strahl übrig ist. Eine Scheibe für alle drei." },
+  "grid": { "w": 10, "h": 7 },
+  "entities": [
+    { "type": "laser", "x": 0, "y": 3, "angle": 0, "params": { "color": "blue" } },
+    { "type": "phosphor", "x": 6, "y": 1 },
+    { "type": "phosphor", "x": 6, "y": 5 },
+    { "type": "sink", "x": 5, "y": 0, "params": { "required": 0.01, "color": "green", "strict": true } },
+    { "type": "sink", "x": 5, "y": 6, "params": { "required": 0.01, "color": "green", "strict": true } },
+    { "type": "sink", "x": 9, "y": 3, "params": { "required": 0.07, "color": "blue", "strict": true } }
+  ],
+  "par": 1,
+  "inventory": [{ "type": "diffuser", "count": 1 }],
+  "solution": [
+    { "type": "diffuser", "x": 3, "y": 3, "angle": 0 }
+  ]
+}

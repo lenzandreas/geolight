@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "stone-ladder",
+  "name": { "en": "Stone Ladder", "de": "Steinleiter" },
+  "intro": { "en": "The red stone sits where no blue beam can reach it. But a green glow is bluer than red.", "de": "Der rote Stein liegt dort, wo kein blauer Strahl ihn erreicht. Doch grünes Leuchten ist blauer als Rot." },
+  "grid": { "w": 10, "h": 6 },
+  "rotationStep": 45,
+  "entities": [
+    { "type": "laser", "x": 0, "y": 4, "angle": 0, "params": { "color": "blue" } },
+    { "type": "phosphor", "x": 4, "y": 1 },
+    { "type": "phosphor", "x": 8, "y": 1, "params": { "color": "red" } },
+    { "type": "sink", "x": 9, "y": 4, "params": { "required": 0.45, "color": "blue" } },
+    { "type": "sink", "x": 9, "y": 0, "params": { "required": 0.0025, "color": "red" } },
+    { "type": "wall", "x": 8, "y": 2 }
+  ],
+  "par": 2,
+  "inventory": [{ "type": "splitter", "count": 1 }, { "type": "lens", "count": 1, "params": { "f": 1 } }],
+  "solution": [
+    { "type": "splitter", "x": 4, "y": 4, "angle": 45 },
+    { "type": "lens", "x": 5, "y": 1, "angle": 0, "params": { "f": 1 } }
+  ]
+}

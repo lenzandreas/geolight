@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "shadow-play",
+  "name": { "en": "Shadow Play", "de": "Schattenspiel" },
+  "intro": { "en": "Both rings want a glow, and a ring throws a shadow like anything else.", "de": "Beide Ringe wollen ein Leuchten, und ein Ring wirft einen Schatten wie alles andere." },
+  "grid": { "w": 10, "h": 7 },
+  "entities": [
+    { "type": "laser", "x": 0, "y": 6, "angle": 0 },
+    { "type": "sink", "x": 5, "y": 3, "params": { "required": 0.15 } },
+    { "type": "sink", "x": 7, "y": 1, "params": { "required": 0.08 } }
+  ],
+  "par": 1,
+  "inventory": [{ "type": "diffuser", "count": 1 }],
+  "solution": [
+    { "type": "diffuser", "x": 5, "y": 6, "angle": 300 }
+  ]
+}

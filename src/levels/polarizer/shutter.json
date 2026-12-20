@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "shutter",
+  "name": { "en": "Shutter", "de": "Verschluss" },
+  "intro": { "en": "The ring counts only light swinging straight across, and the guard below must stay dark. One disc.", "de": "Der Ring zählt nur Licht, das waagerecht schwingt, und der Wächter unten muss dunkel bleiben. Eine Scheibe." },
+  "grid": { "w": 10, "h": 7 },
+  "entities": [
+    { "type": "laser", "x": 0, "y": 3, "angle": 0 },
+    { "type": "laser", "x": 6, "y": 0, "angle": 90, "params": { "pol": 90 } },
+    { "type": "sensor", "x": 6, "y": 6 },
+    { "type": "sink", "x": 9, "y": 3, "params": { "required": 0.45, "pol": 0, "strict": true } }
+  ],
+  "par": 1,
+  "inventory": [{ "type": "polarizer", "count": 1 }],
+  "solution": [
+    { "type": "polarizer", "x": 6, "y": 3, "angle": 0 }
+  ]
+}

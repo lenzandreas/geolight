@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "bounce-back",
+  "name": { "en": "Bounce Back", "de": "Zurückgeworfen" },
+  "intro": { "en": "The laser swings at 30°, the ring wants a full quarter turn to 120°, and a good deal of the light.", "de": "Der Laser schwingt unter 30°, der Ring will eine ganze Vierteldrehung auf 120°, und viel vom Licht." },
+  "grid": { "w": 10, "h": 7 },
+  "entities": [
+    { "type": "laser", "x": 0, "y": 5, "angle": 0, "params": { "pol": 30 } },
+    { "type": "sink", "x": 9, "y": 1, "params": { "required": 0.7, "pol": 120, "strict": true } },
+    { "type": "wall", "x": 8, "y": 0, "params": { "h": 3 } }
+  ],
+  "par": 2,
+  "inventory": [{ "type": "polarizer", "count": 2 }, { "type": "mirror", "count": 2 }],
+  "solution": [
+    { "type": "mirror", "x": 9, "y": 5, "angle": 45 },
+    { "type": "polarizer", "x": 9, "y": 3, "angle": 120 }
+  ]
+}

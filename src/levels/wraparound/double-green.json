@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "double-green",
+  "name": { "en": "Double Green", "de": "Doppeltes Grün" },
+  "intro": { "en": "Two green rings, one prism. Green leaves it once, yet arrives in two places.", "de": "Zwei grüne Ringe, ein Prisma. Grün verlässt es einmal und kommt doch an zwei Orten an." },
+  "grid": { "w": 10, "h": 7 },
+  "edges": "wrap",
+  "entities": [
+    { "type": "laser", "x": 0, "y": 3, "angle": 0 },
+    { "type": "sink", "x": 7, "y": 5, "params": { "required": 0.15, "color": "green", "strict": true, "radius": 0.2 } },
+    { "type": "sink", "x": 7, "y": 1, "params": { "required": 0.15, "color": "green", "strict": true, "radius": 0.2 } }
+  ],
+  "par": 1,
+  "inventory": [{ "type": "prism", "count": 1 }],
+  "solution": [
+    { "type": "prism", "x": 5, "y": 3, "angle": 60 }
+  ]
+}

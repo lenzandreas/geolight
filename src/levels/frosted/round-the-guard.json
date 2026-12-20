@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "id": "round-the-guard",
+  "name": { "en": "Round the Guard", "de": "Um die Wächter herum" },
+  "intro": { "en": "The guards let a faint glow pass, but no beam. The ring in the corner needs only a little light.", "de": "Die Wächter lassen ein schwaches Leuchten durch, aber keinen Strahl. Der Ring in der Ecke braucht nur wenig Licht." },
+  "grid": { "w": 10, "h": 7 },
+  "entities": [
+    { "type": "laser", "x": 0, "y": 1, "angle": 0 },
+    { "type": "sensor", "x": 8, "y": 6, "params": { "limit": 0.15 } },
+    { "type": "sensor", "x": 9, "y": 5, "params": { "limit": 0.15 } },
+    { "type": "sensor", "x": 8, "y": 5, "params": { "limit": 0.15 } },
+    { "type": "sink", "x": 9, "y": 6, "params": { "required": 0.012 } }
+  ],
+  "par": 1,
+  "inventory": [{ "type": "diffuser", "count": 1, "params": { "rays": 360 } }, { "type": "mirror", "count": 2 }],
+  "solution": [
+    { "type": "diffuser", "x": 5, "y": 1, "angle": 45, "params": { "rays": 360 } }
+  ]
+}
