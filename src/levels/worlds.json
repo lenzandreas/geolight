@@ -345,6 +345,7 @@
     "about": {"en": "Large houses of rooms and doorways: plan which share of the light each room gets and by which way it comes, with mirrors and splitters; fibres carry light to rooms without a door.", "de": "Große Häuser aus Räumen und Durchgängen: plane, welchen Anteil des Lichts jeder Raum bekommt und auf welchem Weg, mit Spiegeln und Strahlteilern; Glasfasern bringen Licht in Räume ohne Tür."},
     "parents": ["spectrometer"],
     "levels": ["entrance-hall", "the-east-wing", "through-the-wall", "guest-rooms", "night-shift", "grand-tour"],
+    "bonus": ["three-eighths"],
     "shadow": "shadow-halls"
   },
   {
@@ -374,7 +375,8 @@
     "name": {"en": "Wings of Colour", "de": "Farbige Flügel"},
     "about": {"en": "Each wing of the house wants its own colour. The colour mirror comes back to sort white light by colour without losing any, and filters, polarizing doors, gates and furniture from both parent worlds set the budget: which colour goes where, and how much of it.", "de": "Jeder Flügel des Hauses will seine eigene Farbe. Der Farbspiegel kehrt zurück und sortiert weißes Licht nach Farben, ohne etwas zu verlieren; Filter, polarisierende Türen, Tore und Möbel aus beiden Elternwelten bestimmen das Budget: welche Farbe wohin geht und wie viel davon."},
     "parents": ["lockeddoors", "movinghouse"],
-    "levels": ["red-wing", "three-wings", "repainting", "colour-key", "turning-colours", "half-of-everything", "making-white", "open-house"],
+    "levels": ["red-wing", "three-wings", "repainting", "colour-key", "turning-colours", "half-of-everything", "making-white", "open-house", "halves-first"],
+    "bonus": ["spare-blue", "mixed-doubles"],
     "shadow": "shadow-wingsofcolour"
   },
   {
@@ -404,7 +406,7 @@
     "name": {"en": "House of Prisms", "de": "Haus der Prismen"},
     "about": {"en": "The prism comes back: one white beam becomes red, green and blue, and each wing of the house wants its own. A planning puzzle, not an angle puzzle: which colour leaves through which door, and how much of it is left.", "de": "Das Prisma kommt zurück: Aus einem weißen Strahl werden Rot, Grün und Blau, und jeder Flügel des Hauses will seine eigene Farbe. Ein Planungsrätsel, kein Winkelrätsel: Welche Farbe geht durch welche Tür, und wie viel ist noch übrig?"},
     "parents": ["wingsofcolour"],
-    "levels": ["rainbow-room", "half-for-the-hall", "the-gallery", "paid-in-blue", "two-rainbows", "rainbow-key"],
+    "levels": ["rainbow-room", "half-for-the-hall", "the-gallery", "paid-in-blue", "quiet-gallery", "two-rainbows", "rainbow-key"],
     "shadow": "shadow-prismhouse"
   }
 ]

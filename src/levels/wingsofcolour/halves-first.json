@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "id": "halves-first",
+  "name": { "en": "Halves First", "de": "Erst halbieren" },
+  "intro": { "en": "Every room wants half of its colours, and the colour mirrors don't halve anything.", "de": "Jedes Zimmer will die Hälfte seiner Farben, und die Farbspiegel halbieren nichts." },
+  "grid": { "w": 23, "h": 14 },
+  "entities": [
+    { "type": "laser", "x": 0, "y": 6, "angle": 0 },
+    { "type": "wall", "x": 0, "y": 4, "params": { "w": 3, "h": 1 } },
+    { "type": "wall", "x": 4, "y": 4, "params": { "w": 7, "h": 1 } },
+    { "type": "wall", "x": 12, "y": 4, "params": { "w": 7, "h": 1 } },
+    { "type": "wall", "x": 20, "y": 4, "params": { "w": 3, "h": 1 } },
+    { "type": "wall", "x": 0, "y": 9, "params": { "w": 3, "h": 1 } },
+    { "type": "wall", "x": 4, "y": 9, "params": { "w": 7, "h": 1 } },
+    { "type": "wall", "x": 12, "y": 9, "params": { "w": 7, "h": 1 } },
+    { "type": "wall", "x": 20, "y": 9, "params": { "w": 3, "h": 1 } },
+    { "type": "wall", "x": 7, "y": 0, "params": { "w": 1, "h": 2 } },
+    { "type": "wall", "x": 7, "y": 3, "params": { "w": 1, "h": 1 } },
+    { "type": "wall", "x": 15, "y": 0, "params": { "w": 1, "h": 4 } },
+    { "type": "wall", "x": 7, "y": 10, "params": { "w": 1, "h": 4 } },
+    { "type": "wall", "x": 15, "y": 10, "params": { "w": 1, "h": 4 } },
+    { "type": "sink", "x": 3, "y": 0, "params": { "required": 0.3, "color": "cyan", "strict": true, "each": true } },
+    { "type": "sink", "x": 12, "y": 2, "params": { "required": 0.15, "color": "red", "strict": true } },
+    { "type": "sink", "x": 11, "y": 12, "params": { "required": 0.15, "color": "green", "strict": true } },
+    { "type": "sink", "x": 19, "y": 1, "params": { "required": 0.3, "color": "magenta", "strict": true, "each": true } }
+  ],
+  "par": 4,
+  "inventory": [{ "type": "dichroic", "count": 1, "params": { "color": "red" } }, { "type": "dichroic", "count": 1, "params": { "color": "green" } }, { "type": "dichroic", "count": 1, "params": { "color": "blue" } }, { "type": "splitter", "count": 1 }, { "type": "mirror", "count": 2 }],
+  "solution": [
+    { "type": "splitter", "x": 3, "y": 6, "angle": 45 },
+    { "type": "dichroic", "x": 3, "y": 2, "angle": 45, "params": { "color": "red" } },
+    { "type": "dichroic", "x": 11, "y": 6, "angle": 135, "params": { "color": "green" } },
+    { "type": "mirror", "x": 19, "y": 6, "angle": 45 }
+  ]
+}

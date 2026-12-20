@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "id": "spare-blue",
+  "name": { "en": "Spare Blue", "de": "Übriges Blau" },
+  "intro": { "en": "The rings want every bit of red and green. The lock in the south-west doesn't mind which colour pays it.", "de": "Die Ringe wollen jedes bisschen Rot und Grün. Dem Schloss im Südwesten ist egal, welche Farbe es bezahlt." },
+  "grid": { "w": 22, "h": 14 },
+  "entities": [
+    { "type": "laser", "x": 0, "y": 3, "angle": 0 },
+    { "type": "wall", "x": 14, "y": 7, "params": { "w": 1, "h": 1 } },
+    { "type": "wall", "x": 7, "y": 7, "params": { "w": 1, "h": 1 } },
+    { "type": "wall", "x": 7, "y": 0, "params": { "w": 1, "h": 3 } },
+    { "type": "wall", "x": 7, "y": 4, "params": { "w": 1, "h": 3 } },
+    { "type": "wall", "x": 7, "y": 8, "params": { "w": 1, "h": 2 } },
+    { "type": "wall", "x": 7, "y": 11, "params": { "w": 1, "h": 3 } },
+    { "type": "wall", "x": 14, "y": 0, "params": { "w": 1, "h": 3 } },
+    { "type": "wall", "x": 14, "y": 4, "params": { "w": 1, "h": 3 } },
+    { "type": "wall", "x": 14, "y": 8, "params": { "w": 1, "h": 3 } },
+    { "type": "wall", "x": 14, "y": 12, "params": { "w": 1, "h": 2 } },
+    { "type": "wall", "x": 0, "y": 7, "params": { "w": 3, "h": 1 } },
+    { "type": "wall", "x": 4, "y": 7, "params": { "w": 3, "h": 1 } },
+    { "type": "wall", "x": 8, "y": 7, "params": { "w": 2, "h": 1 } },
+    { "type": "wall", "x": 11, "y": 7, "params": { "w": 3, "h": 1 } },
+    { "type": "wall", "x": 15, "y": 7, "params": { "w": 7, "h": 1 } },
+    { "id": "key", "type": "photocell", "x": 3, "y": 11, "params": { "required": 0.25 } },
+    { "type": "gate", "x": 14, "y": 3, "params": { "w": 1, "h": 1, "by": "key" } },
+    { "type": "sink", "x": 19, "y": 3, "params": { "required": 0.3, "color": "yellow", "strict": true, "each": true } },
+    { "type": "sink", "x": 19, "y": 11, "params": { "required": 0.15, "color": "red", "strict": true } },
+    { "type": "sink", "x": 10, "y": 13, "params": { "required": 0.15, "color": "green", "strict": true } }
+  ],
+  "par": 3,
+  "inventory": [{ "type": "dichroic", "count": 1, "params": { "color": "red" } }, { "type": "dichroic", "count": 1, "params": { "color": "blue" } }, { "type": "splitter", "count": 1 }, { "type": "mirror", "count": 2 }],
+  "solution": [
+    { "type": "dichroic", "x": 3, "y": 3, "angle": 135, "params": { "color": "blue" } },
+    { "type": "splitter", "x": 10, "y": 3, "angle": 135 },
+    { "type": "dichroic", "x": 10, "y": 11, "angle": 135, "params": { "color": "red" } }
+  ]
+}
