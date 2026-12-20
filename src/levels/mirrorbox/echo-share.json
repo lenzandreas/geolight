@@ -2,17 +2,18 @@
   "schema": 1,
   "id": "echo-share",
   "name": { "en": "Echo Share", "de": "Echoanteil" },
-  "intro": { "en": "Two rings, one splitter, and nothing between the lower ring and the light. Light sent away can come back.", "de": "Zwei Ringe, ein Teiler, und nichts zwischen dem unteren Ring und dem Licht. Fortgeschicktes Licht kann zurückkommen." },
+  "intro": { "en": "The lower ring only gets what comes back. A wall gives back half of what it gets.", "de": "Der untere Ring bekommt nur, was zurückkommt. Eine Wand gibt die Hälfte zurück." },
   "grid": { "w": 10, "h": 7 },
   "edges": "mirror",
   "entities": [
     { "type": "laser", "x": 0, "y": 3, "angle": 0 },
-    { "type": "sink", "x": 5, "y": 0, "params": { "required": 0.45 } },
-    { "type": "sink", "x": 5, "y": 6, "params": { "required": 0.11 } }
+    { "type": "sink", "x": 5, "y": 0, "params": { "required": 0.48 } },
+    { "type": "sink", "x": 5, "y": 6, "params": { "required": 0.24 } },
+    { "type": "splitter", "x": 5, "y": 3, "angle": 45, "lock": "fixed" }
   ],
   "par": 1,
-  "inventory": [{ "type": "splitter", "count": 1 }, { "type": "mirror", "count": 1 }],
+  "inventory": [{ "type": "mirror", "count": 1 }],
   "solution": [
-    { "type": "splitter", "x": 5, "y": 3, "angle": 45 }
+    { "type": "mirror", "x": 9, "y": 3, "angle": 0 }
   ]
 }
