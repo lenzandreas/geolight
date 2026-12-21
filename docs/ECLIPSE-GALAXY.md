@@ -38,7 +38,7 @@ Layout counts are from `npm run level -- check --deep`; no level can be won with
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Good Night | The night is solved from the start. A splitter turns the day's light and still lets the night's through. | The mirror fills the day ring completely and puts out the night. | 1 | 1 | 0 |
 | 2 | Changing Shifts | The laser and the ring beside it trade places. Light takes the same road back, but the splitter's other half leaves on its other side. | A layout for the day alone: there are more than 30, and 2 of them survive the night. | 3 | 2 | 11 |
-| 3 | Night Vision | The laser is cyan by day and red by night. A filter is a wall for one half and nothing for the other, so one splitter becomes a switch. | The splitter alone fills both rings and trips both sensors. | 3 | 3 | 31 |
+| 3 | Night Vision | The laser is cyan by day and red by night. A filter is a wall for one half and nothing for the other, so one splitter becomes a switch. | The splitter and the turned mirror fill both rings, and trip both sensors. | 3 | 3 | 31 |
 
 None of them meets the bar of 80 tries. The effort model builds one solution move by move and gives a move credit when either half looks better; it does not know that a move good by day can be wrong by night, so it probably underrates this galaxy. Ratings and times from the prototypes are the first thing to collect (win card, then Settings → Playtest data).
 
