@@ -1,0 +1,127 @@
+{
+  "schema": 1,
+  "id": "round-the-clock",
+  "name": {
+    "en": "Round the Clock",
+    "de": "Rund um die Uhr"
+  },
+  "dayNight": true,
+  "grid": {
+    "w": 8,
+    "h": 7
+  },
+  "entities": [
+    {
+      "id": "sun",
+      "type": "laser",
+      "x": 7,
+      "y": 5,
+      "angle": 180,
+      "phase": "day",
+      "params": {
+        "color": "yellow"
+      }
+    },
+    {
+      "id": "moon",
+      "type": "laser",
+      "x": 7,
+      "y": 1,
+      "angle": 180,
+      "phase": "night",
+      "params": {
+        "color": "cyan"
+      }
+    },
+    {
+      "id": "d1",
+      "type": "sink",
+      "x": 0,
+      "y": 3,
+      "phase": "day",
+      "params": {
+        "required": 0.46,
+        "color": "yellow",
+        "strict": true,
+        "radius": 0.2
+      }
+    },
+    {
+      "id": "d2",
+      "type": "sink",
+      "x": 7,
+      "y": 1,
+      "phase": "day",
+      "params": {
+        "required": 0.23,
+        "color": "green",
+        "strict": true,
+        "radius": 0.2
+      }
+    },
+    {
+      "id": "n1",
+      "type": "sink",
+      "x": 7,
+      "y": 3,
+      "phase": "night",
+      "params": {
+        "required": 0.46,
+        "color": "cyan",
+        "strict": true,
+        "radius": 0.2
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "mirror",
+      "count": 2
+    },
+    {
+      "type": "filter",
+      "count": 1,
+      "params": {
+        "color": "cyan"
+      }
+    },
+    {
+      "type": "splitter",
+      "count": 1
+    }
+  ],
+  "intro": {
+    "en": "Yellow light by day, cyan by night, and one ring that wants green.",
+    "de": "Gelbes Licht am Tag, türkises in der Nacht, und ein Ring, der Grün will."
+  },
+  "par": 4,
+  "solution": [
+    {
+      "type": "mirror",
+      "x": 1,
+      "y": 5,
+      "angle": 135
+    },
+    {
+      "type": "mirror",
+      "x": 1,
+      "y": 1,
+      "angle": 45
+    },
+    {
+      "type": "filter",
+      "x": 5,
+      "y": 1,
+      "angle": 0,
+      "params": {
+        "color": "cyan"
+      }
+    },
+    {
+      "type": "splitter",
+      "x": 1,
+      "y": 3,
+      "angle": 135
+    }
+  ]
+}

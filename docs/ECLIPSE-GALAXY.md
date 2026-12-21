@@ -39,7 +39,7 @@ Layout counts are from `npm run level -- check --deep`; no level can be won with
 | 1 | Good Night | The night is solved from the start. A splitter turns the day's light and still lets the night's through. | The mirror fills the day ring completely and puts out the night. | 1 | 1 | 0 |
 | 2 | Trading Places | The laser and a ring swap places at nightfall, so the same corner has to work in both directions. | Day needs only two pieces, a splitter and a mirror in the laser's row. By night one of the two rings stays dark, and the spare mirror cannot save it. | 3 | 2 | 5 |
 | 3 | Graveyard Shift | Two splitters each serve both lasers. | Three pieces fill all three day rings. By night one ring of three stays dark, and the spare mirror cannot save it. | 4 | 1 found | 11 |
-| 4 | Night Vision | The laser is cyan by day and red by night. A filter is a wall for one half and nothing for the other, so one splitter becomes a switch. | The splitter and the turned mirror fill both rings, and trip both sensors. | 3 | 3 | 31 |
+| 4 | Round the Clock | One splitter in the middle of the board joins two roads: yellow comes up from below by day, cyan down from above by night. The cyan filter turns yellow green and leaves cyan alone. | The splitter goes on the day laser's row, where it fills both day rings. By night the light leaves two cells below the ring, and all four pieces are used. | 4 | 4 or more (search not finished), those found are one idea in other columns | 24 |
 
 None of them meets the bar of 80 tries. The effort model builds one solution move by move and gives a move credit when either half looks better; it does not know that a move good by day can be wrong by night, so it probably underrates this galaxy. Ratings and times from the prototypes are the first thing to collect (win card, then Settings → Playtest data).
 
@@ -47,11 +47,11 @@ None of them meets the bar of 80 tries. The effort model builds one solution mov
 
 Count the layouts of the day alone, the night alone and both together. A good Eclipse level has many, many and one to three.
 
-That is not enough: see the first playtest. The levels 2 and 3 also pass a stricter test. Every natural answer to the day (right angles, fewest pieces) must be a **dead end**: with it left standing, the rest of the tray cannot win. Both came from a random search that kept only such boards.
+That is not enough: see the first playtest. Levels 2 to 4 also pass a stricter test. Every natural answer to the day (right angles, fewest pieces) must be a **dead end**: with it left standing, the rest of the tray cannot win. In level 4 the same holds for the natural answers to the night. All three came from a random search that kept only such boards.
 
 ## First playtest
 
-Good Night, Changing Shifts (since removed) and Night Vision were solved in 18, 26 and 42 seconds, without hints, all with 3 stars. Fun, but far too easy, and the first solution for one half usually solved the other as well. The many day-only layouts that had been counted were mostly odd, slanted ones no player tries first. It was also hard to tell which part belonged to which half.
+Good Night, Changing Shifts and Night Vision (the last two since replaced) were solved in 18, 26 and 42 seconds, without hints, all with 3 stars. Fun, but far too easy, and the first solution for one half usually solved the other as well. The many day-only layouts that had been counted were mostly odd, slanted ones no player tries first. It was also hard to tell which part belonged to which half.
 
 ## World plan (proposal)
 
@@ -73,4 +73,4 @@ Tides          Moonlight
 - Does the other half's light help, or distract? **(decide)** whether it is on from the start.
 - Are the two halves told apart at a glance now?
 - Does the first answer for the day now fail at night, and is that a surprise?
-- Does Night Vision feel like planning, or like fitting pieces?
+- Does Round the Clock feel like planning, or like fitting pieces?
