@@ -45,7 +45,7 @@ export function looksGood(entities: Entity[], t: TraceResult, ev: Evaluation, w:
     const e = entities.find((x) => x.id === s.id)!;
     const c = { x: e.x + 0.5, y: e.y + 0.5 };
     let d = diagonal;
-    for (const seg of t.segments) d = Math.min(d, pointSegmentDistance(c, seg.a, seg.b));
+    for (const seg of t.segments) if (!seg.phase || !e.phase || seg.phase === e.phase) d = Math.min(d, pointSegmentDistance(c, seg.a, seg.b));
     sum += 0.5 * (1 - d / diagonal);
   }
   return (n ? sum / n : 0) - bad;
@@ -95,11 +95,11 @@ const offGrid = (v: number, m: number) => {
   return Math.min(a, m - a);
 };
 const q = (v: number) => Math.round(v * 100);
-const segKey = (s: BeamSegment) => `${q(s.a.x)},${q(s.a.y)},${q(s.b.x)},${q(s.b.y)},${q(s.c[0])},${q(s.c[1])},${q(s.c[2])}`;
+const segKey = (s: BeamSegment) => `${s.phase ?? ''}${q(s.a.x)},${q(s.a.y)},${q(s.b.x)},${q(s.b.y)},${q(s.c[0])},${q(s.c[1])},${q(s.c[2])}`;
 /** All the light on the board: moves that leave the same light are the same move to the player. */
 const lightKey = (t: TraceResult) => t.segments.map(segKey).sort().join(';');
 /** A beam's line: where it starts and where it heads. A beam that a new piece cuts short keeps its line. */
-const lineKey = (s: BeamSegment) => `${q(s.a.x)},${q(s.a.y)},${Math.round(dir(s) * 10)},${q(s.c[0])},${q(s.c[1])},${q(s.c[2])}`;
+const lineKey = (s: BeamSegment) => `${s.phase ?? ''}${q(s.a.x)},${q(s.a.y)},${Math.round(dir(s) * 10)},${q(s.c[0])},${q(s.c[1])},${q(s.c[2])}`;
 const colours = (c: readonly number[]) => c.map((v) => (v > 1e-4 ? 1 : 0)).join('');
 
 /** Light that stands for a glow rather than a beam: bulbs, sunlight, glow stones and light scattered by frosted glass. */

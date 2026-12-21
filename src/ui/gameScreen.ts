@@ -9,7 +9,7 @@ import { angleDelta, wrapAngle } from '../core/math';
 import { evaluate } from '../core/rules';
 import type { TargetStatus } from '../core/targets';
 import { trace, type TraceResult } from '../core/tracer';
-import type { Entity } from '../core/types';
+import { inPhase, PHASES, type Entity, type Phase } from '../core/types';
 import type { Progress } from '../game/progress';
 import { ASK_DIFFICULTY, DIFFICULTY_SCALE, playRecord } from '../game/playtest';
 import { Session, starsFor, type Piece } from '../game/session';
@@ -17,7 +17,7 @@ import { loc, t } from '../i18n';
 import { floorPlan, isRoomsLevel, type FloorPlan } from '../level/rooms';
 import { boardOf, type LevelDef, type SolutionStep } from '../level/schema';
 import { Renderer } from '../render/renderer';
-import { NIGHT } from '../render/theme';
+import { DAY, NIGHT } from '../render/theme';
 import { h, icon, iconButton } from './dom';
 import { DEFAULT_ANGLE, pieceIcon, pieceNameKey } from './pieceIcon';
 
@@ -89,6 +89,9 @@ export class GameScreen {
   private undoBtn: HTMLButtonElement;
   private redoBtn: HTMLButtonElement;
   private overlay: HTMLElement | null = null;
+  /** Day/night boards: the half on screen (null: an ordinary board), and the buttons that switch it. */
+  private phase: Phase | null = null;
+  private phaseBtns = new Map<Phase, HTMLButtonElement>();
 
   private displayAngles = new Map<string, number>();
   private meters = new Map<string, number>();
@@ -158,7 +161,8 @@ export class GameScreen {
     this.overviewBtn = h('button', { class: 'btn room-overview', type: 'button', hidden: true }, t('overview')) as HTMLButtonElement;
     this.overviewBtn.addEventListener('click', () => this.glide(null));
     this.board.append(this.overviewBtn);
-    this.renderer = new Renderer(this.canvas, NIGHT, true);
+    if (level.dayNight) this.phase = 'day';
+    this.renderer = new Renderer(this.canvas, this.phase === 'day' ? DAY : NIGHT, true);
     this.renderer.quality = opts.progress.data.settings.quality;
 
     this.undoBtn = iconButton('undo', t('undo'), () => this.session.undo());
@@ -182,7 +186,7 @@ export class GameScreen {
     );
     const dropLabel = h('div', { class: 'tray-drop-label', 'aria-hidden': 'true' }, icon('tray'), h('span', {}, t('removePiece')));
     this.trayEl = h('footer', { class: 'tray' }, this.trayList, this.selBar, dropLabel);
-    this.el = h('section', { class: 'screen game-screen' }, header, this.board, this.trayEl);
+    this.el = h('section', { class: 'screen game-screen' }, header, this.phase ? this.phaseBar() : null, this.board, this.trayEl);
     // Rooms levels need the height: on short landscape screens the tray moves to a side column (styles.css).
     if (this.rooms) this.el.classList.add('rooms-level');
 
@@ -207,6 +211,41 @@ export class GameScreen {
     } else if (level.intro && level.introOnStart && !this.session.canUndo) {
       this.showToast(loc(level.intro), 0);
       this.tipShown = true;
+    }
+  }
+
+  /** The Day and Night buttons; each also says whether its half is solved, so the other one can be watched. */
+  private phaseBar(): HTMLElement {
+    for (const phase of PHASES) {
+      const b = h('button', { class: `phase-btn ${phase}`, type: 'button' }, icon(phase === 'day' ? 'sun' : 'moon'), h('span', {}, t(phase)), h('span', { class: 'phase-mark', 'aria-hidden': 'true' })) as HTMLButtonElement;
+      b.addEventListener('click', () => this.showPhase(phase));
+      this.phaseBtns.set(phase, b);
+    }
+    return h('div', { class: 'phase-bar', role: 'group' }, ...this.phaseBtns.values());
+  }
+
+  private showPhase(phase: Phase): void {
+    if (!this.phase || phase === this.phase) return;
+    this.phase = phase;
+    this.renderer.setTheme(phase === 'day' ? DAY : NIGHT);
+    this.meters.clear();
+    this.displayFor = '';
+    sound.play('click');
+    this.updatePhases();
+    this.touch();
+  }
+
+  /** Mark which half is on screen, and how each one stands. */
+  private updatePhases(): void {
+    const halves = this.session.result().evaluation.phases;
+    if (!halves) return;
+    for (const [phase, b] of this.phaseBtns) {
+      const right = halves[phase].every((s) => s.ok);
+      const alarm = halves[phase].some((s) => s.kind === 'sensor' && !s.ok);
+      b.setAttribute('aria-pressed', String(phase === this.phase));
+      b.setAttribute('aria-label', `${t(phase)}: ${t(right ? 'halfRight' : 'halfOpen')}`);
+      b.classList.toggle('right', right);
+      b.classList.toggle('alarm', alarm);
     }
   }
 
@@ -484,8 +523,11 @@ export class GameScreen {
       // While nothing is turning or dragged the board shows the session's own state: reuse its trace.
       const pieces = this.session.pieces;
       const shown = optics.length === pieces.length && optics.every((e, i) => e === pieces[i]) ? this.session.result() : null;
-      this.displayTrace = shown?.trace ?? trace(optics, boardOf(this.session.level));
-      this.displayStatus = new Map((shown?.evaluation ?? evaluate(optics, this.displayTrace)).targets.map((s) => [s.id, s]));
+      const light = shown?.trace ?? trace(optics, boardOf(this.session.level));
+      const ev = shown?.evaluation ?? evaluate(optics, light);
+      // A day/night board shows one half at a time.
+      this.displayTrace = (this.phase && light.phases?.[this.phase]) || light;
+      this.displayStatus = new Map(((this.phase && ev.phases?.[this.phase]) || ev.targets).map((s) => [s.id, s]));
       this.displayFor = key;
       this.traceMs = performance.now() - t0;
       this.tracedAt = now;
@@ -526,13 +568,15 @@ export class GameScreen {
     if (now - this.lastChange < 2500 && !this.reducedMotion) active = true;
 
     // Each ring holds its note at the level its meter shows, so sweeping a beam across it is heard.
-    sound.sustain(voicesFor(optics, shown));
+    const pieces = this.phase ? inPhase(optics, this.phase) : optics;
+    sound.sustain(voicesFor(pieces, shown));
 
     const lockOf = (id: string) => (id === '__tray' ? 'tray' : this.session.get(id)?.lock ?? 'fixed');
     this.renderer.draw({
       gridW: this.session.level.grid.w,
       gridH: this.session.level.grid.h,
-      pieces: optics,
+      pieces,
+      ...(this.phase ? { ghosts: optics.filter((e) => e.phase && e.phase !== this.phase) } : {}),
       trace: this.displayTrace,
       statuses: shown,
       lockOf,
@@ -572,7 +616,9 @@ export class GameScreen {
       if (s.kind === 'sink' && !s.ok && was) sound.play('unlit');
       if (s.kind === 'sensor' && !s.ok && was !== false) {
         sound.play('alarm');
-        this.showToast(t('sensorTripped'), 2500);
+        // On a day/night board the sensor may be in the half that is not on screen.
+        const half = evaluation.phases && PHASES.find((p) => evaluation.phases![p].some((x) => x.id === s.id && !x.ok));
+        this.showToast(t(half === 'day' ? 'sensorTrippedDay' : half === 'night' ? 'sensorTrippedNight' : 'sensorTripped'), 2500);
       }
       if (s.contaminated) this.showToast(t('wrongColor'), 2500);
       this.prevStatus.set(s.id, s.ok);
@@ -659,6 +705,7 @@ export class GameScreen {
   /* ---------- HUD ---------- */
 
   private updateButtons(): void {
+    this.updatePhases();
     this.undoBtn.disabled = !this.session.canUndo || this.wonAt !== null;
     this.redoBtn.disabled = !this.session.canRedo || this.wonAt !== null;
     const sel = this.selectedId ? this.session.get(this.selectedId) : null;
@@ -1162,6 +1209,10 @@ export class GameScreen {
     }
     if (ev.key.toLowerCase() === 'h' && !mod) {
       this.showHint();
+      return;
+    }
+    if (this.phase && ev.key.toLowerCase() === 'n' && !mod) {
+      this.showPhase(this.phase === 'day' ? 'night' : 'day');
       return;
     }
     // The remaining keys act on the board when it has focus.

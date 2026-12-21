@@ -3,7 +3,7 @@ import { rayCircle, raySegment, rayShape } from './geometry';
 import { addScaled, dot, normalize, perp, sub, type Vec } from './math';
 import { getType } from './registry';
 import { absorb, mirror, surfaceNormal } from './interactions';
-import { param, type Entity, type Field, type Hit, type Interaction, type Ray, type Surface, type TraceContext, type Tube, type WarmField } from './types';
+import { inPhase, param, PHASES, type Entity, type Field, type Hit, type Interaction, type Phase, type Ray, type Surface, type TraceContext, type Tube, type WarmField } from './types';
 
 export interface BeamSegment {
   a: Vec;
@@ -21,6 +21,8 @@ export interface BeamSegment {
   depth: number;
   /** Light scattered by frosted glass, drawn as glow. */
   scattered?: boolean;
+  /** Day/night boards: when this light shines (only in the merged trace, see TraceResult.phases). */
+  phase?: Phase;
   /**
    * For diffuse light, the tube of light the segment stands for (see Ray.tube): its corners, where its
    * two edges start and end, in the order edge one at a, edge two at a, edge two at b, edge one at b.
@@ -54,6 +56,11 @@ export interface TraceResult {
   open: Set<string>;
   /** Ids of entities the light met: a surface was hit, or a ray came within reach of a gravity field. */
   touched: Set<string>;
+  /**
+   * Day/night boards: the light by day and by night, each traced on its own. The fields above then hold
+   * both together, so a search for where light goes covers both; targets are judged per half (`evaluate`).
+   */
+  phases?: Record<Phase, TraceResult>;
 }
 
 export interface TraceOptions {
@@ -66,6 +73,8 @@ export interface TraceOptions {
   /** Rays below this power are dropped. */
   minPower?: number;
   maxSegments?: number;
+  /** The board has a day and a night: trace each with the entities it has, and merge them. */
+  dayNight?: boolean;
 }
 
 const NUDGE = 1e-5;
@@ -172,6 +181,36 @@ export function collectSurfaces(entities: Entity[], width: number, height: numbe
  * Glow stones work the same way: each pass lights them with what they caught in the pass before.
  */
 export function trace(entities: Entity[], opts: TraceOptions): TraceResult {
+  if (!opts.dayNight) return traceHalf(entities, opts);
+  const phases = { day: traceHalf(inPhase(entities, 'day'), opts), night: traceHalf(inPhase(entities, 'night'), opts) };
+  return { ...mergePhases(phases), phases };
+}
+
+/** The light of both halves of a day/night board as one trace. */
+function mergePhases(phases: Record<Phase, TraceResult>): TraceResult {
+  const out: TraceResult = { segments: [], received: new Map(), receptions: new Map(), emitted: 0, rootPower: [], rootSpreads: [], truncated: false, open: new Set(), touched: new Set() };
+  for (const phase of PHASES) {
+    const t = phases[phase];
+    const first = out.segments.length;
+    const root = out.rootPower.length;
+    for (const s of t.segments) out.segments.push({ ...s, phase, root: s.root + root, ...(s.parent === undefined ? {} : { parent: s.parent + first }) });
+    for (const [id, c] of t.received) {
+      const sum = out.received.get(id) ?? black();
+      addInto(sum, c);
+      out.received.set(id, sum);
+    }
+    for (const [id, r] of t.receptions) out.receptions.set(id, [...(out.receptions.get(id) ?? []), ...r]);
+    out.emitted += t.emitted;
+    out.rootPower.push(...t.rootPower);
+    out.rootSpreads.push(...t.rootSpreads);
+    out.truncated ||= t.truncated;
+    for (const id of t.open) out.open.add(id);
+    for (const id of t.touched) out.touched.add(id);
+  }
+  return out;
+}
+
+function traceHalf(entities: Entity[], opts: TraceOptions): TraceResult {
   const switchable = entities.filter((e) => getType(e.type).isOpen);
   const glowing = entities.filter((e) => getType(e.type).glowFrom);
   const open = new Set<string>();

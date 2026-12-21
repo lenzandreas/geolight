@@ -83,6 +83,14 @@ export const NIGHT: Theme = {
   },
 };
 
+/** The board by day (day/night levels): the same pieces and light on a warmer, lighter board. */
+export const DAY: Theme = {
+  ...NIGHT,
+  board: 'rgba(104, 88, 104, 0.6)',
+  boardEdge: 'rgba(255, 214, 150, 0.45)',
+  gridDot: 'rgba(255, 224, 180, 0.24)',
+};
+
 /** The named secondary colour made of two channels (indices in ascending order). */
 const PAIR = ['yellow', 'magenta', 'cyan'] as const; // R+G, R+B, G+B
 const PRIMARY = ['red', 'green', 'blue'] as const;

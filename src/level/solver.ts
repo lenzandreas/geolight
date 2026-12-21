@@ -79,7 +79,7 @@ function signature(t: TraceResult, e: Entity): string {
   const parts: string[] = [];
   for (const s of t.segments) {
     if (s.hit === e.id) continue;
-    parts.push(`${q(s.b.x)},${q(s.b.y)},${q(s.c[0])},${q(s.c[1])},${q(s.c[2])},${s.pol === null ? '' : q(s.pol)},${s.hit ?? ''}`);
+    parts.push(`${s.phase ?? ''}${q(s.b.x)},${q(s.b.y)},${q(s.c[0])},${q(s.c[1])},${q(s.c[2])},${s.pol === null ? '' : q(s.pol)},${s.hit ?? ''}`);
   }
   return parts.sort().join(';');
 }
