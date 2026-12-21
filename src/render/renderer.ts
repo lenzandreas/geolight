@@ -13,12 +13,12 @@
  * slid and scaled with a CSS transform (the compositor's work) and redrawn sharp once the camera has
  * rested for `SETTLE_MS`. Redrawing them every frame made a pan cost as much as turning a piece.
  */
-import { power } from '../core/color';
+import { power, resolveColor } from '../core/color';
 import { centre } from '../core/entities/shapes';
 import type { TargetStatus } from '../core/targets';
 import type { BeamSegment, BoardEdges, TraceResult } from '../core/tracer';
-import { getType } from '../core/registry';
-import { param, type Entity } from '../core/types';
+import { footprint, getType } from '../core/registry';
+import { param, type Entity, type Phase } from '../core/types';
 import { drawFibreCable, drawLayer, drawWire, getDrawer, roundRect } from './drawers';
 import { gateInputs } from '../core/entities';
 import { lightColor, rgba, type Theme } from './theme';
@@ -29,8 +29,8 @@ export interface RenderState {
   gridW: number;
   gridH: number;
   pieces: Entity[];
-  /** Day/night boards: what stands there in the other half, drawn faintly (its cells are taken). */
-  ghosts?: Entity[];
+  /** Day/night boards: what stands on the board in the other half (its cells are taken), and its light if that is to be shown. */
+  other?: { phase: Phase; entities: Entity[]; trace: TraceResult | null };
   trace: TraceResult;
   statuses: Map<string, TargetStatus>;
   /** Which pieces the player may move (tile drawn) or only rotate (pivot drawn). */
@@ -105,9 +105,6 @@ export class Renderer {
   private beamsAt: DrawnAt | null = null;
   /** When the camera last moved on the game board (0: at rest, and the layers drawn at the view). */
   private movedAt = 0;
-  /** The other half's things on a day/night board, and what they were drawn for. */
-  private ghost = document.createElement('canvas');
-  private ghostFor = '';
   private dpr = 1;
   private cssW = 1;
   private cssH = 1;
@@ -649,6 +646,9 @@ export class Renderer {
     this.view.apply(ctx, this.dpr);
     const time = s.time;
 
+    // Under this half's own pieces.
+    if (s.other) this.drawOther(s.other, s.pieces);
+
     if (s.hint) {
       ctx.globalAlpha = 0.35 + 0.15 * Math.sin(time * 3);
       getDrawer(s.hint.type)?.(s.hint, { ctx, theme: t, time });
@@ -662,8 +662,6 @@ export class Renderer {
       ctx.stroke();
       ctx.setLineDash([]);
     }
-
-    if (s.ghosts?.length) this.drawGhosts(s.ghosts);
 
     const need = (e: Entity) => param<number>(e, getType('sink'), 'required');
     const needs = s.pieces.filter((e) => e.type === 'sink').map(need);
@@ -698,24 +696,93 @@ export class Renderer {
     if (s.wonFor >= 0) this.drawCelebration(s);
   }
 
-  /** Drawn on a canvas of their own and laid over faintly as one: drawers set their own opacity. */
-  private drawGhosts(ghosts: Entity[]): void {
-    const { width, height } = this.canvas;
-    const at = this.drawnAt();
-    const key = `${width},${height},${at.s},${at.tx},${at.ty};${ghosts.map((e) => e.id).join(',')}`;
-    if (key !== this.ghostFor) {
-      this.ghostFor = key;
-      this.ghost.width = width;
-      this.ghost.height = height;
-      const ctx = this.ghost.getContext('2d')!;
-      this.view.apply(ctx, this.dpr);
-      for (const e of ghosts) getDrawer(e.type)?.(e, { ctx, theme: this.theme, time: 0 });
+  /**
+   * The other half of a day/night board: flat outline symbols in that half's colour with its badge (never
+   * a faded picture of the piece, which players could not tell from the real ones), and its beams as thin
+   * dashed lines. A symbol whose cell is in use in this half shrinks into the cell's corner.
+   */
+  private drawOther(o: NonNullable<RenderState['other']>, pieces: Entity[]): void {
+    const ctx = this.ctx;
+    const tint = o.phase === 'day' ? this.theme.sun : this.theme.moon;
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    if (o.trace) {
+      ctx.beginPath();
+      for (const s of o.trace.segments) {
+        // Glow has no lines to show.
+        if (s.quad || s.scattered || o.trace.rootSpreads[s.root] || (o.trace.rootPower[s.root] ?? 0) < STRONG_RAY) continue;
+        ctx.moveTo(s.a.x, s.a.y);
+        ctx.lineTo(s.b.x, s.b.y);
+      }
+      ctx.strokeStyle = rgba(tint, 0.5);
+      ctx.lineWidth = 0.03;
+      ctx.setLineDash([0.02, 0.13]);
+      ctx.stroke();
+      ctx.setLineDash([]);
     }
-    this.ctx.save();
-    this.ctx.setTransform(1, 0, 0, 1, 0, 0);
-    this.ctx.globalAlpha = 0.25;
-    this.ctx.drawImage(this.ghost, 0, 0);
-    this.ctx.restore();
+    const taken = new Set(pieces.flatMap((e) => footprint(e).map(([x, y]) => `${x},${y}`)));
+    for (const e of o.entities) {
+      const cells = footprint(e);
+      if (cells.length > 1 || drawLayer(e.type) === 'base') {
+        // Walls and gates: the outline of their cells.
+        for (const [x, y] of cells) {
+          roundRect(ctx, x + 0.1, y + 0.1, 0.8, 0.8, 0.12);
+          ctx.strokeStyle = rgba(tint, 0.6);
+          ctx.lineWidth = 0.03;
+          ctx.setLineDash([0.08, 0.08]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+        drawBadge(ctx, e.x + 0.8, e.y + 0.2, 0.1, o.phase, rgba(tint, 0.95));
+        continue;
+      }
+      const small = taken.has(`${cells[0][0]},${cells[0][1]}`);
+      ctx.save();
+      ctx.translate(e.x + (small ? 0.86 : 0.5), e.y + (small ? 0.14 : 0.5));
+      if (small) ctx.scale(0.62, 0.62);
+      const colour = e.type === 'laser' || e.type === 'sink' ? resolveColor((e.params.color as string | undefined) ?? 'white') : null;
+      this.drawSymbol(e, rgba(tint, 0.85), colour && colour.some((v) => v === 0) ? rgba(lightColor(this.theme, colour), 0.9) : null);
+      drawBadge(ctx, 0.27, -0.27, 0.1, o.phase, rgba(tint, 0.95));
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  /** A flat symbol for a level's thing, drawn round the origin: a ring, an eye, an arrow; anything else a diamond. `light`: its colour, if not white. */
+  private drawSymbol(e: Entity, line: string, light: string | null): void {
+    const ctx = this.ctx;
+    ctx.strokeStyle = line;
+    ctx.lineWidth = 0.045;
+    ctx.beginPath();
+    if (e.type === 'sink') ctx.arc(0, 0, 0.2, 0, Math.PI * 2);
+    else if (e.type === 'sensor') {
+      ctx.moveTo(-0.24, 0);
+      ctx.quadraticCurveTo(0, -0.24, 0.24, 0);
+      ctx.quadraticCurveTo(0, 0.24, -0.24, 0);
+      ctx.moveTo(0.05, 0);
+      ctx.arc(0, 0, 0.05, 0, Math.PI * 2);
+    } else if (e.type === 'laser') {
+      const a = (e.angle * Math.PI) / 180;
+      const at = (x: number, y: number): [number, number] => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)];
+      ctx.moveTo(...at(-0.16, -0.17));
+      ctx.lineTo(...at(0.2, 0));
+      ctx.lineTo(...at(-0.16, 0.17));
+      ctx.closePath();
+    } else {
+      ctx.moveTo(0, -0.2);
+      ctx.lineTo(0.2, 0);
+      ctx.lineTo(0, 0.2);
+      ctx.lineTo(-0.2, 0);
+      ctx.closePath();
+    }
+    ctx.stroke();
+    if (light) {
+      ctx.beginPath();
+      ctx.arc(0, 0, 0.065, 0, Math.PI * 2);
+      ctx.fillStyle = light;
+      ctx.fill();
+    }
   }
 
   /** Everything the base layer shows over the board; it is redrawn only when this changes. */
@@ -838,6 +905,35 @@ export class Renderer {
       }
     }
   }
+}
+
+/** A tiny sun or crescent moon, `r` in cells. */
+function drawBadge(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, phase: Phase, colour: string): void {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.fillStyle = colour;
+  ctx.strokeStyle = colour;
+  ctx.beginPath();
+  if (phase === 'day') {
+    ctx.arc(0, 0, r * 0.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    for (let i = 0; i < 8; i++) {
+      const a = (i * Math.PI) / 4;
+      ctx.moveTo(Math.cos(a) * r * 0.78, Math.sin(a) * r * 0.78);
+      ctx.lineTo(Math.cos(a) * r * 1.15, Math.sin(a) * r * 1.15);
+    }
+    ctx.lineWidth = r * 0.22;
+    ctx.stroke();
+  } else {
+    // A disc less an equal one shifted up and to the right: its outer edge the long way round, the inner one back.
+    const to = -Math.PI / 4;
+    const open = Math.acos(0.4);
+    ctx.arc(0, 0, r * 1.15, to + open, to - open + Math.PI * 2);
+    ctx.arc(Math.cos(to) * r * 0.92, Math.sin(to) * r * 0.92, r * 1.15, to + Math.PI + open, to + Math.PI - open, true);
+    ctx.fill();
+  }
+  ctx.restore();
 }
 
 function sameView(a: DrawnAt, b: DrawnAt): boolean {

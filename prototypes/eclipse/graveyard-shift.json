@@ -1,0 +1,138 @@
+{
+  "schema": 1,
+  "id": "graveyard-shift",
+  "name": {
+    "en": "Graveyard Shift",
+    "de": "Nachtschicht"
+  },
+  "dayNight": true,
+  "grid": {
+    "w": 8,
+    "h": 8
+  },
+  "entities": [
+    {
+      "id": "sun",
+      "type": "laser",
+      "x": 3,
+      "y": 7,
+      "angle": 270,
+      "phase": "day"
+    },
+    {
+      "id": "moon",
+      "type": "laser",
+      "x": 0,
+      "y": 5,
+      "angle": 0,
+      "phase": "night"
+    },
+    {
+      "id": "d1",
+      "type": "sink",
+      "x": 6,
+      "y": 0,
+      "phase": "day",
+      "params": {
+        "required": 0.46,
+        "radius": 0.2
+      }
+    },
+    {
+      "id": "d2",
+      "type": "sink",
+      "x": 2,
+      "y": 7,
+      "phase": "day",
+      "params": {
+        "required": 0.23,
+        "radius": 0.2
+      }
+    },
+    {
+      "id": "d3",
+      "type": "sink",
+      "x": 0,
+      "y": 5,
+      "phase": "day",
+      "params": {
+        "required": 0.23,
+        "radius": 0.2
+      }
+    },
+    {
+      "id": "n1",
+      "type": "sink",
+      "x": 3,
+      "y": 7,
+      "phase": "night",
+      "params": {
+        "required": 0.23,
+        "radius": 0.2
+      }
+    },
+    {
+      "id": "n2",
+      "type": "sink",
+      "x": 0,
+      "y": 6,
+      "phase": "night",
+      "params": {
+        "required": 0.23,
+        "radius": 0.2
+      }
+    },
+    {
+      "id": "n3",
+      "type": "sink",
+      "x": 2,
+      "y": 0,
+      "phase": "night",
+      "params": {
+        "required": 0.46,
+        "radius": 0.2
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "mirror",
+      "count": 2
+    },
+    {
+      "type": "splitter",
+      "count": 2
+    }
+  ],
+  "intro": {
+    "en": "Three rings by day, three by night, and four pieces for all of them.",
+    "de": "Drei Ringe am Tag, drei in der Nacht, und vier Teile für alle."
+  },
+  "par": 4,
+  "solution": [
+    {
+      "type": "mirror",
+      "x": 3,
+      "y": 5,
+      "angle": 135
+    },
+    {
+      "type": "splitter",
+      "x": 3,
+      "y": 6,
+      "angle": 45
+    },
+    {
+      "type": "mirror",
+      "x": 6,
+      "y": 6,
+      "angle": 45
+    },
+    {
+      "type": "splitter",
+      "x": 2,
+      "y": 5,
+      "angle": 45
+    }
+  ]
+}
