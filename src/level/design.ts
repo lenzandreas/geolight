@@ -8,7 +8,7 @@
 import { evaluate, type Evaluation } from '../core/rules';
 import { footprint, getType, hasType } from '../core/registry';
 import { trace, type TraceResult } from '../core/tracer';
-import type { Entity } from '../core/types';
+import { inPhase, PHASES, type Entity } from '../core/types';
 import { Session, slotKey, starsFor } from '../game/session';
 import { boardOf, type LevelDef, type SolutionStep } from './schema';
 import { EFFORT_BAR, playerEffort, type Effort } from './effort';
@@ -171,7 +171,9 @@ export function describe(level: LevelDef, moves: Moves = {}): string {
   if (level.edges === 'mirror') out.push('The board edges are MIRRORS: light that reaches the border bounces back onto the board with HALF its power.');
   if (level.edges === 'wrap') out.push('The board edges WRAP: light that leaves one side comes back in at the same place on the opposite side, going the same way, with HALF its power.');
   out.push('');
-  out.push(picture(level, entities, t, ev), '');
+  if (level.dayNight) out.push('This board has a DAY and a NIGHT, each with its own light, shown one after the other. Pieces from the tray stand in both; entities marked "day only" or "night only" are there in one half. Both halves must be solved by the same pieces.', '');
+  if (!t.phases) out.push(picture(level, entities, t, ev), '');
+  else for (const phase of PHASES) out.push(`${phase.toUpperCase()}:`, picture(level, inPhase(entities, phase), t.phases[phase], { won: false, targets: ev.phases![phase] }), '');
   for (const n of notes) out.push(`Note: ${n}`);
 
   out.push('Pieces on the board (walls left out):');
@@ -180,13 +182,23 @@ export function describe(level: LevelDef, moves: Moves = {}): string {
     const lock = (e as { lock?: string }).lock ?? level.entities[i]?.lock ?? 'fixed';
     const params = Object.keys(e.params).length ? ' ' + JSON.stringify(e.params) : '';
     const turnable = getType(e.type).symmetry !== 360 && !getType(e.type).emit;
-    out.push(`  ${e.id.padEnd(4)} ${e.type} at ${e.x},${e.y}${turnable || getType(e.type).emit ? ` angle ${e.angle}` : ''} [${lock === 'tray' ? 'from the tray' : lock}]${params}`);
+    out.push(`  ${e.id.padEnd(4)} ${e.type} at ${e.x},${e.y}${turnable || getType(e.type).emit ? ` angle ${e.angle}` : ''} [${lock === 'tray' ? 'from the tray' : lock}]${e.phase ? ` ${e.phase} only` : ''}${params}`);
   });
   const left = level.inventory.map((i) => `${i.count}x ${slotKey(i.type, i.params)}`).join(', ');
   out.push(`Tray at the start: ${left || 'empty'}. Tray pieces placed now: ${placed}.`, '');
 
-  out.push('Targets:');
-  for (const s of ev.targets) {
+  if (!t.phases) out.push(...targetLines(entities, t, ev.targets));
+  else for (const phase of PHASES) out.push(...targetLines(inPhase(entities, phase), t.phases[phase], ev.phases![phase], ` by ${phase}`));
+  out.push('', ev.won ? `RESULT: SOLVED with ${placed} tray piece(s).` : 'RESULT: not solved.', '');
+  if (!t.phases) out.push(...beamLines(level, entities, t));
+  else for (const phase of PHASES) out.push(...beamLines(level, inPhase(entities, phase), t.phases[phase], ` by ${phase}`));
+  return out.join('\n');
+}
+
+/** What every target receives. `when` names the half on a day/night board. */
+function targetLines(entities: Entity[], t: TraceResult, targets: Evaluation['targets'], when = ''): string[] {
+  const out = [`Targets${when}:`];
+  for (const s of targets) {
     const e = entities.find((x) => x.id === s.id)!;
     const got = `gets ${rgbText(s.received)} (total ${fmt(s.received[0] + s.received[1] + s.received[2])})`;
     if (s.pixels) {
@@ -211,18 +223,22 @@ export function describe(level: LevelDef, moves: Moves = {}): string {
     const glow = type.glowFrom(e, [...caught] as [number, number, number]);
     out.push(`  glow stone ${e.id} at ${e.x},${e.y}: catches ${rgbText(caught)} (total ${fmt(caught[0] + caught[1] + caught[2])}); shines ${rgbText(glow)} (total ${fmt(glow[0] + glow[1] + glow[2])})`);
   }
-  out.push('', ev.won ? `RESULT: SOLVED with ${placed} tray piece(s).` : 'RESULT: not solved.', '');
+  return out;
+}
 
+/** Every beam, in the order the light travels. */
+function beamLines(level: LevelDef, entities: Entity[], t: TraceResult, when = ''): string[] {
+  const out: string[] = [];
   const beams = t.segments.filter((s) => s.hit !== undefined || Math.hypot(s.b.x - s.a.x, s.b.y - s.a.y) > 0.3);
   if (beams.length <= 40) {
-    out.push('Beams, in the order the light travels (a ring can be put where a beam ends or passes):');
+    out.push(`Beams${when}, in the order the light travels (a ring can be put where a beam ends or passes):`);
     for (const s of beams) {
       const ang = ((Math.atan2(s.b.y - s.a.y, s.b.x - s.a.x) * 180) / Math.PI + 360) % 360;
       const end = s.hit ? `${entities.find((e) => e.id === s.hit)?.type ?? '?'} ${s.hit}` : level.edges === 'mirror' ? 'the mirrored edge (bounces back, or bends on)' : level.edges === 'wrap' ? 'the wrapped edge (comes back in on the opposite side, or bends on)' : 'the edge (or bends on)';
       out.push(`  from cell ${Math.floor(s.a.x)},${Math.floor(s.a.y)} heading ${fmt(ang, 1)}° to cell ${Math.min(level.grid.w - 1, Math.floor(s.b.x))},${Math.min(level.grid.h - 1, Math.floor(s.b.y))}: ${rgbText(s.c)}${polText(s.pol)}; ends on ${end}`);
     }
   } else out.push(`(${t.segments.length} light segments: too many to list. Diffuse light; read the Targets table.)`);
-  return out.join('\n');
+  return out;
 }
 
 /* ---------- The check ---------- */
@@ -282,7 +298,7 @@ export function ideaKey(level: LevelDef, steps: SolutionStep[]): string {
     if (len < 1e-6) return;
     // Distance of the line from the origin; together with the heading it names the line whatever piece cuts it.
     const offset = (s.a.x * dy - s.a.y * dx) / len;
-    lines.add(`${q((Math.atan2(dy, dx) * 180) / Math.PI, 2)},${q(offset, 50)},${q(s.c[0], 200)},${q(s.c[1], 200)},${q(s.c[2], 200)},${s.pol === null ? '' : q(s.pol, 1)}`);
+    lines.add(`${s.phase ?? ''}${q((Math.atan2(dy, dx) * 180) / Math.PI, 2)},${q(offset, 50)},${q(s.c[0], 200)},${q(s.c[1], 200)},${q(s.c[2], 200)},${s.pol === null ? '' : q(s.pol, 1)}`);
   });
   return [...lines].sort().join(';');
 }
@@ -322,14 +338,18 @@ export function check(raw: unknown, opts: CheckOptions = {}): CheckResult {
   if (opts.takenIds?.includes(level.id)) errors.push(`id "${level.id}" is already used by another level`);
   if (!level.name.de) errors.push('name.de (German name) is missing');
   if (!level.intro?.en || !level.intro?.de) errors.push('intro.en and intro.de are needed: one or two sentences that hint at the idea without giving the placement away');
-  const cells = new Map<number, string>();
+  /** What stands in each cell; on a day/night board, things of different halves may share one. */
+  const cells = new Map<string, string>();
   let session: Session;
   try {
     session = new Session(level);
     for (const p of session.pieces) {
       for (const [x, y] of footprint(p)) {
-        if (cells.has(y * w + x)) errors.push(`${p.type} at ${p.x},${p.y} overlaps ${cells.get(y * w + x)} in cell ${x},${y}`);
-        cells.set(y * w + x, p.type);
+        for (const half of !level.dayNight ? [''] : p.phase ? [p.phase] : PHASES) {
+          const cell = `${half} ${x},${y}`.trim();
+          if (cells.has(cell)) errors.push(`${p.type} at ${p.x},${p.y} overlaps ${cells.get(cell)} in cell ${cell}`);
+          cells.set(cell, p.type);
+        }
         if (x >= w || y >= h) errors.push(`${p.type} at ${p.x},${p.y} sticks out of the grid`);
       }
     }

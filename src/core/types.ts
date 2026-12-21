@@ -3,12 +3,21 @@ import type { Shape } from './geometry';
 import type { Vec } from './math';
 import type { Light, TargetStatus } from './targets';
 
+/** The two halves of a day/night board (`dayNight` levels): each has its own light, the player's pieces stand in both. */
+export type Phase = 'day' | 'night';
+export const PHASES: readonly Phase[] = ['day', 'night'];
+
+/** The entities that are on the board in one half of the day. */
+export const inPhase = <E extends { phase?: Phase }>(entities: readonly E[], phase: Phase): E[] => entities.filter((e) => !e.phase || e.phase === phase);
+
 /**
  * Everything on the board is an Entity: sources, targets, optics, walls.
  * Behaviour comes from its EntityType (looked up by `type`), so new objects are
  * added by registering a new type without touching the tracer.
  */
 export interface Entity {
+  /** Boards with a day and a night: the half this entity belongs to (absent: it is there in both). */
+  phase?: Phase;
   /** Unique within a level. */
   id: string;
   type: string;

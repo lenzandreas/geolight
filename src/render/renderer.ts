@@ -29,6 +29,8 @@ export interface RenderState {
   gridW: number;
   gridH: number;
   pieces: Entity[];
+  /** Day/night boards: what stands there in the other half, drawn faintly (its cells are taken). */
+  ghosts?: Entity[];
   trace: TraceResult;
   statuses: Map<string, TargetStatus>;
   /** Which pieces the player may move (tile drawn) or only rotate (pivot drawn). */
@@ -103,6 +105,9 @@ export class Renderer {
   private beamsAt: DrawnAt | null = null;
   /** When the camera last moved on the game board (0: at rest, and the layers drawn at the view). */
   private movedAt = 0;
+  /** The other half's things on a day/night board, and what they were drawn for. */
+  private ghost = document.createElement('canvas');
+  private ghostFor = '';
   private dpr = 1;
   private cssW = 1;
   private cssH = 1;
@@ -111,7 +116,7 @@ export class Renderer {
   /** `layered`: show the layers as canvases stacked under `canvas` (which must be positioned in its parent). */
   constructor(
     readonly canvas: HTMLCanvasElement,
-    readonly theme: Theme,
+    private theme: Theme,
     private readonly layered = false,
   ) {
     this.ctx = canvas.getContext('2d')!;
@@ -149,6 +154,13 @@ export class Renderer {
   /** The part of the board on screen (null: all of it), and the cell size the whole board would get. */
   private camera: CameraRect | null = null;
   private grid = { w: 1, h: 1, edges: 'absorb' as BoardEdges };
+
+  /** Change the board's look (day and night), redrawing every layer. */
+  setTheme(theme: Theme): void {
+    if (theme === this.theme) return;
+    this.theme = theme;
+    this.invalidate();
+  }
 
   /** Show only this part of the board, fitted to the canvas (null: the whole board). Cheap enough to animate. */
   setCamera(camera: CameraRect | null): void {
@@ -651,6 +663,8 @@ export class Renderer {
       ctx.setLineDash([]);
     }
 
+    if (s.ghosts?.length) this.drawGhosts(s.ghosts);
+
     const need = (e: Entity) => param<number>(e, getType('sink'), 'required');
     const needs = s.pieces.filter((e) => e.type === 'sink').map(need);
     const hungriest = Math.max(0, ...needs);
@@ -682,6 +696,26 @@ export class Renderer {
     }
 
     if (s.wonFor >= 0) this.drawCelebration(s);
+  }
+
+  /** Drawn on a canvas of their own and laid over faintly as one: drawers set their own opacity. */
+  private drawGhosts(ghosts: Entity[]): void {
+    const { width, height } = this.canvas;
+    const at = this.drawnAt();
+    const key = `${width},${height},${at.s},${at.tx},${at.ty};${ghosts.map((e) => e.id).join(',')}`;
+    if (key !== this.ghostFor) {
+      this.ghostFor = key;
+      this.ghost.width = width;
+      this.ghost.height = height;
+      const ctx = this.ghost.getContext('2d')!;
+      this.view.apply(ctx, this.dpr);
+      for (const e of ghosts) getDrawer(e.type)?.(e, { ctx, theme: this.theme, time: 0 });
+    }
+    this.ctx.save();
+    this.ctx.setTransform(1, 0, 0, 1, 0, 0);
+    this.ctx.globalAlpha = 0.25;
+    this.ctx.drawImage(this.ghost, 0, 0);
+    this.ctx.restore();
   }
 
   /** Everything the base layer shows over the board; it is redrawn only when this changes. */

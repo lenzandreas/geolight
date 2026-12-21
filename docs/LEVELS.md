@@ -98,6 +98,15 @@ The rules, all enforced by `npm test`:
 
 Colours can be names (`white`, `red`, `green`, `blue`, `yellow`, `cyan`, `magenta`) or `[r, g, b]` masks. Power is split across channels, so a white laser of power 1 carries 1/3 in each of red, green and blue.
 
+## Day and night
+
+`"dayNight": true` gives the board a day and a night (the rule of the planned Eclipse galaxy, `ECLIPSE-GALAXY.md`). An entity with `"phase": "day"` or `"phase": "night"` is there in that half only; everything else, the player's pieces included, stands in both. Each half is traced on its own, and the level is won when both are right.
+
+- Only `fixed` entities may have a phase: whatever the player can touch is always there.
+- A ring or sensor without a phase must be right in both halves. Light does not add up across them.
+- Things of different halves may share a cell (a ring by day, a sensor by night). No piece can go on a cell taken in either half.
+- `show` prints both halves, one after the other.
+
 ## Lock modes
 
 - `fixed` (default): cannot be touched.

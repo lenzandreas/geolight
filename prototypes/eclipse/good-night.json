@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "id": "good-night",
+  "name": {
+    "en": "Good Night",
+    "de": "Gute Nacht"
+  },
+  "intro": {
+    "en": "This board has a day and a night. Switch between them at the top: your pieces stay where they are, and both must come right.",
+    "de": "Dieses Brett hat einen Tag und eine Nacht. Oben kannst du umschalten: Deine Teile bleiben stehen, und beide Hälften müssen stimmen."
+  },
+  "introOnStart": true,
+  "dayNight": true,
+  "grid": {
+    "w": 9,
+    "h": 7
+  },
+  "par": 1,
+  "entities": [
+    {
+      "id": "sun",
+      "type": "laser",
+      "x": 0,
+      "y": 4,
+      "angle": 0,
+      "phase": "day"
+    },
+    {
+      "id": "dayring",
+      "type": "sink",
+      "x": 5,
+      "y": 1,
+      "phase": "day",
+      "params": {
+        "required": 0.45,
+        "radius": 0.2
+      }
+    },
+    {
+      "id": "moon",
+      "type": "laser",
+      "x": 5,
+      "y": 0,
+      "angle": 90,
+      "phase": "night"
+    },
+    {
+      "id": "nightring",
+      "type": "sink",
+      "x": 5,
+      "y": 6,
+      "phase": "night",
+      "params": {
+        "required": 0.45
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "mirror",
+      "count": 1
+    },
+    {
+      "type": "splitter",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "splitter",
+      "x": 5,
+      "y": 4,
+      "angle": 45
+    }
+  ]
+}

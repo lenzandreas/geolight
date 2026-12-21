@@ -79,6 +79,7 @@ export class Session {
       angle: d.angle ?? 0,
       params: { ...(d.params ?? {}) },
       lock: d.lock ?? 'fixed',
+      ...(d.phase ? { phase: d.phase } : {}),
     }));
   }
 

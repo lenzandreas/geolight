@@ -4,6 +4,7 @@
  */
 import type { GoalDef } from '../core/rules';
 import type { TraceOptions } from '../core/tracer';
+import type { Phase } from '../core/types';
 
 export const LEVEL_SCHEMA = 1;
 
@@ -24,6 +25,8 @@ export interface EntityDef {
   angle?: number;
   params?: Record<string, unknown>;
   lock?: LockMode;
+  /** `dayNight` levels: the entity is there only by day or only by night (fixed ones only). */
+  phase?: Phase;
 }
 
 export interface InventoryItem {
@@ -56,6 +59,11 @@ export interface LevelDef {
    * galaxy's rule). `wrap`: light leaving one side comes back in on the other at half power (Loop's).
    */
   edges?: 'mirror' | 'wrap';
+  /**
+   * The board has a day and a night (the Eclipse galaxy's rule): entities with a `phase` are there in one
+   * half only, everything else, the player's pieces included, in both. The level is won when both are right.
+   */
+  dayNight?: boolean;
   /** Rotation snap in degrees (default 15). */
   rotationStep?: number;
   entities: EntityDef[];
@@ -70,6 +78,6 @@ export interface LevelDef {
 export const rotationStepOf = (level: Pick<LevelDef, 'rotationStep'>): number => level.rotationStep ?? 15;
 
 /** The board a level's light is traced on: its size and what its border does. */
-export function boardOf(level: Pick<LevelDef, 'grid' | 'edges'>): TraceOptions {
-  return { width: level.grid.w, height: level.grid.h, ...(level.edges ? { edges: level.edges } : {}) };
+export function boardOf(level: Pick<LevelDef, 'grid' | 'edges' | 'dayNight'>): TraceOptions {
+  return { width: level.grid.w, height: level.grid.h, ...(level.edges ? { edges: level.edges } : {}), ...(level.dayNight ? { dayNight: true } : {}) };
 }

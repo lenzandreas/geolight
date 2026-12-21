@@ -25,6 +25,12 @@ export function parseLevel(raw: unknown): LevelDef {
       if (ids.has(e.id)) fail(`duplicate id ${e.id}`);
       ids.add(e.id);
     }
+    if (e.phase !== undefined) {
+      if (!l.dayNight) fail(`entity ${i}: "phase" needs "dayNight": true`);
+      if (e.phase !== 'day' && e.phase !== 'night') fail(`entity ${i}: unknown phase ${e.phase}`);
+      // What the player can move or turn stands in both halves: that is the rule of the board.
+      if (e.lock && e.lock !== 'fixed') fail(`entity ${i}: a piece the player can move or turn can't have a phase`);
+    }
   });
   for (const item of l.inventory) if (!hasType(item.type)) fail(`unknown inventory type ${item.type}`);
   // Fibre ends come in pairs that name each other.
