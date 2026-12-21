@@ -8,6 +8,10 @@
  * piece turns redraws just the top one; copying full-screen layers onto one canvas every frame cost
  * more than drawing the pieces (most in Firefox, which may draw canvases on the CPU). Elsewhere (a
  * still picture) they are put together on the one canvas.
+ *
+ * While the camera moves on the game board, the lower two layers are not redrawn: their canvases are
+ * slid and scaled with a CSS transform (the compositor's work) and redrawn sharp once the camera has
+ * rested for `SETTLE_MS`. Redrawing them every frame made a pan cost as much as turning a piece.
  */
 import { power } from '../core/color';
 import { centre } from '../core/entities/shapes';
@@ -55,6 +59,16 @@ const BAND_HALO = 0.35;
 const DIFFUSE_GAIN = 18;
 /** Diffuse rays are smeared over this width (cells), so their density reads as a smooth glow. */
 const DIFFUSE_WIDTH = 0.08;
+/** How long the camera must rest before the moved lower layers are redrawn at the new view (ms). */
+const SETTLE_MS = 120;
+
+/** Where a layer's picture was drawn: the view's scale, where it puts the world's frame corner (CSS px), and its turn. */
+interface DrawnAt {
+  s: number;
+  tx: number;
+  ty: number;
+  rotated: boolean;
+}
 /*
  * The glow layer is softened before it is scaled up, so halos fade out instead of showing the
  * creases of a 5× upscale. It is blurred at its own low resolution, in script (see `soften`): the
@@ -83,6 +97,12 @@ export class Renderer {
   private diffuseBuf = new Float32Array(0);
   private diffuseImg: ImageData | null = null;
   private beamsFor: TraceResult | null = null;
+  /** The view the board picture and each lower layer was drawn at (null: not drawn yet). */
+  private bgAt: DrawnAt | null = null;
+  private baseAt: DrawnAt | null = null;
+  private beamsAt: DrawnAt | null = null;
+  /** When the camera last moved on the game board (0: at rest, and the layers drawn at the view). */
+  private movedAt = 0;
   private dpr = 1;
   private cssW = 1;
   private cssH = 1;
@@ -121,7 +141,9 @@ export class Renderer {
     this.glow.width = Math.ceil(this.cssW / GLOW_DOWNSCALE);
     this.glow.height = Math.ceil(this.cssH / GLOW_DOWNSCALE);
     this.grid = { w: gridW, h: gridH, edges };
+    this.movedAt = 0;
     this.refit();
+    this.invalidate();
   }
 
   /** The part of the board on screen (null: all of it), and the cell size the whole board would get. */
@@ -132,6 +154,14 @@ export class Renderer {
   setCamera(camera: CameraRect | null): void {
     this.camera = camera;
     this.refit();
+    // On the game board the lower layers follow by a CSS transform until the camera rests (see `draw`).
+    if (this.layered) this.movedAt = performance.now();
+    else this.invalidate();
+  }
+
+  /** True while the lower layers show a moved picture still to be redrawn: keep calling `draw` until it is false. */
+  get settling(): boolean {
+    return this.movedAt !== 0;
   }
 
   /** CSS pixels per cell if the whole board were shown. */
@@ -158,9 +188,30 @@ export class Renderer {
     const whole = new View();
     whole.fit(this.cssW, this.cssH, this.grid.w, this.grid.h, this.pad);
     this.view.fit(this.cssW, this.cssH, this.grid.w, this.grid.h, this.pad, this.camera, whole.rotated);
-    this.drawBackground(this.grid.w, this.grid.h, this.grid.edges);
+  }
+
+  /** Redraw every layer at the current view on the next `draw`. */
+  private invalidate(): void {
+    this.bgAt = null;
     this.beamsFor = null;
     this.baseFor = null;
+  }
+
+  /** The current view as a `DrawnAt`. */
+  private drawnAt(): DrawnAt {
+    const v = this.view;
+    return { s: v.scale, tx: v.ox + (v.rotated ? v.gridH * v.scale : 0), ty: v.oy, rotated: v.rotated };
+  }
+
+  /** Show a layer drawn at `at` where the current view puts it: a CSS transform, none once it is current. */
+  private place(layer: HTMLCanvasElement, at: DrawnAt | null): void {
+    const now = this.drawnAt();
+    let transform = '';
+    if (at && at.rotated === now.rotated && !sameView(at, now)) {
+      const k = now.s / at.s;
+      transform = `translate(${now.tx - k * at.tx}px, ${now.ty - k * at.ty}px) scale(${k})`;
+    }
+    if (layer.style.transform !== transform) layer.style.transform = transform;
   }
 
   /** Canvas pixels of the glow layer per world unit's CSS pixel. */
@@ -169,6 +220,7 @@ export class Renderer {
   }
 
   private drawBackground(gridW: number, gridH: number, edges: BoardEdges): void {
+    this.bgAt = this.drawnAt();
     const ctx = this.bg.getContext('2d')!;
     const t = this.theme;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -222,14 +274,16 @@ export class Renderer {
       ctx.strokeRect(0.0175, 0.0175, gridW - 0.035, gridH - 0.035);
       ctx.globalAlpha = 1;
     }
+    // The grid dots, as one path (filled one by one, each cost a call).
     ctx.fillStyle = t.gridDot;
+    ctx.beginPath();
     for (let x = 1; x < gridW; x++) {
       for (let y = 1; y < gridH; y++) {
-        ctx.beginPath();
+        ctx.moveTo(x + 0.025, y);
         ctx.arc(x, y, 0.025, 0, Math.PI * 2);
-        ctx.fill();
       }
     }
+    ctx.fill();
   }
 
   private drawBeams(trace: TraceResult): void {
@@ -380,34 +434,60 @@ export class Renderer {
     const H = this.glow.height;
     const img = this.glowCtx.getImageData(0, 0, W, H);
     const d = img.data;
+    // Only the part that holds light (and the blur's reach around it) is softened.
+    let x0 = W;
+    let x1 = -1;
+    let y0 = H;
+    let y1 = -1;
+    for (let y = 0; y < H; y++) {
+      const row = y * W * 4;
+      let first = -1;
+      let last = -1;
+      for (let x = 0; x < W; x++) {
+        if (d[row + x * 4 + 3]) {
+          if (first < 0) first = x;
+          last = x;
+        }
+      }
+      if (first < 0) continue;
+      if (y0 === H) y0 = y;
+      y1 = y;
+      x0 = Math.min(x0, first);
+      x1 = Math.max(x1, last);
+    }
+    if (x1 < 0) return;
+    // Two pixels of blur, and two more of empty margin, so the blur clamped to this rectangle reads
+    // the same zeros it would read beyond it.
+    const rect = { x0: Math.max(0, x0 - 4), x1: Math.min(W - 1, x1 + 4), y0: Math.max(0, y0 - 4), y1: Math.min(H - 1, y1 + 4) };
     if (this.glowBuf.length !== W * H * 4) {
       this.glowBuf = new Float32Array(W * H * 4);
       this.glowTmp = new Float32Array(W * H * 4);
     }
     const buf = this.glowBuf;
-    let any = false;
-    for (let i = 0; i < d.length; i += 4) {
-      const a = d[i + 3] / 255;
-      buf[i] = d[i] * a;
-      buf[i + 1] = d[i + 1] * a;
-      buf[i + 2] = d[i + 2] * a;
-      buf[i + 3] = a;
-      if (a) any = true;
-    }
-    if (!any) return;
-    soften(buf, this.glowTmp, W, H);
-    for (let i = 0; i < d.length; i += 4) {
-      const a = buf[i + 3];
-      if (a <= 1 / 512) {
-        d[i] = d[i + 1] = d[i + 2] = d[i + 3] = 0;
-        continue;
+    for (let y = rect.y0; y <= rect.y1; y++) {
+      for (let i = (y * W + rect.x0) * 4, end = (y * W + rect.x1) * 4; i <= end; i += 4) {
+        const a = d[i + 3] / 255;
+        buf[i] = d[i] * a;
+        buf[i + 1] = d[i + 1] * a;
+        buf[i + 2] = d[i + 2] * a;
+        buf[i + 3] = a;
       }
-      d[i] = buf[i] / a;
-      d[i + 1] = buf[i + 1] / a;
-      d[i + 2] = buf[i + 2] / a;
-      d[i + 3] = a * 255;
     }
-    this.glowCtx.putImageData(img, 0, 0);
+    soften(buf, this.glowTmp, W, rect);
+    for (let y = rect.y0; y <= rect.y1; y++) {
+      for (let i = (y * W + rect.x0) * 4, end = (y * W + rect.x1) * 4; i <= end; i += 4) {
+        const a = buf[i + 3];
+        if (a <= 1 / 512) {
+          d[i] = d[i + 1] = d[i + 2] = d[i + 3] = 0;
+          continue;
+        }
+        d[i] = buf[i] / a;
+        d[i + 1] = buf[i + 1] / a;
+        d[i + 2] = buf[i + 2] / a;
+        d[i + 3] = a * 255;
+      }
+    }
+    this.glowCtx.putImageData(img, 0, 0, rect.x0, rect.y0, rect.x1 - rect.x0 + 1, rect.y1 - rect.y0 + 1);
   }
 
   /**
@@ -527,14 +607,29 @@ export class Renderer {
   draw(s: RenderState): void {
     const ctx = this.ctx;
     const t = this.theme;
+    // The camera has rested: redraw the moved layers sharp at the new view.
+    if (this.movedAt && performance.now() - this.movedAt >= SETTLE_MS) {
+      this.movedAt = 0;
+      const now = this.drawnAt();
+      if (!this.beamsAt || !sameView(this.beamsAt, now)) this.beamsFor = null;
+      if (!this.baseAt || !sameView(this.baseAt, now)) this.baseFor = null;
+    }
+    // A layer whose content changes is drawn at the current view, also while the camera moves.
     if (this.beamsFor !== s.trace) {
       this.drawBeams(s.trace);
       this.beamsFor = s.trace;
+      this.beamsAt = this.drawnAt();
     }
     const under = this.underKey(s);
     if (under !== this.baseFor) {
+      if (!this.bgAt || !sameView(this.bgAt, this.drawnAt())) this.drawBackground(this.grid.w, this.grid.h, this.grid.edges);
       this.drawBase(s);
       this.baseFor = under;
+      this.baseAt = this.drawnAt();
+    }
+    if (this.layered) {
+      this.place(this.base, this.baseAt);
+      this.place(this.beams, this.beamsAt);
     }
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
@@ -711,6 +806,10 @@ export class Renderer {
   }
 }
 
+function sameView(a: DrawnAt, b: DrawnAt): boolean {
+  return a.s === b.s && a.tx === b.tx && a.ty === b.ty && a.rotated === b.rotated;
+}
+
 /** 1 − e^(−x), tabulated: linear for faint light, saturating smoothly where rays crowd together. */
 const TONE_STEPS = 256;
 const TONE_MAX = 8;
@@ -723,83 +822,91 @@ function toneOf(x: number): number {
   return TONE[i] + (TONE[i + 1] - TONE[i]) * (f - i);
 }
 
+/** Scratch line for `boxBlur`, grown as needed. */
+let blurLine = new Float32Array(0);
+
 /** In-place box blur (radius r) of an interleaved RGB float image, limited to a rectangle; separable running sums. */
 function boxBlur(buf: Float32Array, W: number, x0: number, x1: number, y0: number, y1: number, r: number): void {
-  const tmp = new Float32Array(Math.max(x1 - x0, y1 - y0) * 3 + 3);
+  const need = (Math.max(x1 - x0, y1 - y0) + 1) * 3;
+  if (blurLine.length < need) blurLine = new Float32Array(need);
+  for (let y = y0; y <= y1; y++) blurRun(buf, blurLine, (y * W + x0) * 3, 3, x1 - x0 + 1, r);
+  for (let x = x0; x <= x1; x++) blurRun(buf, blurLine, (y0 * W + x) * 3, W * 3, y1 - y0 + 1, r);
+}
+
+/** Box-blur one run of `len` RGB pixels in place, starting at `o`, `step` floats apart (zero beyond its ends). */
+function blurRun(buf: Float32Array, tmp: Float32Array, o: number, step: number, len: number, r: number): void {
   const span = 2 * r + 1;
-  const pass = (from: number, to: number, len: number, index: (line: number, i: number) => number) => {
-    for (let line = from; line <= to; line++) {
-      let sr = 0;
-      let sg = 0;
-      let sb = 0;
-      for (let i = 0; i <= r && i < len; i++) {
-        const o = index(line, i);
-        sr += buf[o];
-        sg += buf[o + 1];
-        sb += buf[o + 2];
-      }
-      for (let i = 0; i < len; i++) {
-        tmp[i * 3] = sr / span;
-        tmp[i * 3 + 1] = sg / span;
-        tmp[i * 3 + 2] = sb / span;
-        const add = i + r + 1;
-        const drop = i - r;
-        if (add < len) {
-          const o = index(line, add);
-          sr += buf[o];
-          sg += buf[o + 1];
-          sb += buf[o + 2];
-        }
-        if (drop >= 0) {
-          const o = index(line, drop);
-          sr -= buf[o];
-          sg -= buf[o + 1];
-          sb -= buf[o + 2];
-        }
-      }
-      for (let i = 0; i < len; i++) {
-        const o = index(line, i);
-        buf[o] = tmp[i * 3];
-        buf[o + 1] = tmp[i * 3 + 1];
-        buf[o + 2] = tmp[i * 3 + 2];
-      }
+  let sr = 0;
+  let sg = 0;
+  let sb = 0;
+  for (let i = 0; i <= r && i < len; i++) {
+    const p = o + i * step;
+    sr += buf[p];
+    sg += buf[p + 1];
+    sb += buf[p + 2];
+  }
+  for (let i = 0; i < len; i++) {
+    tmp[i * 3] = sr / span;
+    tmp[i * 3 + 1] = sg / span;
+    tmp[i * 3 + 2] = sb / span;
+    const add = i + r + 1;
+    const drop = i - r;
+    if (add < len) {
+      const p = o + add * step;
+      sr += buf[p];
+      sg += buf[p + 1];
+      sb += buf[p + 2];
     }
-  };
-  pass(y0, y1, x1 - x0 + 1, (y, x) => (y * W + x0 + x) * 3);
-  pass(x0, x1, y1 - y0 + 1, (x, y) => ((y0 + y) * W + x) * 3);
+    if (drop >= 0) {
+      const p = o + drop * step;
+      sr -= buf[p];
+      sg -= buf[p + 1];
+      sb -= buf[p + 2];
+    }
+  }
+  for (let i = 0, p = o; i < len; i++, p += step) {
+    buf[p] = tmp[i * 3];
+    buf[p + 1] = tmp[i * 3 + 1];
+    buf[p + 2] = tmp[i * 3 + 2];
+  }
 }
 
 /**
  * Blur an interleaved RGBA float image in place with the 5-tap kernel (1 2 3 2 1)/9 along rows,
- * then along columns (two box blurs of radius 1), edges clamped. Both passes read memory in order.
+ * then along columns (two box blurs of radius 1), within a rectangle whose edges it clamps to (the
+ * caller leaves an empty margin inside it where it is not the image's edge). Both passes read memory in order.
  */
-function soften(buf: Float32Array, tmp: Float32Array, W: number, H: number): void {
+function soften(buf: Float32Array, tmp: Float32Array, W: number, rect: { x0: number; x1: number; y0: number; y1: number }): void {
   const k1 = 1 / 9;
   const k2 = 2 / 9;
   const k3 = 3 / 9;
+  const { x0, x1, y0, y1 } = rect;
   // Along rows, into tmp.
-  for (let y = 0; y < H; y++) {
+  for (let y = y0; y <= y1; y++) {
     const row = y * W * 4;
-    for (let x = 0; x < W; x++) {
-      const a2 = row + Math.max(0, x - 2) * 4;
-      const a1 = row + Math.max(0, x - 1) * 4;
+    for (let x = x0; x <= x1; x++) {
+      const a2 = row + Math.max(x0, x - 2) * 4;
+      const a1 = row + Math.max(x0, x - 1) * 4;
       const o = row + x * 4;
-      const b1 = row + Math.min(W - 1, x + 1) * 4;
-      const b2 = row + Math.min(W - 1, x + 2) * 4;
+      const b1 = row + Math.min(x1, x + 1) * 4;
+      const b2 = row + Math.min(x1, x + 2) * 4;
       for (let c = 0; c < 4; c++) tmp[o + c] = k1 * (buf[a2 + c] + buf[b2 + c]) + k2 * (buf[a1 + c] + buf[b1 + c]) + k3 * buf[o + c];
     }
   }
-  // Along columns, back into buf: row by row, so each reads five whole rows in order.
+  // Along columns, back into buf: row by row, so each reads five rows in order.
   const line = W * 4;
-  for (let y = 0; y < H; y++) {
-    const a2 = Math.max(0, y - 2) * line;
-    const a1 = Math.max(0, y - 1) * line;
+  const from = x0 * 4;
+  const to = (x1 + 1) * 4;
+  for (let y = y0; y <= y1; y++) {
+    const a2 = Math.max(y0, y - 2) * line;
+    const a1 = Math.max(y0, y - 1) * line;
     const o = y * line;
-    const b1 = Math.min(H - 1, y + 1) * line;
-    const b2 = Math.min(H - 1, y + 2) * line;
-    for (let i = 0; i < line; i++) buf[o + i] = k1 * (tmp[a2 + i] + tmp[b2 + i]) + k2 * (tmp[a1 + i] + tmp[b1 + i]) + k3 * tmp[o + i];
+    const b1 = Math.min(y1, y + 1) * line;
+    const b2 = Math.min(y1, y + 2) * line;
+    for (let i = from; i < to; i++) buf[o + i] = k1 * (tmp[a2 + i] + tmp[b2 + i]) + k2 * (tmp[a1 + i] + tmp[b1 + i]) + k3 * tmp[o + i];
   }
 }
+
 
 /** Add one sample of light to the diffuse buffer, shared bilinearly among the four nearest glow pixels. */
 function splat(buf: Float32Array, W: number, H: number, x: number, y: number, cr: number, cg: number, cb: number): void {

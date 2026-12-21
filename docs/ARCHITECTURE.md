@@ -40,7 +40,7 @@ Versioned JSON (`schema: 1`, format in `LEVELS.md`), validated by `parseLevel`; 
 
 ## Rendering and UI
 
-- Canvas with DPR capped at 2 (1.25 on low quality), as three stacked layers: the base (board, walls, gates; redrawn when they change), the light (when the trace changes) and the pieces. A `requestAnimationFrame` loop runs only while something animates, so an idle board costs nothing.
+- Canvas with DPR capped at 2 (1.25 on low quality), as three stacked layers: the base (board, walls, gates; redrawn when they change), the light (when the trace changes) and the pieces. A `requestAnimationFrame` loop runs only while something animates, so an idle board costs nothing. While the camera pans or zooms, the lower two layers are moved by a CSS transform and redrawn once it rests.
 - Beams are batched into `Path2D`s by colour; bloom is drawn at 1/5 resolution and blurred. Diffuse light accumulates in a float buffer and is tone-mapped once.
 - While nothing turns or is dragged, the game screen reuses the session's trace.
 - `drawers.ts` holds one drawer per entity type, each saying whether it draws under the light (walls, gates) or over it; `theme.ts` holds board and interface colours (a piece's own artwork keeps its colours in its drawer).

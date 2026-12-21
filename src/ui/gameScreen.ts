@@ -544,7 +544,8 @@ export class GameScreen {
       time: this.reducedMotion ? 0 : (now - this.t0) / 1000,
       wonFor: this.reducedMotion && wonFor >= 0 ? 0.6 : wonFor,
     });
-    if (active) this.requestFrame();
+    // The lower layers follow a camera move by a CSS transform until it rests; then they are redrawn.
+    if (active || this.renderer.settling) this.requestFrame();
   };
 
   private touch(): void {
