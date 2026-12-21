@@ -29,6 +29,9 @@ export interface Theme {
   warm: RGB3;
   /** Powered photocells, their wires and gates share it, so the link reads at a glance. */
   power: RGB3;
+  /** Day/night boards: what belongs to the day, and to the night, while the other half is shown. */
+  sun: RGB3;
+  moon: RGB3;
   /** Fill of the rotation knob. */
   knob: string;
   /** Display colours for the R, G, B light channels (soft pastels), used for rainbow sheens. */
@@ -66,6 +69,8 @@ export const NIGHT: Theme = {
   invalid: [255, 120, 150],
   warm: [255, 230, 175],
   power: [255, 200, 120],
+  sun: [255, 200, 110],
+  moon: [150, 185, 255],
   knob: 'rgba(30, 36, 80, 0.95)',
   channels: [
     [255, 118, 140],

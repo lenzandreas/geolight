@@ -332,6 +332,12 @@ button {
   width: 18px;
   height: 18px;
 }
+.other-light {
+  opacity: 0.45;
+}
+.other-light[aria-pressed='true'] {
+  opacity: 1;
+}
 .phase-mark {
   width: 11px;
   height: 11px;

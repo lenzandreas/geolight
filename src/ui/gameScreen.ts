@@ -92,6 +92,9 @@ export class GameScreen {
   /** Day/night boards: the half on screen (null: an ordinary board), and the buttons that switch it. */
   private phase: Phase | null = null;
   private phaseBtns = new Map<Phase, HTMLButtonElement>();
+  /** Show the other half's light as dashed lines (kept from level to level), and that light. */
+  private static otherLight = true;
+  private otherTrace: TraceResult | null = null;
 
   private displayAngles = new Map<string, number>();
   private meters = new Map<string, number>();
@@ -221,7 +224,13 @@ export class GameScreen {
       b.addEventListener('click', () => this.showPhase(phase));
       this.phaseBtns.set(phase, b);
     }
-    return h('div', { class: 'phase-bar', role: 'group' }, ...this.phaseBtns.values());
+    const light = iconButton('otherLight', t('otherLight'), () => {
+      GameScreen.otherLight = !GameScreen.otherLight;
+      light.setAttribute('aria-pressed', String(GameScreen.otherLight));
+      this.requestFrame();
+    }, 'other-light');
+    light.setAttribute('aria-pressed', String(GameScreen.otherLight));
+    return h('div', { class: 'phase-bar', role: 'group' }, ...this.phaseBtns.values(), light);
   }
 
   private showPhase(phase: Phase): void {
@@ -527,6 +536,7 @@ export class GameScreen {
       const ev = shown?.evaluation ?? evaluate(optics, light);
       // A day/night board shows one half at a time.
       this.displayTrace = (this.phase && light.phases?.[this.phase]) || light;
+      this.otherTrace = light.phases?.[this.phase === 'day' ? 'night' : 'day'] ?? null;
       this.displayStatus = new Map(((this.phase && ev.phases?.[this.phase]) || ev.targets).map((s) => [s.id, s]));
       this.displayFor = key;
       this.traceMs = performance.now() - t0;
@@ -576,7 +586,7 @@ export class GameScreen {
       gridW: this.session.level.grid.w,
       gridH: this.session.level.grid.h,
       pieces,
-      ...(this.phase ? { ghosts: optics.filter((e) => e.phase && e.phase !== this.phase) } : {}),
+      ...(this.phase ? { other: { phase: this.phase === 'day' ? 'night' : 'day', entities: optics.filter((e) => e.phase && e.phase !== this.phase), trace: GameScreen.otherLight ? this.otherTrace : null } } : {}),
       trace: this.displayTrace,
       statuses: shown,
       lockOf,
