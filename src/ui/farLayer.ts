@@ -35,6 +35,14 @@ const DOTS = {
 } as const;
 /** How much finer than the screen the dot pictures are drawn, so they stay smooth while zooming in. */
 const DOT_DETAIL = 4;
+/**
+ * The same for the labels' pictures: drawn once rather than every frame, as their text shadow is slow
+ * to draw (most on canvases drawn on the CPU). Coarser than the dots: they fade out as the camera nears.
+ */
+const LABEL_DETAIL = 2;
+/** A label's height (screen pixels at rest), and the room its text shadow takes around it. */
+const LABEL_H = 44;
+const LABEL_PAD = 14;
 const TEXT = '#e9ecff';
 const TEXT_DIM = '#a3a9d6';
 const WARM = '#ffd88f';
@@ -72,7 +80,24 @@ function prepare(ctx: CanvasRenderingContext2D, scene: FarScene, dpr: number) {
     }
   }
   const dots = Object.fromEntries(Object.entries(DOTS).map(([state, d]) => [state, dotPicture(d, dpr * DOT_DETAIL)])) as Record<keyof typeof DOTS, DotPicture>;
-  return { paths, gradients, dots, lock: new Path2D(PATHS.lock), font: getComputedStyle(document.body).fontFamily };
+  const style = { lock: new Path2D(PATHS.lock), font: getComputedStyle(document.body).fontFamily };
+  const labels = new Map<FarItem, HTMLCanvasElement>();
+  for (const it of scene.items) if (it.kind === 'label') labels.set(it, labelPicture(it, style, dpr * LABEL_DETAIL));
+  return { paths, gradients, dots, labels };
+}
+
+/** A label drawn once at `scale` canvas pixels a screen pixel, with LABEL_PAD around it. */
+function labelPicture(it: Extract<FarItem, { kind: 'label' }>, style: LabelStyle, scale: number): HTMLCanvasElement {
+  const image = document.createElement('canvas');
+  image.width = Math.ceil((it.w + 2 * LABEL_PAD) * scale);
+  image.height = Math.ceil((LABEL_H + 2 * LABEL_PAD) * scale);
+  const c = image.getContext('2d');
+  if (c) {
+    c.scale(scale, scale);
+    c.translate(LABEL_PAD - it.x, LABEL_PAD - it.y);
+    label(c, it, style, LABEL_DETAIL);
+  }
+  return image;
 }
 
 interface DotPicture {
@@ -145,21 +170,30 @@ function paint(ctx: CanvasRenderingContext2D, scene: FarScene, ready: ReturnType
       ctx.drawImage(pic.image, x - pic.half, y - pic.half, 2 * pic.half, 2 * pic.half);
     } else {
       view();
-      label(ctx, it, ready);
+      ctx.drawImage(ready.labels.get(it)!, it.x - LABEL_PAD, it.y - LABEL_PAD, it.w + 2 * LABEL_PAD, LABEL_H + 2 * LABEL_PAD);
     }
   }
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.globalAlpha = 1;
 }
 
-/** A galaxy's label, laid out as its HTML is: the name on a 24px line, under it the count (or a lock). */
-function label(ctx: CanvasRenderingContext2D, it: Extract<FarItem, { kind: 'label' }>, ready: ReturnType<typeof prepare>): void {
+interface LabelStyle {
+  lock: Path2D;
+  font: string;
+}
+
+/**
+ * A galaxy's label, laid out as its HTML is: the name on a 24px line, under it the count (or a lock).
+ * `shadowScale`: how much finer than the screen's device pixels it is drawn (a canvas shadow is
+ * measured in canvas pixels, whatever the transform).
+ */
+function label(ctx: CanvasRenderingContext2D, it: Extract<FarItem, { kind: 'label' }>, ready: LabelStyle, shadowScale: number): void {
   const mid = it.x + it.w / 2;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.shadowColor = 'rgba(0, 0, 0, 0.8)';
-  ctx.shadowOffsetY = 1;
-  ctx.shadowBlur = 6;
+  ctx.shadowOffsetY = shadowScale;
+  ctx.shadowBlur = 6 * shadowScale;
   ctx.font = `500 20px ${ready.font}`;
   ctx.fillStyle = it.count === null ? TEXT_DIM : TEXT;
   ctx.fillText(it.name, mid, it.y + 12);

@@ -294,6 +294,8 @@ button {
   position: absolute;
   inset: 0;
   pointer-events: none;
+  /* Moved with the camera until it rests (see renderer.ts). */
+  transform-origin: 0 0;
 }
 .board-canvas:focus-visible {
   box-shadow: inset 0 0 0 2px rgba(200, 210, 255, 0.35);
