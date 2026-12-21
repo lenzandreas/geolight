@@ -4,7 +4,7 @@ Prototype. The board rule is in the game, and the draft levels in `prototypes/ec
 
 ## The idea
 
-Every board has a day and a night, each with its own lasers, rings and sensors. The player's pieces stay where they are in both. One layout has to solve both halves, and the player switches between them at any time (the buttons above the board, or N).
+Every board has a day and a night. Lasers, mirrors, rings and sensors can belong to one of them or to both. The player's pieces stay where they are in both. One layout has to solve both halves, and the player switches between them at any time (the buttons above the board, or N).
 
 What each galaxy asks: Beams, where does the light go? Echo and Loop, what does the border do to it? Rooms, how do I plan a route? **Eclipse: what else does this piece do?**
 
@@ -16,7 +16,7 @@ What each galaxy asks: Beams, where does the light go? Echo and Loop, what does 
 
 ### The points of `LEVEL-DESIGN.md` it uses
 
-3 (one piece, two beams: here the rule itself), 5 (giving up a perfect day), 6 (a tempting route that fails), 7 (few solutions) and 8 (half-light rings, so that a splitter is enough and sometimes needed). Point 1, light nobody can picture, is left out on purpose, as in Rooms.
+3 (one piece, two beams: here the rule itself, a mirror used from both sides), 5 (giving up a perfect day), 6 (a tempting route that fails), 7 (few solutions) and 8 (half-light rings, so that a splitter is enough and sometimes needed). Point 1, light nobody can picture, is left out on purpose, as in Rooms.
 
 ## Decisions so far
 
@@ -36,22 +36,26 @@ Layout counts are from `npm run level -- check --deep`; no level can be won with
 
 | # | Level | Twist | Trap | Par | Layouts | Effort |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Good Night | The night is solved from the start. A splitter turns the day's light and still lets the night's through. | The mirror fills the day ring completely and puts out the night. | 1 | 1 | 0 |
-| 2 | Trading Places | The laser and a ring swap places at nightfall, so the same corner has to work in both directions. | Day needs only two pieces, a splitter and a mirror in the laser's row. By night one of the two rings stays dark, and the spare mirror cannot save it. | 3 | 2 | 5 |
-| 3 | Graveyard Shift | Two splitters each serve both lasers. | Three pieces fill all three day rings. By night one ring of three stays dark, and the spare mirror cannot save it. | 4 | 1 found | 11 |
-| 4 | Round the Clock | One splitter in the middle of the board joins two roads: yellow comes up from below by day, cyan down from above by night. The cyan filter turns yellow green and leaves cyan alone. | The splitter goes on the day laser's row, where it fills both day rings. By night the light leaves two cells below the ring, and all four pieces are used. | 4 | 4 or more (search not finished), those found are one idea in other columns | 24 |
+| 1 | Points | The night's own mirror is a railway switch: lead the beam through its cell and it goes straight on by day and turns off by night. | One mirror fills the day ring. The same light runs on at night, and the night ring stays dark. | 2 | 1 | 1 |
+| 2 | Both Ways Round | A loop round the night mirror makes it harmless: the light runs round one way by day and the other way by night, and comes out at the same place. | Two mirrors over the top of the board fill the ring by day. By night the light turns off to the right before it gets there. | 3 | 31, mostly loops of other sizes and slants | 12 |
+| 3 | Half Way Round | A splitter as one corner of the loop gives the other half of the light to a third ring, a different one by day and by night. | A splitter and a mirror fill both day rings. By night nothing gets there. | 3 | 4, one idea in four columns | 18 |
+| 4 | Short Cut | A loop does not need four corners. | The square loop of level 2, and there are only two mirrors. | 2 | 3, all triangles | 18 |
 
 None of them meets the bar of 80 tries. The effort model builds one solution move by move and gives a move credit when either half looks better; it does not know that a move good by day can be wrong by night, so it probably underrates this galaxy. Ratings and times from the prototypes are the first thing to collect (win card, then Settings → Playtest data).
 
-## A way to find levels
+## What makes an Eclipse level
 
-Count the layouts of the day alone, the night alone and both together. A good Eclipse level has many, many and one to three.
+**One laser for both halves, and something fixed that is there in only one of them.** All of the player's pieces stand in both halves, so a beam that never meets that thing lights the same places by day and by night. An answer that ignores it cannot win, whatever it looks like. The player has to find out what the thing is good for, or how to make it harmless.
 
-That is not enough: see the first playtest. Levels 2 to 4 also pass a stricter test. Every natural answer to the day (right angles, fewest pieces) must be a **dead end**: with it left standing, the rest of the tray cannot win. In level 4 the same holds for the natural answers to the night. All three came from a random search that kept only such boards.
+Think of the idea first, draw the light by hand, and use the tools only to check it and to find shortcuts. Two lessons from doing so:
 
-## First playtest
+- Put the night's mirror right in front of the laser. With a free cell between them the beam can be turned off before it, and both halves become the same.
+- Leave out a level whose natural day answer is most of the solution. A fifth draft (a mirror for the day and one for the night) was dropped for that.
 
-Good Night, Changing Shifts and Night Vision (the last two since replaced) were solved in 18, 26 and 42 seconds, without hints, all with 3 stars. Fun, but far too easy, and the first solution for one half usually solved the other as well. The many day-only layouts that had been counted were mostly odd, slanted ones no player tries first. It was also hard to tell which part belonged to which half.
+## Playtests
+
+1. Good Night, Changing Shifts and Night Vision were solved in 18, 26 and 42 seconds, without hints, all with 3 stars. Fun, but far too easy; the first solution for one half usually solved the other as well, and it was hard to tell which part belonged to which half.
+2. Trading Places, Graveyard Shift and Round the Clock came from a random search for boards whose natural day answers are dead ends. "Pretty much the same problem." Each half had its own laser, so a level was two small puzzles on one board, and doing one after the other was enough. No search over such boards could mend that.
 
 ## World plan (proposal)
 
@@ -72,5 +76,4 @@ Tides          Moonlight
 
 - Does the other half's light help, or distract? **(decide)** whether it is on from the start.
 - Are the two halves told apart at a glance now?
-- Does the first answer for the day now fail at night, and is that a surprise?
-- Does Round the Clock feel like planning, or like fitting pieces?
+- Is finding the loop a surprise? Is Short Cut a new idea after it, or a chore of angles?

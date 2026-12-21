@@ -30,7 +30,7 @@ type Route =
 /** Draft levels in prototypes/<galaxy>/ that no world lists yet, to try ideas for new galaxies. The menu lists them; they open nothing. */
 const PROTOTYPES: LevelDef[] = Object.values(import.meta.glob<{ default: unknown }>('../../prototypes/*/*.json', { eager: true }))
   .map((m) => parseLevel(m.default))
-  .sort((a, b) => (a.par ?? 0) - (b.par ?? 0) || a.id.localeCompare(b.id));
+  .sort((a, b) => a.id.localeCompare(b.id, 'en', { numeric: true }));
 
 type Screen = {
   el: HTMLElement;
