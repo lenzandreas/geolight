@@ -84,7 +84,7 @@ describe('prototypes', () => {
       const r = solve(level, { maxPieces: s.par - 1, maxNodes: Infinity });
       expect(r.solutions).toEqual([]);
       expect(r.exhausted).toBe(true);
-    }, 180000); // the exact proof for par 4 takes about 20 s
+    }, 60000);
 
     if (level.dayNight)
       it(`${level.id}: the day alone and the night alone are not the whole puzzle`, () => {

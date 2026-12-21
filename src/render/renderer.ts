@@ -749,7 +749,7 @@ export class Renderer {
     ctx.restore();
   }
 
-  /** A flat symbol for a level's thing, drawn round the origin: a ring, an eye, an arrow; anything else a diamond. `light`: its colour, if not white. */
+  /** A flat symbol for a level's thing, drawn round the origin: a ring, an eye, an arrow, a tilted line; anything else a diamond. `light`: its colour, if not white. */
   private drawSymbol(e: Entity, line: string, light: string | null): void {
     const ctx = this.ctx;
     ctx.strokeStyle = line;
@@ -769,6 +769,12 @@ export class Renderer {
       ctx.lineTo(...at(0.2, 0));
       ctx.lineTo(...at(-0.16, 0.17));
       ctx.closePath();
+    } else if (e.type === 'mirror') {
+      // Along the mirror's face (its angle is the way it looks), so its tilt can be read.
+      const a = (e.angle * Math.PI) / 180;
+      ctx.lineWidth = 0.06;
+      ctx.moveTo(-0.36 * Math.sin(a), 0.36 * Math.cos(a));
+      ctx.lineTo(0.36 * Math.sin(a), -0.36 * Math.cos(a));
     } else {
       ctx.moveTo(0, -0.2);
       ctx.lineTo(0.2, 0);
