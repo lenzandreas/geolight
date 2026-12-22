@@ -9,6 +9,8 @@ export const de: Strings = {
   day: 'Tag',
   night: 'Nacht',
   otherLight: 'Licht der anderen Hälfte zeigen',
+  toDay: 'Tag zeigen',
+  toNight: 'Nacht zeigen',
   halfRight: 'gelöst',
   halfOpen: 'noch nicht gelöst',
   sensorTrippedDay: 'Am Tag sieht ein Sensor Licht!',

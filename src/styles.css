@@ -300,37 +300,55 @@ button {
 .board-canvas:focus-visible {
   box-shadow: inset 0 0 0 2px rgba(200, 210, 255, 0.35);
 }
-/* Day/night levels: which half is on the board, with a mark that fills once that half is solved. */
+/* Day/night levels: a small switch at the end of the tray, with a dot by each half that fills once it is solved. */
 .phase-bar {
   display: flex;
-  justify-content: center;
-  gap: 8px;
-  padding: 2px 12px 4px;
-}
-.phase-btn {
-  display: inline-flex;
+  flex: none;
   align-items: center;
-  gap: 8px;
-  min-height: 40px;
-  padding: 6px 16px;
+  gap: 2px;
+}
+.phase-switch {
+  position: relative;
+  display: flex;
+  height: 44px;
+  padding: 3px;
   border: 1px solid var(--panel-edge);
   border-radius: 999px;
-  background: transparent;
+  background: var(--panel);
   color: var(--text);
-  font: inherit;
   cursor: pointer;
-  opacity: 0.65;
 }
-.phase-btn[aria-pressed='true'] {
+.phase-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(255, 206, 130, 0.32);
+  transition: transform 0.2s, background 0.2s;
+}
+.phase-switch[data-shown='night'] .phase-knob {
+  transform: translateX(36px);
+  background: rgba(150, 165, 255, 0.36);
+}
+.phase-side {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  width: 36px;
+  opacity: 0.6;
+}
+.phase-switch[data-shown='day'] .day,
+.phase-switch[data-shown='night'] .night {
   opacity: 1;
-  background: rgba(150, 165, 255, 0.22);
 }
-.phase-btn.day[aria-pressed='true'] {
-  background: rgba(255, 206, 130, 0.24);
-}
-.phase-btn .icon {
-  width: 18px;
-  height: 18px;
+.phase-side .icon {
+  width: 17px;
+  height: 17px;
 }
 .other-light {
   opacity: 0.45;
@@ -339,16 +357,19 @@ button {
   opacity: 1;
 }
 .phase-mark {
-  width: 11px;
-  height: 11px;
+  width: 7px;
+  height: 7px;
   border: 1.5px solid currentColor;
   border-radius: 50%;
 }
-.phase-btn.right .phase-mark {
+.phase-side.right {
+  opacity: 1;
+}
+.phase-side.right .phase-mark {
   background: #ffe6af;
   border-color: #ffe6af;
 }
-.phase-btn.alarm .phase-mark {
+.phase-side.alarm .phase-mark {
   background: #ff6f91;
   border-color: #ff6f91;
 }
@@ -686,6 +707,10 @@ button {
   }
   .game-header {
     min-height: 48px;
+  }
+  /* The buttons of the selected piece need the room. */
+  .sel-bar.visible + .phase-bar .other-light {
+    display: none;
   }
 }
 

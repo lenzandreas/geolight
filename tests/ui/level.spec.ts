@@ -161,18 +161,16 @@ test('the play clock stops when the level is left or solved', async ({ page }) =
 });
 
 test.describe('day and night', () => {
-  test('the buttons and N switch the half on screen and say how each stands', async ({ page }) => {
+  test('the switch and N change the half on screen; the switch says how each stands', async ({ page }) => {
     await g.open('first-moon');
-    const day = page.locator('.phase-btn.day');
-    const night = page.locator('.phase-btn.night');
-    await expect(day).toHaveAttribute('aria-pressed', 'true');
-    await expect(day).toHaveAttribute('aria-label', 'Day: solved');
-    await expect(night).toHaveAttribute('aria-label', 'Night: not solved yet');
-    await night.click();
-    await expect(night).toHaveAttribute('aria-pressed', 'true');
-    await expect(day).toHaveAttribute('aria-pressed', 'false');
+    const sw = page.locator('.tray .phase-switch');
+    await expect(sw).toHaveAttribute('data-shown', 'day');
+    await expect(sw).toHaveAttribute('aria-label', 'Show night. Day: solved. Night: not solved yet');
+    await sw.click();
+    await expect(sw).toHaveAttribute('data-shown', 'night');
+    await expect(sw).toHaveAttribute('aria-label', 'Show day. Night: not solved yet. Day: solved');
     await page.keyboard.press('n');
-    await expect(day).toHaveAttribute('aria-pressed', 'true');
+    await expect(sw).toHaveAttribute('data-shown', 'day');
     const other = page.locator('.other-light');
     await expect(other).toHaveAttribute('aria-pressed', 'true');
     await other.click();

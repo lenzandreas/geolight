@@ -6,11 +6,11 @@
     "de": "Über Kreuz"
   },
   "intro": {
-    "en": "The light that passes a cube can't be turned by another cube. Gravity doesn't care how light is polarized.",
-    "de": "Licht, das einen Würfel durchquert, lässt sich von keinem Würfel mehr umlenken. Der Schwerkraft ist die Polarisation egal."
+    "en": "What one cube has let through, no other cube can turn. Something else has to, and both beams could use it.",
+    "de": "Was ein Würfel durchgelassen hat, lenkt kein anderer Würfel mehr um. Das muss etwas anderes tun, und beide Strahlen könnten es brauchen."
   },
   "grid": {
-    "w": 11,
+    "w": 10,
     "h": 7
   },
   "par": 3,
@@ -18,113 +18,87 @@
     {
       "type": "laser",
       "x": 0,
-      "y": 2,
-      "angle": 0
+      "y": 4,
+      "angle": 0,
+      "params": {
+        "color": "red"
+      }
+    },
+    {
+      "type": "laser",
+      "x": 6,
+      "y": 0,
+      "angle": 90,
+      "params": {
+        "color": "blue",
+        "pol": 30
+      }
     },
     {
       "type": "sink",
-      "x": 10,
-      "y": 2,
+      "x": 7,
+      "y": 0,
       "params": {
-        "required": 0.45,
-        "pol": 90,
+        "required": 0.95,
+        "color": "red",
         "strict": true
       }
     },
     {
       "type": "sink",
-      "x": 10,
-      "y": 4,
+      "x": 0,
+      "y": 6,
       "params": {
-        "required": 0.45,
+        "required": 0.712,
+        "color": "blue",
         "pol": 0,
         "strict": true
       }
     },
     {
-      "type": "slit",
-      "x": 8,
-      "y": 3,
-      "angle": 0,
+      "type": "sink",
+      "x": 7,
+      "y": 6,
       "params": {
-        "gap": 0.7
+        "required": 0.237,
+        "color": "blue",
+        "pol": 90,
+        "strict": true
       }
-    },
-    {
-      "type": "wall",
-      "x": 8,
-      "y": 0,
-      "params": {
-        "w": 1,
-        "h": 3
-      }
-    },
-    {
-      "type": "wall",
-      "x": 8,
-      "y": 4,
-      "params": {
-        "w": 1,
-        "h": 3
-      }
-    },
-    {
-      "type": "wall",
-      "x": 1,
-      "y": 3
-    },
-    {
-      "type": "wall",
-      "x": 3,
-      "y": 3,
-      "params": {
-        "w": 2,
-        "h": 1
-      }
-    },
-    {
-      "type": "sensor",
-      "x": 9,
-      "y": 2
-    },
-    {
-      "type": "sensor",
-      "x": 9,
-      "y": 4
     }
   ],
   "inventory": [
     {
       "type": "polCube",
-      "count": 2
+      "count": 1
     },
     {
       "type": "blackHole",
       "count": 1
     },
     {
-      "type": "polarizer",
+      "type": "prism",
       "count": 1
     }
   ],
   "solution": [
     {
       "type": "polCube",
-      "x": 2,
-      "y": 2,
-      "angle": 135
-    },
-    {
-      "type": "polCube",
-      "x": 2,
+      "x": 4,
       "y": 4,
-      "angle": 135
+      "angle": 0
     },
     {
       "type": "blackHole",
-      "x": 6,
+      "x": 2,
       "y": 3,
       "angle": 0
+    },
+    {
+      "type": "prism",
+      "x": 6,
+      "y": 2,
+      "angle": 15
     }
   ]
 }
