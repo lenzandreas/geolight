@@ -1,17 +1,6 @@
 # Rooms: a galaxy of large, planned levels
 
-The galaxy is built, with six worlds. The first, **Halls**, is in `src/levels/halls/` (six levels and a shadow level). The prototype phase is over; the three prototypes became Halls levels. Decisions still open are marked **(decide)**.
-
-## Decisions so far
-
-- **Display**: overview + room focus (option A below).
-- **Parent**: Spectrometer, the last world of Beams.
-- **Forgetting**: a design rule only. No engine or notebook change; the galaxy's trays keep to pieces whose light can be pictured, and later worlds bring others back as their theme.
-- **Angles**: 15° steps as everywhere else.
-- **New mechanics**: fibres / relays, and saving a level half done. No latching gates.
-- **Testing**: the room-aware check (below), plus playtest times.
-- **Display**: seamless zoom (pinch, wheel, drag) for every level that does not fit, plus a tap on a room to glide into it.
-- **Doorways show no amounts**: the planning labels gave away the shares a level is about (point 8), so they were removed.
+Six worlds: **Halls**, **Locked Doors**, **Moving House**, **Wings of Colour**, **House of Prisms** and **Chain Reaction**. The galaxy opens from *Spectrometer*, the last world of Beams.
 
 ## The idea
 
@@ -34,31 +23,31 @@ Point 4 warns that walls and corridors give the path away. Here they are the the
 
 ## Pieces and level features
 
-Already in the engine:
-
 - **Doorways**: gaps in walls. **Slits**: narrow doors a slanted beam can't pass. **Gates + photocells**: locked doors.
 - **Sensors**: rooms or corridors the light must stay out of.
-- **`free` pre-placed pieces**: "furniture" the player may carry from one room to another (no tray refill). A natural strategy element: the mirror in the hall is needed more in the cellar.
-- **15° turns** as elsewhere. Rooms are wide, so a slanted beam adds some geometry to each room, but the plan stays the main puzzle.
+- **`free` pre-placed pieces**: "furniture" the player may carry from one room to another (no tray refill): the mirror in the hall is needed more in the cellar.
+- **Fibres** link rooms that are not neighbours, so the floor plan is a true graph (below).
+- **15° turns** as elsewhere, except in Chain Reaction (45°). Rooms are wide, so a slanted beam adds some geometry to each room, but the plan stays the main puzzle.
 
-New mechanics considered, each a real engine change:
+Gates have no memory: a gate that stayed open once lit would make the result depend on the order of moves and not only on the board.
 
-- **Latching gate** (not chosen): stays open once its cell has been lit, so the same beam can open a door and then be sent elsewhere. This brings real order into play, but the result now depends on the history of moves and not only on the board (Session, solver and tests would have to track it).
-- **Fibre / relay** (chosen; already on the roadmap as portals/fibres): a receiver in one room sends the light it catches out again in another. That links rooms that are not neighbours, so the floor plan becomes a true graph.
+### Fibres
+
+A fibre is a pair of fixed ends that the level places; an end may be turnable (`"lock": "rotate"`) so the player aims what comes out. It works both ways and loses nothing. `LEVELS.md` has the format.
+
+The strategic point is that a fibre **adds up** what goes into its mouth: beams that went separate ways come out as one. That makes amounts the planning problem (points 3 and 8): what share of the light to send into the fibre, and by which routes.
 
 ## Forgetting and rediscovering pieces
 
-Decided: a design rule, no code. A level's tray already limits what the player can choose, so "forgetting" only matters at the level of the galaxy: it is a design rule and a story, not a new restriction on the player.
-
-Proposal: the galaxy starts with a **reduced palette**: mirror, splitter, filter, plus the level features. Pieces whose light can't be pictured (prism, grating, lens, black hole, hot plate, frosted glass, glow stones) are "forgotten". Later worlds **rediscover** one piece each in a strategic role, not as an angle puzzle:
+The galaxy starts with a **reduced palette**: mirror, splitter, filter, plus the level features. Pieces whose light can't be pictured (prism, grating, lens, black hole, hot plate, frosted glass, glow stones) are "forgotten". Later worlds **rediscover** one piece each in a strategic role, not as an angle puzzle:
 
 - **Colour mirror**: sorts one beam into wings by colour.
 - **Polarizer**: a dimmer that sets each wing's share exactly (cos² amounts).
-- **Prism**: one beam becomes three coloured beams, each for its own wing. Used with exact amounts and strict rings, not as an angle puzzle.
+- **Prism**: one beam becomes three coloured beams, used with exact amounts and strict rings.
 
-Since this is a design rule, the existing rule *which pieces a world may use* (`LEVELS.md`) still allows every piece the parents know; the restriction lives in this document and in the trays.
+This is a design rule only, kept by the trays: the rule *which pieces a world may use* (`LEVELS.md`) allows every piece the parents know, and `npm test` does not check the palette.
 
-## World plan (decided)
+## The worlds
 
 ```
         Halls
@@ -77,21 +66,13 @@ Chain Reaction  House of Prisms
 5. **House of Prisms** (after 4): the rediscovered **prism**, one house whose rooms change their wishes.
 6. **Chain Reaction** (after 4, beside 5): doors whose keys lie behind other doors. Pure planning, in steps of 45°.
 
-Difficulty: each world opens at about 2–3 of 5 and ends at 4–5; the last levels of the galaxy are among the hardest in the game. Dimmer and a combining world were dropped from the sketch.
+Difficulty: each world opens at about 2–3 of 5 and ends at 4–5; the last levels of the galaxy are among the hardest in the game.
 
 ## Display
 
-At 24×16 cells a phone in landscape (about 360 px of usable height) would show cells of about 20 px. Pieces need about 40 px to be dragged by touch, so the whole board can't simply be fitted. Options (A chosen first; after the playtest A and B were combined, see below):
+At 24×16 cells a phone in landscape shows the whole board with cells of about 20 px or less, but pieces need about 40 px to be dragged by touch. So the board has a free camera, on every level that does not fit:
 
-- **A. Overview + room focus (chosen).** The level opens on the whole floor plan with the light drawn, rings and doorways marked, and what reaches each doorway shown (colour, amount). Tapping a room moves the camera into it (as the universe screen moves between galaxies). Pieces are placed in the room in view, at full cell size. Swiping, or arrows at the doorways, moves to the next room. This fits the theme, needs no fiddly gestures and keeps the current input code.
-- **B. Free zoom and pan** (pinch, mouse wheel, two-finger pan, edges that scroll while dragging a piece). Flexible, but tray drags onto rooms off screen and the board turning in portrait make it fiddly.
-- **C. Fit whole board, capped size** (about 18×12). No new UI, but rooms become small and few.
-
-### What is built: seamless zoom (A and B together)
-
-After the first playtest the room jumps were replaced by a free camera (feedback: zooming should be seamless). It works on every level, not only rooms levels:
-
-- **Zoom** with a pinch, or the mouse wheel (or a touchpad pinch) on the empty board, around the fingers or the cursor. Over a piece the wheel still turns the piece. The closest view gives cells of 72 px; the furthest shows the whole board. A level whose whole board already gets cells of about that size doesn't zoom at all.
+- **Zoom** with a pinch, or the mouse wheel (or a touchpad pinch) on the empty board, around the fingers or the cursor. Over a piece the wheel turns the piece. The closest view gives cells of 72 px; the furthest shows the whole board. A level whose whole board already gets cells of about that size doesn't zoom at all.
 - **Pan** by dragging the empty board (one finger or the mouse), or with a sideways touchpad scroll. The view can't leave the board.
 - **Edge scrolling:** a piece dragged near the edge of the view scrolls the view that way, faster the closer it is, so pieces can be carried anywhere.
 - **Overview** button (top left, while zoomed in) or Escape glides back to the whole board.
@@ -100,23 +81,23 @@ After the first playtest the room jumps were replaced by a free camera (feedback
 - On short landscape screens (height under 500 px) a rooms level puts the tray in a column at the side, so the board gets nearly the full height.
 - The board keeps its orientation while zoomed (a turned board on a tall screen stays turned).
 
-**No amounts on the doorways.** A first version labelled each doorway with the light through it as a percentage. It was meant as a planning aid, but it gives away the amounts, which are one of the main sources of difficulty (LEVEL-DESIGN point 8): the player should work out that a doorway gets ½ or ¼, and the rings' meters show whether it was enough. The labels were removed; the room tool still reports the amounts per doorway for the designer.
+**No amounts on the doorways.** The game doesn't label how much light passes a doorway: that would give away the shares, one of the main sources of difficulty (point 8). The rings' meters show whether a share was enough; the room tool reports the amounts for the designer.
 
-Add **saving a level half done** (chosen): a large level takes longer than one sitting, and leaving it today loses the board.
+## Leaving a level half done
 
-Built: a rooms level (`isRoomsLevel`, see below) keeps its board when left, across reloads too (`src/game/boardSaves.ts`, local storage key `geolight.boards`, at most 30 boards). It keeps the pieces, the hints used and the play-time stats, so stars and the playtest log stay honest. Opening the level again puts the board back with a fresh undo history; a piece that no longer fits (the level changed since) goes back to the tray. A win, an empty board or resetting progress forgets it. Other levels are unchanged.
+A rooms level (`isRoomsLevel`, see `LEVELS.md`) keeps its board when left, across reloads too (`src/game/boardSaves.ts`, local storage key `geolight.boards`, at most 30 boards). It keeps the pieces, the hints used and the play-time stats, so stars and the playtest log stay honest. Opening the level again puts the board back with a fresh undo history; a piece that no longer fits (the level has changed since) goes back to the tray, or to its own place. A win, an empty board or resetting progress forgets it. Other levels don't keep their board.
 
 ## Solvers and testing
 
-Tried and measured on the prototype (22×14, par 5–6):
+The usual tools don't fit levels of this size:
 
-- **The exact solver doesn't reach.** It grows about 300× per tray piece and proves nothing beyond 2 pieces on this board in 2 minutes. Its hunt missed a 5-piece shortcut.
-- **Splitting the search by rooms doesn't make it exact either.** Inside one open room of 7×7 there are already about as many layouts as on a whole small board, and the choices multiply from room to room. The room search below proves "no win with up to 3 pieces" in under a minute; each piece more costs about 50 times as much.
-- **The effort model doesn't apply.** It scores light nobody can picture (points 1–2), which this galaxy avoids, and misses amounts and dependence, which it is built on. Its bar (80 tries) means nothing here.
+- **The exact solver doesn't reach.** It grows about 300× per tray piece and proves nothing beyond 2 pieces on a 22×14 board in 2 minutes. Its hunt can miss shortcuts.
+- **Searching room by room isn't exact either.** One open room of 7×7 has about as many layouts as a whole small board, and the choices multiply from room to room. The room search below proves "no win with up to 3 pieces" in under a minute; each piece more costs about 50 times as much.
+- **The effort model doesn't apply.** It scores light nobody can picture (points 1–2), which this galaxy avoids, and misses amounts and dependence, which it is built on. Its bar (80 tries) and its advice ("make the light harder to picture") mean nothing here.
 
 So the testing for this galaxy is:
 
-1. **The cheap checks** (`tests/rooms.test.ts`): every rooms level parses, is unsolved at the start and is won by its solution. Once levels join a world, the usual `npm test` checks cover them.
+1. **The cheap checks** (`tests/rooms.test.ts`): every rooms level parses, is unsolved at the start and is won by its solution. The checks every level gets apply too.
 2. **`npm run level -- rooms <id | file.json> [--ms N] [--per-room K]`** (`src/level/rooms.ts`):
    - draws the **floor plan** (rooms by letter, doorways numbered; gaps of up to 3 cells in a wall line, gates and slits);
    - describes the reference solution's **plan**: how much light of which colour crosses which doorway, which way. Two solutions with the same plan differ only inside rooms;
@@ -126,34 +107,26 @@ So the testing for this galaxy is:
 
 What to aim for in a level: **one plan at par** (other layouts with the same plan are fine: they are geometry inside a room, not another strategy), no shortcut, and a tempting plan that fails (check it with `show --place`).
 
-## Where it sits
+Rules that make this work:
 
-The first world opens from **Spectrometer** (decided). Galaxy "Rooms" / "Räume", colour `#ff8fb1`, at (8.4, 5.4) on the universe map: chosen by me, to be confirmed **(decide)**.
-
-## What makes a level a rooms level
-
-`isRoomsLevel` (`src/level/rooms.ts`): a board of at least 140 cells with at least two rooms of 25 cells or more. Only such levels get the room tap and the board save (leave a level half done and find it as you left it). A test checks that every level of a galaxy marked `rooms: true` in `galaxies.json` is a rooms level and that no level elsewhere is.
+- **Give each room several pieces.** Few pieces per room make a level easy to medium, however large the house.
+- **Use slits as doors where the plan matters.** Through open doorways, slanted beams thread past sensors in ways no plan foresees. A slit only lets through a beam that meets its gap, which from a piece in a cell's centre means a straight or a 45° beam. No piece can stand in a slit.
+- **If the search finds a shorter layout with the same plan, take it as the solution** (and take the spare piece out of the tray).
+- **Don't trust a hunt that finds nothing.** A detour of several mirrors looks like no progress until its last mirror, so a greedy search drops it; it can even miss the reference solution.
 
 ## World 1: Halls
 
 | # | Level | Idea | Points |
 |---|---|---|---|
 | 1 | Entrance Hall | Introduction: one laser shares ½, ¼ and ¼ across three rooms through two doors. Par 2. | 5, 8 |
-| 2 | The East Wing | (prototype) Sharing ½ ¼ ⅛ ⅛ and paying a key first. Par 5. | 5, 6, 8, 10 |
-| 3 | Through the Wall | (prototype "Relay") Fibre introduction: two beams must meet in the fibre's mouth. Par 4. | 3, 6, 8 |
+| 2 | The East Wing | One laser feeds six rooms: ½ ¼ ⅛ ⅛, and an eighth pays the key before the door to the south-east opens. Trap: one splitter seems to serve both southern rooms, but the south-east ring then gets ⅛ (63 %). Par 5. | 5, 6, 8, 10 |
+| 3 | Through the Wall | Fibre introduction: the east hall has no door and needs ¾ of the light, so ½ and ¼ must meet in the fibre's mouth. Trap: a plain half into the fibre. Par 4. | 3, 6, 8 |
 | 4 | Guest Rooms | Two lasers, red and blue; each guest room needs its own colour, and the magenta ring in the middle needs both combined by a splitter. Par 4. | 3, 5, 8 |
-| 5 | Night Shift | (prototype) Exact shares with nothing to spare and a detour round a sensor. Par 8. | 5, 6, 8, 10 |
-| 6 | Grand Tour | Everything: key cell, gate, fibre, a red filter, five rooms. Par 5 (one mirror spare) plus turning the fibre exit. A deep `check` (25 min) found no win with up to 4 tray pieces, but that was a search, not a proof, and the layout count did not finish. | 3, 5, 8, 10 |
+| 5 | Night Shift | Exact shares (½ ¼ ⅛ ⅛) with nothing to spare, and a detour round a sensor. The straight beam reaches the strict red ring and spoils it. Doors are slits. Par 8. | 5, 6, 8, 10 |
+| 6 | Grand Tour | Everything: key cell, gate, fibre, a red filter, five rooms. Par 5 (one mirror spare) plus turning the fibre exit. A deep `check` (25 min) finds no win with up to 4 tray pieces (no proof), and its layout count does not finish. | 3, 5, 8, 10 |
 | ☾ | Two Windows | Shadow level: two light patches on a screen, one through a slit, one by fibre. | — |
 
-`check` ratings: Entrance Hall trivial, Guest Rooms medium (32), Grand Tour very hard (306); for this galaxy those numbers mean little (see testing above), playtests decide the order.
-
-The candidates that were weighed, all of them leaves of the tree today:
-
-- **Spectrometer** (Beams, 17 ancestors; knows every piece except glow stones). The latest point of the laser galaxy.
-- **Colour Box** (Echo, 13 ancestors).
-- **Quasar** (Loop, 8 ancestors).
-- Or several of them together, as an endgame galaxy that opens only once several galaxies are complete.
+`check` ratings: Entrance Hall trivial, Guest Rooms medium (32), Grand Tour very hard (306); for this galaxy those numbers mean little (see testing above).
 
 ## World 2: Locked Doors (polarizer comes back)
 
@@ -186,7 +159,7 @@ The tray is empty; mirrors, splitters and filters stand in the house as `free` p
 | 7 | Moving Day | The nursery with one mirror fewer: a splitter turns the beam and the fibre adds two beams up. | 3, 6, 8, 10 |
 | ☾ | Rearranged | Two windows from furniture. | — |
 
-`check` does not model moving a `free` piece well (it counts few possible moves), so its effort numbers (5–17) are far too low here; the layout counts did not finish. Playtests decide.
+`check` does not model moving a `free` piece well (it counts few possible moves), so its effort numbers (5–17) are far too low here, and the layout counts do not finish.
 
 ## World 4: Wings of Colour (colour mirror comes back; merges 2 and 3)
 
@@ -204,7 +177,7 @@ The tray is empty; mirrors, splitters and filters stand in the house as `free` p
 
 ## World 5: House of Prisms (prism comes back)
 
-`prismhouse`, deepening **Wings of Colour**. The prism comes back as the doc planned: one white beam becomes red, green and blue, each for its own room. A prism's fan is narrow (its three colours leave 10° to 25° apart), so it cannot aim colours at doors spread across a building; instead each fan lands in the rooms next to it, and the plan is about the white light *before* the prism: how much of it reaches the prism, which room gets the white that is left, and which colour pays a key. All six levels share one house of four rooms (entrance hall, north gallery, south-west room, south-east hall), whose tenants change their wishes from level to level ("the sequel that breaks").
+`prismhouse`, deepening **Wings of Colour**. The prism comes back: one white beam becomes red, green and blue, each for its own room. A prism's fan is narrow (its three colours leave 10° to 25° apart), so it cannot aim colours at doors spread across a building; instead each fan lands in the rooms next to it, and the plan is about the white light *before* the prism: how much of it reaches the prism, which room gets the white that is left, and which colour pays a key. All six levels share one house of four rooms (entrance hall, north gallery, south-west room, south-east hall), whose tenants change their wishes from level to level ("the sequel that breaks").
 
 | # | Level | Idea | Points | `check` |
 |---|---|---|---|---|
@@ -216,11 +189,11 @@ The tray is empty; mirrors, splitters and filters stand in the house as `free` p
 | 6 | The Rainbow Key | Two Rainbows behind the gate: the first rainbow's blue pays the key that lets the second rainbow's blue in. Par 4. | 8, 10 | very hard (436) |
 | ☾ | Green on the Floor | Shadow level: one green spot on the floor of the next room; where the prism sits along the beam decides which tile. | — | medium |
 
-`rooms`: no shortcut with up to 2 pieces in any level; for the par-4 levels a 5-minute search of 3 pieces (about 2.4 million boards each) found none either, which is evidence, not proof. As in the other Rooms worlds the effort numbers mean little here; the prism steps are rated as unforeseen moves, the splitters and mirrors as foreseen ones.
+`rooms`: no shortcut with up to 2 pieces in any level; for the par-4 levels a 5-minute search of 3 pieces (about 2.4 million boards each) finds none either, which is evidence, not proof. As in the other Rooms worlds the effort numbers mean little here; the prism steps are rated as unforeseen moves, the splitters and mirrors as foreseen ones.
 
 ## World 6: Chain Reaction (doors that wait for doors)
 
-`chainreaction`, deepening **Wings of Colour**. The user asked for a world that is really challenging and strategic, without trial and error. So nothing here has to be seen to be known: pieces turn in steps of 45° (`"rotationStep": 45`), every beam runs along a row or a column, and only mirrors, splitters, colour mirrors and one fibre are used. What is hard is the order: a door waits for a key, and the light for that key waits behind another door. All houses have six rooms (19×11); the tray holds exactly the pieces of the solution.
+`chainreaction`, deepening **Wings of Colour**. The world is about strategy without trial and error, so nothing here has to be seen to be known: pieces turn in steps of 45° (`"rotationStep": 45`), every beam runs along a row or a column, and only mirrors, splitters, colour mirrors and one fibre are used. What is hard is the order: a door waits for a key, and the light for that key waits behind another door. All houses have six rooms (19×11); the tray holds exactly the pieces of the solution.
 
 | # | Level | Twist | Trap | Par |
 |---|---|---|---|---|
@@ -235,52 +208,6 @@ The tray is empty; mirrors, splitters and filters stand in the house as `free` p
 | 9 | Clockwork | Three doors, two lasers: the mirror that leads blue to the first lock is the one red meets at the very end, on its back. | Blue has its two mirrors in some other row: the first door opens, and red has no mirror left for its ring. | 5 |
 | ☾ | The Room Next Door | The door in the red window's own row is a decoy; one beam through the other door serves both windows. | — | 5 |
 
-How they were made: the idea came first, then a search over positions for houses in which it is the only answer. That search used an exact solver written for boards of this kind (only straight rows and columns); it is not in the repository. It agreed with the game's tracer on 60 random boards (109 solutions). For each of the nine levels it searched every placement of the whole tray and found **exactly one solution**. Every reference solution was then checked with the real tracer, and none wins with a piece left out.
+Each of the nine levels has **exactly one solution** with its whole tray (found by an exact search for straight-line boards, which is not in the repository), and none wins with a piece left out.
 
-`check` confirms the parts it can reach: no win with up to 3 pieces except the par, and no other layout found, but from par 4 on its count does not finish. Its effort numbers are 1 to 18 tries (trivial to easy), so **none of these levels meets the bar of 80**. As in the other Rooms worlds that number says little: the model rates light nobody can picture, which is left out here on purpose, and does not see that a door is shut. A better hint at how tempting the wrong plans are: with doors and alarms taken away, Last Things First has 1584 winning layouts, Spare Colours 1142, Clockwork 1007; with them, one. Playtests decide whether the order is right.
-
-## Prototype: The East Wing (now Halls 2)
-
-Now `src/levels/halls/the-east-wing.json`; built only from existing features. (The prototype menu entries and the `#/prototype` route were removed once the prototypes joined Halls.)
-
-**Idea in one sentence:** one laser feeds a six-room building. At the start its beam already fills the far ring in the north-east hall, but the light has to be shared out as ½, ¼, ⅛ and ⅛, and an eighth has to be spent on a key cell in the south-west before the locked door to the south-east opens. Points 5, 6, 8 and 10.
-
-- 22×14 cells, six rooms of 7×7 with doorways, one gate. Tray: 3 splitters, 2 mirrors; par 5.
-- Rings: north-east 0.45 (needs the half), south-east 0.2 behind the gate (needs a quarter), south-middle 0.1 and the key cell 0.1 (an eighth each).
-- **The trap (point 6):** the south-middle ring sits right below the doorway of the middle hall, so one splitter there seems to serve both southern rooms. It does, but the south-east ring then gets ⅛ (63 %). The quarter has to go its own way, and the two eighths are split off in the south-west, next to the key.
-
-What it showed:
-
-- **Played: easy to medium (2–3), but fun.** More pieces per room in a later level.
-- **The check doesn't scale.** From 3 tray pieces on, the search can only hunt: the layout count never finishes (2 minutes), and the effort (59, "medium") only measures turns at 15° steps. Its advice ("make the light harder to picture") points away from this galaxy's idea. This led to the `rooms` command.
-- **A shortcut the check missed.** The first version had par 6; the plan hunt found 5-piece wins, in which one mirror at 60° sends the key cell's eighth on a slant and saves a second mirror. They had the same plan as the reference, so the fix was to take the 5-piece layout as the solution (par 5, one mirror fewer in the tray). `rooms` now finds no win with up to 3 pieces and one plan at par.
-- **The display doesn't scale.** On a phone in landscape the board gets cells of about 13 CSS px; pieces need about 40. Fitting the whole board works on a desktop only.
-
-## Prototype: Night Shift (now Halls 5)
-
-`src/levels/halls/night-shift.json`, more pieces per room (par 8: 3 splitters, 4 mirrors, a red filter).
-
-**Idea in one sentence:** one white laser has to pay four rooms exactly (½, ¼, ⅛, ⅛) with nothing to spare. The straight beam already reaches the red ring and spoils it. A sensor in the middle hall makes the short way to the north-east hall illegal, so the eighth for the south-east room has to come up from the south and wind round the sensor. Points 5, 6, 8 and 10.
-
-- The red ring (strict) needs half the white light through a red filter (⅙ of red); a quarter through the filter is too little.
-- The south-east room lies behind a gate whose key cell is in the south-middle room, and its only way in is through the north-east hall. So two beams have to reach the north-east hall, one of them round the sensor (three mirrors in the middle hall).
-- **Doors are slits.** With open doorways, the plan hunt found 6-piece wins in which slanted beams (15° steps) threaded through doors and past the sensor in ways no plan foresaw. A slit only lets through a beam that meets its gap, which from a piece in a cell's centre means a straight or a 45° beam, so light crosses from room to room in plannable lines while it can still run on a slant inside a room. No piece can stand in a slit.
-- `rooms`: no win with up to 2 pieces (3 did not finish in 80 s), and the plan hunt found no other plan. The hunt is weak exactly where this galaxy is strong: a detour of several mirrors looks like no progress until its last mirror, so a greedy search drops it. It lost even the reference. Playtests decide.
-
-## Fibres (built)
-
-Chosen behaviour (my suggestion, open to change after playtests): a fibre is a pair of fixed ends that the level places; an end may be turnable (`lock: rotate`) so the player aims what comes out. It loses nothing. Light that goes into an end's mouth (from the side it faces) leaves the other end along the way that end faces, and light from behind is lost. Fibres work both ways.
-
-The strategic point is that a fibre **adds up** what goes into its mouth: beams that went separate ways come out as one. That makes amounts the planning problem (points 3 and 8): what share of the light to send into the fibre, and by which routes.
-
-Engine: `fibre` type in `src/core/entities/index.ts` (round body, so a beam meets it the same way at every angle); surfaces can look up other entities by id (`find`), which the fibre uses to find its partner. Validation requires named pairs. The cable between the two ends is drawn faintly under the board.
-
-Tools: the floor plan lists a fibre as a doorway (`F`) between the rooms of its ends, and plans show the light through it. The plan hunt now also turns the level's own turnable pieces (once each, at no cost in pieces); before, it could not find a plan that needs a pre-placed piece turned.
-
-## Prototype: Relay (now Halls 3, Through the Wall)
-
-`src/levels/halls/through-the-wall.json` (renamed: the id `relay` was taken by a Lens level), 22×14, five rooms. The east hall (C) has no door: the only way in is a fibre from the middle room below (E), whose exit end the player turns.
-
-Idea: the east hall needs ¾ of the laser (two rings at 0.35, so 3/8 each), the south-west room needs ¼ (0.2). No single route carries ¾, so two beams, ½ down from the north room and ¼ from the west, must meet in the fibre's mouth (points 3 and 8). Sending a plain half into the fibre is the tempting route that fails (point 6).
-
-Par 4 (3 splitters, 1 mirror; 1 mirror spare) plus turning the exit end. `check`: no win with 0–2 tray pieces (exact); 3 not finished. `rooms`: no shortcut with up to 2 pieces; the plan hunt finds only the reference plan (3 layouts, the east splitter at slightly different places and angles). Expected to be easier than Night Shift: it is the fibre's introduction.
+`check` confirms the parts it can reach: no win with up to 3 pieces except the par, and no other layout found, but from par 4 on its count does not finish. Its effort numbers are 1 to 18 tries (trivial to easy), so **none of these levels meets the bar of 80**. As in the other Rooms worlds that number says little: the model rates light nobody can picture, which is left out here on purpose, and does not see that a door is shut. A better hint at how tempting the wrong plans are: with doors and alarms taken away, Last Things First has 1584 winning layouts, Spare Colours 1142, Clockwork 1007; with them, one.

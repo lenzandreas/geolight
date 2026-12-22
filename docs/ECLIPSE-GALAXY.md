@@ -1,6 +1,6 @@
 # Eclipse: a galaxy with a day and a night
 
-Two worlds are built: **Moonstones** and **Colours of the Night** (`src/levels/moonstones/`, `src/levels/nightcolours/`), six levels and a shadow level each. The galaxy opens from *Colours*. Open decisions are marked **(decide)**.
+Its worlds are **Moonstones** and **Colours of the Night** (`src/levels/moonstones/`, `src/levels/nightcolours/`), six levels and a shadow level each. The galaxy opens from *Colours*.
 
 ## The rule
 
@@ -10,8 +10,9 @@ Every board has a day and a night, and one layout has to solve both.
 - **Moonstones** are fixed parts of the board. By day a stone catches all light that falls on it, from any side, and adds it up. By night it sends that light out as one beam, the way its tip points, with the colours and the strength it caught. It is all the light the night has.
 - The player's pieces stay where they are, so the night's beam meets them from another side.
 - A ring or sensor can belong to one half; without a phase it must be right in both.
+- The half that is not in view shows its light as dashed lines; this is on from the start, and a button hides it.
 
-The galaxy brings only this rule of the board. Pieces come from the worlds, as everywhere (the user's decision; for the same reason the stones are fixed and not in the tray).
+The galaxy brings only this rule of the board. Pieces come from the worlds, as everywhere. The stones are fixed: with a stone the player can aim, the direct line to a ring is nearly always the best answer.
 
 What each galaxy asks: Beams, where does the light go? Echo and Loop, what does the border do to it? Rooms, how do I plan a route? **Eclipse: what do I save, and what will these pieces do to it later?**
 
@@ -23,11 +24,11 @@ What each galaxy asks: Beams, where does the light go? Echo and Loop, what does 
 4. **A stone adds up.** It is the only thing in the game that makes one beam out of two.
 5. **A colour mirror is only there for its own colour.** By night it can be a mirror, a window, or the place where two colours join.
 
-Pieces turn in steps of 45° (`"rotationStep": 45`). Every beam can be pictured, nearly all odd shortcuts are gone, and the exact search reaches one piece further.
+Pieces turn in steps of 45° (`"rotationStep": 45`). Every beam can be pictured, there are hardly any odd shortcuts, and the exact search reaches one piece further than with 15° steps.
 
 ## The levels
 
-"Exact": all layouts were counted. "Hunt": the search was not finished, so there may be more. No search found a win with fewer pieces than par; up to 3 pieces that is proved, above that it was hunted.
+"Exact": all layouts are counted. "Hunt": the search does not finish, so there may be more. No search finds a win with fewer pieces than par; up to 3 pieces that is proof, above that it is a hunt.
 
 ### Moonstones (mirrors and splitters)
 
@@ -55,20 +56,15 @@ Shadow levels: *Night Picture* and *True Colours* show the same picture day and 
 
 The effort model rates all of them trivial or easy (0 to 19 tries). It builds one solution move by move and does not see that a move that is right by day can be wrong by night, so its number says little here. Players' times and ratings count (Settings → Playtest data).
 
-## How we got here
+## Designing more levels
 
-1. Boards whose halves each had their own laser (Good Night, Changing Shifts, Night Vision; then Trading Places, Graveyard Shift, Round the Clock): solved in under a minute, "super easy", and the first solution mostly solved both halves. They were two small puzzles on one board, and no search over such boards could mend that.
-2. One shared laser and a mirror that is only there by night (Points, Both Ways Round, Half Way Round, Short Cut): "better", but "the day night basically just means having multiple lasers".
-3. The day charges the night (chosen from three options; the others were pieces that turn at dusk, and a moon that blocks a different spot each hour). First with stones in the tray: with a stone the player aims, the direct line to a ring is nearly always the best answer. Fixed stones took that away.
+- **The day must charge the night.** Halves with a laser each are two small puzzles on one board: the first solution mostly solves both. One laser for both halves with pieces that are only there by night feels like having several lasers.
+- **Let day pieces stand in the night's way**, and use 4 to 6 pieces after the first levels.
+- **Idea first.** Think of the idea, look at its light with `show --place`, then use the tools to find shortcuts.
+- **Leave a level out** if the natural answer to the day is most of the solution.
 
-4. Before the first playtest of the fixed stones the user asked for more difficulty: most levels went from 2–4 to 4–6 pieces, with day pieces that stand in the night's way.
-
-Lessons for more levels: think of the idea first and draw the light by hand, then use the tools to find shortcuts. If the natural day answer is most of the solution, leave the level out.
-
-## Later worlds (proposal)
+## Ideas for more worlds
 
 - **Tides**: gates and solar cells. A door that is open only by day; light spent on a key in one half only.
 - **Moonlight**: the polarizer, nearly clear for one half and dark for the other.
 - **Totality**: larger boards with several stones and rings that never sleep.
-
-**(decide)** after the playtest: is the other half's dotted light right to be on from the start?

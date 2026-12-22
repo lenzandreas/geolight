@@ -4,7 +4,6 @@
  * map's data at the camera's zoom, each frame, and only what is on screen: a few dozen cards, trails
  * and texts, sharp at any zoom, with nothing for the browser to redraw. The nebulae and the cards'
  * halos, all soft haze, are painted once on a backdrop under the canvas that the camera only moves.
- * The look follows what the cards' CSS used to be.
  */
 import type { Campaign } from '../game/campaign';
 import { loc, t } from '../i18n';
