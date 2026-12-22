@@ -1,0 +1,107 @@
+{
+  "schema": 1,
+  "id": "saved-up",
+  "name": {
+    "en": "Saved Up",
+    "de": "Angespart"
+  },
+  "dayNight": true,
+  "rotationStep": 45,
+  "grid": {
+    "w": 9,
+    "h": 7
+  },
+  "entities": [
+    {
+      "id": "laser1",
+      "type": "laser",
+      "x": 0,
+      "y": 4,
+      "angle": 0
+    },
+    {
+      "id": "moonstone1",
+      "type": "moonstone",
+      "x": 1,
+      "y": 1,
+      "angle": 0
+    },
+    {
+      "id": "day1",
+      "type": "sink",
+      "x": 8,
+      "y": 4,
+      "phase": "day",
+      "params": {
+        "required": 0.12
+      }
+    },
+    {
+      "id": "day2",
+      "type": "sink",
+      "x": 6,
+      "y": 6,
+      "phase": "day",
+      "params": {
+        "required": 0.12
+      }
+    },
+    {
+      "id": "night1",
+      "type": "sink",
+      "x": 8,
+      "y": 1,
+      "phase": "night",
+      "params": {
+        "required": 0.7
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "splitter",
+      "count": 3
+    },
+    {
+      "type": "mirror",
+      "count": 2
+    }
+  ],
+  "intro": {
+    "en": "By day the rings are modest. The night wants three quarters of everything.",
+    "de": "Tagsüber sind die Ringe bescheiden. Die Nacht will drei Viertel von allem."
+  },
+  "par": 5,
+  "solution": [
+    {
+      "type": "splitter",
+      "x": 1,
+      "y": 4,
+      "angle": 45
+    },
+    {
+      "type": "splitter",
+      "x": 4,
+      "y": 4,
+      "angle": 45
+    },
+    {
+      "type": "splitter",
+      "x": 6,
+      "y": 4,
+      "angle": 135
+    },
+    {
+      "type": "mirror",
+      "x": 4,
+      "y": 0,
+      "angle": 135
+    },
+    {
+      "type": "mirror",
+      "x": 1,
+      "y": 0,
+      "angle": 45
+    }
+  ]
+}

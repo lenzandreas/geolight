@@ -55,7 +55,6 @@ Versioned JSON (`schema: 1`, format in `LEVELS.md`), validated by `parseLevel`; 
 | a piece | register an `EntityType` in `core/entities`, a drawer in `render/drawers.ts` (layer `'base'` to draw it under the light, like walls), a name in `i18n`; `tests/pieces.test.ts` checks the drawer and the name |
 | a target kind | give its type a `status` (see `core/targets.ts`) |
 | new physics | an `Interaction` in `core/interactions.ts` |
-| a draft level | a file in `prototypes/<galaxy>/`: the menu lists it, and it opens nothing |
 | a win condition | `registerGoal('name', rule)`, then `"goal": { "type": "name" }` in a level |
 | a level / world | `LEVELS.md` and `LEVEL-DESIGN.md` |
 | a language | `i18n/<lang>.ts`, registered in `LANGUAGES` |

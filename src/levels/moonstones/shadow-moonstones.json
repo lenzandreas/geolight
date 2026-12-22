@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "id": "shadow-moonstones",
+  "name": {
+    "en": "Night Picture",
+    "de": "Nachtbild"
+  },
+  "dayNight": true,
+  "rotationStep": 45,
+  "grid": {
+    "w": 9,
+    "h": 7
+  },
+  "entities": [
+    {
+      "id": "laser1",
+      "type": "laser",
+      "x": 0,
+      "y": 3,
+      "angle": 0
+    },
+    {
+      "id": "moonstone1",
+      "type": "moonstone",
+      "x": 2,
+      "y": 5,
+      "angle": 0
+    },
+    {
+      "id": "screen1",
+      "type": "screen",
+      "x": 8,
+      "y": 1,
+      "angle": 180,
+      "params": {
+        "pattern": "w.w",
+        "need": 0.23
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "splitter",
+      "count": 2
+    },
+    {
+      "type": "mirror",
+      "count": 2
+    }
+  ],
+  "intro": {
+    "en": "The same picture, day and night.",
+    "de": "Dasselbe Bild, Tag und Nacht."
+  },
+  "par": 4,
+  "solution": [
+    {
+      "type": "splitter",
+      "x": 2,
+      "y": 3,
+      "angle": 135
+    },
+    {
+      "type": "mirror",
+      "x": 4,
+      "y": 5,
+      "angle": 45
+    },
+    {
+      "type": "splitter",
+      "x": 4,
+      "y": 3,
+      "angle": 45
+    },
+    {
+      "type": "mirror",
+      "x": 4,
+      "y": 1,
+      "angle": 45
+    }
+  ]
+}

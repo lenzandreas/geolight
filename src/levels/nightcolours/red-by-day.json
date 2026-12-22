@@ -1,0 +1,124 @@
+{
+  "schema": 1,
+  "id": "red-by-day",
+  "name": {
+    "en": "Red by Day",
+    "de": "Rot am Tag"
+  },
+  "dayNight": true,
+  "rotationStep": 45,
+  "grid": {
+    "w": 9,
+    "h": 7
+  },
+  "entities": [
+    {
+      "id": "laser1",
+      "type": "laser",
+      "x": 0,
+      "y": 3,
+      "angle": 0,
+      "params": {
+        "color": "red"
+      }
+    },
+    {
+      "id": "laser2",
+      "type": "laser",
+      "x": 1,
+      "y": 0,
+      "angle": 90,
+      "params": {
+        "color": "cyan"
+      }
+    },
+    {
+      "id": "moonstone1",
+      "type": "moonstone",
+      "x": 5,
+      "y": 5,
+      "angle": 270
+    },
+    {
+      "id": "day1",
+      "type": "sink",
+      "x": 1,
+      "y": 6,
+      "phase": "day",
+      "params": {
+        "required": 0.46,
+        "color": "cyan",
+        "strict": true
+      }
+    },
+    {
+      "id": "day2",
+      "type": "sink",
+      "x": 8,
+      "y": 1,
+      "phase": "day",
+      "params": {
+        "required": 0.9,
+        "color": "red",
+        "strict": true
+      }
+    },
+    {
+      "id": "night1",
+      "type": "sink",
+      "x": 8,
+      "y": 1,
+      "phase": "night",
+      "params": {
+        "required": 0.46,
+        "color": "cyan",
+        "strict": true
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "splitter",
+      "count": 1
+    },
+    {
+      "type": "dichroic",
+      "count": 1,
+      "params": {
+        "color": "red"
+      }
+    },
+    {
+      "type": "mirror",
+      "count": 1
+    }
+  ],
+  "intro": {
+    "en": "One ring, red by day and cyan by night. Mirror and colour mirror look alike to the red laser.",
+    "de": "Ein Ring, rot am Tag und cyan in der Nacht. Für den roten Laser sind Spiegel und Farbspiegel gleich."
+  },
+  "par": 3,
+  "solution": [
+    {
+      "type": "splitter",
+      "x": 1,
+      "y": 5,
+      "angle": 135
+    },
+    {
+      "type": "dichroic",
+      "params": {
+        "color": "red"
+      },
+      "x": 5,
+      "y": 3,
+      "angle": 45
+    },
+    {
+      "type": "mirror",
+      "x": 5,
+      "y": 1,
+      "angle": 45
+    }
+  ]
+}

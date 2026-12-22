@@ -1,4 +1,4 @@
-import { hasType } from '../core/registry';
+import { getType, hasType } from '../core/registry';
 import { LEVEL_SCHEMA, type LevelDef } from './schema';
 
 export class LevelError extends Error {}
@@ -28,11 +28,18 @@ export function parseLevel(raw: unknown): LevelDef {
     if (e.phase !== undefined) {
       if (!l.dayNight) fail(`entity ${i}: "phase" needs "dayNight": true`);
       if (e.phase !== 'day' && e.phase !== 'night') fail(`entity ${i}: unknown phase ${e.phase}`);
-      // What the player can move or turn stands in both halves: that is the rule of the board.
-      if (e.lock && e.lock !== 'fixed') fail(`entity ${i}: a piece the player can move or turn can't have a phase`);
+      // Everything else stands on the board day and night: that is the rule of the board.
+      if (getType(e.type).category !== 'target') fail(`entity ${i}: only targets (rings, sensors, screens) can have a phase`);
     }
   });
   for (const item of l.inventory) if (!hasType(item.type)) fail(`unknown inventory type ${item.type}`);
+  // Moonstones are part of the board, not pieces: the level sets where they stand and which way they shine.
+  for (const e of l.entities) {
+    if (!getType(e.type).keepsLight) continue;
+    if (!l.dayNight) fail('a moonstone needs "dayNight": true');
+    if (e.lock && e.lock !== 'fixed') fail('a moonstone is fixed');
+  }
+  if (l.inventory.some((i) => getType(i.type).keepsLight)) fail('moonstones are placed by the level, not the tray');
   // Fibre ends come in pairs that name each other.
   for (const e of l.entities) {
     if (e.type !== 'fibre') continue;

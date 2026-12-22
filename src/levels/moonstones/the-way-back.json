@@ -1,0 +1,105 @@
+{
+  "schema": 1,
+  "id": "the-way-back",
+  "name": {
+    "en": "The Way Back",
+    "de": "Der Weg zurück"
+  },
+  "dayNight": true,
+  "rotationStep": 45,
+  "grid": {
+    "w": 9,
+    "h": 7
+  },
+  "entities": [
+    {
+      "id": "laser1",
+      "type": "laser",
+      "x": 0,
+      "y": 4,
+      "angle": 0
+    },
+    {
+      "id": "moonstone1",
+      "type": "moonstone",
+      "x": 8,
+      "y": 1,
+      "angle": 180
+    },
+    {
+      "id": "day1",
+      "type": "sink",
+      "x": 3,
+      "y": 0,
+      "phase": "day",
+      "params": {
+        "required": 0.46
+      }
+    },
+    {
+      "id": "day2",
+      "type": "sink",
+      "x": 8,
+      "y": 4,
+      "phase": "day",
+      "params": {
+        "required": 0.23
+      }
+    },
+    {
+      "id": "night1",
+      "type": "sink",
+      "x": 3,
+      "y": 6,
+      "phase": "night",
+      "params": {
+        "required": 0.06
+      }
+    },
+    {
+      "id": "night2",
+      "type": "sink",
+      "x": 6,
+      "y": 6,
+      "phase": "night",
+      "params": {
+        "required": 0.12
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "splitter",
+      "count": 2
+    },
+    {
+      "type": "mirror",
+      "count": 1
+    }
+  ],
+  "intro": {
+    "en": "Two rings by day and two by night. Think about what your pieces do once the laser is off.",
+    "de": "Zwei Ringe am Tag und zwei in der Nacht. Überlege, was deine Teile tun, wenn der Laser aus ist."
+  },
+  "par": 3,
+  "solution": [
+    {
+      "type": "splitter",
+      "x": 3,
+      "y": 4,
+      "angle": 45
+    },
+    {
+      "type": "splitter",
+      "x": 6,
+      "y": 4,
+      "angle": 45
+    },
+    {
+      "type": "mirror",
+      "x": 6,
+      "y": 1,
+      "angle": 45
+    }
+  ]
+}

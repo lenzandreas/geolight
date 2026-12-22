@@ -408,5 +408,26 @@
     "parents": ["wingsofcolour"],
     "levels": ["rainbow-room", "half-for-the-hall", "the-gallery", "paid-in-blue", "quiet-gallery", "two-rainbows", "rainbow-key"],
     "shadow": "shadow-prismhouse"
+  },
+  {
+    "id": "moonstones",
+    "galaxy": "eclipse",
+    "map": {"x": 0, "y": 0},
+    "name": {"en": "Moonstones", "de": "Mondsteine"},
+    "about": {"en": "Mirrors and splitters on a board with a day and a night: feed the fixed moonstones by day, and lead their beams by night through the same pieces, which the night light meets from the other side.", "de": "Spiegel und Strahlteiler auf einem Brett mit Tag und Nacht: Füttere die festen Mondsteine am Tag und führe ihre Strahlen nachts durch dieselben Teile, auf die das Nachtlicht von der anderen Seite trifft."},
+    "parents": ["filter"],
+    "levels": ["first-moon", "two-streams", "the-way-back", "slip-road", "back-door", "saved-up"],
+    "shadow": "shadow-moonstones"
+  },
+  {
+    "id": "nightcolours",
+    "galaxy": "eclipse",
+    "map": {"x": 0, "y": 1.3},
+    "name": {"en": "Colours of the Night", "de": "Farben der Nacht"},
+    "about": {"en": "The day has to make the colour the night needs. A colour mirror stands in the light of both halves, so what sorts colours by day joins them, swaps them or is not there at all by night.", "de": "Der Tag muss die Farbe machen, die die Nacht braucht. Ein Farbspiegel steht im Licht beider Hälften: Was tagsüber Farben sortiert, vereint oder vertauscht sie nachts, oder ist gar nicht da."},
+    "object": "dichroic",
+    "parents": ["moonstones"],
+    "levels": ["blue-for-later", "red-by-day", "put-together", "trading-colours", "the-same-road", "above-and-below"],
+    "shadow": "shadow-nightcolours"
   }
 ]

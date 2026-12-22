@@ -1,0 +1,95 @@
+{
+  "schema": 1,
+  "id": "back-door",
+  "name": {
+    "en": "The Back Door",
+    "de": "Die Hintertür"
+  },
+  "dayNight": true,
+  "rotationStep": 45,
+  "grid": {
+    "w": 9,
+    "h": 7
+  },
+  "entities": [
+    {
+      "id": "laser1",
+      "type": "laser",
+      "x": 0,
+      "y": 3,
+      "angle": 0
+    },
+    {
+      "id": "moonstone1",
+      "type": "moonstone",
+      "x": 0,
+      "y": 5,
+      "angle": 0
+    },
+    {
+      "id": "ring1",
+      "type": "sink",
+      "x": 5,
+      "y": 0,
+      "params": {
+        "required": 0.23
+      }
+    },
+    {
+      "id": "ring2",
+      "type": "sink",
+      "x": 8,
+      "y": 3,
+      "params": {
+        "required": 0.23
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "splitter",
+      "count": 2
+    },
+    {
+      "type": "mirror",
+      "count": 3
+    }
+  ],
+  "intro": {
+    "en": "Both rings want light day and night. The shortest way into the stone is not the best one.",
+    "de": "Beide Ringe wollen Tag und Nacht Licht. Der kürzeste Weg in den Stein ist nicht der beste."
+  },
+  "par": 5,
+  "solution": [
+    {
+      "type": "splitter",
+      "x": 2,
+      "y": 3,
+      "angle": 135
+    },
+    {
+      "type": "mirror",
+      "x": 2,
+      "y": 6,
+      "angle": 45
+    },
+    {
+      "type": "mirror",
+      "x": 0,
+      "y": 6,
+      "angle": 135
+    },
+    {
+      "type": "mirror",
+      "x": 5,
+      "y": 5,
+      "angle": 45
+    },
+    {
+      "type": "splitter",
+      "x": 5,
+      "y": 3,
+      "angle": 45
+    }
+  ]
+}

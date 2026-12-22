@@ -1,0 +1,151 @@
+{
+  "schema": 1,
+  "id": "trading-colours",
+  "name": {
+    "en": "Trading Colours",
+    "de": "Farbentausch"
+  },
+  "dayNight": true,
+  "rotationStep": 45,
+  "grid": {
+    "w": 9,
+    "h": 7
+  },
+  "entities": [
+    {
+      "id": "laser1",
+      "type": "laser",
+      "x": 0,
+      "y": 3,
+      "angle": 0
+    },
+    {
+      "id": "moonstone1",
+      "type": "moonstone",
+      "x": 2,
+      "y": 6,
+      "angle": 0
+    },
+    {
+      "id": "day1",
+      "type": "sink",
+      "x": 4,
+      "y": 0,
+      "phase": "day",
+      "params": {
+        "required": 0.15,
+        "color": "red",
+        "strict": true
+      }
+    },
+    {
+      "id": "day2",
+      "type": "sink",
+      "x": 6,
+      "y": 0,
+      "phase": "day",
+      "params": {
+        "required": 0.15,
+        "color": "green",
+        "strict": true
+      }
+    },
+    {
+      "id": "day3",
+      "type": "sink",
+      "x": 8,
+      "y": 3,
+      "phase": "day",
+      "params": {
+        "required": 0.15,
+        "color": "blue",
+        "strict": true
+      }
+    },
+    {
+      "id": "night1",
+      "type": "sink",
+      "x": 4,
+      "y": 0,
+      "phase": "night",
+      "params": {
+        "required": 0.3,
+        "color": "cyan",
+        "strict": true
+      }
+    },
+    {
+      "id": "night2",
+      "type": "sink",
+      "x": 8,
+      "y": 3,
+      "phase": "night",
+      "params": {
+        "required": 0.15,
+        "color": "red",
+        "strict": true
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "splitter",
+      "count": 1
+    },
+    {
+      "type": "mirror",
+      "count": 1
+    },
+    {
+      "type": "dichroic",
+      "count": 1,
+      "params": {
+        "color": "red"
+      }
+    },
+    {
+      "type": "dichroic",
+      "count": 1,
+      "params": {
+        "color": "green"
+      }
+    }
+  ],
+  "intro": {
+    "en": "At nightfall the rings change their minds about colours.",
+    "de": "Bei Einbruch der Nacht überlegen es sich die Ringe mit den Farben anders."
+  },
+  "par": 4,
+  "solution": [
+    {
+      "type": "splitter",
+      "x": 2,
+      "y": 3,
+      "angle": 135
+    },
+    {
+      "type": "mirror",
+      "x": 4,
+      "y": 6,
+      "angle": 45
+    },
+    {
+      "type": "dichroic",
+      "params": {
+        "color": "red"
+      },
+      "x": 4,
+      "y": 3,
+      "angle": 45
+    },
+    {
+      "type": "dichroic",
+      "params": {
+        "color": "green"
+      },
+      "x": 6,
+      "y": 3,
+      "angle": 45
+    }
+  ]
+}

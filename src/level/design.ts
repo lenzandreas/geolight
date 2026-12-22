@@ -89,12 +89,12 @@ export function setUp(level: LevelDef, moves: Moves = {}): { entities: Entity[];
 
 const CODES: Record<string, string> = {
   bulb: 'Bu', sun: 'Su', wall: '##', slit: '][', photocell: 'Pc', mirror: 'Mi', splitter: 'Sp', curvedMirror: 'Cm', filter: 'Fi',
-  prism: 'Pr', block: 'Gl', polarizer: 'Po', blackHole: '@@', grating: 'Gr', blocker: 'Bl', heater: 'Hp', dichroic: 'Dc', diffuser: 'Fg', phosphor: 'Ph', fibre: 'Fb',
+  prism: 'Pr', block: 'Gl', polarizer: 'Po', blackHole: '@@', grating: 'Gr', blocker: 'Bl', heater: 'Hp', dichroic: 'Dc', diffuser: 'Fg', phosphor: 'Ph', moonstone: 'Ms', fibre: 'Fb',
 };
 const LEGEND: Record<string, string> = {
   'L>': 'laser (arrow = beam direction; L* = slanted)', Bu: 'bulb', Su: 'sunlight', 'O ': 'ring, not full', 'O*': 'ring, full', '! ': 'sensor, dark',
   '!X': 'sensor, TRIPPED', '##': 'wall', '[]': 'gate, shut', '[ ': 'gate, open', '][': 'slit', Pc: 'solar cell', Mi: 'mirror', Sp: 'splitter', Le: 'lens',
-  Ld: 'diverging lens', Cm: 'concave mirror', Fi: 'filter', Pr: 'prism', Gl: 'glass block', Po: 'polarizer', '@@': 'black hole', Gr: 'grating', Bl: 'shade', Hp: 'hot plate (warm air in front of it)', Dc: 'colour mirror', Fg: 'frosted glass', Ph: 'glow stone', Fb: 'fibre end (light into its mouth leaves its partner)', '# ': 'screen, picture wrong', '#*': 'screen, picture right',
+  Ld: 'diverging lens', Cm: 'concave mirror', Fi: 'filter', Pr: 'prism', Gl: 'glass block', Po: 'polarizer', '@@': 'black hole', Gr: 'grating', Bl: 'shade', Hp: 'hot plate (warm air in front of it)', Dc: 'colour mirror', Fg: 'frosted glass', Ph: 'glow stone', Ms: 'moonstone', Fb: 'fibre end (light into its mouth leaves its partner)', '# ': 'screen, picture wrong', '#*': 'screen, picture right',
   '--': 'light', '| ': 'light', '\\ ': 'light', '/ ': 'light', '~ ': 'light at another angle', '+ ': 'light in several directions', '::': 'diffuse light', '. ': 'empty',
 };
 
@@ -171,7 +171,7 @@ export function describe(level: LevelDef, moves: Moves = {}): string {
   if (level.edges === 'mirror') out.push('The board edges are MIRRORS: light that reaches the border bounces back onto the board with HALF its power.');
   if (level.edges === 'wrap') out.push('The board edges WRAP: light that leaves one side comes back in at the same place on the opposite side, going the same way, with HALF its power.');
   out.push('');
-  if (level.dayNight) out.push('This board has a DAY and a NIGHT, each with its own light, shown one after the other. Pieces from the tray stand in both; entities marked "day only" or "night only" are there in one half. Both halves must be solved by the same pieces.', '');
+  if (level.dayNight) out.push('This board has a DAY and a NIGHT, shown one after the other. Lasers shine by day only. By night the only light is what the moonstones caught by day: each sends it out as one beam along its angle. All pieces stand in both halves; targets marked "day only" or "night only" count in one. Both halves must be solved by the same pieces.', '');
   if (!t.phases) out.push(picture(level, entities, t, ev), '');
   else for (const phase of PHASES) out.push(`${phase.toUpperCase()}:`, picture(level, inPhase(entities, phase), t.phases[phase], { won: false, targets: ev.phases![phase] }), '');
   for (const n of notes) out.push(`Note: ${n}`);
@@ -218,6 +218,8 @@ function targetLines(entities: Entity[], t: TraceResult, targets: Evaluation['ta
   }
   for (const e of entities) {
     const type = getType(e.type);
+    const kept = t.kept?.get(e.id);
+    if (kept) out.push(`  moonstone ${e.id} at ${e.x},${e.y} facing ${e.angle}°: caught ${rgbText(kept)} by day (total ${fmt(kept[0] + kept[1] + kept[2])})`);
     if (!type.glowFrom) continue;
     const caught = t.received.get(e.id) ?? ([0, 0, 0] as [number, number, number]);
     const glow = type.glowFrom(e, [...caught] as [number, number, number]);

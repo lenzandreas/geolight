@@ -147,6 +147,8 @@ export interface GalaxyDef {
    * way from room to room, so the galaxy's bridge world needs no piece of its own.
    */
   rooms?: boolean;
+  /** A rule of the board for the Eclipse galaxy: every level has a day, a night and moonstones (`dayNight`), and no level outside the galaxy has. */
+  dayNight?: boolean;
   /**
    * Where the galaxy sits in the universe, the one map that holds every galaxy: its worlds' `map`
    * positions are shifted by this, in the same units.
