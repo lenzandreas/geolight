@@ -8,27 +8,33 @@ export interface KeyValueStore {
   remove(key: string): void;
 }
 
-class LocalStore implements KeyValueStore {
+/** localStorage; what it refuses to keep (full, or blocked) is held in memory for this visit. */
+export class LocalStore implements KeyValueStore {
   private memory = new Map<string, string>();
   get(key: string): string | null {
+    // A value held in memory is newer than whatever localStorage still has.
+    const held = this.memory.get(key);
+    if (held !== undefined) return held;
     try {
       return localStorage.getItem(key);
     } catch {
-      return this.memory.get(key) ?? null;
+      return null;
     }
   }
   set(key: string, value: string): void {
     try {
       localStorage.setItem(key, value);
+      this.memory.delete(key);
     } catch {
       this.memory.set(key, value);
     }
   }
   remove(key: string): void {
+    this.memory.delete(key);
     try {
       localStorage.removeItem(key);
     } catch {
-      this.memory.delete(key);
+      /* Storage is blocked: there is nothing to remove. */
     }
   }
 }

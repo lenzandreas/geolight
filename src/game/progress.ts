@@ -1,4 +1,3 @@
-import type { Lang } from '../i18n';
 import { store, type KeyValueStore } from '../platform/storage';
 
 export interface LevelProgress {
@@ -8,7 +7,8 @@ export interface LevelProgress {
 }
 
 export interface Settings {
-  lang: Lang | null;
+  /** Id of the chosen language (null: the browser's). */
+  lang: string | null;
   sound: boolean;
   /** Rings hold a note while lit (needs sound on). */
   music: boolean;
@@ -58,25 +58,63 @@ export interface SaveData {
 const MAX_PLAYS = 2000;
 
 const KEY = 'geolight.save';
+/** A save this version can't read in full (damaged, or from a newer version) is kept here as it was found. */
+const BACKUP_KEY = 'geolight.save.backup';
 
 function defaults(): SaveData {
   const prefersReduced = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   return { version: 1, levels: {}, notebookSeen: [], ratings: {}, plays: [], settings: { lang: null, sound: true, music: true, reducedMotion: prefersReduced, quality: 'high' } };
 }
 
+const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
+
+/** The parts of a stored save that can be used, over the defaults; `whole` is false if anything had to be left out. */
+function readSave(raw: string): { data: SaveData; whole: boolean } {
+  const data = defaults();
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return { data, whole: false };
+  }
+  if (!isRecord(parsed) || parsed.version !== 1) return { data, whole: false };
+  let whole = true;
+  /** The entries of a stored table that pass `ok`. */
+  const table = <T>(value: unknown, ok: (v: Record<string, unknown>) => boolean): Record<string, T> => {
+    if (value === undefined) return {};
+    const all = isRecord(value) ? Object.entries(value) : [];
+    const good = all.filter(([, v]) => isRecord(v) && ok(v));
+    if (!isRecord(value) || good.length < all.length) whole = false;
+    return Object.fromEntries(good) as Record<string, T>;
+  };
+  const list = <T>(value: unknown, ok: (v: unknown) => boolean): T[] => {
+    if (value === undefined) return [];
+    const all = Array.isArray(value) ? value : [];
+    const good = all.filter(ok);
+    if (!Array.isArray(value) || good.length < all.length) whole = false;
+    return good as T[];
+  };
+  data.levels = table(parsed.levels, (v) => Number.isFinite(v.stars) && Number.isFinite(v.bestPieces));
+  data.ratings = table(parsed.ratings, (v) => Number.isFinite(v.rating));
+  data.notebookSeen = list(parsed.notebookSeen, (v) => typeof v === 'string');
+  data.plays = list(parsed.plays, isRecord);
+  if (isRecord(parsed.settings)) Object.assign(data.settings, parsed.settings);
+  else if (parsed.settings !== undefined) whole = false;
+  return { data, whole };
+}
+
 export class Progress {
   data: SaveData;
   constructor(private kv: KeyValueStore = store) {
-    this.data = defaults();
     const raw = kv.get(KEY);
-    if (raw) {
-      try {
-        const parsed = JSON.parse(raw) as SaveData;
-        if (parsed.version === 1) this.data = { ...this.data, ...parsed, settings: { ...this.data.settings, ...parsed.settings } };
-      } catch {
-        /* Corrupt save: start fresh rather than crash. */
-      }
+    if (!raw) {
+      this.data = defaults();
+      return;
     }
+    const { data, whole } = readSave(raw);
+    this.data = data;
+    // The next change writes over the save: keep what could not be read.
+    if (!whole) kv.set(BACKUP_KEY, raw);
   }
 
   save(): void {

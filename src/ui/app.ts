@@ -4,7 +4,7 @@ import { Progress } from '../game/progress';
 import { Session } from '../game/session';
 import { BoardSaves } from '../game/boardSaves';
 import { isRoomsLevel } from '../level/rooms';
-import { detectLanguage, loc, onLanguageChange, setLanguage, t } from '../i18n';
+import { detectLanguage, isLanguage, loc, onLanguageChange, setLanguage, t } from '../i18n';
 import { dailyId, dailyKey, generateDaily, previousKey } from '../level/daily';
 import type { LevelDef } from '../level/schema';
 import { GALAXIES, LEVELS, WORLDS } from '../levels';
@@ -48,7 +48,7 @@ export class App {
 
   constructor(private root: HTMLElement) {
     const s = this.progress.data.settings;
-    setLanguage(s.lang ?? detectLanguage());
+    setLanguage(isLanguage(s.lang) ? s.lang : detectLanguage());
     sound.enabled = s.sound;
     sound.music = s.music;
     document.documentElement.classList.toggle('reduce-motion', s.reducedMotion);

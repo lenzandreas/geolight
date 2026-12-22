@@ -175,7 +175,7 @@ export class GameScreen {
       { class: 'game-header' },
       iconButton('back', t('back'), () => opts.onExit()),
       h('div', { class: 'level-title' }, h('span', { class: 'level-num' }, opts.kicker), h('span', { class: 'level-name' }, loc(level.name))),
-      h('div', { class: 'header-actions' }, this.undoBtn, this.redoBtn, iconButton('reset', t('reset'), () => this.session.reset()), iconButton('hint', t('hint'), () => this.showHint()), iconButton('settings', t('settings'), () => opts.onSettings())),
+      h('div', { class: 'header-actions' }, this.undoBtn, this.redoBtn, iconButton('reset', t('reset'), () => this.wonAt === null && this.session.reset()), iconButton('hint', t('hint'), () => this.showHint()), iconButton('settings', t('settings'), () => opts.onSettings())),
     );
 
     this.trayList = h('div', { class: 'tray-list', role: 'toolbar', 'aria-label': t('tray') });
@@ -775,14 +775,21 @@ export class GameScreen {
     this.toast.textContent = text;
     this.toast.classList.add('visible');
     clearTimeout(this.toastTimer);
-    if (ms > 0) this.toastTimer = window.setTimeout(() => this.toast.classList.remove('visible'), ms);
+    this.toastTimer = 0;
+    if (ms > 0)
+      this.toastTimer = window.setTimeout(() => {
+        this.toastTimer = 0;
+        this.toast.classList.remove('visible');
+      }, ms);
   }
 
+  /** Hide a message that stays until the next touch of the board (the level's tip); timed ones run out by themselves. */
   private hideIntro(): void {
     if (!this.toastTimer) this.toast.classList.remove('visible');
   }
 
   private showHint(): void {
+    if (this.wonAt !== null) return;
     // The level's text comes first and is free; later hints show where pieces go.
     const intro = this.session.level.intro;
     if (intro && !this.tipShown) {
@@ -831,21 +838,9 @@ export class GameScreen {
 
   /** Place a tray piece without dragging: nearest free cell to the centre of the board (or of the room in view). */
   private autoPlace(key: string): void {
-    const { w, h: gh } = this.session.level.grid;
     const { cx, cy } = this.camNow();
-    let best: [number, number] | null = null;
-    let bestD = Infinity;
-    for (let x = 0; x < w; x++)
-      for (let y = 0; y < gh; y++) {
-        if (!this.session.canPlaceAt(x, y)) continue;
-        const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy);
-        if (d < bestD) {
-          bestD = d;
-          best = [x, y];
-        }
-      }
-    if (!best) return;
-    this.placeFromTray(key, best[0], best[1]);
+    const cell = this.session.nearestFree(cx - 0.5, cy - 0.5);
+    if (cell) this.placeFromTray(key, cell.x, cell.y);
   }
 
   private placeFromTray(key: string, x: number, y: number): void {
@@ -1122,7 +1117,7 @@ export class GameScreen {
           return;
         }
         const p = under ?? (this.selectedId ? this.session.get(this.selectedId) : undefined);
-        if (!p || !this.session.canRotate(p)) return;
+        if (!p || this.wonAt !== null || !this.session.canRotate(p)) return;
         ev.preventDefault();
         this.rotateSelectedPiece(p.id, ev.deltaY > 0 ? 1 : -1);
         this.select(p.id);
@@ -1197,6 +1192,8 @@ export class GameScreen {
 
   private onKey(ev: KeyboardEvent): void {
     if (this.overlay || document.querySelector('.modal-root .overlay')) return;
+    // Once won, the board stays as it is while the win card is on its way.
+    if (this.wonAt !== null && ev.key !== 'Escape') return;
     const target = ev.target as HTMLElement;
     if (target && target !== this.canvas && target !== document.body && !this.el.contains(target)) return;
     const mod = ev.ctrlKey || ev.metaKey;

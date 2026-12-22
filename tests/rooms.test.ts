@@ -7,6 +7,7 @@ import { evaluate } from '../src/core/rules';
 import type { Entity } from '../src/core/types';
 import { boardOf, type LevelDef } from '../src/level/schema';
 import { describePlan, floorPlan, planOf, roomSearch } from '../src/level/rooms';
+import { memoryStore } from './memoryStore';
 
 /** A level of the pack by id. */
 const load = (id: string): LevelDef => LEVELS.find((l) => l.id === id)!;
@@ -71,11 +72,6 @@ describe('rooms', () => {
 });
 
 describe('saving a rooms level half done', () => {
-  const memory = () => {
-    const m = new Map<string, string>();
-    return { get: (k: string) => m.get(k) ?? null, set: (k: string, v: string) => void m.set(k, v), remove: (k: string) => void m.delete(k) };
-  };
-
   it('restores the board, hints and stats on a fresh session', () => {
     const level = load('night-shift');
     const a = new Session(level);
@@ -83,7 +79,7 @@ describe('saving a rooms level half done', () => {
     a.applySolution(steps);
     a.hintsUsed = 2;
     a.clock.carry(5000);
-    const kv = memory();
+    const kv = memoryStore();
     new BoardSaves(kv).set(level.id, a.save());
 
     const saved = new BoardSaves(kv).get(level.id);
@@ -100,12 +96,42 @@ describe('saving a rooms level half done', () => {
     expect(b.won).toBe(true);
   });
 
+  it('restores pieces that stand where others stood at the start, or traded places', () => {
+    const level: LevelDef = {
+      schema: 1,
+      id: 'swap',
+      name: { en: 'Swap' },
+      grid: { w: 6, h: 6 },
+      entities: [
+        { id: 'a', type: 'mirror', x: 1, y: 1, lock: 'free' },
+        { id: 'b', type: 'mirror', x: 2, y: 1, lock: 'free' },
+        { id: 'c', type: 'mirror', x: 3, y: 1, lock: 'free' },
+      ],
+      inventory: [{ type: 'splitter', count: 1 }],
+    };
+    const a = new Session(level);
+    a.move('c', 5, 5);
+    a.move('b', 3, 1);
+    a.move('a', 2, 1);
+    a.move('c', 1, 1);
+    a.setAngle('c', 45);
+    a.place('splitter', 5, 5, 45);
+    const b = new Session(level);
+    b.restore(a.save());
+    const where = (s: Session) => s.pieces.map(({ type, x, y, angle }) => ({ type, x, y, angle }));
+    expect(where(b)).toEqual(where(a));
+    // The level changed since: a wall now stands where a piece was put, so the piece stays home.
+    const changed = new Session({ ...level, entities: [...level.entities, { type: 'wall', x: 5, y: 0 }] });
+    changed.restore({ ...a.save(), pieces: [{ id: 'a', x: 5, y: 0, angle: 0 }] });
+    expect(changed.get('a')).toMatchObject({ x: 1, y: 1 });
+  });
+
   it('skips pieces that no longer fit and forgets boards', () => {
     const level = load('the-east-wing');
     const s = new Session(level);
     s.restore({ pieces: [{ slot: 'nope', x: 1, y: 1, angle: 0 }, { slot: 'mirror', x: -3, y: 0, angle: 0 }], hints: 0, ms: 0, startedAt: 0, changes: 0, undos: 0, resets: 0 });
     expect(s.placedCount).toBe(0);
-    const kv = memory();
+    const kv = memoryStore();
     const saves = new BoardSaves(kv);
     saves.set(level.id, s.save());
     saves.remove(level.id);

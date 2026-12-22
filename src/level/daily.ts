@@ -183,6 +183,11 @@ function attempt(cfg: DailyConfig, random: () => number): Candidate | null {
   return { entities, inventory, solution };
 }
 
+/** Boards tried for a day's candidates. */
+const ATTEMPTS = 400;
+/** On a day when none of those is a good puzzle, the search goes on to the first good one, up to this many boards. */
+const MAX_ATTEMPTS = 20000;
+
 const cache = new Map<string, LevelDef>();
 
 export function generateDaily(key: string): LevelDef {
@@ -196,7 +201,7 @@ export function generateDaily(key: string): LevelDef {
   let best: LevelDef | null = null;
   let bestTries = -1;
   let found = 0;
-  for (let i = 0; i < 400 && found < cfg.candidates; i++) {
+  for (let i = 0; i < ATTEMPTS ? found < cfg.candidates : !best && i < MAX_ATTEMPTS; i++) {
     const c = attempt(cfg, random);
     if (!c) continue;
     const level: LevelDef = {

@@ -26,6 +26,15 @@ describe('daily puzzle', () => {
     expect(JSON.stringify(generateDaily('2026-10-25'))).not.toBe(a);
   });
 
+  it('finds a puzzle on days when hundreds of boards in a row are no good', () => {
+    for (const key of ['2027-03-08', '2028-06-10', '2028-11-04']) {
+      const s = new Session(parseLevel(generateDaily(key)));
+      expect(s.won, key).toBe(false);
+      s.applySolution();
+      expect(s.won, key).toBe(true);
+    }
+  }, 20000);
+
   it('produces valid, solvable, non-trivial puzzles every day', () => {
     for (const key of days('2026-12-31', 60)) {
       const level = parseLevel(generateDaily(key));
