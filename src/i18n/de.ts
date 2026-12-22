@@ -88,6 +88,7 @@ export const de: Strings = {
   piece_block: 'Glasblock',
   piece_blocker: 'Schatten',
   piece_polarizer: 'Polarisator',
+  piece_polCube: 'Polwürfel',
   piece_blackHole: 'Schwarzes Loch',
   piece_grating: 'Beugungsgitter',
   piece_heater: 'Heizplatte',

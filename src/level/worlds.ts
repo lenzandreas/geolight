@@ -115,7 +115,7 @@ export function levelDepths(world: Pick<WorldDef, 'levels' | 'bonus' | 'sky'>): 
 
 /** Placeable piece kinds, as the player sees them (a diverging lens counts as its own piece). */
 export type PieceKind = (typeof PIECES)[number] | 'divergingLens';
-const PIECES = ['mirror', 'splitter', 'lens', 'curvedMirror', 'filter', 'prism', 'block', 'blocker', 'polarizer', 'blackHole', 'grating', 'heater', 'dichroic', 'diffuser', 'phosphor'] as const;
+const PIECES = ['mirror', 'splitter', 'lens', 'curvedMirror', 'filter', 'prism', 'block', 'blocker', 'polarizer', 'polCube', 'blackHole', 'grating', 'heater', 'dichroic', 'diffuser', 'phosphor'] as const;
 
 /** A path of level ids, which may end in a split into several paths. */
 export type LevelPath = Array<string | LevelPath[]>;
