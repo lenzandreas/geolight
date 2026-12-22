@@ -1,0 +1,192 @@
+{
+  "schema": 1,
+  "id": "shadow-chainreaction",
+  "name": {
+    "en": "The Room Next Door",
+    "de": "Das Zimmer nebenan"
+  },
+  "intro": {
+    "en": "Red above, cyan below, darkness in between. The nearest door is not the way in.",
+    "de": "Rot oben, Cyan unten, dazwischen Dunkelheit. Die nächste Tür ist nicht der Weg hinein."
+  },
+  "grid": {
+    "w": 19,
+    "h": 11
+  },
+  "rotationStep": 45,
+  "entities": [
+    {
+      "type": "wall",
+      "x": 6,
+      "y": 1,
+      "params": {
+        "w": 1,
+        "h": 7
+      }
+    },
+    {
+      "type": "wall",
+      "x": 12,
+      "y": 1,
+      "params": {
+        "w": 1,
+        "h": 7
+      }
+    },
+    {
+      "type": "wall",
+      "x": 0,
+      "y": 5,
+      "params": {
+        "w": 6,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 7,
+      "y": 5,
+      "params": {
+        "w": 3,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 11,
+      "y": 5,
+      "params": {
+        "w": 1,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 13,
+      "y": 5,
+      "params": {
+        "w": 1,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 15,
+      "y": 5,
+      "params": {
+        "w": 4,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 6,
+      "y": 9,
+      "params": {
+        "w": 1,
+        "h": 2
+      }
+    },
+    {
+      "type": "wall",
+      "x": 12,
+      "y": 9,
+      "params": {
+        "w": 1,
+        "h": 2
+      }
+    },
+    {
+      "type": "laser",
+      "x": 4,
+      "y": 4,
+      "angle": 270
+    },
+    {
+      "type": "gate",
+      "x": 12,
+      "y": 0,
+      "params": {
+        "by": "k1"
+      }
+    },
+    {
+      "type": "gate",
+      "x": 12,
+      "y": 8,
+      "params": {
+        "by": "k1"
+      }
+    },
+    {
+      "id": "k1",
+      "type": "photocell",
+      "x": 11,
+      "y": 1,
+      "params": {
+        "required": 0.3
+      }
+    },
+    {
+      "type": "screen",
+      "x": 18,
+      "y": 8,
+      "angle": 180,
+      "params": {
+        "pattern": "r.c"
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "dichroic",
+      "count": 1,
+      "params": {
+        "color": "red"
+      }
+    },
+    {
+      "type": "splitter",
+      "count": 1
+    },
+    {
+      "type": "mirror",
+      "count": 3
+    }
+  ],
+  "solution": [
+    {
+      "type": "mirror",
+      "x": 4,
+      "y": 0,
+      "angle": 45
+    },
+    {
+      "type": "splitter",
+      "x": 11,
+      "y": 0,
+      "angle": 135
+    },
+    {
+      "type": "mirror",
+      "x": 14,
+      "y": 0,
+      "angle": 135
+    },
+    {
+      "type": "dichroic",
+      "params": {
+        "color": "red"
+      },
+      "x": 14,
+      "y": 8,
+      "angle": 135
+    },
+    {
+      "type": "mirror",
+      "x": 14,
+      "y": 10,
+      "angle": 135
+    }
+  ]
+}

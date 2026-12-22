@@ -1,6 +1,6 @@
 # Rooms: a galaxy of large, planned levels
 
-The galaxy is built: its first world, **Halls**, is in `src/levels/halls/` (six levels and a shadow level). The prototype phase is over; the three prototypes became Halls levels. Decisions still open are marked **(decide)**.
+The galaxy is built, with six worlds. The first, **Halls**, is in `src/levels/halls/` (six levels and a shadow level). The prototype phase is over; the three prototypes became Halls levels. Decisions still open are marked **(decide)**.
 
 ## Decisions so far
 
@@ -66,6 +66,8 @@ Since this is a design rule, the existing rule *which pieces a world may use* (`
 Locked Doors  Moving House
        \     /
    Wings of Colour
+     /        \
+Chain Reaction  House of Prisms
 ```
 
 1. **Halls** (bridge, first world): mirrors and splitters, doorways, slits, fibres. Route and light budget.
@@ -73,6 +75,7 @@ Locked Doors  Moving House
 3. **Moving House**: `free` furniture to carry between rooms. Allocation: which room gets the one piece that two rooms want.
 4. **Wings of Colour** (merges 2 and 3): filters and the rediscovered **colour mirror**. A colour budget per wing.
 5. **House of Prisms** (after 4): the rediscovered **prism**, one house whose rooms change their wishes.
+6. **Chain Reaction** (after 4, beside 5): doors whose keys lie behind other doors. Pure planning, in steps of 45°.
 
 Difficulty: each world opens at about 2–3 of 5 and ends at 4–5; the last levels of the galaxy are among the hardest in the game. Dimmer and a combining world were dropped from the sketch.
 
@@ -214,6 +217,27 @@ The tray is empty; mirrors, splitters and filters stand in the house as `free` p
 | ☾ | Green on the Floor | Shadow level: one green spot on the floor of the next room; where the prism sits along the beam decides which tile. | — | medium |
 
 `rooms`: no shortcut with up to 2 pieces in any level; for the par-4 levels a 5-minute search of 3 pieces (about 2.4 million boards each) found none either, which is evidence, not proof. As in the other Rooms worlds the effort numbers mean little here; the prism steps are rated as unforeseen moves, the splitters and mirrors as foreseen ones.
+
+## World 6: Chain Reaction (doors that wait for doors)
+
+`chainreaction`, deepening **Wings of Colour**. The user asked for a world that is really challenging and strategic, without trial and error. So nothing here has to be seen to be known: pieces turn in steps of 45° (`"rotationStep": 45`), every beam runs along a row or a column, and only mirrors, splitters, colour mirrors and one fibre are used. What is hard is the order: a door waits for a key, and the light for that key waits behind another door. All houses have six rooms (19×11); the tray holds exactly the pieces of the solution.
+
+| # | Level | Twist | Trap | Par |
+|---|---|---|---|---|
+| 1 | After You | The right-hand laser opens its own door, then shines through it to open the other laser's. | All its light into its own lock: the door is open and nothing comes through. | 3 |
+| 2 | The Wrong Door | The door that hides the alarm is also the way to the ring; the light turns off just before the alarm. | Split, light the key, let the rest run on: the key works and the alarm goes off. The other door is a decoy. | 5 |
+| 3 | Better Left Shut | A key that gets too little light keeps its door shut, and the shut door swallows what would trip the alarm. | A mirror for the small key: the alarm is quiet, but the ring is left with a quarter (56 %). | 4 |
+| 4 | Two-Faced | One mirror sends blue up into a lock and red, on its back, down into another. | A mirror for each job needs one more than there is. | 4 |
+| 5 | Four Quarters | Half the light waits at the second door until a quarter by fibre opens it. | A chain of splitters along the first row makes eighths, and every target needs a quarter. | 5 |
+| 6 | Spare Colours | Locks take any colour: one is paid in blue, which no ring wants, the other with half of all that is left. | Sort red from green first: a lock then takes a colour whole and its ring stays dark. | 5 |
+| 7 | Last Things First | Three doors in a row, and the last key needs half the light, so the first split belongs to the last door. | Serve the nearest key first: the last one can then get a quarter at most (55 %). | 5 |
+| 8 | Loose Change | A mirror turned flat sends light back through both splitters, which makes four amounts out of two splitters (½, ¼, ⅛, 1/16). | A chain of two splitters makes three amounts; one target is always left over. | 5 |
+| 9 | Clockwork | Three doors, two lasers: the mirror that leads blue to the first lock is the one red meets at the very end, on its back. | Blue has its two mirrors in some other row: the first door opens, and red has no mirror left for its ring. | 5 |
+| ☾ | The Room Next Door | The door in the red window's own row is a decoy; one beam through the other door serves both windows. | — | 5 |
+
+How they were made: the idea came first, then a search over positions for houses in which it is the only answer. That search used an exact solver written for boards of this kind (only straight rows and columns); it is not in the repository. It agreed with the game's tracer on 60 random boards (109 solutions). For each of the nine levels it searched every placement of the whole tray and found **exactly one solution**. Every reference solution was then checked with the real tracer, and none wins with a piece left out.
+
+`check` confirms the parts it can reach: no win with up to 3 pieces except the par, and no other layout found, but from par 4 on its count does not finish. Its effort numbers are 1 to 18 tries (trivial to easy), so **none of these levels meets the bar of 80**. As in the other Rooms worlds that number says little: the model rates light nobody can picture, which is left out here on purpose, and does not see that a door is shut. A better hint at how tempting the wrong plans are: with doors and alarms taken away, Last Things First has 1584 winning layouts, Spare Colours 1142, Clockwork 1007; with them, one. Playtests decide whether the order is right.
 
 ## Prototype: The East Wing (now Halls 2)
 

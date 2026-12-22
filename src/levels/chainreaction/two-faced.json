@@ -1,0 +1,217 @@
+{
+  "schema": 1,
+  "id": "two-faced",
+  "name": {
+    "en": "Two-Faced",
+    "de": "Zwei Gesichter"
+  },
+  "intro": {
+    "en": "Two lasers, two locks, and hardly enough mirrors to go round.",
+    "de": "Zwei Laser, zwei Schlösser und kaum genug Spiegel für alle."
+  },
+  "grid": {
+    "w": 19,
+    "h": 11
+  },
+  "rotationStep": 45,
+  "entities": [
+    {
+      "type": "wall",
+      "x": 6,
+      "y": 0,
+      "params": {
+        "w": 1,
+        "h": 3
+      }
+    },
+    {
+      "type": "wall",
+      "x": 12,
+      "y": 0,
+      "params": {
+        "w": 1,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 12,
+      "y": 2,
+      "params": {
+        "w": 1,
+        "h": 4
+      }
+    },
+    {
+      "type": "wall",
+      "x": 6,
+      "y": 4,
+      "params": {
+        "w": 1,
+        "h": 4
+      }
+    },
+    {
+      "type": "wall",
+      "x": 0,
+      "y": 5,
+      "params": {
+        "w": 4,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 5,
+      "y": 5,
+      "params": {
+        "w": 1,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 7,
+      "y": 5,
+      "params": {
+        "w": 4,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 14,
+      "y": 5,
+      "params": {
+        "w": 5,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 12,
+      "y": 7,
+      "params": {
+        "w": 1,
+        "h": 4
+      }
+    },
+    {
+      "type": "wall",
+      "x": 6,
+      "y": 9,
+      "params": {
+        "w": 1,
+        "h": 2
+      }
+    },
+    {
+      "type": "laser",
+      "x": 11,
+      "y": 8,
+      "angle": 180,
+      "params": {
+        "color": "red"
+      }
+    },
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 8,
+      "angle": 0,
+      "params": {
+        "color": "blue"
+      }
+    },
+    {
+      "id": "k1",
+      "type": "photocell",
+      "x": 1,
+      "y": 6,
+      "params": {
+        "required": 0.9
+      }
+    },
+    {
+      "id": "k2",
+      "type": "photocell",
+      "x": 0,
+      "y": 10,
+      "params": {
+        "required": 0.45
+      }
+    },
+    {
+      "type": "sink",
+      "x": 5,
+      "y": 1,
+      "params": {
+        "required": 0.22,
+        "color": "red",
+        "strict": true
+      }
+    },
+    {
+      "type": "sink",
+      "x": 4,
+      "y": 0,
+      "params": {
+        "required": 0.22,
+        "color": "red",
+        "strict": true
+      }
+    },
+    {
+      "type": "gate",
+      "x": 6,
+      "y": 8,
+      "params": {
+        "by": "k1"
+      }
+    },
+    {
+      "type": "gate",
+      "x": 4,
+      "y": 5,
+      "params": {
+        "by": "k2"
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "splitter",
+      "count": 2
+    },
+    {
+      "type": "mirror",
+      "count": 2
+    }
+  ],
+  "solution": [
+    {
+      "type": "mirror",
+      "x": 1,
+      "y": 8,
+      "angle": 45
+    },
+    {
+      "type": "splitter",
+      "x": 4,
+      "y": 8,
+      "angle": 135
+    },
+    {
+      "type": "mirror",
+      "x": 1,
+      "y": 10,
+      "angle": 45
+    },
+    {
+      "type": "splitter",
+      "x": 4,
+      "y": 1,
+      "angle": 45
+    }
+  ]
+}

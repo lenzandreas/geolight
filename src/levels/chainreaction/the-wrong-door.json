@@ -1,0 +1,194 @@
+{
+  "schema": 1,
+  "id": "the-wrong-door",
+  "name": {
+    "en": "The Wrong Door",
+    "de": "Die falsche Tür"
+  },
+  "intro": {
+    "en": "One key opens both doors, and behind one of them waits an alarm.",
+    "de": "Ein Schlüssel öffnet beide Türen, und hinter einer wartet ein Alarm."
+  },
+  "grid": {
+    "w": 19,
+    "h": 11
+  },
+  "rotationStep": 45,
+  "entities": [
+    {
+      "type": "wall",
+      "x": 6,
+      "y": 0,
+      "params": {
+        "w": 1,
+        "h": 2
+      }
+    },
+    {
+      "type": "wall",
+      "x": 12,
+      "y": 0,
+      "params": {
+        "w": 1,
+        "h": 4
+      }
+    },
+    {
+      "type": "wall",
+      "x": 6,
+      "y": 3,
+      "params": {
+        "w": 1,
+        "h": 6
+      }
+    },
+    {
+      "type": "wall",
+      "x": 0,
+      "y": 5,
+      "params": {
+        "w": 1,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 2,
+      "y": 5,
+      "params": {
+        "w": 4,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 7,
+      "y": 5,
+      "params": {
+        "w": 1,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 9,
+      "y": 5,
+      "params": {
+        "w": 10,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 12,
+      "y": 6,
+      "params": {
+        "w": 1,
+        "h": 5
+      }
+    },
+    {
+      "type": "wall",
+      "x": 6,
+      "y": 10,
+      "params": {
+        "w": 1,
+        "h": 1
+      }
+    },
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 9,
+      "angle": 0
+    },
+    {
+      "type": "gate",
+      "x": 6,
+      "y": 9,
+      "params": {
+        "by": "k1"
+      }
+    },
+    {
+      "type": "sensor",
+      "x": 9,
+      "y": 9
+    },
+    {
+      "type": "gate",
+      "x": 6,
+      "y": 2,
+      "params": {
+        "by": "k1"
+      }
+    },
+    {
+      "id": "k1",
+      "type": "photocell",
+      "x": 3,
+      "y": 0,
+      "params": {
+        "required": 0.22
+      }
+    },
+    {
+      "type": "sink",
+      "x": 11,
+      "y": 2,
+      "params": {
+        "required": 0.45
+      }
+    },
+    {
+      "type": "sink",
+      "x": 3,
+      "y": 6,
+      "params": {
+        "required": 0.22
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "splitter",
+      "count": 2
+    },
+    {
+      "type": "mirror",
+      "count": 3
+    }
+  ],
+  "solution": [
+    {
+      "type": "splitter",
+      "x": 1,
+      "y": 9,
+      "angle": 45
+    },
+    {
+      "type": "splitter",
+      "x": 1,
+      "y": 6,
+      "angle": 45
+    },
+    {
+      "type": "mirror",
+      "x": 1,
+      "y": 0,
+      "angle": 45
+    },
+    {
+      "type": "mirror",
+      "x": 8,
+      "y": 9,
+      "angle": 45
+    },
+    {
+      "type": "mirror",
+      "x": 8,
+      "y": 2,
+      "angle": 45
+    }
+  ]
+}

@@ -1,0 +1,227 @@
+{
+  "schema": 1,
+  "id": "four-quarters",
+  "name": {
+    "en": "Four Quarters",
+    "de": "Vier Viertel"
+  },
+  "intro": {
+    "en": "Three locks and a ring each want a quarter of the light, but not all of them can be reached at once.",
+    "de": "Drei Schlösser und ein Ring wollen je ein Viertel des Lichts, aber nicht alle sind gleich erreichbar."
+  },
+  "grid": {
+    "w": 19,
+    "h": 11
+  },
+  "rotationStep": 45,
+  "entities": [
+    {
+      "type": "wall",
+      "x": 12,
+      "y": 0,
+      "params": {
+        "w": 1,
+        "h": 8
+      }
+    },
+    {
+      "type": "wall",
+      "x": 6,
+      "y": 1,
+      "params": {
+        "w": 1,
+        "h": 10
+      }
+    },
+    {
+      "type": "wall",
+      "x": 0,
+      "y": 5,
+      "params": {
+        "w": 2,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 3,
+      "y": 5,
+      "params": {
+        "w": 3,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 7,
+      "y": 5,
+      "params": {
+        "w": 1,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 9,
+      "y": 5,
+      "params": {
+        "w": 3,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 13,
+      "y": 5,
+      "params": {
+        "w": 2,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 16,
+      "y": 5,
+      "params": {
+        "w": 3,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 12,
+      "y": 9,
+      "params": {
+        "w": 1,
+        "h": 2
+      }
+    },
+    {
+      "type": "laser",
+      "x": 13,
+      "y": 0,
+      "angle": 0
+    },
+    {
+      "id": "in",
+      "type": "fibre",
+      "x": 2,
+      "y": 7,
+      "angle": 270,
+      "params": {
+        "to": "out"
+      }
+    },
+    {
+      "id": "out",
+      "type": "fibre",
+      "x": 18,
+      "y": 3,
+      "angle": 270,
+      "params": {
+        "to": "in"
+      }
+    },
+    {
+      "id": "k1",
+      "type": "photocell",
+      "x": 16,
+      "y": 4,
+      "params": {
+        "required": 0.22
+      }
+    },
+    {
+      "id": "k2",
+      "type": "photocell",
+      "x": 2,
+      "y": 4,
+      "params": {
+        "required": 0.22
+      }
+    },
+    {
+      "id": "k3",
+      "type": "photocell",
+      "x": 15,
+      "y": 10,
+      "params": {
+        "required": 0.22
+      }
+    },
+    {
+      "type": "sink",
+      "x": 8,
+      "y": 10,
+      "params": {
+        "required": 0.22
+      }
+    },
+    {
+      "type": "gate",
+      "x": 2,
+      "y": 5,
+      "params": {
+        "by": "k1"
+      }
+    },
+    {
+      "type": "gate",
+      "x": 15,
+      "y": 5,
+      "params": {
+        "by": "k2"
+      }
+    },
+    {
+      "type": "gate",
+      "x": 12,
+      "y": 8,
+      "params": {
+        "by": "k3"
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "splitter",
+      "count": 3
+    },
+    {
+      "type": "mirror",
+      "count": 2
+    }
+  ],
+  "solution": [
+    {
+      "type": "splitter",
+      "x": 15,
+      "y": 0,
+      "angle": 135
+    },
+    {
+      "type": "splitter",
+      "x": 16,
+      "y": 0,
+      "angle": 135
+    },
+    {
+      "type": "mirror",
+      "x": 18,
+      "y": 0,
+      "angle": 135
+    },
+    {
+      "type": "splitter",
+      "x": 15,
+      "y": 8,
+      "angle": 45
+    },
+    {
+      "type": "mirror",
+      "x": 8,
+      "y": 8,
+      "angle": 45
+    }
+  ]
+}
