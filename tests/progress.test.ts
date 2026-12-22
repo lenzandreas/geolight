@@ -5,16 +5,11 @@ import { exportPlayerData, playRecord } from '../src/game/playtest';
 import { Session } from '../src/game/session';
 import { LEVELS, WORLDS } from '../src/levels';
 import { worldLevels } from '../src/level/worlds';
-import type { KeyValueStore } from '../src/platform/storage';
-
-const memory = (): KeyValueStore => {
-  const m = new Map<string, string>();
-  return { get: (k) => m.get(k) ?? null, set: (k, v) => void m.set(k, v), remove: (k) => void m.delete(k) };
-};
+import { memoryStore } from './memoryStore';
 
 describe('progress', () => {
   it('keeps the best result and persists it', () => {
-    const kv = memory();
+    const kv = memoryStore();
     const p = new Progress(kv);
     expect(p.complete('a', 2, 3)).toBe(true);
     expect(p.complete('a', 1, 4)).toBe(false);
@@ -23,7 +18,7 @@ describe('progress', () => {
   });
 
   it('counts daily streaks', () => {
-    const p = new Progress(memory());
+    const p = new Progress(memoryStore());
     const id = (k: string) => `daily-${k}`;
     const prev = (k: string) => String(Number(k) - 1);
     expect(p.streak('10', id, prev)).toBe(0);
@@ -36,13 +31,45 @@ describe('progress', () => {
   });
 
   it('survives a corrupt save', () => {
-    const kv = memory();
+    const kv = memoryStore();
     kv.set('geolight.save', '{not json');
     expect(new Progress(kv).data.levels).toEqual({});
   });
 
+  it('keeps a copy of a save it cannot read, and uses what it can of a damaged one', () => {
+    const newer = JSON.stringify({ version: 2, levels: { a: { stars: 3, bestPieces: 1 } } });
+    const kv = memoryStore();
+    kv.set('geolight.save', newer);
+    new Progress(kv).updateSettings({ sound: false });
+    expect(kv.get('geolight.save.backup')).toBe(newer);
+
+    for (const raw of ['null', '[]', '{"version":1,"levels":null,"plays":null,"settings":null}', '{"version":1,"levels":{"a":null},"notebookSeen":{}}']) {
+      const store = memoryStore();
+      store.set('geolight.save', raw);
+      const p = new Progress(store);
+      expect(p.level('a'), raw).toBeUndefined();
+      expect(p.pageSeen('mirror'), raw).toBe(false);
+      p.complete('b', 3, 1);
+      expect(new Progress(store).level('b'), raw).toEqual({ stars: 3, bestPieces: 1 });
+      expect(store.get('geolight.save.backup'), raw).toBe(raw);
+    }
+
+    const partly = memoryStore();
+    partly.set('geolight.save', '{"version":1,"levels":{"a":{"stars":2,"bestPieces":3},"b":7},"settings":{"sound":false}}');
+    const p = new Progress(partly);
+    expect(p.data.levels).toEqual({ a: { stars: 2, bestPieces: 3 } });
+    expect(p.data.settings.sound).toBe(false);
+  });
+
+  it('makes no backup of a good save', () => {
+    const kv = memoryStore();
+    new Progress(kv).complete('a', 3, 1);
+    new Progress(kv);
+    expect(kv.get('geolight.save.backup')).toBeNull();
+  });
+
   it('keeps difficulty ratings and a play log, also over a reset and in old saves', () => {
-    const kv = memory();
+    const kv = memoryStore();
     kv.set('geolight.save', JSON.stringify({ version: 1, levels: { a: { stars: 3, bestPieces: 1 } }, notebookSeen: [], settings: {} }));
     const p = new Progress(kv);
     expect(p.data.ratings).toEqual({});
@@ -60,7 +87,7 @@ describe('progress', () => {
   });
 
   it('exports everything with where each level sits', () => {
-    const p = new Progress(memory());
+    const p = new Progress(memoryStore());
     p.rate(worldLevels(WORLDS[0])[2], 2);
     const x = exportPlayerData(p, WORLDS, LEVELS);
     expect(x.format).toBe('geolight-player-data');

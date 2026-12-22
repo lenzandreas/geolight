@@ -45,20 +45,9 @@ export const PATHS: Record<string, string> = {
 };
 
 export function icon(name: keyof typeof PATHS | string, filled = false): SVGSVGElement {
-  const ns = 'http://www.w3.org/2000/svg';
-  const svg = document.createElementNS(ns, 'svg');
-  svg.setAttribute('viewBox', '0 0 24 24');
-  svg.setAttribute('aria-hidden', 'true');
-  svg.classList.add('icon');
-  const p = document.createElementNS(ns, 'path');
-  p.setAttribute('d', PATHS[name] ?? '');
-  p.setAttribute('fill', filled ? 'currentColor' : 'none');
-  p.setAttribute('stroke', 'currentColor');
-  p.setAttribute('stroke-width', '1.8');
-  p.setAttribute('stroke-linecap', 'round');
-  p.setAttribute('stroke-linejoin', 'round');
-  svg.append(p);
-  return svg;
+  const el = svg('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true', class: 'icon' });
+  el.append(svg('path', { d: PATHS[name] ?? '', fill: filled ? 'currentColor' : 'none', stroke: 'currentColor', 'stroke-width': 1.8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+  return el;
 }
 
 export function iconButton(name: string, label: string, onClick: () => void, cls = ''): HTMLButtonElement {
@@ -66,4 +55,14 @@ export function iconButton(name: string, label: string, onClick: () => void, cls
   b.append(icon(name));
   b.addEventListener('click', onClick);
   return b;
+}
+
+/** A card over a dimmed screen; with `onClose`, a click beside the card or Escape closes it. */
+export function overlay(card: HTMLElement, onClose?: () => void): HTMLElement {
+  const el = h('div', { class: 'overlay' }, card);
+  if (onClose) {
+    el.addEventListener('click', (e) => e.target === el && onClose());
+    el.addEventListener('keydown', (e) => e.key === 'Escape' && onClose());
+  }
+  return el;
 }

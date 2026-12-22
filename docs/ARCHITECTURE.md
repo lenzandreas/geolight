@@ -28,25 +28,32 @@ Each layer uses only the layers below it. `level/` holds both the level data (be
 Versioned JSON (`schema: 1`, format in `LEVELS.md`), validated by `parseLevel`; migrations go there. `worlds.json` is the world tree, `galaxies.json` groups worlds into galaxies, each with its place on the universe map. Shadow levels (screens) are named by a world's `shadow` and never drive progression.
 
 - **Solver** (`solver.ts`): exhaustive search over placements the light touches, each set once, with a last-piece bound; `hunt` trades proof for reach.
+- **Shared search parts** (`search.ts`): the trace and time budget, trying a piece on a set of cells, and following light from placed pieces; used by the solver and the rooms search (`rooms.ts`).
 - **Design tools** (`design.ts`, `npm run level`): text picture of a board and a `check` that rates a level (`LEVEL-DESIGN.md`).
 - **Effort** (`effort.ts`): a simulated player's tries (`DIFFICULTY.md`).
-- **Daily** (`daily.ts`): a date-seeded generator; every candidate is verified with the solver.
+- **Daily** (`daily.ts`): a date-seeded generator; every candidate is verified with the solver, and the search goes on until a day has a good puzzle.
 
 ## Game (`src/game`)
 
 - **Session**: headless state of one attempt: pieces, tray, snapshot undo/redo, hints from the reference solution, stars. UI, solver and tests share it.
 - **Campaign**: progression over "is this level solved?": a world is lit after `UNLOCK_AFTER` (4) solves, opens when its parents are lit; a galaxy only groups worlds and counts as open once one of its worlds is; inside a world the first level (the start of its constellation) is open, and any other once a level joined to it by a line of the constellation is solved (`levelNeighbours`).
-- **Progress**: the save, behind `KeyValueStore` (localStorage now).
+- **Progress**: the save, behind `KeyValueStore` (localStorage; what it refuses is held in memory). Damaged parts of a save are left out, and a save that can't be read in full is kept under `geolight.save.backup`.
+- **Board saves** (`boardSaves.ts`): rooms levels left half done (`ROOMS-GALAXY.md`).
 
 ## Rendering and UI
 
 - Canvas with DPR capped at 2 (1.25 on low quality), as three stacked layers: the base (board, walls, gates; redrawn when they change), the light (when the trace changes) and the pieces. A `requestAnimationFrame` loop runs only while something animates, so an idle board costs nothing. While the camera pans or zooms, the lower two layers are moved by a CSS transform and redrawn once it rests.
 - Beams are batched into `Path2D`s by colour; bloom is drawn at 1/5 resolution and blurred. Diffuse light accumulates in a float buffer and is tone-mapped once.
+- The play screen (`gameScreen.ts`) connects its parts, which are in `ui/play/`: `camera.ts` (zoom, pan, rooms), `gestures.ts` (pointer and touch), `keys.ts`, `tray.ts`, `display.ts` (what is on screen while it eases after the session), `winCard.ts`, `phaseBar.ts` and `toast.ts`. Pointer and keyboard act through `BoardControl` (`control.ts`). `tests/ui` drives the screen in a real browser.
 - While nothing turns or is dragged, the game screen reuses the session's trace.
 - `drawers.ts` holds one drawer per entity type, each saying whether it draws under the light (walls, gates) or over it; `theme.ts` holds board and interface colours (a piece's own artwork keeps its colours in its drawer).
 - Portrait screens rotate the board 90°; input uses the same view transform.
 - Screens are plain DOM/SVG: the universe (every galaxy on one map, painted on one canvas through one camera: world cards up close (`nearLayer.ts`), dots from afar (`farLayer.ts`), one seamless zoom between them; clicks are found on the canvas, and hidden buttons serve the keyboard and screen readers; see the header of `universeScreen.ts`), a world's constellation (its picture from `skies.json`, scaled to the screen, with each level's name placed clear of the other stars by `placeLabels` in `constellation.ts`; the card on the map draws the same picture), the notebook (one page per piece, its scene drawn by the real tracer) and settings. `universeGeometry.ts` places the galaxies and `skyGeometry.ts` routes trails around worlds; both are tested.
 - Audio is synthesised (Web Audio): each lit ring holds a pentatonic note (`harmony.ts`). Strings in `i18n/en.ts` and `de.ts` (`en` is the fallback).
+
+## Offline (`src/platform/sw.js`)
+
+The build writes the service worker's file list and a version hashed from the files' contents (`vite.config.ts`). Each build has its own cache, filled once on install and never changed, so the files in it always belong together; a new build takes over once its cache is complete.
 
 ## Extension points
 
@@ -62,4 +69,4 @@ Versioned JSON (`schema: 1`, format in `LEVELS.md`), validated by `parseLevel`; 
 
 ## Roadmap ideas
 
-Portals/fibres, timed mirrors, a level editor with share codes, richer daily puzzles, colour-blind patterns, a light theme, tracing in a Web Worker, a WebGL renderer.
+Timed mirrors, a level editor with share codes, richer daily puzzles, colour-blind patterns, a light theme, tracing in a Web Worker, a full WebGL renderer.

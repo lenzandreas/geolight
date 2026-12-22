@@ -18,7 +18,7 @@ export class BoardSaves {
     if (!raw) return;
     try {
       const parsed = JSON.parse(raw) as unknown;
-      if (parsed && typeof parsed === 'object') this.boards = parsed as Record<string, Entry>;
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) this.boards = parsed as Record<string, Entry>;
     } catch {
       /* Corrupt: start without saved boards rather than crash. */
     }
@@ -26,7 +26,8 @@ export class BoardSaves {
 
   get(levelId: string): BoardSave | null {
     const e = this.boards[levelId];
-    return e && Array.isArray(e.pieces) ? e : null;
+    const usable = Array.isArray(e?.pieces) && e.pieces.every((p) => p && [p.x, p.y, p.angle].every(Number.isFinite));
+    return usable ? e : null;
   }
 
   set(levelId: string, save: BoardSave): void {

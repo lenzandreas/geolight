@@ -1,12 +1,12 @@
 # Loop: a galaxy with wrapped edges
 
-Proposal and build. The galaxy and its first five worlds, *Wraparound*, *Orbit*, *Lattice*, *Quasar* and *Overlap*, are playable; the worlds after them are ideas.
+Its worlds are *Wraparound*, *Orbit*, *Lattice*, *Quasar* and *Overlap*; ideas for more are at the end.
 
 ## The idea
 
 The board has no end. Light that leaves one side comes back in at the same place on the opposite side, still going the same way, with half its power. Light that leaves through a corner comes back through the opposite corner. The board is a torus (`"edges": "wrap"`).
 
-Echo changed the border into a mirror; Loop turns it into a door. Both are board rules, so Loop introduces no piece of its own: its worlds combine pieces the player already knows and the rule changes what those pieces can do.
+Echo makes the border a mirror; Loop makes it a door. Both are board rules, so Loop introduces no piece of its own: its worlds combine pieces the player already knows and the rule changes what those pieces can do.
 
 ### Why it is fun
 
@@ -54,7 +54,7 @@ Ordered from easy to hard (`npm run level -- check <id>` gives each level's curr
 | 11 | The Other Half | A magenta laser and a pre-placed splitter to turn. The half it sends off the board crosses two seams and passes the same prism a second time; only that second fan reaches the red ring (points 1, 3 and 5). | 1 |
 | ☾ | Sunrise from Below (shadow) | The sun shines up, away from the screen; its light comes back in at the bottom. | 2 |
 
-The effort model does not know about wrapping: it rates any 15° turn as foreseen, even when the beam then crosses one or two seams, and it misses glass sums. Levels 2–4 rate trivial but are probably harder for real players; their ratings are the first thing to collect. Upstream (about 200 tries, 2 layouts) and The Other Half (about 370 tries, 1 layout) meet the bar; they close the world and form the head of its arrow-shaped constellation.
+The effort model does not know about wrapping: it rates any 15° turn as foreseen, even when the beam then crosses one or two seams, and it misses glass sums. Levels 2–4 rate trivial but are probably harder for real players. Upstream (about 200 tries, 2 layouts) and The Other Half (about 370 tries, 1 layout) meet the bar; they close the world and form the head of its arrow-shaped constellation.
 
 ## Orbit: the levels
 
@@ -74,11 +74,11 @@ Ordered from easy to hard.
 | 8 | Double Star | A fixed hole by the seam and a second one from the tray share the prism's rainbow; without either hole, no ring gets its clean colour. | 2 |
 | ☾ | Lens Behind the Seam (shadow) | The screen is behind the two suns; their light goes round the board and a heavy hole focuses it on the way. | 1 |
 
-The black hole's pull reaches across a wrapped seam: on a wrapped board the tracer adds a copy of each hole's field one board over on every side whose reach overlaps the board (`core/tracer.ts`), so light near one edge is pulled by a hole by the opposite edge and can be swallowed there too. `tests/optics.test.ts` covers it. Wraparound has no black holes, so its levels are unchanged.
+The black hole's pull reaches across a wrapped seam: on a wrapped board the tracer adds a copy of each hole's field one board over on every side whose reach overlaps the board (`core/tracer.ts`), so light near one edge is pulled by a hole by the opposite edge and can be swallowed there too.
 
 ## Lattice: the levels
 
-Third world, `lattice`, parent **Wraparound**, bringing in the grating again as its own piece (it was introduced in *Spectra* in Beams, on another branch). A grating's side beams leave at angles nobody can picture, and on a wrapped board each colour crosses its own seams before it lands: points 1 and 2 at every step. Its levels may also use mirrors, splitters, filters, glass and prisms.
+Third world, `lattice`, parent **Wraparound**, bringing in the grating again as its own piece (it is introduced in *Spectra* in Beams, on another branch). A grating's side beams leave at angles nobody can picture, and on a wrapped board each colour crosses its own seams before it lands: points 1 and 2 at every step. Its levels may also use mirrors, splitters, filters, glass and prisms.
 
 Ordered from easy to hard.
 
@@ -94,7 +94,7 @@ Ordered from easy to hard.
 
 ## Quasar: the levels
 
-Fourth world, `quasar`, combining **Orbit** and **Lattice**: it brings no piece of its own, and every level uses a grating and a black hole (in the tray or pre-placed). Its idea in one sentence: a grating's side beams leave at angles nobody can picture, a black hole then bends them by an amount nobody can picture either, and the seams bring each colour back for another lap ("odd angles twice", the pattern that stayed hardest in the December playtests; points 1 and 2 at every step, with 4, 5 and 8). The board stays open: no level has a wall, and extra solutions are closed with strict colours, exact amounts and one sensor.
+Fourth world, `quasar`, combining **Orbit** and **Lattice**: it brings no piece of its own, and every level uses a grating and a black hole (in the tray or pre-placed). Its idea in one sentence: a grating's side beams leave at angles nobody can picture, a black hole then bends them by an amount nobody can picture either, and the seams bring each colour back for another lap ("odd angles twice", the pattern players find hardest; points 1 and 2 at every step, with 4, 5 and 8). The board stays open: no level has a wall, and extra solutions are closed with strict colours, exact amounts and one sensor.
 
 Ordered from easy to hard (effort from `npm run level -- check`; every level has a single winning layout except Close Behind, which has two).
 
@@ -127,14 +127,11 @@ Ordered from easy to hard (effort from `npm run level -- check --deep`; all have
 | 6 | Clear the Way | A white laser, a grating and a mirror. The two greens meet on the far row; the blue ring sits in the white beam, so the mirror has to send the white away, and its light then adds blue laps (point 9). | 2 | 307 |
 | ☾ | Side by Side (shadow) | A green and a blue dot next to each other, far from where the beam starts. | 1 | 28 |
 
-Splitter laps (½ + ⅛ + …) were tried first: they are easy to picture and the check rates them trivial, and every board tried was won by placements that ignore the lap, so the sums come from gratings and prisms instead. A splitter level with exact amounts is still a good idea for a playtest, where amounts are known to be hard.
+Sums of splitter laps (½ + ⅛ + …) make weak levels here: they are easy to picture, and placements that ignore the lap usually win. That is why the sums come from gratings and prisms.
 
-## What comes next in Loop
+## Ideas for more worlds
 
-Ideas for the following worlds, each a combination like Echo's:
-
-- **Interference of laps** (wrap + splitters): partly built as *Overlap*, with gratings and prisms instead of splitters (see above).
 - **Polar loop** (wrap + polarizers): each lap passes the same polarizer again, so amounts follow cos² twice. Points 3 and 8.
 - **Mixed borders** (a later rule): some sides wrap and some reflect, shown by the seam or the silver frame. Only once players know both rules well.
 
-Before building more, collect a few ratings of Wraparound (Settings → Playtest data) and, if wrapped slanted beams prove hard as expected, teach the effort model that light crossing a seam is not foreseen (`src/level/effort.ts`, with the ratings test).
+Ratings of Wraparound (Settings → Playtest data) would show whether wrapped slanted beams are as hard as expected. If so, teach the effort model that light crossing a seam is not foreseen (`src/level/effort.ts`).

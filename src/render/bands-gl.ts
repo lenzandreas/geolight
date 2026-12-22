@@ -3,12 +3,12 @@
  *
  * Filled on a 2D canvas one by one, two strips that share an edge each round that edge's coverage on
  * their own, which leaves a faint line along it (about 1–2 % too bright): a board lit by many rays
- * showed fine stripes. Here each strip is drawn a little enlarged and every pixel works out the exact
+ * would show fine stripes. Here each strip is drawn a little enlarged and every pixel works out the exact
  * area of the strip inside it (from the strip's four edges, the way font rasterizers sum signed areas),
  * and the strips are added up. Along a shared edge the two parts add up to the whole pixel, edges a hair
  * apart leave a hair's worth of difference, and where light overlaps (light and its own reflection in
- * front of a mirror) it adds up. (Plain multisampling was tried: it turns hair-wide gaps between strips
- * into dotted lines.)
+ * front of a mirror) it adds up. (Plain multisampling would turn hair-wide gaps between strips into
+ * dotted lines.)
  *
  * One WebGL context serves every renderer (browsers allow only a few): it draws, and the caller copies
  * the result onto its own canvas straight away.

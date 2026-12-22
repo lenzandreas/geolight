@@ -130,6 +130,21 @@ export class Session {
     return this.inGrid(x, y) && !this.pieceAt(x, y, ignoreId);
   }
 
+  /** The free cell nearest to a point of the grid (cells, may be fractional), if there is one. */
+  nearestFree(x: number, y: number): { x: number; y: number } | null {
+    let best: { x: number; y: number } | null = null;
+    let bestD = Infinity;
+    for (let cx = 0; cx < this.level.grid.w; cx++)
+      for (let cy = 0; cy < this.level.grid.h; cy++) {
+        const d = Math.hypot(cx - x, cy - y);
+        if (d < bestD && this.canPlaceAt(cx, cy)) {
+          bestD = d;
+          best = { x: cx, y: cy };
+        }
+      }
+    return best;
+  }
+
   /** Trace and evaluate the current state (cached until the next change). */
   result(): { trace: TraceResult; evaluation: Evaluation } {
     if (!this.cache) {
@@ -259,14 +274,33 @@ export class Session {
 
   /**
    * Put a saved board back on a fresh session, with the same checks as play; a piece that no longer fits
-   * (the level changed since) is left in the tray. The restored board starts a new undo history.
+   * (the level changed since) stays in the tray, or where the level puts it. The restored board starts a
+   * new undo history.
    */
   restore(save: BoardSave): void {
+    // Pieces may stand where others stood at the start, or have traded places: lift every moved piece
+    // off the board first, then put them down.
+    const moved = save.pieces.flatMap((s) => {
+      const piece = s.id ? this.get(s.id) : undefined;
+      return piece && this.canMove(piece) && (piece.x !== s.x || piece.y !== s.y) ? [{ piece, s, home: { x: piece.x, y: piece.y } }] : [];
+    });
+    const lifted = new Set(moved.map((m) => m.piece));
+    const order = this.pieces;
+    this.pieces = order.filter((p) => !lifted.has(p));
+    const put = (p: Piece, at: { x: number; y: number }): boolean => {
+      if (!this.canPlaceAt(at.x, at.y)) return false;
+      p.x = at.x;
+      p.y = at.y;
+      this.pieces.push(p);
+      return true;
+    };
+    const stuck = moved.filter((m) => !put(m.piece, m.s));
+    // Where the saved cell is taken: back to its own cell, or the nearest free one if that is taken too.
+    for (const { piece, home } of stuck) put(piece, this.nearestFree(home.x, home.y) ?? home);
+    this.pieces = order;
     for (const s of save.pieces) {
-      if (s.id) {
-        this.move(s.id, s.x, s.y);
-        this.setAngle(s.id, s.angle);
-      } else if (s.slot) this.place(s.slot, s.x, s.y, s.angle);
+      if (s.id) this.setAngle(s.id, s.angle);
+      else if (s.slot) this.place(s.slot, s.x, s.y, s.angle);
     }
     this.undoStack = [];
     this.redoStack = [];

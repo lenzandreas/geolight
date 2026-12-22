@@ -3,7 +3,6 @@ export const en = {
   tagline: 'Guide the light home.',
   play: 'Play',
   continue: 'Continue',
-  levels: 'Levels',
   overview: 'Overview',
   day: 'Day',
   night: 'Night',

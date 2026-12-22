@@ -5,7 +5,6 @@ export const de: Strings = {
   tagline: 'Führe das Licht nach Hause.',
   play: 'Spielen',
   continue: 'Weiter',
-  levels: 'Level',
   overview: 'Übersicht',
   day: 'Tag',
   night: 'Nacht',

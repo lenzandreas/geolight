@@ -7,7 +7,7 @@ import { exportPlayerData } from '../game/playtest';
 import type { Progress } from '../game/progress';
 import { LANGUAGES, language, t, type Lang } from '../i18n';
 import { LEVELS, WORLDS } from '../levels';
-import { h, iconButton } from './dom';
+import { h, iconButton, overlay } from './dom';
 
 export interface SettingsOptions {
   progress: Progress;
@@ -108,8 +108,5 @@ export function settingsOverlay(o: SettingsOptions): HTMLElement {
     reset,
     build,
   );
-  const overlay = h('div', { class: 'overlay' }, card);
-  overlay.addEventListener('click', (e) => e.target === overlay && o.onClose());
-  overlay.addEventListener('keydown', (e) => e.key === 'Escape' && o.onClose());
-  return overlay;
+  return overlay(card, o.onClose);
 }

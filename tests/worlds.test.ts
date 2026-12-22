@@ -44,26 +44,22 @@ describe('world structure', () => {
     }
   });
 
+  /** Every level of the map, shadow levels included, with its galaxy. */
+  const placed = WORLDS.flatMap((w) => {
+    const galaxy = GALAXIES.find((g) => g.id === w.galaxy)!;
+    return [...worldLevels(w), ...(w.shadow ? [w.shadow] : [])].map((id) => ({ id, galaxy, level: LEVELS.find((l) => l.id === id)! }));
+  });
+
   it("plays every level on its galaxy's board, and only there", () => {
-    for (const w of WORLDS) {
-      const galaxy = GALAXIES.find((g) => g.id === w.galaxy)!;
-      for (const id of [...worldLevels(w), ...(w.shadow ? [w.shadow] : [])]) {
-        const level = LEVELS.find((l) => l.id === id)!;
-        expect(level.edges, `${id} (${galaxy.id}) edges`).toBe(galaxy.edges);
-        expect(!!level.dayNight, `${id} (${galaxy.id}) day and night`).toBe(!!galaxy.dayNight);
-        if (galaxy.dayNight) expect(level.entities.some((e) => e.type === 'moonstone'), `${id} needs a moonstone`).toBe(true);
-      }
+    for (const { id, galaxy, level } of placed) {
+      expect(level.edges, `${id} (${galaxy.id}) edges`).toBe(galaxy.edges);
+      expect(!!level.dayNight, `${id} (${galaxy.id}) day and night`).toBe(!!galaxy.dayNight);
+      if (galaxy.dayNight) expect(level.entities.some((e) => e.type === 'moonstone'), `${id} needs a moonstone`).toBe(true);
     }
   });
 
   it('plays every level of a rooms galaxy in a house of rooms, and no level elsewhere', () => {
-    for (const w of WORLDS) {
-      const galaxy = GALAXIES.find((g) => g.id === w.galaxy)!;
-      for (const id of [...worldLevels(w), ...(w.shadow ? [w.shadow] : [])]) {
-        const level = LEVELS.find((l) => l.id === id)!;
-        expect(isRoomsLevel(level), `${id} (${galaxy.id}) rooms`).toBe(!!galaxy.rooms);
-      }
-    }
+    for (const { id, galaxy, level } of placed) expect(isRoomsLevel(level), `${id} (${galaxy.id}) rooms`).toBe(!!galaxy.rooms);
   });
 
   it('keeps regular levels with diffuse light (a bulb or sunlight) in Glow', () => {

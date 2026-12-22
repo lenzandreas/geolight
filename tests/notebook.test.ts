@@ -9,12 +9,7 @@ import { Progress } from '../src/game/progress';
 import { LEVELS, WORLDS } from '../src/levels';
 import { worldLevels } from '../src/level/worlds';
 import { openPages, PAGES } from '../src/notebook/pages';
-import type { KeyValueStore } from '../src/platform/storage';
-
-const memory = (): KeyValueStore => {
-  const m = new Map<string, string>();
-  return { get: (k) => m.get(k) ?? null, set: (k, v) => void m.set(k, v), remove: (k) => void m.delete(k) };
-};
+import { memoryStore } from './memoryStore';
 
 const entity = (type: string, x: number, y: number, params: Record<string, unknown> = {}, angle = 0): Entity => ({ id: `${type}-${x}-${y}`, type, x, y, angle, params });
 
@@ -48,7 +43,7 @@ describe('notebook', () => {
   });
 
   it('remembers which pages were read, until progress is reset', () => {
-    const kv = memory();
+    const kv = memoryStore();
     const p = new Progress(kv);
     expect(p.pageSeen('mirror')).toBe(false);
     p.markPageSeen('mirror');
@@ -58,7 +53,7 @@ describe('notebook', () => {
   });
 
   it('loads a save written before the notebook existed', () => {
-    const kv = memory();
+    const kv = memoryStore();
     kv.set('geolight.save', JSON.stringify({ version: 1, levels: { a: { stars: 3, bestPieces: 1 } }, settings: { lang: 'de', sound: false, reducedMotion: false, quality: 'high' } }));
     const p = new Progress(kv);
     expect(p.pageSeen('mirror')).toBe(false);

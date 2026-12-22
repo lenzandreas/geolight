@@ -73,10 +73,9 @@ interface DrawnAt {
 }
 /*
  * The glow layer is softened before it is scaled up, so halos fade out instead of showing the
- * creases of a 5× upscale. It is blurred at its own low resolution, in script (see `soften`): the
- * canvas `filter` blur this replaces worked on the full-size layer and cost about 50 ms per change
- * of the light at 1920×1080 in Chrome (Firefox runs it on the CPU, slower still), which made
- * turning a piece stutter.
+ * creases of a 5× upscale. It is blurred at its own low resolution, in script (see `soften`): a canvas
+ * `filter` blur on the full-size layer costs about 50 ms per change of the light at 1920×1080, which
+ * makes turning a piece stutter.
  */
 
 export class Renderer {
@@ -171,11 +170,6 @@ export class Renderer {
   /** True while the lower layers show a moved picture still to be redrawn: keep calling `draw` until it is false. */
   get settling(): boolean {
     return this.movedAt !== 0;
-  }
-
-  /** CSS pixels per cell if the whole board were shown. */
-  overviewScale(): number {
-    return this.frame().scale;
   }
 
   /**

@@ -18,6 +18,9 @@ const tables: Record<Lang, Strings> = { en, de };
 let current: Lang = 'en';
 const listeners = new Set<() => void>();
 
+/** Is this the id of a language the game has? */
+export const isLanguage = (id: string | null): id is Lang => LANGUAGES.some((l) => l.id === id);
+
 export function detectLanguage(): Lang {
   const nav = typeof navigator !== 'undefined' ? navigator.language.slice(0, 2) : 'en';
   return nav === 'de' ? 'de' : 'en';

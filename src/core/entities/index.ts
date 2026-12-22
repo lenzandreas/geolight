@@ -10,7 +10,7 @@ import { absorb, dichroic, diffuse, filter, grating, mirror, polarize, receiver,
 import { add, fromAngle, perp, scale, type Vec } from '../math';
 import { registerType } from '../registry';
 import { photocellStatus, pixelId, screenStatus, sensorStatus, sinkStatus } from '../targets';
-import { param, type Entity, type EntityType, type Interaction, type Surface } from '../types';
+import { param, type Entity, type EntityType, type Interaction, type Ray, type Surface } from '../types';
 import { centre, pushPolygon, regularPolygon, rotatedRect, thinSegment } from './shapes';
 
 export const THIN_LEN = 0.9;
@@ -34,6 +34,20 @@ export const Laser: EntityType = {
   },
 };
 
+/**
+ * Light sent out evenly in all directions: n rays of colour c, starting r from the entity's centre.
+ * Each ray stands for the wedge of light between it and its neighbours (see Ray.tube).
+ */
+function emitAround(e: Entity, n: number, r: number, c: RGB, out: Ray[]): void {
+  const o = centre(e);
+  for (let i = 0; i < n; i++) {
+    // Half-step offset so no ray starts exactly axis-aligned (avoids grazing hits on grid-aligned walls).
+    const d = fromAngle((360 / n) * (i + 0.5));
+    const t = perp(d);
+    out.push({ o: add(o, scale(d, r)), d, c: [...c] as RGB, depth: 0, source: e.id, tube: { dp: scale(t, r), dd: t, gap: (2 * Math.PI) / n } });
+  }
+}
+
 export const Bulb: EntityType = {
   id: 'bulb',
   category: 'source',
@@ -44,15 +58,7 @@ export const Bulb: EntityType = {
   },
   emit(e, out) {
     const n = param<number>(e, Bulb, 'rays');
-    const c = spectrum(resolveColor(param(e, Bulb, 'color')), param<number>(e, Bulb, 'power') / n);
-    const o = centre(e);
-    // Half-step offset so no ray starts exactly axis-aligned (avoids grazing hits on grid-aligned walls).
-    for (let i = 0; i < n; i++) {
-      const d = fromAngle((360 / n) * (i + 0.5));
-      // Each ray stands for the wedge of light between it and its neighbours (see Ray.tube).
-      const t = perp(d);
-      out.push({ o: add(o, scale(d, 0.21)), d, c: [...c] as RGB, depth: 0, source: e.id, tube: { dp: scale(t, 0.21), dd: t, gap: (2 * Math.PI) / n } });
-    }
+    emitAround(e, n, 0.21, spectrum(resolveColor(param(e, Bulb, 'color')), param<number>(e, Bulb, 'power') / n), out);
   },
 };
 
@@ -485,13 +491,7 @@ export const Phosphor: EntityType = {
     const glow = param<RGB | null>(e, Phosphor, 'glow');
     if (!glow || glow[0] + glow[1] + glow[2] <= 0) return;
     const n = param<number>(e, Phosphor, 'rays');
-    const o = centre(e);
-    const r = PHOSPHOR_RADIUS + 0.01;
-    for (let i = 0; i < n; i++) {
-      const d = fromAngle((360 / n) * (i + 0.5));
-      const t = perp(d);
-      out.push({ o: add(o, scale(d, r)), d, c: [glow[0] / n, glow[1] / n, glow[2] / n], depth: 0, source: e.id, tube: { dp: scale(t, r), dd: t, gap: (2 * Math.PI) / n } });
-    }
+    emitAround(e, n, PHOSPHOR_RADIUS + 0.01, [glow[0] / n, glow[1] / n, glow[2] / n], out);
   },
 };
 

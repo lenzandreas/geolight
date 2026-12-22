@@ -529,8 +529,8 @@ describe('frosted glass', () => {
   });
 
   it('passes rings, leaving each its share, so the glow near them stays steady as the pane turns', () => {
-    // A ring at the edge of a ray's wedge used to stop that ray on some angles and dim it from the
-    // pane on at others, so the whole slice of glow flickered while the pane turned.
+    // A ring at the edge of a ray's wedge takes only its share: it must not stop the ray, or dim it from
+    // the pane on, or the whole slice of glow would flicker while the pane turns.
     for (let angle = 0; angle <= 4; angle += 0.25) {
       const pane = ent('diffuser', 2, 3, angle);
       const ring = ent('sink', 8, 6);
@@ -559,7 +559,7 @@ describe('frosted glass', () => {
   });
 
   it('lights a ring after a mirror by its share, steadily as the pane turns', () => {
-    // Glow bounced off a mirror used to reach rings as single rays, so a ring's light jumped as the pane turned.
+    // Glow bounced off a mirror stays a wedge: as single rays, a ring's light would jump as the pane turns.
     const share = (angle: number, rays: number) => {
       // The ring is outside the fan: only light off the mirror reaches it.
       const ring = ent('sink', 2, 8);

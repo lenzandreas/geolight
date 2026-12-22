@@ -1,10 +1,10 @@
 # Echo: notes on its worlds
 
-Echo's board rule is `"edges": "mirror"`: light that reaches the border bounces back with half its power (`docs/LEVELS.md`). Its first four worlds, *Mirror Box*, *Funhouse*, *Infinity Room* and *Colour Box*, came before these notes; this page starts with the fifth.
+Echo's board rule is `"edges": "mirror"`: light that reaches the border bounces back with half its power (`docs/LEVELS.md`). Its worlds are *Mirror Box*, *Funhouse*, *Infinity Room*, *Colour Box* and *Return to Sender*; this page describes the last one.
 
 ## Return to Sender: the levels
 
-Fifth world, `returntosender`, deepening **Infinity Room** (no piece of its own; every piece up to lenses, prisms, gratings and black holes). Its idea in one sentence: every answer uses one piece twice. The light leaves the piece, bounces off the border and comes back to the same piece, which then sends it somewhere nobody expected (points 1, 2 and 3 of `docs/LEVEL-DESIGN.md`, often 5: the rings sit on the side the light came from, so the first move seems to send the light away from them).
+World `returntosender`, deepening **Infinity Room** (no piece of its own; every piece up to lenses, prisms, gratings and black holes). Its idea in one sentence: every answer uses one piece twice. The light leaves the piece, bounces off the border and comes back to the same piece, which then sends it somewhere nobody expected (points 1, 2 and 3 of `docs/LEVEL-DESIGN.md`, often 5: the rings sit on the side the light came from, so the first move seems to send the light away from them).
 
 What comes back is what a player can't picture. A grating's straight beam returns and is split again into a backward rainbow. A beam passing a black hole is bent once going out and once coming back, the other way. A prism's colour, handed back by a mirror or the border, is split a second time.
 
@@ -22,4 +22,4 @@ Ordered from easy to hard (effort from `npm run level -- check --deep`; every le
 
 Coming Home is just below the bar (70 tries); Back Again and Slingshot Home are the tutorials. Slingshot Home probably plays harder than its 16 tries: the model counts one unforeseen move among few cells, but the swap is the surprise.
 
-How the levels were found: the idea came first, then a scan of placements traced the light and kept only rings that light could fill after passing the same piece twice (a ring's light history through the segments' `parent` links), and `check` decided. Strict colours and small rings (`"radius": 0.1`–`0.2`) close the other layouts; no level has a wall.
+To design such a level, start from the idea and accept only rings that light fills after passing the same piece twice (a segment's `parent` links give its history). Strict colours and small rings (`"radius": 0.1`–`0.2`) close the other layouts; no level has a wall.
