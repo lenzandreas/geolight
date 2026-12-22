@@ -2,24 +2,34 @@
  * The notebook: one page per piece on the real physics behind it. Each page has a
  * small scene that is traced by the game's own optics engine, so the drawing is true.
  */
+import type { BoardEdges } from '../core/tracer';
+import type { Phase } from '../core/types';
 import type { Localized } from '../level/schema';
 import type { PieceKind, WorldDef } from '../level/worlds';
 
 export interface SceneDef {
   w: number;
   h: number;
-  entities: { type: string; x: number; y: number; angle?: number; params?: Record<string, unknown> }[];
+  /** What the board's border does with light, as in a level. */
+  edges?: BoardEdges;
+  /** The board has a day and a night: both are drawn, one above the other. */
+  dayNight?: boolean;
+  entities: { type: string; x: number; y: number; angle?: number; phase?: Phase; params?: Record<string, unknown> }[];
 }
 
-export interface NotebookPage {
-  /** The piece this page is about; also the page id. */
-  piece: PieceKind;
+/** What every page holds, whatever it is about. */
+export interface PageBody {
   /** The rule in one line. */
   law: Localized;
   text: Localized;
   /** Where the effect shows up outside the game. */
   wild: Localized;
   scene: SceneDef;
+}
+
+export interface NotebookPage extends PageBody {
+  /** The piece this page is about; also the page id. */
+  piece: PieceKind;
 }
 
 export const PAGES: NotebookPage[] = [

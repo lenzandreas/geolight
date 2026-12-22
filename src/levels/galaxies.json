@@ -27,7 +27,7 @@
     "name": {"en": "Loop", "de": "Schleife"},
     "tagline": {"en": "Wrapped edges: light that leaves one side comes back in on the other, with half its power.", "de": "Verbundene Ränder: Licht, das eine Seite verlässt, kommt auf der gegenüberliegenden wieder herein, mit halber Kraft."},
     "edges": "wrap",
-    "origin": {"x": 2.2, "y": -2.6},
+    "origin": {"x": 4.2, "y": -2.6},
     "colour": "#7fe8d8"
   },
   {
@@ -43,7 +43,7 @@
     "name": {"en": "Eclipse", "de": "Finsternis"},
     "tagline": {"en": "Day and night: lasers shine by day only, and one layout has to serve both.", "de": "Tag und Nacht: Laser leuchten nur am Tag, und ein Aufbau muss für beide reichen."},
     "dayNight": true,
-    "origin": {"x": -1.4, "y": 2},
+    "origin": {"x": 0.6, "y": -3.6},
     "colour": "#f0c878"
   }
 ]
