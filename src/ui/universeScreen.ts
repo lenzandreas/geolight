@@ -72,13 +72,16 @@ export function universeScreen(o: UniverseOptions): UniverseScreen {
   const reduced = () => document.documentElement.classList.contains('reduce-motion');
 
   /* ---------- The camera ---------- */
+  /** How far the topmost galaxy title reaches over the map's top (map pixels): the near view leaves room for it. */
+  let titleRoom = 0;
   /** The camera's place for a zoom: the map is kept within the screen, or centred where it is smaller. */
   const clamp = (c: Camera): Camera => {
     const axis = (t: number, len: number, view: number, lo: number, hi: number) => {
       const room = view - lo - hi;
       return len <= room ? lo + (room - len) / 2 : Math.min(lo, Math.max(view - hi - len, t));
     };
-    return { s: c.s, t: { x: axis(c.t.x, geo.width * c.s, size.w, PAD.side, PAD.side), y: axis(c.t.y, geo.height * c.s, size.h, PAD.top, PAD.bottom) } };
+    const top = PAD.top + (titleRoom ? titleRoom * c.s * nearness(c.s) : 0);
+    return { s: c.s, t: { x: axis(c.t.x, geo.width * c.s, size.w, PAD.side, PAD.side), y: axis(c.t.y, geo.height * c.s, size.h, top, PAD.bottom) } };
   };
   /** The far view: the whole map fitted to the screen. */
   const k = Math.min((size.w - 2 * PAD.side) / geo.width, (size.h - PAD.top - PAD.bottom) / geo.height);
@@ -101,9 +104,16 @@ export function universeScreen(o: UniverseOptions): UniverseScreen {
   };
   /** The near view of a galaxy, centred on a world. */
   const nearCam = (galaxy: GalaxyDef, focus?: string): Camera => {
-    const c = geo.centres.get(focusWorld(campaign, galaxy, focus).id)!;
+    const world = focusWorld(campaign, galaxy, focus).id;
+    const c = geo.centres.get(world)!;
     const m = viewMiddle();
-    return clamp({ s: nearZoom, t: { x: m.x - nearZoom * c.x, y: m.y - nearZoom * c.y } });
+    const to = clamp({ s: nearZoom, t: { x: m.x - nearZoom * c.x, y: m.y - nearZoom * c.y } });
+    // A title that would lie under the header comes down below it, if the world stays on screen.
+    const title = near.titleBox(galaxy.id);
+    const down = PAD.top - (to.t.y + to.s * title.y0);
+    const hidden = down > 0 && to.t.y + to.s * title.y1 > 0;
+    const room = size.h - PAD.side - (to.t.y + to.s * near.cardBox(world).y1);
+    return hidden && down <= room ? clamp({ s: to.s, t: { x: to.t.x, y: to.t.y + down } }) : to;
   };
 
   /* ---------- The screen ---------- */
@@ -113,6 +123,7 @@ export function universeScreen(o: UniverseOptions): UniverseScreen {
   canvas.height = Math.round(size.h * dpr);
   const ctx = canvas.getContext('2d');
   const near = nearLayer({ campaign, solved: (id) => !!o.progress.level(id), geo, compact, screenW: size.w });
+  titleRoom = Math.max(0, ...campaign.galaxies.map((g) => -near.titleBox(g.id).y0));
   const farScene = farDrawing(campaign, geo, k, fo);
   const far = farLayer(farScene.scene);
   const lit: Highlight = { hover: null, focus: null };
