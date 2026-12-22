@@ -27,7 +27,13 @@ export const GALAXIES: GalaxyDef[] = galaxiesJson as GalaxyDef[];
 const SKIES = skiesJson as unknown as Record<string, SkyPicture>;
 
 /** Worlds in tree order (every world after its parents), each with its constellation from skies.json. */
-export const WORLDS: WorldDef[] = topoOrder((worldsJson as WorldDef[]).map((w) => (SKIES[w.id] ? { ...w, sky: SKIES[w.id] } : w)));
+export const WORLDS: WorldDef[] = topoOrder(
+  (worldsJson as Array<Omit<WorldDef, 'sky'>>).map((w) => {
+    const sky = SKIES[w.id];
+    if (!sky) throw new Error(`World ${w.id} has no constellation in skies.json`);
+    return { ...w, sky };
+  }),
+);
 
 /** Constellations in skies.json for a world that does not exist (caught by tests). */
 export const UNUSED_SKIES: string[] = Object.keys(SKIES).filter((id) => !WORLDS.some((w) => w.id === id));

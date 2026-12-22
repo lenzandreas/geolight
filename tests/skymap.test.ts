@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { GALAXIES, UNUSED_SKIES, WORLDS } from "../src/levels";
 import { worldLevels } from "../src/level/worlds";
-import { closestStars, labelRect, pictureSize, placeLabels, worldPicture, type StarRef } from "../src/ui/constellation";
+import { closestStars, LABEL_SIDES, labelRect, pictureSize, placeLabels, worldPicture, type LabelSide, type StarRef } from "../src/ui/constellation";
 import { bezierAt, TRAIL_CLEARANCE } from "../src/ui/skyGeometry";
 import { galaxyAt, universeGeometry } from "../src/ui/universeGeometry";
 
@@ -70,7 +70,7 @@ describe("world constellations", () => {
 
   for (const w of WORLDS)
     it(`${w.id}: one star per level, every star on a line, all of it joined up`, () => {
-      const sky = w.sky!;
+      const sky = w.sky;
       expect(sky.stars.length, "stars").toBe(worldLevels(w).length);
       const pic = worldPicture(w);
       const key = (r: StarRef) => ("level" in r ? `s${r.level}` : `e${r.extra}`);
@@ -98,11 +98,17 @@ describe("world constellations", () => {
 });
 
 describe("label placement", () => {
+  const size = { w: 90, h: 20 };
+  const dot = (x: number, y: number, r = 20) => ({ x, y, r });
+  const box = (d: { x: number; y: number; r: number }, side: LabelSide) => labelRect(d, side, size.w, size.h, d.r);
+
+  it("puts a label below its star where that is clear", () => {
+    expect(placeLabels([dot(0, 0)], [[size]], [])[0].side).toBe("below");
+  });
+
   it("keeps labels apart when there is room", () => {
-    const dots = [{ x: 0, y: 0 }, { x: 60, y: 0 }, { x: 120, y: 0 }];
-    const sizes = dots.map(() => ({ w: 90, h: 20 }));
-    const spots = placeLabels(dots, sizes, 20, []);
-    const rects = dots.map((d, i) => labelRect(d, spots[i], 90, 20, 20));
+    const dots = [dot(0, 0), dot(60, 0), dot(120, 0)];
+    const rects = placeLabels(dots, dots.map(() => [size]), []).map((l) => l.box);
     for (let i = 0; i < rects.length; i++)
       for (let j = i + 1; j < rects.length; j++) {
         const [a, b] = [rects[i], rects[j]];
@@ -112,10 +118,41 @@ describe("label placement", () => {
 
   it("moves a label off another star's line", () => {
     // A line passes just below the star, between two other stars: the label goes elsewhere.
-    const dots = [{ x: 0, y: 0 }, { x: -200, y: 40 }, { x: 200, y: 40 }];
-    const sizes = [{ w: 90, h: 20 }];
-    const [spot] = placeLabels(dots, sizes, 20, [[dots[1], dots[2]]]);
-    const box = labelRect(dots[0], spot, 90, 20, 20);
-    expect(box.y1 <= 40 || box.y0 >= 40, spot.side).toBe(true);
+    const dots = [dot(0, 0), dot(-200, 40), dot(200, 40)];
+    const [{ side, box: b }] = placeLabels(dots, [[size]], [[dots[1], dots[2]]]);
+    expect(b.y1 <= 40 || b.y0 >= 40, side).toBe(true);
+  });
+
+  it("keeps every place clear of the dot, its ring included, and close to it", () => {
+    for (const r of [18, 26])
+      for (const side of LABEL_SIDES) {
+        const b = box(dot(0, 0, r), side);
+        const gap = Math.hypot(Math.max(b.x0, 0, -b.x1), Math.max(b.y0, 0, -b.y1)) - r;
+        expect(gap, `${side}, radius ${r}`).toBeGreaterThan(0);
+        expect(gap, `${side}, radius ${r}`).toBeLessThan(6);
+      }
+  });
+
+  it("uses a side chosen by hand, and places the others round it", () => {
+    const dots = [dot(0, 0), dot(100, 0)];
+    const sides = placeLabels(dots, [[size], [size]], [], { fixed: ["above-right", undefined] }).map((l) => l.side);
+    expect(sides).toEqual(["above-right", "below"]);
+  });
+
+  it("breaks a name over another line only where that keeps it clear", () => {
+    const shapes = [[size, { w: 40, h: 34 }]];
+    expect(placeLabels([dot(0, 0)], shapes, [])[0].box).toEqual(box(dot(0, 0), "below"));
+    // Between two upright lines there is room for the narrow shape only.
+    const line = (x: number): [{ x: number; y: number }, { x: number; y: number }] => [{ x, y: -300 }, { x, y: 300 }];
+    const [{ box: b }] = placeLabels([dot(0, 0)], shapes, [line(-30), line(30)]);
+    expect(b.x1 - b.x0).toBe(40);
+  });
+
+  it("names chosen by hand belong to a level and have a side that exists", () => {
+    for (const w of WORLDS)
+      for (const [n, side] of Object.entries(w.sky.names ?? {})) {
+        expect(Number(n) >= 1 && Number(n) <= worldLevels(w).length, `${w.id}: no level ${n}`).toBe(true);
+        expect(LABEL_SIDES, `${w.id}: level ${n}`).toContain(side);
+      }
   });
 });

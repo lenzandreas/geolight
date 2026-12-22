@@ -1,54 +1,14 @@
 /**
  * Star layouts for worlds. Each world has its own constellation, a picture drawn in stars
  * (`SkyPicture`, from skies.json), the same on its card on the universe map and on its own screen.
- * A world without one gets a meandering chain generated from its id.
  */
-import { seeded } from '../core/random';
-import { skyLines, worldLevels, type StarRef, type WorldDef } from '../level/worlds';
+import { skyLines, type LabelSide, type StarRef, type WorldDef } from '../level/worlds';
 
-export type { StarRef };
+export type { LabelSide, StarRef };
 
 export interface Point {
   x: number;
   y: number;
-}
-
-/**
- * `n` points in [0,1]², connected in order, kept apart by a minimum distance and
- * stretched to fill the box. `aspect` is height / width of the target area.
- */
-export function constellation(id: string, n: number, aspect = 1): Point[] {
-  const random = seeded(`constellation:${id}`);
-  const minDist = 1.05 / Math.sqrt(n + 1);
-  for (let attempt = 0; attempt < 200; attempt++) {
-    const pts: Point[] = [{ x: 0, y: random() * aspect }];
-    let heading = (random() - 0.5) * 1.2;
-    let ok = true;
-    for (let i = 1; i < n && ok; i++) {
-      ok = false;
-      for (let tries = 0; tries < 40; tries++) {
-        const turn = heading + (random() - 0.5) * 2.2;
-        const step = minDist * (1.05 + random() * 0.6);
-        const p = { x: pts[i - 1].x + Math.cos(turn) * step, y: pts[i - 1].y + Math.sin(turn) * step * aspect };
-        if (p.y < 0 || p.y > aspect) continue;
-        if (pts.some((q) => Math.hypot(q.x - p.x, (q.y - p.y) / aspect) < minDist)) continue;
-        pts.push(p);
-        heading = turn * 0.6;
-        ok = true;
-        break;
-      }
-    }
-    if (ok) return normalise(pts);
-  }
-  // Fallback: a gentle zig-zag.
-  return normalise(Array.from({ length: n }, (_, i) => ({ x: i, y: i % 2 ? 1 : 0 })));
-}
-
-function normalise(pts: Point[]): Point[] {
-  const xs = pts.map((p) => p.x);
-  const ys = pts.map((p) => p.y);
-  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
-  return pts.map((p) => ({ x: x1 > x0 ? (p.x - x0) / (x1 - x0) : 0.5, y: y1 > y0 ? (p.y - y0) / (y1 - y0) : 0.5 }));
 }
 
 /** A world's constellation, read and scaled into a box: stars by level, extra stars, and its lines. */
@@ -58,14 +18,8 @@ export interface Picture {
   lines: Array<[StarRef, StarRef]>;
 }
 
-/** The world's constellation in the unit box (its longer side 1), or a generated chain if it has none. */
-export function worldPicture(world: Pick<WorldDef, 'id' | 'levels' | 'bonus' | 'sky'>): Picture {
-  const n = worldLevels(world).length;
-  const sky = world.sky;
-  if (!sky) {
-    const pts = constellation(world.id, n, 0.7).map((p) => ({ x: p.x, y: p.y * 0.7 }));
-    return { stars: pts, extra: [], lines: pts.slice(1).map((_, i) => [{ level: i }, { level: i + 1 }]) };
-  }
+/** The world's constellation in the unit box (its longer side 1). */
+export function worldPicture({ sky }: Pick<WorldDef, 'sky'>): Picture {
   const all = [...sky.stars, ...(sky.extra ?? [])];
   const xs = all.map((p) => p[0]);
   const ys = all.map((p) => p[1]);
@@ -77,7 +31,7 @@ export function worldPicture(world: Pick<WorldDef, 'id' | 'levels' | 'bonus' | '
   return { stars: sky.stars.map(at), extra: (sky.extra ?? []).map(at), lines };
 }
 
-/** Width and height of a picture's stars (the longer side is 1 for a world's own picture). */
+/** Width and height of a picture's stars (the longer side is 1). */
 export function pictureSize(pic: Picture): { width: number; height: number } {
   const all = [...pic.stars, ...pic.extra];
   return { width: Math.max(...all.map((p) => p.x)), height: Math.max(...all.map((p) => p.y)) };
@@ -108,31 +62,20 @@ export interface Rect {
   y1: number;
 }
 
-/** Where a star's name goes, around its dot. */
-export type LabelSide = 'below' | 'above' | 'right' | 'left' | 'below-right' | 'below-left' | 'above-right' | 'above-left';
-const SIDES: Array<[LabelSide, number]> = [['below', 0], ['above', 3], ['right', 6], ['left', 6], ['below-right', 9], ['below-left', 9], ['above-right', 12], ['above-left', 12]];
+/**
+ * Where a name goes round its dot, best first, with what each place costs. There are no places in
+ * between: a name is centred above or below its star, level with it beside it, or has a corner at it.
+ */
+const SIDE_COST: Record<LabelSide, number> = { below: 0, right: 120, left: 120, above: 160, 'below-right': 200, 'below-left': 200, 'above-right': 240, 'above-left': 240 };
+export const LABEL_SIDES = Object.keys(SIDE_COST) as LabelSide[];
 
-/** A label's place: the side of its dot, and how far it is moved from there (in pixels). */
-export interface LabelSpot {
-  side: LabelSide;
-  /** Further from the dot, on that side. */
-  push: number;
-  /** Along the dot's edge: sideways above and below it, up and down beside it. */
-  slide: number;
-}
-
-/** The box of a label of size `w` × `h` at `spot` (or on `side`) of a dot of radius `r` at `p`. */
-export function labelRect(p: Point, spot: LabelSide | LabelSpot, w: number, h: number, r: number): Rect {
-  const { side, push, slide } = typeof spot === 'string' ? { side: spot, push: 0, slide: 0 } : spot;
-  const gap = 3 + push;
-  let x = p.x - w / 2 + slide;
-  let y = p.y + r + gap;
-  if (side.startsWith('above')) y = p.y - r - gap - h;
-  if (side === 'right' || side === 'left') y = p.y - h / 2 + slide;
-  if (side === 'right') x = p.x + r + gap;
-  if (side === 'left') x = p.x - r - gap - w;
-  if (side.endsWith('-right')) x = p.x - r * 0.6 + push;
-  if (side.endsWith('-left')) x = p.x + r * 0.6 - w - push;
+/** The box of a label of size `w` × `h` on `side` of a dot of radius `r` at `p`. */
+export function labelRect(p: Point, side: LabelSide, w: number, h: number, r: number): Rect {
+  const corner = side.includes('-');
+  // A corner place touches the dot's round edge at 45°, so it needs less room each way.
+  const d = corner ? r * 0.72 + 2 : r + 3;
+  const x = side.endsWith('right') ? p.x + d : side.endsWith('left') ? p.x - d - w : p.x - w / 2;
+  const y = side.startsWith('below') ? p.y + d : side.startsWith('above') ? p.y - d - h : p.y - h / 2;
   return { x0: x, y0: y, x1: x + w, y1: y + h };
 }
 
@@ -158,44 +101,52 @@ function segmentIn(a: Point, b: Point, r: Rect): number {
 
 /** Distance from a point to a rectangle (0 inside it). */
 const pointGap = (p: Point, r: Rect) => Math.hypot(Math.max(r.x0 - p.x, 0, p.x - r.x1), Math.max(r.y0 - p.y, 0, p.y - r.y1));
-/** How much nearer a label is to its own star than to any other (in pixels). */
+/** How much nearer a label should be to its own star than to any other (in pixels). */
 const NEARER = 8;
 
 /** A line under a label up to this long (in pixels) only grazes its edge, and costs little. */
 const GRAZE = 4;
 
+/** A star to place a name round: its dot's radius `r`, any ring round it included. */
+export interface LabelDot extends Point {
+  r: number;
+}
+
+export interface LabelOptions {
+  /** Where names should stay. */
+  bounds?: Rect;
+  /** Sides chosen by hand, by label. */
+  fixed?: Array<LabelSide | undefined>;
+}
+
+/** Where a label goes, and the box it takes there. */
+export interface LabelPlace {
+  side: LabelSide;
+  box: Rect;
+}
+
+/** What it costs a label to take its second shape instead of its first. */
+const RESHAPE = 140;
+
 /**
- * Picks a place for every star's label so that labels keep off the other dots, each other and the
- * lines (a line grazing a label's edge is let pass); below the star where that is clear. A label
- * that would cover a line moves to another side, slides along its dot or steps a little further
- * out. `dots` may hold more dots than labels (extra stars come after the labelled ones).
+ * Picks a side of its star for every label, and one of the shapes it can take (the first where that
+ * is as good), so that labels keep off the dots, each other and the lines (a line grazing a label's
+ * edge is let pass) and read as their own star's; below the star where that is clear. `dots` may hold
+ * more dots than labels (extra stars come after the labelled ones).
  */
-export function placeLabels(dots: Point[], sizes: Array<{ w: number; h: number }>, r: number, lines: Array<[Point, Point]>, bounds?: Rect): LabelSpot[] {
-  const spots: LabelSpot[] = sizes.map(() => ({ side: 'below', push: 0, slide: 0 }));
-  const candidates = (i: number): Array<[LabelSpot, number]> => {
-    const { w, h } = sizes[i];
-    const out: Array<[LabelSpot, number]> = [];
-    for (const [side, pref] of SIDES) {
-      const along = side === 'below' || side === 'above' ? w * 0.3 : side === 'left' || side === 'right' ? h * 0.5 : 0;
-      for (const [push, p1] of [[0, 0], [r * 0.4, 2], [r * 0.8, 5], [r * 1.2, 9]])
-        for (const [slide, p2] of along ? [[0, 0], [-along, 2], [along, 2], [-along * 1.6, 5], [along * 1.6, 5]] : [[0, 0]]) out.push([{ side, push, slide }, pref + p1 + p2]);
-    }
-    return out;
-  };
-  const cost = (i: number, spot: LabelSpot, pref: number) => {
-    const box = labelRect(dots[i], spot, sizes[i].w, sizes[i].h, r);
-    let c = pref * 40;
-    dots.forEach((d, j) => {
-      if (j !== i) c += 30 * overlap(box, { x0: d.x - r - 2, y0: d.y - r - 2, x1: d.x + r + 2, y1: d.y + r + 2 });
-    });
-    sizes.forEach((s, j) => {
-      if (j !== i) c += 60 * overlap(box, labelRect(dots[j], spots[j], s.w, s.h, r));
-    });
-    // A label must read as its own star's: no other star nearer it.
-    const own = pointGap(dots[i], box);
-    for (let j = 0; j < sizes.length; j++) if (j !== i) c += 300 * Math.max(0, own + NEARER - pointGap(dots[j], box));
-    // A line from the label's own star under it still reads as its star's; another star's line less so.
+export function placeLabels(dots: LabelDot[], shapes: Array<Array<{ w: number; h: number }>>, lines: Array<[Point, Point]>, { bounds, fixed }: LabelOptions = {}): LabelPlace[] {
+  /** What a label costs in a place by itself, whatever the other labels do. */
+  const placeCost = (i: number, side: LabelSide, box: Rect): number => {
     const p = dots[i];
+    let c = SIDE_COST[side];
+    const own = pointGap(p, box) - p.r;
+    dots.forEach((d, j) => {
+      if (j === i) return;
+      c += 30 * overlap(box, { x0: d.x - d.r - 2, y0: d.y - d.r - 2, x1: d.x + d.r + 2, y1: d.y + d.r + 2 });
+      // A label must read as its own star's: no other star nearer it.
+      if (j < shapes.length) c += 300 * Math.max(0, own + NEARER - (pointGap(d, box) - d.r));
+    });
+    // A line from the label's own star under it still reads as its star's; another star's line less so.
     for (const [a, b] of lines) {
       const under = segmentIn(a, b, box);
       const mine = (a.x === p.x && a.y === p.y) || (b.x === p.x && b.y === p.y);
@@ -204,19 +155,35 @@ export function placeLabels(dots: Point[], sizes: Array<{ w: number; h: number }
     if (bounds) c += 50 * ((box.x1 - box.x0) * (box.y1 - box.y0) - overlap(box, bounds));
     return c;
   };
-  for (let pass = 0; pass < 6; pass++) {
-    let changed = false;
-    for (let i = 0; i < sizes.length; i++) {
-      let best = { spot: spots[i], c: Infinity };
-      for (const [spot, pref] of candidates(i)) {
-        const c = cost(i, spot, pref);
-        if (c < best.c - 1e-6) best = { spot, c };
+  const places = shapes.map((sizes, i) =>
+    (fixed?.[i] ? [fixed[i]] : LABEL_SIDES).flatMap((side) =>
+      sizes.map(({ w, h }, shape) => {
+        const box = labelRect(dots[i], side, w, h, dots[i].r);
+        return { side, box, cost: placeCost(i, side, box) + shape * RESHAPE };
+      }),
+    ),
+  );
+  const picked = places.map((all) => all.reduce((best, q) => (q.cost < best.cost ? q : best)));
+  /** Label i's cost in a place, among the others as they are now (`skip` left out). */
+  const cost = (i: number, q: (typeof picked)[number], skip = -1) => picked.reduce((c, o, j) => (j === i || j === skip ? c : c + 60 * overlap(q.box, o.box)), q.cost);
+  // Move labels two at a time (a single move is a pair with one staying) until no pair does better.
+  for (let pass = 0, changed = true; changed && pass < 10; pass++) {
+    changed = false;
+    for (let i = 0; i < picked.length; i++)
+      for (let j = i + 1; j < picked.length; j++) {
+        const both = (a: (typeof picked)[number], b: (typeof picked)[number]) => cost(i, a, j) + cost(j, b, i) + 60 * overlap(a.box, b.box);
+        let best = both(picked[i], picked[j]);
+        for (const a of places[i])
+          for (const b of places[j]) {
+            const c = both(a, b);
+            if (c < best - 1e-6) {
+              best = c;
+              picked[i] = a;
+              picked[j] = b;
+              changed = true;
+            }
+          }
       }
-      const was = spots[i];
-      if (best.spot.side !== was.side || best.spot.push !== was.push || best.spot.slide !== was.slide) changed = true;
-      spots[i] = best.spot;
-    }
-    if (!changed) break;
   }
-  return spots;
+  return picked.map(({ side, box }) => ({ side, box }));
 }
