@@ -1,0 +1,104 @@
+{
+  "schema": 1,
+  "id": "in-plain-sight",
+  "name": {
+    "en": "In Plain Sight",
+    "de": "Mitten im Weg"
+  },
+  "intro": {
+    "en": "Blue comes in already sorted. Green doesn't, and wants to go three ways.",
+    "de": "Blau kommt schon sortiert an. Grün nicht, und es will in drei Richtungen."
+  },
+  "grid": {
+    "w": 10,
+    "h": 7
+  },
+  "par": 3,
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 4,
+      "angle": 0,
+      "params": {
+        "color": "green"
+      }
+    },
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 2,
+      "angle": 0,
+      "params": {
+        "color": "blue",
+        "pol": 0
+      }
+    },
+    {
+      "type": "sink",
+      "x": 5,
+      "y": 5,
+      "params": {
+        "required": 1.424,
+        "color": "cyan",
+        "strict": true
+      }
+    },
+    {
+      "type": "sink",
+      "x": 9,
+      "y": 0,
+      "params": {
+        "required": 0.237,
+        "color": "green",
+        "pol": 0,
+        "strict": true
+      }
+    },
+    {
+      "type": "sink",
+      "x": 1,
+      "y": 5,
+      "params": {
+        "required": 0.237,
+        "color": "green",
+        "pol": 90,
+        "strict": true
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "mirror",
+      "count": 1
+    },
+    {
+      "type": "prism",
+      "count": 1
+    },
+    {
+      "type": "polCube",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "mirror",
+      "x": 5,
+      "y": 2,
+      "angle": 135
+    },
+    {
+      "type": "prism",
+      "x": 4,
+      "y": 4,
+      "angle": 60
+    },
+    {
+      "type": "polCube",
+      "x": 5,
+      "y": 3,
+      "angle": 135
+    }
+  ]
+}

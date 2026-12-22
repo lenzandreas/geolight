@@ -1,0 +1,100 @@
+{
+  "schema": 1,
+  "id": "nothing-wasted",
+  "name": {
+    "en": "Nothing Wasted",
+    "de": "Nichts verschwendet"
+  },
+  "intro": {
+    "en": "Two rings are soon full. The white one wants a little more than its own beam can give.",
+    "de": "Zwei Ringe sind schnell voll. Der weiße will etwas mehr, als sein eigener Strahl hergibt."
+  },
+  "grid": {
+    "w": 11,
+    "h": 8
+  },
+  "par": 3,
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 2,
+      "angle": 0,
+      "params": {
+        "pol": 60
+      }
+    },
+    {
+      "type": "laser",
+      "x": 3,
+      "y": 7,
+      "angle": 270,
+      "params": {
+        "color": "magenta",
+        "pol": 90
+      }
+    },
+    {
+      "type": "sink",
+      "x": 10,
+      "y": 3,
+      "params": {
+        "required": 1.187,
+        "pol": 90,
+        "strict": true
+      }
+    },
+    {
+      "type": "sink",
+      "x": 9,
+      "y": 1,
+      "params": {
+        "required": 0.316,
+        "color": "red",
+        "pol": 60,
+        "strict": true
+      }
+    },
+    {
+      "type": "sink",
+      "x": 7,
+      "y": 1,
+      "params": {
+        "required": 0.316,
+        "color": "blue",
+        "pol": 120,
+        "strict": true
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "prism",
+      "count": 1
+    },
+    {
+      "type": "polCube",
+      "count": 2
+    }
+  ],
+  "solution": [
+    {
+      "type": "prism",
+      "x": 7,
+      "y": 2,
+      "angle": 90
+    },
+    {
+      "type": "polCube",
+      "x": 8,
+      "y": 1,
+      "angle": 90
+    },
+    {
+      "type": "polCube",
+      "x": 3,
+      "y": 3,
+      "angle": 45
+    }
+  ]
+}

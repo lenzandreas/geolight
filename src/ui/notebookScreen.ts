@@ -38,6 +38,7 @@ function sceneCanvas(scene: SceneDef, cssW: number, label: string): HTMLCanvasEl
     gridH: scene.h,
     pieces: entities,
     trace: result,
+    swings: scene.entities.some((e) => e.type === 'polCube'),
     statuses: new Map(evaluate(entities, result).targets.map((s) => [s.id, s])),
     lockOf: () => 'fixed',
     selectedId: null,

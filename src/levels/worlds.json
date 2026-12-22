@@ -443,10 +443,11 @@
   {
     "id": "crystal",
     "galaxy": "beam",
-    "map": {"x": 5.6, "y": 4.8},
+    "map": {"x": 7.2, "y": 2.6},
     "name": {"en": "Crystals", "de": "Kristalle"},
     "object": "polCube",
     "parents": ["kaleidoscope", "gravity"],
-    "levels": ["clean-cut", "sorted-twice", "no-mirrors", "there-and-back", "crossing-over", "both-doors"]
+    "levels": ["clean-cut", "crossing-over", "sorted-twice", "air-or-mirror", "nothing-wasted", "in-plain-sight", "red-twice", "blue-on-both-sides", "no-mirrors"],
+    "shadow": "shadow-crystal"
   }
 ]

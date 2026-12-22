@@ -32,6 +32,8 @@ export interface RenderState {
   /** Day/night boards: the targets of the other half (their cells are taken), and its light if that is to be shown. */
   other?: { phase: Phase; entities: Entity[]; trace: TraceResult | null };
   trace: TraceResult;
+  /** Draw small marks along polarized beams, showing which way they swing. */
+  swings: boolean;
   statuses: Map<string, TargetStatus>;
   /** Which pieces the player may move (tile drawn) or only rotate (pivot drawn). */
   lockOf: (id: string) => 'tray' | 'free' | 'rotate' | 'fixed';
@@ -77,6 +79,9 @@ interface DrawnAt {
  * `filter` blur on the full-size layer costs about 50 ms per change of the light at 1920×1080, which
  * makes turning a piece stutter.
  */
+/** Half-length of the marks on polarized beams, and their spacing along the beam (cells). */
+const SWING_MARK = 0.095;
+const SWING_GAP = 0.42;
 
 export class Renderer {
   readonly view = new View();
@@ -289,7 +294,7 @@ export class Renderer {
     ctx.fill();
   }
 
-  private drawBeams(trace: TraceResult): void {
+  private drawBeams(trace: TraceResult, swings: boolean): void {
     // Strong beams (lasers) are batched into a handful of paths by quantised colour and
     // brightness. Weak rays (diffuse sources: hundreds of them) are added up in floating point
     // and turned into a glow image in one go: stroking them one by one into an 8-bit canvas
@@ -301,6 +306,10 @@ export class Renderer {
     const buckets = new Map<string, Bucket>();
     const bands = new Map<string, Bucket>();
     const weak: BeamSegment[] = [];
+    const marks = new Path2D();
+    // Where the last marked piece of beam ended, and how far beyond it the next mark is due.
+    let markedTo: BeamSegment | null = null;
+    let due = 0;
     const strips: { quad: NonNullable<BeamSegment['quad']>; col: readonly number[]; a: number }[] = [];
     for (const s of trace.segments) {
       const p = power(s.c);
@@ -357,6 +366,24 @@ export class Renderer {
       }
       b.path.moveTo(s.a.x, s.a.y);
       b.path.lineTo(s.b.x, s.b.y);
+      if (swings && s.pol !== null) {
+        // Marks along the swing, as a polarizer's stripes show its axis: parallel to the stripes passes.
+        const len = Math.hypot(s.b.x - s.a.x, s.b.y - s.a.y);
+        const ax = Math.cos((s.pol * Math.PI) / 180) * SWING_MARK;
+        const ay = Math.sin((s.pol * Math.PI) / 180) * SWING_MARK;
+        // A beam bent by gravity comes in many short pieces: keep the spacing across them.
+        const goesOn = markedTo && markedTo.root === s.root && Math.hypot(markedTo.b.x - s.a.x, markedTo.b.y - s.a.y) < 1e-6;
+        if (!goesOn) due = SWING_GAP / 2;
+        let d = due;
+        for (; d < len; d += SWING_GAP) {
+          const x = s.a.x + ((s.b.x - s.a.x) * d) / len;
+          const y = s.a.y + ((s.b.y - s.a.y) * d) / len;
+          marks.moveTo(x - ax, y - ay);
+          marks.lineTo(x + ax, y + ay);
+        }
+        due = d - len;
+        markedTo = s;
+      }
     }
     const stroke = (ctx: CanvasRenderingContext2D, width: number, alpha: number, whiten: number) => {
       ctx.lineWidth = width;
@@ -407,6 +434,16 @@ export class Renderer {
     prep(ctx, this.dpr);
     if (this.quality === 'high') stroke(ctx, 0.1, 0.12, 0.15);
     stroke(ctx, 0.045, 0.85, 0.3);
+    if (swings) {
+      // Dark-edged, so they show on a white beam too.
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.lineWidth = 0.075;
+      ctx.strokeStyle = 'rgba(24, 18, 58, 0.8)';
+      ctx.stroke(marks);
+      ctx.lineWidth = 0.034;
+      ctx.strokeStyle = 'rgba(236, 228, 255, 0.95)';
+      ctx.stroke(marks);
+    }
     ctx.globalCompositeOperation = 'source-over';
   }
 
@@ -619,7 +656,7 @@ export class Renderer {
     }
     // A layer whose content changes is drawn at the current view, also while the camera moves.
     if (this.beamsFor !== s.trace) {
-      this.drawBeams(s.trace);
+      this.drawBeams(s.trace, s.swings);
       this.beamsFor = s.trace;
       this.beamsAt = this.drawnAt();
     }

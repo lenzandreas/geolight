@@ -1,0 +1,94 @@
+{
+  "schema": 1,
+  "id": "red-twice",
+  "name": {
+    "en": "Red Twice",
+    "de": "Zweimal Rot"
+  },
+  "intro": {
+    "en": "Red is wanted in both swings, and green wants all it can get. The order matters.",
+    "de": "Rot wird in beiden Schwingungen verlangt, und Grün will alles, was da ist. Auf die Reihenfolge kommt es an."
+  },
+  "grid": {
+    "w": 10,
+    "h": 7
+  },
+  "par": 3,
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 5,
+      "angle": 0,
+      "params": {
+        "color": "yellow"
+      }
+    },
+    {
+      "type": "sink",
+      "x": 6,
+      "y": 2,
+      "params": {
+        "required": 0.475,
+        "color": "green",
+        "strict": true
+      }
+    },
+    {
+      "type": "sink",
+      "x": 3,
+      "y": 6,
+      "params": {
+        "required": 0.237,
+        "color": "red",
+        "pol": 0,
+        "strict": true
+      }
+    },
+    {
+      "type": "sink",
+      "x": 0,
+      "y": 2,
+      "params": {
+        "required": 0.237,
+        "color": "red",
+        "pol": 90,
+        "strict": true
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "prism",
+      "count": 1
+    },
+    {
+      "type": "polCube",
+      "count": 1
+    },
+    {
+      "type": "mirror",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "prism",
+      "x": 1,
+      "y": 5,
+      "angle": 30
+    },
+    {
+      "type": "polCube",
+      "x": 2,
+      "y": 5,
+      "angle": 45
+    },
+    {
+      "type": "mirror",
+      "x": 2,
+      "y": 6,
+      "angle": 90
+    }
+  ]
+}
