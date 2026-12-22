@@ -8,14 +8,14 @@
   "dayNight": true,
   "rotationStep": 45,
   "grid": {
-    "w": 9,
+    "w": 10,
     "h": 7
   },
   "entities": [
     {
       "id": "laser1",
       "type": "laser",
-      "x": 0,
+      "x": 1,
       "y": 3,
       "angle": 0
     },
@@ -25,28 +25,45 @@
       "params": {
         "color": "red"
       },
-      "x": 5,
+      "x": 3,
+      "y": 3,
+      "angle": 45
+    },
+    {
+      "id": "dichroic2",
+      "type": "dichroic",
+      "params": {
+        "color": "green"
+      },
+      "x": 4,
       "y": 3,
       "angle": 45
     },
     {
       "id": "moonstone1",
       "type": "moonstone",
-      "x": 8,
+      "x": 9,
       "y": 1,
       "angle": 180
     },
     {
       "id": "moonstone2",
       "type": "moonstone",
-      "x": 8,
+      "x": 9,
+      "y": 0,
+      "angle": 180
+    },
+    {
+      "id": "moonstone3",
+      "type": "moonstone",
+      "x": 9,
       "y": 5,
       "angle": 270
     },
     {
       "id": "day1",
       "type": "sink",
-      "x": 4,
+      "x": 2,
       "y": 2,
       "phase": "day",
       "params": {
@@ -56,7 +73,7 @@
     {
       "id": "night1",
       "type": "sink",
-      "x": 4,
+      "x": 2,
       "y": 6,
       "phase": "night",
       "params": {
@@ -72,30 +89,36 @@
     },
     {
       "type": "mirror",
-      "count": 2
+      "count": 3
     }
   ],
   "intro": {
     "en": "The night ring wants every colour in equal parts. By day something keeps taking them apart.",
     "de": "Der Nachtring will alle Farben zu gleichen Teilen. Tagsüber nimmt sie etwas auseinander."
   },
-  "par": 3,
+  "par": 4,
   "solution": [
     {
       "type": "splitter",
-      "x": 4,
+      "x": 2,
       "y": 3,
       "angle": 45
     },
     {
       "type": "mirror",
-      "x": 5,
+      "x": 3,
       "y": 1,
       "angle": 45
     },
     {
       "type": "mirror",
-      "x": 8,
+      "x": 4,
+      "y": 0,
+      "angle": 45
+    },
+    {
+      "type": "mirror",
+      "x": 9,
       "y": 3,
       "angle": 135
     }

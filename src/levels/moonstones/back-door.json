@@ -29,7 +29,7 @@
     {
       "id": "ring1",
       "type": "sink",
-      "x": 5,
+      "x": 4,
       "y": 0,
       "params": {
         "required": 0.23
@@ -38,17 +38,26 @@
     {
       "id": "ring2",
       "type": "sink",
+      "x": 6,
+      "y": 0,
+      "params": {
+        "required": 0.12
+      }
+    },
+    {
+      "id": "ring3",
+      "type": "sink",
       "x": 8,
       "y": 3,
       "params": {
-        "required": 0.23
+        "required": 0.12
       }
     }
   ],
   "inventory": [
     {
       "type": "splitter",
-      "count": 2
+      "count": 3
     },
     {
       "type": "mirror",
@@ -56,10 +65,10 @@
     }
   ],
   "intro": {
-    "en": "Both rings want light day and night. The shortest way into the stone is not the best one.",
-    "de": "Beide Ringe wollen Tag und Nacht Licht. Der kürzeste Weg in den Stein ist nicht der beste."
+    "en": "Three rings that want light day and night. The shortest way into the stone is not the best one.",
+    "de": "Drei Ringe wollen Tag und Nacht Licht. Der kürzeste Weg in den Stein ist nicht der beste."
   },
-  "par": 5,
+  "par": 6,
   "solution": [
     {
       "type": "splitter",
@@ -81,13 +90,19 @@
     },
     {
       "type": "mirror",
-      "x": 5,
+      "x": 4,
       "y": 5,
       "angle": 45
     },
     {
       "type": "splitter",
-      "x": 5,
+      "x": 4,
+      "y": 3,
+      "angle": 45
+    },
+    {
+      "type": "splitter",
+      "x": 6,
       "y": 3,
       "angle": 45
     }

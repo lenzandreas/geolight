@@ -8,7 +8,7 @@
   "dayNight": true,
   "rotationStep": 45,
   "grid": {
-    "w": 9,
+    "w": 10,
     "h": 7
   },
   "entities": [
@@ -51,6 +51,18 @@
       }
     },
     {
+      "id": "day3",
+      "type": "sink",
+      "x": 7,
+      "y": 1,
+      "phase": "day",
+      "params": {
+        "required": 0.15,
+        "color": "blue",
+        "strict": true
+      }
+    },
+    {
       "id": "night1",
       "type": "sink",
       "x": 3,
@@ -71,6 +83,18 @@
       "params": {
         "required": 0.15,
         "color": "green",
+        "strict": true
+      }
+    },
+    {
+      "id": "night3",
+      "type": "sink",
+      "x": 7,
+      "y": 6,
+      "phase": "night",
+      "params": {
+        "required": 0.15,
+        "color": "blue",
         "strict": true
       }
     }
@@ -97,13 +121,20 @@
       "params": {
         "color": "green"
       }
+    },
+    {
+      "type": "dichroic",
+      "count": 1,
+      "params": {
+        "color": "blue"
+      }
     }
   ],
   "intro": {
-    "en": "Red and green above by day, red and green below by night. The night needs a share of its own.",
-    "de": "Rot und Grün tagsüber oben, Rot und Grün nachts unten. Die Nacht braucht ihren eigenen Anteil."
+    "en": "Three colours above by day, the same three below by night. The night needs a share of its own.",
+    "de": "Drei Farben tagsüber oben, dieselben drei nachts unten. Die Nacht braucht ihren eigenen Anteil."
   },
-  "par": 5,
+  "par": 6,
   "solution": [
     {
       "type": "splitter",
@@ -113,13 +144,13 @@
     },
     {
       "type": "mirror",
-      "x": 7,
+      "x": 9,
       "y": 0,
       "angle": 135
     },
     {
       "type": "mirror",
-      "x": 7,
+      "x": 9,
       "y": 3,
       "angle": 45
     },
@@ -138,6 +169,15 @@
         "color": "green"
       },
       "x": 5,
+      "y": 3,
+      "angle": 45
+    },
+    {
+      "type": "dichroic",
+      "params": {
+        "color": "blue"
+      },
+      "x": 7,
       "y": 3,
       "angle": 45
     }

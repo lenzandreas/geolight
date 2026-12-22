@@ -27,39 +27,41 @@ Pieces turn in steps of 45° (`"rotationStep": 45`). Every beam can be pictured,
 
 ## The levels
 
-"Exact": all layouts were counted. "Hunt": the search was not finished, so there may be more. No search found a win with fewer pieces than par; up to 3 pieces that is proved, 4 pieces were hunted.
+"Exact": all layouts were counted. "Hunt": the search was not finished, so there may be more. No search found a win with fewer pieces than par; up to 3 pieces that is proved, above that it was hunted.
 
 ### Moonstones (mirrors and splitters)
 
 | # | Level | Twist | Trap | Par | Layouts |
 | --- | --- | --- | --- | --- | --- |
 | 1 | First Moon | The day has to share. | All the light to the stone: a bright night and a dark day ring. | 2 | 1 (exact) |
-| 2 | Two Streams | The stone adds the halves of two lasers up to a whole one. | One laser alone fills the night ring half. | 3 | 1 (exact) |
-| 3 | The Way Back | The night runs back through both splitters and leaves each on its fourth side. | The second splitter fits in any column by day; by night only one column hits the ring. | 3 | 1 (exact) |
+| 2 | The Way Back | The night runs back through both splitters and leaves each on its fourth side. | The second splitter fits in any column by day; by night only one column hits the ring. | 3 | 1 (exact) |
+| 3 | Round Trip | A loop, run one way by day and the other way by night. The splitter then feeds a ring that stands in the laser's own road, where it is no hindrance by day. | One splitter on the stone's row solves the day and one night ring; the other stays dark. | 3 | 8, one loop in several columns (exact) |
 | 4 | Slip Road | A mirror turned flat sends the light that passes the splitter back into it, and from there onto the road. | The chain of splitters works at once by day. The night's beam goes through and off the board. | 4 | 2, mirror images (exact) |
-| 5 | The Back Door | The stone has to be fed from behind. | The short way in puts a mirror in front of the stone's tip. | 5 | one idea (hunt) |
-| 6 | Saved Up | Two shares, a half and a quarter, meet in the stone from above and below. | The quarter comes in at the front, and its mirror stops the night's beam. | 5 | one idea (hunt) |
+| 5 | The Back Door | The stone has to be fed from behind, and its beam joins the chain of splitters from below. | The short way in puts a mirror in front of the stone's tip: the day is perfect, the night dark. | 6 | one idea (hunt) |
+| 6 | Saved Up | A half and a quarter meet in the stone from above and below; its beam is split once more on the way out. | A chain in the wrong column: the night's half beam crosses a splitter of the day, and one ring gets half of what it needs. | 6 | one idea (hunt) |
 
 ### Colours of the Night (brings back the colour mirror)
 
 | # | Level | Twist | Trap | Par | Layouts |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Blue for Later | Blue has to come into the stone from the side. | Straight up into the stone: one piece solves the day, and the night runs back into the laser. | 2 | 1 (exact) |
-| 2 | Red by Day | The colour mirror is a mirror for red and a window for cyan. | Mirror and colour mirror swapped: the day looks the same, the night is blocked. | 3 | 2 (exact) |
-| 3 | Put Together | The mirror that took the colours apart by day joins them again by night. | Only one of the two stones is fed, and the ring lacks a colour. | 3 | 1 (exact) |
-| 4 | Trading Colours | Coming from the other side, each colour takes the other's way. | The night joins the road one colour mirror too late. | 4 | one idea (hunt) |
-| 5 | The Same Road | Blue leaves the road, goes all the way round, and comes back onto it from below. | One piece solves the whole day and sends the night into the laser. | 4 | 16, one idea in several columns (exact) |
-| 6 | Above and Below | The colours are sorted upwards by day and downwards by night, by the same two mirrors. | The light left over after the sorting goes into the stone: it is only blue, and both night rings stay dark. | 5 | one idea (hunt) |
+| 2 | Red by Day | The colour mirror is a mirror for red and a window for cyan. | Mirror and colour mirror swapped, or the stone fed along its own way out: the day looks the same, the night is blocked. | 5 | one idea (hunt) |
+| 3 | Put Together | The mirrors that took three colours apart by day join them again by night. | One stone is left empty, and the ring lacks a colour. | 4 | 2 (hunt) |
+| 4 | The Same Road | The fork the day uses is also the night's way in, from its other side. | Blue straight down into the stone: two pieces solve the day and send the night into the laser. | 4 | 1 (exact) |
+| 5 | Trading Colours | Coming from the other side, each colour takes the other's way, and the stone has to be fed from behind. | The night joins the road one colour mirror too late. | 6 | one idea (hunt) |
+| 6 | Above and Below | Three colours are sorted upwards by day and downwards by night, by the same three mirrors. | The night's share is taken after the first colour mirror: it lacks red, and the mirror that brings it to the stone's tip stops the night's beam. | 6 | one idea (hunt) |
 
 Shadow levels: *Night Picture* and *True Colours* show the same picture day and night (screens without a phase).
 
-The effort model rates all of them trivial or easy (0 to 15 tries). It builds one solution move by move and does not see that a move that is right by day can be wrong by night, so its number says little here. Players' times and ratings count (Settings → Playtest data).
+The effort model rates all of them trivial or easy (0 to 19 tries). It builds one solution move by move and does not see that a move that is right by day can be wrong by night, so its number says little here. Players' times and ratings count (Settings → Playtest data).
 
 ## How we got here
 
 1. Boards whose halves each had their own laser (Good Night, Changing Shifts, Night Vision; then Trading Places, Graveyard Shift, Round the Clock): solved in under a minute, "super easy", and the first solution mostly solved both halves. They were two small puzzles on one board, and no search over such boards could mend that.
 2. One shared laser and a mirror that is only there by night (Points, Both Ways Round, Half Way Round, Short Cut): "better", but "the day night basically just means having multiple lasers".
 3. The day charges the night (chosen from three options; the others were pieces that turn at dusk, and a moon that blocks a different spot each hour). First with stones in the tray: with a stone the player aims, the direct line to a ring is nearly always the best answer. Fixed stones took that away.
+
+4. Before the first playtest of the fixed stones the user asked for more difficulty: most levels went from 2–4 to 4–6 pieces, with day pieces that stand in the night's way.
 
 Lessons for more levels: think of the idea first and draw the light by hand, then use the tools to find shortcuts. If the natural day answer is most of the solution, leave the level out.
 

@@ -53,14 +53,24 @@
       "y": 1,
       "phase": "night",
       "params": {
-        "required": 0.7
+        "required": 0.35
+      }
+    },
+    {
+      "id": "night2",
+      "type": "sink",
+      "x": 5,
+      "y": 6,
+      "phase": "night",
+      "params": {
+        "required": 0.35
       }
     }
   ],
   "inventory": [
     {
       "type": "splitter",
-      "count": 3
+      "count": 4
     },
     {
       "type": "mirror",
@@ -71,7 +81,7 @@
     "en": "By day the rings are modest. The night wants three quarters of everything.",
     "de": "Tagsüber sind die Ringe bescheiden. Die Nacht will drei Viertel von allem."
   },
-  "par": 5,
+  "par": 6,
   "solution": [
     {
       "type": "splitter",
@@ -102,6 +112,12 @@
       "x": 1,
       "y": 0,
       "angle": 45
+    },
+    {
+      "type": "splitter",
+      "x": 5,
+      "y": 1,
+      "angle": 135
     }
   ]
 }
