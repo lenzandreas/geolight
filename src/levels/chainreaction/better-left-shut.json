@@ -1,0 +1,221 @@
+{
+  "schema": 1,
+  "id": "better-left-shut",
+  "name": {
+    "en": "Better Left Shut",
+    "de": "Besser zu"
+  },
+  "intro": {
+    "en": "A key cell takes all the light you give it. It doesn't open for just any amount.",
+    "de": "Eine Schlüsselzelle nimmt alles Licht, das sie bekommt. Aber nicht bei jeder Menge öffnet sie."
+  },
+  "grid": {
+    "w": 19,
+    "h": 11
+  },
+  "rotationStep": 45,
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 2,
+      "angle": 0
+    },
+    {
+      "type": "laser",
+      "x": 16,
+      "y": 10,
+      "angle": 270
+    },
+    {
+      "type": "wall",
+      "x": 6,
+      "y": 0,
+      "params": {
+        "w": 1,
+        "h": 8
+      }
+    },
+    {
+      "type": "wall",
+      "x": 12,
+      "y": 0,
+      "params": {
+        "w": 1,
+        "h": 3
+      }
+    },
+    {
+      "type": "wall",
+      "x": 12,
+      "y": 4,
+      "params": {
+        "w": 1,
+        "h": 5
+      }
+    },
+    {
+      "type": "wall",
+      "x": 0,
+      "y": 5,
+      "params": {
+        "w": 2,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 3,
+      "y": 5,
+      "params": {
+        "w": 3,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 7,
+      "y": 5,
+      "params": {
+        "w": 2,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 10,
+      "y": 5,
+      "params": {
+        "w": 2,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 13,
+      "y": 5,
+      "params": {
+        "w": 3,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 17,
+      "y": 5,
+      "params": {
+        "w": 2,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 6,
+      "y": 9,
+      "params": {
+        "w": 1,
+        "h": 2
+      }
+    },
+    {
+      "type": "wall",
+      "x": 12,
+      "y": 10,
+      "params": {
+        "w": 1,
+        "h": 1
+      }
+    },
+    {
+      "id": "k1",
+      "type": "photocell",
+      "x": 3,
+      "y": 0,
+      "params": {
+        "required": 0.22
+      }
+    },
+    {
+      "type": "sensor",
+      "x": 16,
+      "y": 1
+    },
+    {
+      "id": "k2",
+      "type": "photocell",
+      "x": 4,
+      "y": 2,
+      "params": {
+        "required": 0.3
+      }
+    },
+    {
+      "type": "gate",
+      "x": 16,
+      "y": 5,
+      "params": {
+        "by": "k2"
+      }
+    },
+    {
+      "type": "gate",
+      "x": 6,
+      "y": 8,
+      "params": {
+        "by": "k1"
+      }
+    },
+    {
+      "type": "sink",
+      "x": 9,
+      "y": 8,
+      "params": {
+        "required": 0.45
+      }
+    },
+    {
+      "type": "sink",
+      "x": 13,
+      "y": 8,
+      "params": {
+        "required": 0.45
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "splitter",
+      "count": 3
+    },
+    {
+      "type": "mirror",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "splitter",
+      "x": 16,
+      "y": 8,
+      "angle": 135
+    },
+    {
+      "type": "splitter",
+      "x": 2,
+      "y": 2,
+      "angle": 135
+    },
+    {
+      "type": "splitter",
+      "x": 3,
+      "y": 2,
+      "angle": 45
+    },
+    {
+      "type": "mirror",
+      "x": 2,
+      "y": 8,
+      "angle": 135
+    }
+  ]
+}

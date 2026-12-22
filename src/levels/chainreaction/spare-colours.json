@@ -1,0 +1,231 @@
+{
+  "schema": 1,
+  "id": "spare-colours",
+  "name": {
+    "en": "Spare Colours",
+    "de": "Übrige Farben"
+  },
+  "intro": {
+    "en": "The rings are choosy about colours. The locks are not.",
+    "de": "Die Ringe sind bei Farben wählerisch. Die Schlösser nicht."
+  },
+  "grid": {
+    "w": 19,
+    "h": 11
+  },
+  "rotationStep": 45,
+  "entities": [
+    {
+      "type": "wall",
+      "x": 12,
+      "y": 0,
+      "params": {
+        "w": 1,
+        "h": 3
+      }
+    },
+    {
+      "type": "wall",
+      "x": 6,
+      "y": 1,
+      "params": {
+        "w": 1,
+        "h": 5
+      }
+    },
+    {
+      "type": "wall",
+      "x": 12,
+      "y": 4,
+      "params": {
+        "w": 1,
+        "h": 5
+      }
+    },
+    {
+      "type": "wall",
+      "x": 0,
+      "y": 5,
+      "params": {
+        "w": 1,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 2,
+      "y": 5,
+      "params": {
+        "w": 4,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 7,
+      "y": 5,
+      "params": {
+        "w": 4,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 13,
+      "y": 5,
+      "params": {
+        "w": 1,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 15,
+      "y": 5,
+      "params": {
+        "w": 4,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 6,
+      "y": 7,
+      "params": {
+        "w": 1,
+        "h": 4
+      }
+    },
+    {
+      "type": "wall",
+      "x": 12,
+      "y": 10,
+      "params": {
+        "w": 1,
+        "h": 1
+      }
+    },
+    {
+      "type": "laser",
+      "x": 17,
+      "y": 0,
+      "angle": 90
+    },
+    {
+      "id": "k1",
+      "type": "photocell",
+      "x": 18,
+      "y": 2,
+      "params": {
+        "required": 0.3
+      }
+    },
+    {
+      "id": "k2",
+      "type": "photocell",
+      "x": 13,
+      "y": 6,
+      "params": {
+        "required": 0.3
+      }
+    },
+    {
+      "type": "sink",
+      "x": 9,
+      "y": 3,
+      "params": {
+        "required": 0.15,
+        "color": "green",
+        "strict": true
+      }
+    },
+    {
+      "type": "sink",
+      "x": 10,
+      "y": 4,
+      "params": {
+        "required": 0.15,
+        "color": "red",
+        "strict": true
+      }
+    },
+    {
+      "type": "gate",
+      "x": 14,
+      "y": 5,
+      "params": {
+        "by": "k1"
+      }
+    },
+    {
+      "type": "gate",
+      "x": 12,
+      "y": 3,
+      "params": {
+        "by": "k2"
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "dichroic",
+      "count": 1,
+      "params": {
+        "color": "red"
+      }
+    },
+    {
+      "type": "dichroic",
+      "count": 1,
+      "params": {
+        "color": "blue"
+      }
+    },
+    {
+      "type": "splitter",
+      "count": 1
+    },
+    {
+      "type": "mirror",
+      "count": 2
+    }
+  ],
+  "solution": [
+    {
+      "type": "dichroic",
+      "params": {
+        "color": "blue"
+      },
+      "x": 17,
+      "y": 2,
+      "angle": 135
+    },
+    {
+      "type": "mirror",
+      "x": 17,
+      "y": 3,
+      "angle": 45
+    },
+    {
+      "type": "splitter",
+      "x": 14,
+      "y": 3,
+      "angle": 45
+    },
+    {
+      "type": "mirror",
+      "x": 14,
+      "y": 6,
+      "angle": 45
+    },
+    {
+      "type": "dichroic",
+      "params": {
+        "color": "red"
+      },
+      "x": 10,
+      "y": 3,
+      "angle": 45
+    }
+  ]
+}
