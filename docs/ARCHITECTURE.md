@@ -44,6 +44,7 @@ Versioned JSON (`schema: 1`, format in `LEVELS.md`), validated by `parseLevel`; 
 
 - Canvas with DPR capped at 2 (1.25 on low quality), as three stacked layers: the base (board, walls, gates; redrawn when they change), the light (when the trace changes) and the pieces. A `requestAnimationFrame` loop runs only while something animates, so an idle board costs nothing. While the camera pans or zooms, the lower two layers are moved by a CSS transform and redrawn once it rests.
 - Beams are batched into `Path2D`s by colour; bloom is drawn at 1/5 resolution and blurred. Diffuse light accumulates in a float buffer and is tone-mapped once.
+- The play screen (`gameScreen.ts`) connects its parts, which are in `ui/play/`: `camera.ts` (zoom, pan, rooms), `gestures.ts` (pointer and touch), `keys.ts`, `tray.ts`, `display.ts` (what is on screen while it eases after the session), `winCard.ts`, `phaseBar.ts` and `toast.ts`. Pointer and keyboard act through `BoardControl` (`control.ts`). `tests/ui` drives the screen in a real browser.
 - While nothing turns or is dragged, the game screen reuses the session's trace.
 - `drawers.ts` holds one drawer per entity type, each saying whether it draws under the light (walls, gates) or over it; `theme.ts` holds board and interface colours (a piece's own artwork keeps its colours in its drawer).
 - Portrait screens rotate the board 90°; input uses the same view transform.

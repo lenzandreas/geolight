@@ -93,6 +93,18 @@ test.describe('on the board', () => {
     await expect(page.locator('.tray')).not.toHaveClass(/drop/);
   });
 
+  test('a piece undone while it is dragged ends the drag', async ({ page }) => {
+    const from = await g.cell(3, 3);
+    await page.mouse.move(from.x, from.y);
+    await page.mouse.down();
+    await page.mouse.move(from.x + 60, from.y, { steps: 3 });
+    await expect(page.locator('.tray')).toHaveClass(/drop-ready/);
+    await page.keyboard.press('Control+z');
+    await page.mouse.up();
+    await expect(page.locator('.tray')).not.toHaveClass(/drop/);
+    await g.expectPieces();
+  });
+
   test('a click selects, a click on the selected piece turns it', async ({ page }) => {
     await g.clickCell(6, 2); // empty: nothing selected
     await expect(g.selection).toBeHidden();
