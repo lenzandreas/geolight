@@ -67,6 +67,8 @@ export interface NearLayer {
   worldAt(p: Point): WorldDef | null;
   /** A card's box (map pixels). */
   cardBox(id: string): Rect;
+  /** The box of a galaxy's large title (map pixels); the topmost one reaches over the map's top edge. */
+  titleBox(galaxy: string): Rect;
 }
 
 export function nearLayer(o: { campaign: Campaign; solved(id: string): boolean; geo: Universe; compact: boolean; screenW: number }): NearLayer {
@@ -113,7 +115,7 @@ export function nearLayer(o: { campaign: Campaign; solved(id: string): boolean; 
     const middle = (r.bounds.x0 + r.bounds.x1) / 2;
     const x = Math.max(half, Math.min(geo.width - half, middle));
     const y = r.bounds.y0 - TITLE.size * 0.1;
-    return { text, x, y, font: fonts.title(size), spacing: size * TITLE.spacing, colour: g.colour, box: { x0: x - half, y0: y - size / 2, x1: x + half, y1: y + size / 2 } };
+    return { galaxy: r.galaxy, text, x, y, font: fonts.title(size), spacing: size * TITLE.spacing, colour: g.colour, box: { x0: x - half, y0: y - size / 2, x1: x + half, y1: y + size / 2 } };
   });
 
   const cards: Card[] = campaign.worlds.map((w) => {
@@ -237,6 +239,7 @@ export function nearLayer(o: { campaign: Campaign; solved(id: string): boolean; 
       return null;
     },
     cardBox: (id) => byId.get(id)!.box,
+    titleBox: (galaxy) => titles.find((title) => title.galaxy === galaxy)!.box,
     paint(ctx, cam, size, alpha, lit) {
       if (alpha <= 0) return;
       const { s, t: at } = cam;
