@@ -391,6 +391,16 @@ describe('tracer', () => {
       expect(trace(behind, opts).received.get(sink.id)).toBeUndefined();
     });
 
+    it('take light only from the front: light that crosses an end sideways or from behind is lost', () => {
+      for (const facing of [0, 90, 180, 270]) {
+        for (const [dir, x, y] of [[0, 0, 3], [90, 3, 0], [180, 6, 3], [270, 3, 6]]) {
+          const sink = ent('sink', 8, 5, 0, { required: 1 });
+          const r = trace([ent('laser', x, y, dir), ...pair(3, 3, facing, 8, 0, 90), sink], opts);
+          expect(!!r.received.get(sink.id), `facing ${facing}, light going ${dir}`).toBe((dir + 180) % 360 === facing);
+        }
+      }
+    });
+
     it('without a partner an end only blocks light', () => {
       const sink = ent('sink', 9, 3);
       const es = [ent('laser', 1, 3, 0), ent('fibre', 5, 3, 180, { to: 'nobody' }), sink];
