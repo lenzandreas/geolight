@@ -1,0 +1,137 @@
+{
+  "schema": 1,
+  "id": "both-ways-round",
+  "name": {
+    "en": "Both Ways Round",
+    "de": "Rechtsherum, linksherum"
+  },
+  "intro": {
+    "en": "Green and blue, each once strong and once weak. Not everybody drives in the same direction.",
+    "de": "Grün und Blau, jeweils einmal stark und einmal schwach. Nicht alle fahren in dieselbe Richtung."
+  },
+  "edges": "wrap",
+  "rotationStep": 45,
+  "grid": {
+    "w": 7,
+    "h": 6
+  },
+  "par": 4,
+  "entities": [
+    {
+      "id": "laser1",
+      "type": "laser",
+      "x": 6,
+      "y": 2,
+      "angle": 90,
+      "params": {
+        "color": "cyan"
+      }
+    },
+    {
+      "id": "wall1",
+      "type": "wall",
+      "x": 3,
+      "y": 4
+    },
+    {
+      "id": "sink1",
+      "type": "sink",
+      "x": 0,
+      "y": 1,
+      "params": {
+        "required": 0.23,
+        "color": "green",
+        "strict": true
+      }
+    },
+    {
+      "id": "sink2",
+      "type": "sink",
+      "x": 5,
+      "y": 5,
+      "params": {
+        "required": 0.057,
+        "color": "blue",
+        "strict": true
+      }
+    },
+    {
+      "id": "sink3",
+      "type": "sink",
+      "x": 5,
+      "y": 1,
+      "params": {
+        "required": 0.23,
+        "color": "blue",
+        "strict": true
+      }
+    },
+    {
+      "id": "sink4",
+      "type": "sink",
+      "x": 0,
+      "y": 5,
+      "params": {
+        "required": 0.057,
+        "color": "green",
+        "strict": true
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "dichroic",
+      "count": 1,
+      "params": {
+        "color": "blue"
+      }
+    },
+    {
+      "type": "dichroic",
+      "count": 1,
+      "params": {
+        "color": "green"
+      }
+    },
+    {
+      "type": "splitter",
+      "count": 1
+    },
+    {
+      "type": "mirror",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "mirror",
+      "x": 6,
+      "y": 4,
+      "angle": 90
+    },
+    {
+      "type": "splitter",
+      "x": 6,
+      "y": 3,
+      "angle": 45
+    },
+    {
+      "type": "dichroic",
+      "x": 0,
+      "y": 3,
+      "angle": 135,
+      "params": {
+        "color": "green"
+      }
+    },
+    {
+      "type": "dichroic",
+      "x": 5,
+      "y": 3,
+      "angle": 135,
+      "params": {
+        "color": "blue"
+      }
+    }
+  ]
+}

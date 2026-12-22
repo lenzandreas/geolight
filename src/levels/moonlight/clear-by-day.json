@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "id": "clear-by-day",
+  "name": {
+    "en": "Clear by Day",
+    "de": "Am Tag durchsichtig"
+  },
+  "intro": {
+    "en": "By day the cube is as clear as a window. By night, less so.",
+    "de": "Am Tag ist der Würfel so klar wie ein Fenster. In der Nacht nicht mehr ganz."
+  },
+  "dayNight": true,
+  "rotationStep": 45,
+  "grid": {
+    "w": 9,
+    "h": 6
+  },
+  "par": 2,
+  "entities": [
+    {
+      "id": "laser1",
+      "type": "laser",
+      "x": 0,
+      "y": 2,
+      "angle": 0,
+      "params": {
+        "pol": 0
+      }
+    },
+    {
+      "id": "moon1",
+      "type": "moonstone",
+      "x": 8,
+      "y": 2,
+      "angle": 180
+    },
+    {
+      "id": "sink1",
+      "type": "sink",
+      "x": 7,
+      "y": 0,
+      "params": {
+        "required": 0.45
+      },
+      "phase": "day"
+    },
+    {
+      "id": "sink2",
+      "type": "sink",
+      "x": 4,
+      "y": 5,
+      "params": {
+        "required": 0.112
+      },
+      "phase": "night"
+    },
+    {
+      "id": "sink3",
+      "type": "sink",
+      "x": 7,
+      "y": 5,
+      "params": {
+        "required": 0.224
+      },
+      "phase": "night"
+    }
+  ],
+  "inventory": [
+    {
+      "type": "polCube",
+      "count": 1
+    },
+    {
+      "type": "splitter",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "polCube",
+      "x": 4,
+      "y": 2,
+      "angle": 45
+    },
+    {
+      "type": "splitter",
+      "x": 7,
+      "y": 2,
+      "angle": 45
+    }
+  ]
+}

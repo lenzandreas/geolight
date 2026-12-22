@@ -1,0 +1,102 @@
+{
+  "schema": 1,
+  "id": "mirror-by-day",
+  "name": {
+    "en": "Mirror by Day",
+    "de": "Am Tag ein Spiegel"
+  },
+  "intro": {
+    "en": "This laser swings the other way, and the cube passes for an ordinary mirror. It keeps that up until sunset.",
+    "de": "Dieser Laser schwingt andersherum, und der Würfel geht als gewöhnlicher Spiegel durch. Bis zum Sonnenuntergang."
+  },
+  "dayNight": true,
+  "rotationStep": 45,
+  "grid": {
+    "w": 7,
+    "h": 7
+  },
+  "par": 3,
+  "entities": [
+    {
+      "id": "laser1",
+      "type": "laser",
+      "x": 2,
+      "y": 6,
+      "angle": 270,
+      "params": {
+        "pol": 90
+      }
+    },
+    {
+      "id": "moon1",
+      "type": "moonstone",
+      "x": 0,
+      "y": 3,
+      "angle": 90
+    },
+    {
+      "id": "sink1",
+      "type": "sink",
+      "x": 6,
+      "y": 3,
+      "params": {
+        "required": 0.45
+      },
+      "phase": "day"
+    },
+    {
+      "id": "sink2",
+      "type": "sink",
+      "x": 5,
+      "y": 4,
+      "params": {
+        "required": 0.112
+      },
+      "phase": "night"
+    },
+    {
+      "id": "sink3",
+      "type": "sink",
+      "x": 0,
+      "y": 5,
+      "params": {
+        "required": 0.224
+      },
+      "phase": "night"
+    }
+  ],
+  "inventory": [
+    {
+      "type": "polCube",
+      "count": 1
+    },
+    {
+      "type": "splitter",
+      "count": 1
+    },
+    {
+      "type": "mirror",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "splitter",
+      "x": 2,
+      "y": 4,
+      "angle": 135
+    },
+    {
+      "type": "mirror",
+      "x": 2,
+      "y": 3,
+      "angle": 45
+    },
+    {
+      "type": "polCube",
+      "x": 0,
+      "y": 4,
+      "angle": 135
+    }
+  ]
+}

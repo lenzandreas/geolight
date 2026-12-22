@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "id": "once-round",
+  "name": {
+    "en": "Once Round",
+    "de": "Eine Runde"
+  },
+  "intro": {
+    "en": "Whatever drives past an exit comes round again, and meets your mirror from behind.",
+    "de": "Was an einer Ausfahrt vorbeifährt, kommt noch einmal vorbei und trifft deinen Spiegel von hinten."
+  },
+  "edges": "wrap",
+  "rotationStep": 45,
+  "grid": {
+    "w": 8,
+    "h": 6
+  },
+  "par": 1,
+  "entities": [
+    {
+      "id": "laser1",
+      "type": "laser",
+      "x": 1,
+      "y": 1,
+      "angle": 270
+    },
+    {
+      "id": "splitter1",
+      "type": "splitter",
+      "x": 3,
+      "y": 4,
+      "angle": 135
+    },
+    {
+      "id": "sink1",
+      "type": "sink",
+      "x": 3,
+      "y": 5,
+      "params": {
+        "required": 0.079,
+        "color": "green",
+        "strict": true
+      }
+    },
+    {
+      "id": "sink2",
+      "type": "sink",
+      "x": 1,
+      "y": 3,
+      "params": {
+        "required": 0.356
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "dichroic",
+      "count": 1,
+      "params": {
+        "color": "green"
+      }
+    }
+  ],
+  "solution": [
+    {
+      "type": "dichroic",
+      "x": 1,
+      "y": 4,
+      "angle": 45,
+      "params": {
+        "color": "green"
+      }
+    }
+  ]
+}

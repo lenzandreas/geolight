@@ -1,0 +1,112 @@
+{
+  "schema": 1,
+  "id": "scenic-route",
+  "name": {
+    "en": "The Scenic Route",
+    "de": "Mit Umweg"
+  },
+  "intro": {
+    "en": "The laser looks away from everything. That is no reason to stop it.",
+    "de": "Der Laser schaut von allem weg. Das ist kein Grund, ihn aufzuhalten."
+  },
+  "edges": "wrap",
+  "rotationStep": 45,
+  "grid": {
+    "w": 9,
+    "h": 6
+  },
+  "par": 3,
+  "entities": [
+    {
+      "id": "laser1",
+      "type": "laser",
+      "x": 0,
+      "y": 1,
+      "angle": 270
+    },
+    {
+      "id": "splitter1",
+      "type": "splitter",
+      "x": 7,
+      "y": 5,
+      "angle": 135
+    },
+    {
+      "id": "wall1",
+      "type": "wall",
+      "x": 3,
+      "y": 0
+    },
+    {
+      "id": "sink1",
+      "type": "sink",
+      "x": 8,
+      "y": 3,
+      "params": {
+        "required": 0.087,
+        "color": "blue",
+        "strict": true
+      }
+    },
+    {
+      "id": "sink2",
+      "type": "sink",
+      "x": 1,
+      "y": 3,
+      "params": {
+        "required": 0.065
+      }
+    },
+    {
+      "id": "sink3",
+      "type": "sink",
+      "x": 0,
+      "y": 3,
+      "params": {
+        "required": 0.087,
+        "color": "yellow",
+        "strict": true
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "dichroic",
+      "count": 1,
+      "params": {
+        "color": "blue"
+      }
+    },
+    {
+      "type": "splitter",
+      "count": 1
+    },
+    {
+      "type": "mirror",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "mirror",
+      "x": 0,
+      "y": 5,
+      "angle": 45
+    },
+    {
+      "type": "dichroic",
+      "x": 8,
+      "y": 5,
+      "angle": 45,
+      "params": {
+        "color": "blue"
+      }
+    },
+    {
+      "type": "splitter",
+      "x": 7,
+      "y": 3,
+      "angle": 45
+    }
+  ]
+}

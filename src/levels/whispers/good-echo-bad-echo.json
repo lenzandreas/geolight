@@ -1,0 +1,93 @@
+{
+  "schema": 1,
+  "id": "good-echo-bad-echo",
+  "name": {
+    "en": "Good Echo, Bad Echo",
+    "de": "Gutes Echo, böses Echo"
+  },
+  "intro": {
+    "en": "One echo feeds the rings, another one gives you away. They come from the same laser.",
+    "de": "Ein Echo füllt die Ringe, ein anderes verrät dich. Beide kommen vom selben Laser."
+  },
+  "edges": "mirror",
+  "rotationStep": 15,
+  "grid": {
+    "w": 9,
+    "h": 7
+  },
+  "par": 2,
+  "entities": [
+    {
+      "id": "laser1",
+      "type": "laser",
+      "x": 0,
+      "y": 2,
+      "angle": 0,
+      "params": {
+        "pol": 30
+      }
+    },
+    {
+      "id": "splitter1",
+      "type": "splitter",
+      "x": 2,
+      "y": 2,
+      "angle": 135
+    },
+    {
+      "id": "splitter2",
+      "type": "splitter",
+      "x": 4,
+      "y": 2,
+      "angle": 135
+    },
+    {
+      "id": "sink1",
+      "type": "sink",
+      "x": 2,
+      "y": 1,
+      "params": {
+        "required": 0.053,
+        "pol": 45,
+        "strict": true
+      }
+    },
+    {
+      "id": "sink2",
+      "type": "sink",
+      "x": 4,
+      "y": 0,
+      "params": {
+        "required": 0.107,
+        "pol": 45,
+        "strict": true
+      }
+    },
+    {
+      "id": "sensor1",
+      "type": "sensor",
+      "x": 2,
+      "y": 6
+    }
+  ],
+  "inventory": [
+    {
+      "type": "polarizer",
+      "count": 2
+    }
+  ],
+  "solution": [
+    {
+      "type": "polarizer",
+      "x": 1,
+      "y": 2,
+      "angle": 45
+    },
+    {
+      "type": "polarizer",
+      "x": 2,
+      "y": 5,
+      "angle": 45
+    }
+  ]
+}

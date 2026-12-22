@@ -1,0 +1,114 @@
+{
+  "schema": 1,
+  "id": "sorted-once",
+  "name": {
+    "en": "Sorted Once",
+    "de": "Einmal sortiert"
+  },
+  "intro": {
+    "en": "Three rings for the night and two cubes. What has been sorted once stays sorted.",
+    "de": "Drei Ringe für die Nacht und zwei Würfel. Was einmal sortiert ist, bleibt sortiert."
+  },
+  "dayNight": true,
+  "rotationStep": 45,
+  "grid": {
+    "w": 9,
+    "h": 7
+  },
+  "par": 3,
+  "entities": [
+    {
+      "id": "laser1",
+      "type": "laser",
+      "x": 0,
+      "y": 4,
+      "angle": 0,
+      "params": {
+        "pol": 0
+      }
+    },
+    {
+      "id": "moon1",
+      "type": "moonstone",
+      "x": 7,
+      "y": 4,
+      "angle": 180
+    },
+    {
+      "id": "wall1",
+      "type": "wall",
+      "x": 5,
+      "y": 0
+    },
+    {
+      "id": "sink1",
+      "type": "sink",
+      "x": 4,
+      "y": 6,
+      "params": {
+        "required": 0.45
+      },
+      "phase": "day"
+    },
+    {
+      "id": "sink2",
+      "type": "sink",
+      "x": 4,
+      "y": 0,
+      "params": {
+        "required": 0.224
+      },
+      "phase": "night"
+    },
+    {
+      "id": "sink3",
+      "type": "sink",
+      "x": 0,
+      "y": 2,
+      "params": {
+        "required": 0.112
+      },
+      "phase": "night"
+    },
+    {
+      "id": "sink4",
+      "type": "sink",
+      "x": 2,
+      "y": 4,
+      "params": {
+        "required": 0.112
+      },
+      "phase": "night"
+    }
+  ],
+  "inventory": [
+    {
+      "type": "polCube",
+      "count": 2
+    },
+    {
+      "type": "splitter",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "splitter",
+      "x": 4,
+      "y": 4,
+      "angle": 135
+    },
+    {
+      "type": "polCube",
+      "x": 3,
+      "y": 4,
+      "angle": 135
+    },
+    {
+      "type": "polCube",
+      "x": 3,
+      "y": 2,
+      "angle": 135
+    }
+  ]
+}

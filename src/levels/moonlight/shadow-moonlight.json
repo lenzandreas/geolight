@@ -1,0 +1,94 @@
+{
+  "schema": 1,
+  "id": "shadow-moonlight",
+  "name": {
+    "en": "The Same Window",
+    "de": "Dasselbe Fenster"
+  },
+  "intro": {
+    "en": "By day one light at the top, by night two at the bottom. Same pieces.",
+    "de": "Am Tag ein Licht ganz oben, in der Nacht zwei ganz unten. Dieselben Teile."
+  },
+  "dayNight": true,
+  "rotationStep": 45,
+  "grid": {
+    "w": 9,
+    "h": 6
+  },
+  "par": 3,
+  "entities": [
+    {
+      "id": "laser1",
+      "type": "laser",
+      "x": 3,
+      "y": 5,
+      "angle": 270,
+      "params": {
+        "pol": 0
+      }
+    },
+    {
+      "id": "moon1",
+      "type": "moonstone",
+      "x": 0,
+      "y": 2,
+      "angle": 0
+    },
+    {
+      "type": "screen",
+      "x": 8,
+      "y": 0,
+      "angle": 180,
+      "phase": "day",
+      "params": {
+        "pattern": "w...",
+        "need": 0.46
+      }
+    },
+    {
+      "type": "screen",
+      "x": 8,
+      "y": 0,
+      "angle": 180,
+      "phase": "night",
+      "params": {
+        "pattern": "..ww",
+        "need": 0.115
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "polCube",
+      "count": 1
+    },
+    {
+      "type": "splitter",
+      "count": 1
+    },
+    {
+      "type": "mirror",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "mirror",
+      "x": 3,
+      "y": 0,
+      "angle": 45
+    },
+    {
+      "type": "polCube",
+      "x": 3,
+      "y": 3,
+      "angle": 135
+    },
+    {
+      "type": "splitter",
+      "x": 3,
+      "y": 2,
+      "angle": 135
+    }
+  ]
+}

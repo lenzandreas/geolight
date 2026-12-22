@@ -1,6 +1,6 @@
 # Eclipse: a galaxy with a day and a night
 
-Its worlds are **Moonstones** and **Colours of the Night** (`src/levels/moonstones/`, `src/levels/nightcolours/`), six levels and a shadow level each. The galaxy opens from *Colours*.
+Its worlds are **Moonstones**, **Colours of the Night** and **Moonlight** (`src/levels/moonstones/`, `src/levels/nightcolours/`, `src/levels/moonlight/`), six levels and a shadow level each. The galaxy opens from *Colours*.
 
 ## The rule
 
@@ -23,6 +23,8 @@ What each galaxy asks: Beams, where does the light go? Echo and Loop, what does 
 3. **What is spent is missing.** Rings that shine brightly by day leave the night dark.
 4. **A stone adds up.** It is the only thing in the game that makes one beam out of two.
 5. **A colour mirror is only there for its own colour.** By night it can be a mirror, a window, or the place where two colours join.
+
+6. **A moonstone forgets the polarization.** The laser is polarized, the night's light is not, so a polarizing cube is a window or a mirror by day and a splitter by night.
 
 Pieces turn in steps of 45° (`"rotationStep": 45`). Every beam can be pictured, there are hardly any odd shortcuts, and the exact search reaches one piece further than with 15° steps.
 
@@ -52,9 +54,24 @@ Pieces turn in steps of 45° (`"rotationStep": 45`). Every beam can be pictured,
 | 5 | Trading Colours | Coming from the other side, each colour takes the other's way, and the stone has to be fed from behind. | The night joins the road one colour mirror too late. | 6 | one idea (hunt) |
 | 6 | Above and Below | Three colours are sorted upwards by day and downwards by night, by the same three mirrors. | The night's share is taken after the first colour mirror: it lacks red, and the mirror that brings it to the stone's tip stops the night's beam. | 6 | one idea (hunt) |
 
-Shadow levels: *Night Picture* and *True Colours* show the same picture day and night (screens without a phase).
+### Moonlight (brings in the polarizing cube)
 
-The effort model rates all of them trivial or easy (0 to 19 tries). It builds one solution move by move and does not see that a move that is right by day can be wrong by night, so its number says little here. Players' times and ratings count (Settings → Playtest data).
+`moonlight`, after *Colours of the Night*. One cube, two jobs: the laser swings at 0° (the cube is a clear window) or at 90° (it is a plain mirror), and by night the same cube splits the stone's light in two (points 3, 5, 6 and 11).
+
+| # | Level | Twist | Trap | Par | Layouts |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Clear by Day | The cube stands in the laser's road, where it isn't there by day and splits by night. | Cube and splitter swapped: both night rings are full and the day ring is dark. | 2 | 1 (exact) |
+| 2 | Mirror by Day | By day cube and mirror can be swapped, by night they can't. | Swapped: the day is perfect, one night ring stays dark and the other gets twice its share. | 3 | 1 (exact) |
+| 3 | Sorted Once | A second cube never divides what the first has sorted; it is a plain mirror for it. | The second cube in the splitter's other arm divides that ring's light: 56 %. | 3 | 1 (exact) |
+| 4 | Open and Shut | One cube is a window for one laser and a mirror for the other, at the same time. | Mirror and cube swapped: both day rings are full and the night is black. | 3 | 1 (exact) |
+| 5 | No Blue Tonight | Blue has to be sent off before the stone, although by day nothing asks for it there. | Blue taken from the laser's own beam: every ring but the white day ring is full (74 %). | 4 | 2 (hunt) |
+| 6 | Fair Shares | The day is solved before the first move. Splitter and cubes share the stone's light into four eighths and stay out of the day's way. | Both cubes in a row, as in Sorted Once: the second one doesn't share, and one ring gets a double portion while two stay dark. | 5 | 2 (exact, see below) |
+
+"Exact" for Fair Shares comes from a search for straight-line boards that is not in the repository; `check` stops counting at 2.
+
+Shadow levels: *Night Picture* and *True Colours* show the same picture day and night (screens without a phase). *The Same Window* (Moonlight) has a screen for each half in the same place, each with its own picture.
+
+The effort model rates all of them trivial or easy (0 to 19 tries), so none meets the bar of 80. It builds one solution move by move and does not see that a move that is right by day can be wrong by night, so its number says little here. Players' times and ratings count (Settings → Playtest data).
 
 ## Designing more levels
 
@@ -66,5 +83,4 @@ The effort model rates all of them trivial or easy (0 to 19 tries). It builds on
 ## Ideas for more worlds
 
 - **Tides**: gates and solar cells. A door that is open only by day; light spent on a key in one half only.
-- **Moonlight**: the polarizer, nearly clear for one half and dark for the other.
 - **Totality**: larger boards with several stones and rings that never sleep.

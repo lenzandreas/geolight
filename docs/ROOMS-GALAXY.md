@@ -1,6 +1,6 @@
 # Rooms: a galaxy of large, planned levels
 
-Six worlds: **Halls**, **Locked Doors**, **Moving House**, **Wings of Colour**, **House of Prisms** and **Chain Reaction**. The galaxy opens from *Spectrometer*, the last world of Beams.
+Seven worlds: **Halls**, **Locked Doors**, **Moving House**, **Wings of Colour**, **House of Prisms**, **Chain Reaction** and **Secret Passages**. The galaxy opens from *Spectrometer*, the last world of Beams.
 
 ## The idea
 
@@ -27,7 +27,7 @@ Point 4 warns that walls and corridors give the path away. Here they are the the
 - **Sensors**: rooms or corridors the light must stay out of.
 - **`free` pre-placed pieces**: "furniture" the player may carry from one room to another (no tray refill): the mirror in the hall is needed more in the cellar.
 - **Fibres** link rooms that are not neighbours, so the floor plan is a true graph (below).
-- **15° turns** as elsewhere, except in Chain Reaction (45°). Rooms are wide, so a slanted beam adds some geometry to each room, but the plan stays the main puzzle.
+- **15° turns** as elsewhere, except in Chain Reaction and Secret Passages (45°). Rooms are wide, so a slanted beam adds some geometry to each room, but the plan stays the main puzzle.
 
 Gates have no memory: a gate that stayed open once lit would make the result depend on the order of moves and not only on the board.
 
@@ -57,6 +57,8 @@ Locked Doors  Moving House
    Wings of Colour
      /        \
 Chain Reaction  House of Prisms
+
+(Secret Passages also opens from Wings of Colour.)
 ```
 
 1. **Halls** (bridge, first world): mirrors and splitters, doorways, slits, fibres. Route and light budget.
@@ -65,6 +67,7 @@ Chain Reaction  House of Prisms
 4. **Wings of Colour** (merges 2 and 3): filters and the rediscovered **colour mirror**. A colour budget per wing.
 5. **House of Prisms** (after 4): the rediscovered **prism**, one house whose rooms change their wishes.
 6. **Chain Reaction** (after 4, beside 5): doors whose keys lie behind other doors. Pure planning, in steps of 45°.
+7. **Secret Passages** (after 4): fibres used backwards, both ways at once and from behind. Smaller houses, in steps of 45°.
 
 Difficulty: each world opens at about 2–3 of 5 and ends at 4–5; the last levels of the galaxy are among the hardest in the game.
 
@@ -211,3 +214,19 @@ The tray is empty; mirrors, splitters and filters stand in the house as `free` p
 Each of the nine levels has **exactly one solution** with its whole tray (found by an exact search for straight-line boards, which is not in the repository), and none wins with a piece left out.
 
 `check` confirms the parts it can reach: no win with up to 3 pieces except the par, and no other layout found, but from par 4 on its count does not finish. Its effort numbers are 1 to 18 tries (trivial to easy), so **none of these levels meets the bar of 80**. As in the other Rooms worlds that number says little: the model rates light nobody can picture, which is left out here on purpose, and does not see that a door is shut. A better hint at how tempting the wrong plans are: with doors and alarms taken away, Last Things First has 1584 winning layouts, Spare Colours 1142, Clockwork 1007; with them, one.
+
+## World 7: Secret Passages (fibres from behind)
+
+`secretpassages`, deepening **Wings of Colour**. Until now a fibre was a pipe: light in at one end, out at the other. Here it is a hidden passage. It starts behind the light's back, its exit is also an entrance, and light can go through it both ways at once (points 3, 5, 6 and 8). Pieces turn in steps of 45°; the houses are smaller than elsewhere (four to six rooms, 15×10 to 17×11), and some rooms are only there to be ruled out.
+
+| # | Level | Twist | Trap | Par |
+|---|---|---|---|---|
+| 1 | Behind Your Back | A mirror sends light back into the splitter, which throws it into the passage next to the lamp. | Straight into the passage with the first half: the far ring gets twice what it needs, the near one half (54 %). | 2 |
+| 2 | Through the Cellar | The same trick in a room the light enters by a passage; the light that comes back goes down, not up. | The splitter turned the other way: the two small rings are full, the big one gets half (54 %). | 3 |
+| 3 | In by the Exit | A flat splitter sends light back into the passage it came from, and it feeds a ring in the room before. | Shared out in the first room: that room is lit, the far ring gets half (55 %). | 3 |
+| 4 | Upstairs, Downstairs | Half, quarter and eighth from two splitters: the eighth comes from the light that is sent back. | The splitter turned the other way swaps quarter and eighth (55 %). | 4 |
+| 5 | Let Yourself Out | The light goes away through a passage, comes back through it, pays the key and leaves by the door that opens. | Straight at the door: it is locked. Pay the key first, and no light is left for the door. | 3 |
+| 6 | Hold the Door | Cyan is shared: one half opens the gate, the other half comes through it from the far side. | Red sorted out after the split: everything works, but red has only half (54 %). | 4 |
+| ☾ | Light in the Attic | Two passages lead to the window; the colour mirror decides who takes which. | — | 3 |
+
+`npm run level -- rooms` finds no win with fewer pieces than par in any level, and one plan at par in each (its rules are above). As in Chain Reaction, `check`'s bar of 80 tries doesn't apply to this galaxy.

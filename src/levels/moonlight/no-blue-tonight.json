@@ -1,0 +1,134 @@
+{
+  "schema": 1,
+  "id": "no-blue-tonight",
+  "name": {
+    "en": "No Blue Tonight",
+    "de": "Kein Blau heute Nacht"
+  },
+  "intro": {
+    "en": "The night wants yellow and nothing else, and the stone gives back whatever it was given.",
+    "de": "Die Nacht will Gelb und sonst nichts, und der Stein gibt genau das zurück, was er bekommen hat."
+  },
+  "dayNight": true,
+  "rotationStep": 45,
+  "grid": {
+    "w": 9,
+    "h": 7
+  },
+  "par": 4,
+  "entities": [
+    {
+      "id": "laser1",
+      "type": "laser",
+      "x": 5,
+      "y": 6,
+      "angle": 270,
+      "params": {
+        "pol": 0
+      }
+    },
+    {
+      "id": "moon1",
+      "type": "moonstone",
+      "x": 0,
+      "y": 3,
+      "angle": 0
+    },
+    {
+      "id": "sink1",
+      "type": "sink",
+      "x": 0,
+      "y": 5,
+      "params": {
+        "required": 0.15,
+        "color": "blue",
+        "strict": true
+      },
+      "phase": "day"
+    },
+    {
+      "id": "sink2",
+      "type": "sink",
+      "x": 1,
+      "y": 0,
+      "params": {
+        "required": 0.149,
+        "color": "yellow",
+        "strict": true
+      },
+      "phase": "night"
+    },
+    {
+      "id": "sink3",
+      "type": "sink",
+      "x": 5,
+      "y": 0,
+      "params": {
+        "required": 0.45
+      },
+      "phase": "day"
+    },
+    {
+      "id": "sink4",
+      "type": "sink",
+      "x": 4,
+      "y": 3,
+      "params": {
+        "required": 0.149,
+        "color": "yellow",
+        "strict": true
+      },
+      "phase": "night"
+    }
+  ],
+  "inventory": [
+    {
+      "type": "polCube",
+      "count": 1
+    },
+    {
+      "type": "dichroic",
+      "count": 1,
+      "params": {
+        "color": "blue"
+      }
+    },
+    {
+      "type": "splitter",
+      "count": 1
+    },
+    {
+      "type": "mirror",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "splitter",
+      "x": 5,
+      "y": 3,
+      "angle": 135
+    },
+    {
+      "type": "dichroic",
+      "x": 2,
+      "y": 3,
+      "angle": 45,
+      "params": {
+        "color": "blue"
+      }
+    },
+    {
+      "type": "mirror",
+      "x": 2,
+      "y": 5,
+      "angle": 45
+    },
+    {
+      "type": "polCube",
+      "x": 1,
+      "y": 3,
+      "angle": 45
+    }
+  ]
+}

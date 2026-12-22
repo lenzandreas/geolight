@@ -1,0 +1,86 @@
+{
+  "schema": 1,
+  "id": "no-entry",
+  "name": {
+    "en": "No Entry",
+    "de": "Einfahrt verboten"
+  },
+  "intro": {
+    "en": "Red leaves at once. Green is welcome, but blue keeps tagging along.",
+    "de": "Rot biegt sofort ab. Grün ist willkommen, aber Blau fährt immer mit."
+  },
+  "edges": "wrap",
+  "rotationStep": 45,
+  "grid": {
+    "w": 9,
+    "h": 6
+  },
+  "par": 2,
+  "entities": [
+    {
+      "id": "laser1",
+      "type": "laser",
+      "x": 0,
+      "y": 1,
+      "angle": 270
+    },
+    {
+      "id": "sink1",
+      "type": "sink",
+      "x": 8,
+      "y": 0,
+      "params": {
+        "required": 0.306,
+        "color": "red",
+        "strict": true
+      }
+    },
+    {
+      "id": "sink2",
+      "type": "sink",
+      "x": 0,
+      "y": 4,
+      "params": {
+        "required": 0.153,
+        "color": "green",
+        "strict": true
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "dichroic",
+      "count": 1,
+      "params": {
+        "color": "blue"
+      }
+    },
+    {
+      "type": "dichroic",
+      "count": 1,
+      "params": {
+        "color": "red"
+      }
+    }
+  ],
+  "solution": [
+    {
+      "type": "dichroic",
+      "x": 0,
+      "y": 0,
+      "angle": 45,
+      "params": {
+        "color": "red"
+      }
+    },
+    {
+      "type": "dichroic",
+      "x": 0,
+      "y": 5,
+      "angle": 90,
+      "params": {
+        "color": "blue"
+      }
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # Loop: a galaxy with wrapped edges
 
-Its worlds are *Wraparound*, *Orbit*, *Lattice*, *Quasar* and *Overlap*; ideas for more are at the end.
+Its worlds are *Wraparound*, *Orbit*, *Lattice*, *Quasar*, *Overlap* and *Roundabout*; ideas for more are at the end.
 
 ## The idea
 
@@ -128,6 +128,22 @@ Ordered from easy to hard (effort from `npm run level -- check --deep`; all have
 | ☾ | Side by Side (shadow) | A green and a blue dot next to each other, far from where the beam starts. | 1 | 28 |
 
 Sums of splitter laps (½ + ⅛ + …) make weak levels here: they are easy to picture, and placements that ignore the lap usually win. That is why the sums come from gratings and prisms.
+
+## Roundabout: the levels
+
+Sixth world, `roundabout`, after **Wraparound**; it brings in the colour mirror. Its idea in one sentence: what a piece lets past goes round the board and meets the same piece again from behind, with half its power, so every colour takes its own exit after its own number of laps (points 2, 3 and 8, often 5). Pieces turn in steps of 45°, so every beam runs along a row or a column and can be thought through.
+
+| # | Level | Twist | Trap | Par | Layouts | Effort |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | Once Round | What passes the fixed splitter goes round and through the back of the colour mirror into the first ring. | Green sent off one cell lower: the white ring stops at 94 %. | 1 | 1 | 3 |
+| 2 | No Entry | A colour mirror turned flat against the light is a gate: blue is thrown back, green drives through. | Red alone sorted out: blue rides along with green and spoils its ring. | 2 | 1 | 1 |
+| 3 | Last Exit | Mirror, splitter and colour mirror stand in one column; green goes round once more, hits the mirror a second time and leaves last. | Colour mirror and mirror swapped: green and blue are full, the cyan ring gets only half (54 %). | 3 | 1 | 5 |
+| 4 | The Missing Green | Green turns off at once, and the part of it that comes round finishes the yellow ring. | Splitter and green colour mirror swapped: yellow and green are full, blue stops at 73 %. | 3 | 1 | 5 |
+| 5 | The Scenic Route | The colour mirror takes blue out of the light that goes round, so what comes back is yellow. | The colour mirror turned the other way: only the blue ring is short (55 %). | 3 | 1 | 39 |
+| 6 | Both Ways Round | A flat mirror sends light back through the splitter, so half of it goes round the other way and meets both colour mirrors from behind: four rings from two mirrors. | No near miss at par: without the flat mirror only the two strong rings fill. | 4 | 1 | 43 |
+| ☾ | Traffic Lights (shadow) | The laser looks away from the screen; its light comes back in from the other side and is sorted from the bottom up. | — | 3 | 1 | 3 |
+
+No level meets the bar of 80 tries. The model takes a wrapped beam for a foreseen one and doesn't count amounts, so the numbers are rather low; colour mirrors, on the other hand, it overrates.
 
 ## Ideas for more worlds
 

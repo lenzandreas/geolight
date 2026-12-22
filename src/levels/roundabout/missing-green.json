@@ -1,0 +1,120 @@
+{
+  "schema": 1,
+  "id": "missing-green",
+  "name": {
+    "en": "The Missing Green",
+    "de": "Das fehlende Grün"
+  },
+  "intro": {
+    "en": "Yellow is red and green, but the green has already turned off.",
+    "de": "Gelb ist Rot und Grün, aber das Grün ist schon abgebogen."
+  },
+  "edges": "wrap",
+  "rotationStep": 45,
+  "grid": {
+    "w": 7,
+    "h": 6
+  },
+  "par": 3,
+  "entities": [
+    {
+      "id": "laser1",
+      "type": "laser",
+      "x": 1,
+      "y": 2,
+      "angle": 180
+    },
+    {
+      "id": "mirror1",
+      "type": "mirror",
+      "x": 4,
+      "y": 1,
+      "angle": 45
+    },
+    {
+      "id": "sink1",
+      "type": "sink",
+      "x": 5,
+      "y": 5,
+      "params": {
+        "required": 0.076,
+        "color": "blue",
+        "strict": true
+      }
+    },
+    {
+      "id": "sink2",
+      "type": "sink",
+      "x": 4,
+      "y": 2,
+      "params": {
+        "required": 0.191,
+        "color": "yellow",
+        "strict": true
+      }
+    },
+    {
+      "id": "sink3",
+      "type": "sink",
+      "x": 4,
+      "y": 5,
+      "params": {
+        "required": 0.153,
+        "color": "green",
+        "strict": true
+      }
+    },
+    {
+      "id": "sensor1",
+      "type": "sensor",
+      "x": 5,
+      "y": 3
+    }
+  ],
+  "inventory": [
+    {
+      "type": "dichroic",
+      "count": 1,
+      "params": {
+        "color": "green"
+      }
+    },
+    {
+      "type": "dichroic",
+      "count": 1,
+      "params": {
+        "color": "blue"
+      }
+    },
+    {
+      "type": "splitter",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "dichroic",
+      "x": 0,
+      "y": 2,
+      "angle": 45,
+      "params": {
+        "color": "green"
+      }
+    },
+    {
+      "type": "splitter",
+      "x": 0,
+      "y": 5,
+      "angle": 135
+    },
+    {
+      "type": "dichroic",
+      "x": 5,
+      "y": 2,
+      "angle": 135,
+      "params": {
+        "color": "blue"
+      }
+    }
+  ]
+}

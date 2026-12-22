@@ -1,0 +1,214 @@
+{
+  "schema": 1,
+  "id": "hold-the-door",
+  "name": {
+    "en": "Hold the Door",
+    "de": "Halt die Tür auf"
+  },
+  "intro": {
+    "en": "Red stays in the cellar. The rest has to open its own door from the far side.",
+    "de": "Rot bleibt im Keller. Der Rest muss sich seine Tür selbst öffnen, und zwar von der anderen Seite."
+  },
+  "rotationStep": 45,
+  "grid": {
+    "w": 15,
+    "h": 10
+  },
+  "par": 4,
+  "entities": [
+    {
+      "id": "wall1",
+      "type": "wall",
+      "x": 0,
+      "y": 4,
+      "params": {
+        "w": 14,
+        "h": 1
+      }
+    },
+    {
+      "id": "wall2",
+      "type": "wall",
+      "x": 7,
+      "y": 1,
+      "params": {
+        "w": 1,
+        "h": 3
+      }
+    },
+    {
+      "id": "wall3",
+      "type": "wall",
+      "x": 7,
+      "y": 5,
+      "params": {
+        "w": 1,
+        "h": 5
+      }
+    },
+    {
+      "id": "laser1",
+      "type": "laser",
+      "x": 14,
+      "y": 6,
+      "angle": 180
+    },
+    {
+      "id": "f1a",
+      "type": "fibre",
+      "x": 10,
+      "y": 6,
+      "angle": 0,
+      "params": {
+        "to": "f1b"
+      }
+    },
+    {
+      "id": "f1b",
+      "type": "fibre",
+      "x": 1,
+      "y": 7,
+      "angle": 0,
+      "params": {
+        "to": "f1a"
+      }
+    },
+    {
+      "id": "f2a",
+      "type": "fibre",
+      "x": 1,
+      "y": 6,
+      "angle": 0,
+      "params": {
+        "to": "f2b"
+      }
+    },
+    {
+      "id": "f2b",
+      "type": "fibre",
+      "x": 14,
+      "y": 0,
+      "angle": 180,
+      "params": {
+        "to": "f2a"
+      }
+    },
+    {
+      "id": "f3a",
+      "type": "fibre",
+      "x": 5,
+      "y": 7,
+      "angle": 180,
+      "params": {
+        "to": "f3b"
+      }
+    },
+    {
+      "id": "f3b",
+      "type": "fibre",
+      "x": 0,
+      "y": 1,
+      "angle": 0,
+      "params": {
+        "to": "f3a"
+      }
+    },
+    {
+      "id": "gate1",
+      "type": "gate",
+      "x": 7,
+      "y": 0,
+      "params": {
+        "w": 1,
+        "h": 1,
+        "by": "photocell1"
+      }
+    },
+    {
+      "id": "photocell1",
+      "type": "photocell",
+      "x": 1,
+      "y": 1,
+      "params": {
+        "required": 0.149
+      }
+    },
+    {
+      "id": "sink1",
+      "type": "sink",
+      "x": 11,
+      "y": 9,
+      "params": {
+        "required": 0.46
+      }
+    },
+    {
+      "id": "sink2",
+      "type": "sink",
+      "x": 1,
+      "y": 0,
+      "params": {
+        "required": 0.153,
+        "color": "cyan",
+        "strict": true
+      }
+    },
+    {
+      "id": "sink3",
+      "type": "sink",
+      "x": 2,
+      "y": 9,
+      "params": {
+        "required": 0.153,
+        "color": "red",
+        "strict": true
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "mirror",
+      "count": 1
+    },
+    {
+      "type": "splitter",
+      "count": 2
+    },
+    {
+      "type": "dichroic",
+      "count": 1,
+      "params": {
+        "color": "red"
+      }
+    }
+  ],
+  "solution": [
+    {
+      "type": "splitter",
+      "x": 11,
+      "y": 6,
+      "angle": 45
+    },
+    {
+      "type": "dichroic",
+      "x": 2,
+      "y": 7,
+      "angle": 135,
+      "params": {
+        "color": "red"
+      }
+    },
+    {
+      "type": "splitter",
+      "x": 4,
+      "y": 7,
+      "angle": 45
+    },
+    {
+      "type": "mirror",
+      "x": 4,
+      "y": 6,
+      "angle": 135
+    }
+  ]
+}

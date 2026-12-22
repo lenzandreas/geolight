@@ -1,0 +1,178 @@
+{
+  "schema": 1,
+  "id": "upstairs-downstairs",
+  "name": {
+    "en": "Upstairs, Downstairs",
+    "de": "Treppauf, treppab"
+  },
+  "intro": {
+    "en": "A half, a quarter and an eighth, and three rooms that know nothing of each other.",
+    "de": "Eine Hälfte, ein Viertel und ein Achtel, und drei Zimmer, die nichts voneinander wissen."
+  },
+  "rotationStep": 45,
+  "grid": {
+    "w": 15,
+    "h": 11
+  },
+  "par": 4,
+  "entities": [
+    {
+      "id": "wall1",
+      "type": "wall",
+      "x": 0,
+      "y": 5,
+      "params": {
+        "w": 13,
+        "h": 1
+      }
+    },
+    {
+      "id": "wall2",
+      "type": "wall",
+      "x": 14,
+      "y": 5
+    },
+    {
+      "id": "wall3",
+      "type": "wall",
+      "x": 7,
+      "y": 0,
+      "params": {
+        "w": 1,
+        "h": 5
+      }
+    },
+    {
+      "id": "wall4",
+      "type": "wall",
+      "x": 7,
+      "y": 6,
+      "params": {
+        "w": 1,
+        "h": 5
+      }
+    },
+    {
+      "id": "laser1",
+      "type": "laser",
+      "x": 14,
+      "y": 8,
+      "angle": 180
+    },
+    {
+      "id": "f1a",
+      "type": "fibre",
+      "x": 11,
+      "y": 8,
+      "angle": 0,
+      "params": {
+        "to": "f1b"
+      }
+    },
+    {
+      "id": "f1b",
+      "type": "fibre",
+      "x": 3,
+      "y": 8,
+      "angle": 180,
+      "params": {
+        "to": "f1a"
+      }
+    },
+    {
+      "id": "f2a",
+      "type": "fibre",
+      "x": 2,
+      "y": 10,
+      "angle": 270,
+      "params": {
+        "to": "f2b"
+      }
+    },
+    {
+      "id": "f2b",
+      "type": "fibre",
+      "x": 8,
+      "y": 4,
+      "angle": 0,
+      "params": {
+        "to": "f2a"
+      }
+    },
+    {
+      "id": "sink1",
+      "type": "sink",
+      "x": 11,
+      "y": 1,
+      "params": {
+        "required": 0.115
+      }
+    },
+    {
+      "id": "sink2",
+      "type": "sink",
+      "x": 2,
+      "y": 7,
+      "params": {
+        "required": 0.229
+      }
+    },
+    {
+      "id": "sink3",
+      "type": "sink",
+      "x": 13,
+      "y": 10,
+      "params": {
+        "required": 0.46
+      }
+    },
+    {
+      "id": "wall5",
+      "type": "wall",
+      "x": 0,
+      "y": 8
+    },
+    {
+      "id": "wall6",
+      "type": "wall",
+      "x": 12,
+      "y": 1
+    }
+  ],
+  "inventory": [
+    {
+      "type": "mirror",
+      "count": 2
+    },
+    {
+      "type": "splitter",
+      "count": 2
+    }
+  ],
+  "solution": [
+    {
+      "type": "mirror",
+      "x": 1,
+      "y": 8,
+      "angle": 0
+    },
+    {
+      "type": "splitter",
+      "x": 13,
+      "y": 8,
+      "angle": 45
+    },
+    {
+      "type": "splitter",
+      "x": 2,
+      "y": 8,
+      "angle": 135
+    },
+    {
+      "type": "mirror",
+      "x": 11,
+      "y": 4,
+      "angle": 45
+    }
+  ]
+}

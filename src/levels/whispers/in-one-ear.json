@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "id": "in-one-ear",
+  "name": {
+    "en": "In One Ear",
+    "de": "Auf einem Ohr"
+  },
+  "intro": {
+    "en": "Two rings want a share. The ceiling answers back, and there are ears everywhere.",
+    "de": "Zwei Ringe wollen einen Anteil. Die Decke antwortet, und überall sind Ohren."
+  },
+  "edges": "mirror",
+  "rotationStep": 15,
+  "grid": {
+    "w": 7,
+    "h": 5
+  },
+  "par": 2,
+  "entities": [
+    {
+      "id": "laser1",
+      "type": "laser",
+      "x": 0,
+      "y": 1,
+      "angle": 0
+    },
+    {
+      "id": "splitter1",
+      "type": "splitter",
+      "x": 3,
+      "y": 1,
+      "angle": 45
+    },
+    {
+      "id": "sink1",
+      "type": "sink",
+      "x": 5,
+      "y": 0,
+      "params": {
+        "required": 0.229
+      }
+    },
+    {
+      "id": "sink2",
+      "type": "sink",
+      "x": 6,
+      "y": 1,
+      "params": {
+        "required": 0.229
+      }
+    },
+    {
+      "id": "sensor1",
+      "type": "sensor",
+      "x": 3,
+      "y": 3
+    },
+    {
+      "id": "sensor2",
+      "type": "sensor",
+      "x": 4,
+      "y": 0
+    }
+  ],
+  "inventory": [
+    {
+      "type": "polarizer",
+      "count": 1
+    },
+    {
+      "type": "splitter",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "polarizer",
+      "x": 3,
+      "y": 0,
+      "angle": 45
+    },
+    {
+      "type": "splitter",
+      "x": 5,
+      "y": 1,
+      "angle": 45
+    }
+  ]
+}

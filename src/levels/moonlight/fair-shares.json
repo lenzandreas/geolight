@@ -1,0 +1,146 @@
+{
+  "schema": 1,
+  "id": "fair-shares",
+  "name": {
+    "en": "Fair Shares",
+    "de": "Gerecht geteilt"
+  },
+  "intro": {
+    "en": "One stone, four hungry rings. By day, all your sharing out must not be in the way.",
+    "de": "Ein Stein, vier hungrige Ringe. Und am Tag darf das ganze Teilen nicht im Weg stehen."
+  },
+  "dayNight": true,
+  "rotationStep": 45,
+  "grid": {
+    "w": 8,
+    "h": 7
+  },
+  "par": 5,
+  "entities": [
+    {
+      "id": "laser1",
+      "type": "laser",
+      "x": 4,
+      "y": 0,
+      "angle": 90,
+      "params": {
+        "pol": 0
+      }
+    },
+    {
+      "id": "moon1",
+      "type": "moonstone",
+      "x": 6,
+      "y": 4,
+      "angle": 180
+    },
+    {
+      "id": "sink1",
+      "type": "sink",
+      "x": 4,
+      "y": 6,
+      "params": {
+        "required": 0.45
+      },
+      "phase": "day"
+    },
+    {
+      "id": "sink2",
+      "type": "sink",
+      "x": 1,
+      "y": 6,
+      "params": {
+        "required": 0.112
+      },
+      "phase": "night"
+    },
+    {
+      "id": "sink3",
+      "type": "sink",
+      "x": 0,
+      "y": 4,
+      "params": {
+        "required": 0.112
+      },
+      "phase": "night"
+    },
+    {
+      "id": "sink4",
+      "type": "sink",
+      "x": 5,
+      "y": 0,
+      "params": {
+        "required": 0.112
+      },
+      "phase": "night"
+    },
+    {
+      "id": "sink5",
+      "type": "sink",
+      "x": 4,
+      "y": 1,
+      "params": {
+        "required": 0.112
+      },
+      "phase": "night"
+    },
+    {
+      "id": "wall1",
+      "type": "wall",
+      "x": 1,
+      "y": 5
+    },
+    {
+      "id": "wall2",
+      "type": "wall",
+      "x": 2,
+      "y": 5
+    }
+  ],
+  "inventory": [
+    {
+      "type": "polCube",
+      "count": 2
+    },
+    {
+      "type": "splitter",
+      "count": 1
+    },
+    {
+      "type": "mirror",
+      "count": 2
+    }
+  ],
+  "solution": [
+    {
+      "type": "polCube",
+      "x": 4,
+      "y": 2,
+      "angle": 45
+    },
+    {
+      "type": "splitter",
+      "x": 4,
+      "y": 4,
+      "angle": 135
+    },
+    {
+      "type": "mirror",
+      "x": 5,
+      "y": 2,
+      "angle": 45
+    },
+    {
+      "type": "polCube",
+      "x": 3,
+      "y": 4,
+      "angle": 45
+    },
+    {
+      "type": "mirror",
+      "x": 3,
+      "y": 6,
+      "angle": 45
+    }
+  ]
+}
