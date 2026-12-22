@@ -23,13 +23,14 @@
  * A **plan** is what the player decides: how much light of which colour crosses which doorway,
  * which way. Solutions that differ only inside rooms have the same plan.
  */
-import { power } from '../core/color';
-import { footprint, getType } from '../core/registry';
+import { power, type RGB } from '../core/color';
+import { footprint, getType, occupiedCells } from '../core/registry';
 import { evaluate, type Evaluation } from '../core/rules';
 import { trace, type TraceResult } from '../core/tracer';
 import type { Entity } from '../core/types';
 import { Session, slotKey } from '../game/session';
 import { boardOf, rotationStepOf, type LevelDef, type SolutionStep } from './schema';
+import { endsOfPlacedLight, followBest, isTurnable, ownStep, SearchBudget, trayPieces, trayStep, tryPlacements, type Placement, type TrayPiece } from './search';
 import { anglesFor, cellsCrossed, litCells, progressOf } from './solver';
 
 export interface Port {
@@ -223,6 +224,12 @@ export function drawPlan(plan: FloorPlan): string {
 /** How much light crosses each doorway, which way, by colour: the plan of a board. */
 export function planOf(plan: FloorPlan, t: TraceResult): Map<string, [number, number, number]> {
   const out = new Map<string, [number, number, number]>();
+  const add = (port: number, room: number, c: RGB) => {
+    const key = `${port}>${room}`;
+    const v = out.get(key) ?? [0, 0, 0];
+    for (let i = 0; i < 3; i++) v[i] += c[i];
+    out.set(key, v);
+  };
   const cells = new Set<number>();
   const fibres = plan.ports.filter((p) => p.kind === 'fibre');
   for (const s of t.segments) {
@@ -232,10 +239,7 @@ export function planOf(plan: FloorPlan, t: TraceResult): Map<string, [number, nu
         const cx = (end.cell % plan.w) + 0.5;
         const cy = Math.floor(end.cell / plan.w) + 0.5;
         if (Math.hypot(s.a.x - cx, s.a.y - cy) > 0.4) continue;
-        const key = `${f.id}>${plan.roomOf[end.cell]}`;
-        const v = out.get(key) ?? [0, 0, 0];
-        for (let i = 0; i < 3; i++) v[i] += s.c[i];
-        out.set(key, v);
+        add(f.id, plan.roomOf[end.cell], s.c);
       }
     cells.clear();
     cellsCrossed(s.a, s.b, plan.w, plan.h, cells);
@@ -253,10 +257,7 @@ export function planOf(plan: FloorPlan, t: TraceResult): Map<string, [number, nu
       const nx = port.axis === 'x' ? x + Math.sign(d) : x;
       const ny = port.axis === 'y' ? y + Math.sign(d) : y;
       const into = nx >= 0 && ny >= 0 && nx < plan.w && ny < plan.h ? plan.roomOf[ny * plan.w + nx] : -1;
-      const key = `${p}>${into}`;
-      const v = out.get(key) ?? [0, 0, 0];
-      for (let i = 0; i < 3; i++) v[i] += s.c[i];
-      out.set(key, v);
+      add(p, into, s.c);
     }
   }
   return out;
@@ -327,49 +328,37 @@ export interface RoomSearchResult {
   exhausted: boolean;
 }
 
-interface TrayPiece {
-  key: string;
-  type: string;
-  params: Record<string, unknown>;
-  angles: number[];
-}
+/**
+ * The board as the searches trace it: light below a thousandth is dropped. It can't fill a ring, and two
+ * pieces that trap light between them would otherwise be traced until it fades. Wins are checked exactly.
+ */
+const searchBoard = (level: LevelDef) => ({ ...boardOf(level), minPower: 1e-3, maxSegments: 4000 });
 
 /** Search the level room by room for every win (see the header). */
 export function roomSearch(level: LevelDef, opts: RoomSearchOptions = {}, stats?: { outcomes: number[] }): RoomSearchResult {
   const plan = floorPlan(level);
   const { w, h } = level.grid;
-  // Light below a thousandth is dropped while searching: it can't fill a ring, and two pieces that
-  // trap light between them would otherwise be traced until it fades. Wins are checked exactly.
   const exact = boardOf(level);
-  const board = { ...exact, minPower: 1e-3, maxSegments: 4000 };
+  const board = searchBoard(level);
   const step = rotationStepOf(level);
   const perRoom = opts.perRoom ?? 3;
   const initial = new Session(level).pieces as Entity[];
-  const lockOf = (i: number) => level.entities[i].lock;
-  const turnable = initial.filter((e, i) => (lockOf(i) === 'rotate' || lockOf(i) === 'free') && getType(e.type).symmetry !== 360);
-  const tray: TrayPiece[] = [];
-  for (const item of level.inventory) for (let i = 0; i < item.count; i++) tray.push({ key: slotKey(item.type, item.params ?? {}), type: item.type, params: item.params ?? {}, angles: anglesFor(item.type, step).filter((a) => !opts.rightAngles || a % 45 === 0) });
+  const turnable = initial.filter((_, i) => isTurnable(level, i));
+  const tray = trayPieces(level, (type, params): TrayPiece => ({ key: slotKey(type, params), type, params, angles: anglesFor(type, step).filter((a) => !opts.rightAngles || a % 45 === 0) }));
   const maxPieces = Math.min(opts.maxPieces ?? tray.length, tray.length);
   const used = tray.map(() => false);
   const closed = new Uint8Array(plan.rooms.length);
   const decided = new Set<Entity>();
   const banned = new Set<string>();
-  const deadline = opts.maxMs ? Date.now() + opts.maxMs : Infinity;
-  const maxNodes = opts.maxNodes ?? Infinity;
-  let nodes = 0;
+  const budget = new SearchBudget(opts.maxNodes ?? Infinity, opts.maxMs);
   let pruned = 0;
-  let timedOut = false;
-  const done = () => {
-    if (nodes >= maxNodes || timedOut) return true;
-    if ((nodes & 63) === 0 && Date.now() > deadline) timedOut = true;
-    return timedOut;
-  };
+  const done = () => budget.spent();
   const run = (entities: Entity[]) => {
-    nodes++;
+    budget.nodes++;
     return trace(entities, board);
   };
   const runExact = (entities: Entity[]) => {
-    nodes++;
+    budget.nodes++;
     return trace(entities, exact);
   };
   const solutions: RoomSolution[] = [];
@@ -391,8 +380,7 @@ export function roomSearch(level: LevelDef, opts: RoomSearchOptions = {}, stats?
   /** True if what the rings need can no longer be reached (see "the light budget"). */
   const overBudget = (entities: Entity[], t: TraceResult, ev: Evaluation): boolean => {
     if (t.truncated) return false;
-    const occ = new Set<number>();
-    for (const e of entities) for (const [x, y] of footprint(e)) occ.add(y * w + x);
+    const occ = occupiedCells(entities, w);
     const open = (c: number) => {
       if (occ.has(c) || plan.blocked[c]) return false;
       const r = plan.roomOf[c];
@@ -443,20 +431,8 @@ export function roomSearch(level: LevelDef, opts: RoomSearchOptions = {}, stats?
   const deadLight = (entities: Entity[], t: TraceResult, base: number): Set<number> | null => {
     const placed = new Set(entities.slice(base).map((e) => e.id));
     const kinds = new Map(entities.map((e) => [e.id, e.type]));
-    const n = t.segments.length;
-    const fromPiece = new Uint8Array(n);
-    const isParent = new Uint8Array(n);
-    for (let i = 0; i < n; i++) {
-      const s = t.segments[i];
-      if (s.parent !== undefined) {
-        isParent[s.parent] = 1;
-        const ps = t.segments[s.parent];
-        if (fromPiece[s.parent] || (ps.hit !== undefined && placed.has(ps.hit))) fromPiece[i] = 1;
-      }
-    }
     let dead: Set<number> | null = null;
-    for (let i = 0; i < n; i++) {
-      if (isParent[i] || !fromPiece[i]) continue;
+    for (const i of endsOfPlacedLight(t, placed)) {
       const s = t.segments[i];
       if (power(s.c) < 2e-3) continue;
       const kind = s.hit ? kinds.get(s.hit) : undefined;
@@ -482,8 +458,8 @@ export function roomSearch(level: LevelDef, opts: RoomSearchOptions = {}, stats?
   };
 
   const placedSteps = (entities: Entity[], base: number): SolutionStep[] => [
-    ...turnable.map((r) => ({ id: r.id, x: r.x, y: r.y, angle: r.angle })),
-    ...entities.slice(base).map((e) => ({ type: e.type, params: Object.keys(e.params).length ? e.params : undefined, x: e.x, y: e.y, angle: e.angle })),
+    ...turnable.map(ownStep),
+    ...entities.slice(base).map(trayStep),
   ];
 
   const record = (entities: Entity[], base: number) => {
@@ -588,9 +564,10 @@ export function roomSearch(level: LevelDef, opts: RoomSearchOptions = {}, stats?
         if (dead && ![...dead].some((c) => roomCells[room.id].has(c))) return;
       }
       const lit2 = dead ?? litCells(t2, w, h);
-      const occ = new Set<number>();
-      for (const e of entities) for (const [x, y] of footprint(e)) occ.add(y * w + x);
+      const occ = occupiedCells(entities, w);
       const explored: string[] = [];
+      const placing = { entities, w, banned, stop: done, run };
+      const cells = [...roomCells[room.id]].filter((c) => lit2.has(c) && !occ.has(c));
       const tried = new Set<string>();
       for (let i = 0; i < tray.length && !done(); i++) {
         const piece = tray[i];
@@ -598,32 +575,12 @@ export function roomSearch(level: LevelDef, opts: RoomSearchOptions = {}, stats?
         tried.add(piece.key);
         used[i] = true;
         // The most promising placements first: fuller rings, then light in more rooms.
-        const queue: { e: Entity; t: TraceResult; ev: Evaluation; ban: string; score: number }[] = [];
-        for (const cell of roomCells[room.id]) {
-          if (!lit2.has(cell) || occ.has(cell)) continue;
-          for (const angle of piece.angles) {
-            if (done()) break;
-            const ban = `${piece.key}@${cell},${angle}`;
-            if (banned.has(ban)) continue;
-            const e: Entity = { id: `s${entities.length}`, type: piece.type, x: cell % w, y: Math.floor(cell / w), angle, params: piece.params };
-            entities.push(e);
-            const child = run(entities);
-            if (child.touched.has(e.id)) {
-              const ev3 = evaluate(entities, child, level.goal);
-              queue.push({ e, t: child, ev: ev3, ban, score: progressOf(ev3) + 0.02 * roomsLit(child) });
-            }
-            entities.pop();
-          }
-        }
-        queue.sort((a, b) => b.score - a.score);
-        for (const x of queue) {
-          if (done()) break;
-          entities.push(x.e);
-          local(x.t, x.ev, count2 + 1, inRoom + 1);
-          entities.pop();
-          banned.add(x.ban);
-          explored.push(x.ban);
-        }
+        const queue: (Placement & { ev: Evaluation; score: number })[] = [];
+        tryPlacements(placing, piece, `s${entities.length}`, cells, (p) => {
+          const ev3 = evaluate(entities, p.t, level.goal);
+          queue.push({ ...p, ev: ev3, score: progressOf(ev3) + 0.02 * roomsLit(p.t) });
+        });
+        followBest(placing, queue, explored, (p) => local(p.t, p.ev, count2 + 1, inRoom + 1));
         used[i] = false;
       }
       for (const b of explored) banned.delete(b);
@@ -633,7 +590,7 @@ export function roomSearch(level: LevelDef, opts: RoomSearchOptions = {}, stats?
 
   const start = [...initial];
   search(start, run(start), 0, start.length);
-  return { solutions, nodes, pruned, exhausted: !timedOut && nodes < maxNodes };
+  return { solutions, nodes: budget.nodes, pruned, exhausted: !budget.ranOut };
 }
 
 /** The text of `npm run level -- rooms`: floor plan, the reference solution's plan, and the room search. */
@@ -759,38 +716,27 @@ export function planHunt(level: LevelDef, opts: PlanHuntOptions = {}): { solutio
   const plan = floorPlan(level);
   const { w, h } = level.grid;
   const exact = boardOf(level);
-  const board = { ...exact, minPower: 1e-3, maxSegments: 4000 };
+  const board = searchBoard(level);
   const step = rotationStepOf(level);
   const width = opts.width ?? 400;
   const deadline = Date.now() + (opts.maxMs ?? 60000);
   const initial = new Session(level).pieces as Entity[];
   const base = initial.length;
-  const trayItems: { key: string; type: string; params: Record<string, unknown>; angles: number[] }[] = level.inventory.map((i) => ({ key: slotKey(i.type, i.params ?? {}), type: i.type, params: i.params ?? {}, angles: anglesFor(i.type, step) }));
+  const trayItems: TrayPiece[] = level.inventory.map((i) => ({ key: slotKey(i.type, i.params ?? {}), type: i.type, params: i.params ?? {}, angles: anglesFor(i.type, step) }));
   const counts = level.inventory.map((i) => i.count);
   const maxPieces = Math.min(opts.maxPieces ?? counts.reduce((a, b) => a + b, 0), counts.reduce((a, b) => a + b, 0));
   let boards = 0;
   const solutions: RoomSolution[] = [];
   const seenWin = new Set<string>();
-  const kinds = (ents: Entity[]) => new Map(ents.map((e) => [e.id, e.type]));
   /** Light thrown away by placed pieces: into walls or off the board. */
   const waste = (ents: Entity[], t: TraceResult): number => {
     const placed = new Set(ents.slice(base).map((e) => e.id));
-    const k = kinds(ents);
-    const n = t.segments.length;
-    const from = new Uint8Array(n);
-    const isParent = new Uint8Array(n);
+    const kinds = new Map(ents.map((e) => [e.id, e.type]));
     let sum = 0;
-    for (let i = 0; i < n; i++) {
+    for (const i of endsOfPlacedLight(t, placed)) {
       const s = t.segments[i];
-      if (s.parent === undefined) continue;
-      isParent[s.parent] = 1;
-      const ps = t.segments[s.parent];
-      if (from[s.parent] || (ps.hit !== undefined && placed.has(ps.hit))) from[i] = 1;
-    }
-    for (let i = 0; i < n; i++) {
-      if (isParent[i] || !from[i]) continue;
-      const kind = t.segments[i].hit ? k.get(t.segments[i].hit!) : undefined;
-      if (!kind || kind === 'wall' || kind === 'blocker') sum += power(t.segments[i].c);
+      const kind = s.hit ? kinds.get(s.hit) : undefined;
+      if (!kind || kind === 'wall' || kind === 'blocker') sum += power(s.c);
     }
     return sum;
   };
@@ -850,7 +796,7 @@ export function planHunt(level: LevelDef, opts: PlanHuntOptions = {}): { solutio
   type State = { ents: Entity[]; left: number[]; turned: number; score: number; plan: string };
   const perPlan = opts.perPlan ?? 4;
   // The level's own pieces that may be turned (a fibre end, a pre-placed mirror): each can be turned once, at no cost in pieces.
-  const turnable = initial.map((_, i) => i).filter((i) => (level.entities[i].lock === 'rotate' || level.entities[i].lock === 'free') && getType(initial[i].type).symmetry !== 360).slice(0, 30);
+  const turnable = initial.map((_, i) => i).filter((i) => isTurnable(level, i)).slice(0, 30);
   let frontier: State[] = [{ ents: [...initial], left: [...counts], turned: 0, score: 0, plan: '' }];
   const seen = new Set<string>();
   const next: State[] = [];
@@ -874,8 +820,8 @@ export function planHunt(level: LevelDef, opts: PlanHuntOptions = {}): { solutio
       seenWin.add(k);
       solutions.push({
         steps: [
-          ...turns.map((p) => ({ id: p.id, x: p.x, y: p.y, angle: p.angle })),
-          ...ents.slice(base).map((p) => ({ type: p.type, params: Object.keys(p.params).length ? p.params : undefined, x: p.x, y: p.y, angle: p.angle })),
+          ...turns.map(ownStep),
+          ...ents.slice(base).map(trayStep),
         ],
         pieces: ents.length - base,
         plan: describePlan(plan, planOf(plan, te)).key,
@@ -890,8 +836,7 @@ export function planHunt(level: LevelDef, opts: PlanHuntOptions = {}): { solutio
       if (Date.now() > deadline) break;
       const t0 = trace(st.ents, board);
       const lit = litCells(t0, w, h);
-      const occ = new Set<number>();
-      for (const e of st.ents) for (const [x, y] of footprint(e)) occ.add(y * w + x);
+      const occ = occupiedCells(st.ents, w);
       turnable.forEach((i, bit) => {
         const e = st.ents[i];
         // Worth turning once light reaches it, or, for a fibre end, its partner (the light comes out of it).

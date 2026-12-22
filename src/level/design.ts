@@ -6,7 +6,7 @@
  * command line for them; see docs/LEVEL-DESIGN.md.
  */
 import { evaluate, type Evaluation } from '../core/rules';
-import { footprint, getType, hasType } from '../core/registry';
+import { footprint, getType, hasType, occupiedCells } from '../core/registry';
 import { trace, type TraceResult } from '../core/tracer';
 import { inPhase, PHASES, type Entity } from '../core/types';
 import { Session, slotKey, starsFor } from '../game/session';
@@ -469,8 +469,7 @@ export function check(raw: unknown, opts: CheckOptions = {}): CheckResult {
   /* Where would a wall or sensor remove unwanted solutions without touching the reference light? */
   if (unwanted.length) {
     const refLit = litCells(solved.t, w, h);
-    const refOcc = new Set<number>();
-    for (const e of solved.entities) for (const [x, y] of footprint(e)) refOcc.add(y * w + x);
+    const refOcc = occupiedCells(solved.entities, w);
     const tally = new Map<number, number>();
     for (const u of unwanted) {
       let a: ReturnType<typeof applySteps>;
@@ -479,8 +478,7 @@ export function check(raw: unknown, opts: CheckOptions = {}): CheckResult {
       } catch {
         continue;
       }
-      const occ = new Set<number>();
-      for (const e of a.entities) for (const [x, y] of footprint(e)) occ.add(y * w + x);
+      const occ = occupiedCells(a.entities, w);
       for (const c of litCells(a.t, w, h)) if (!refLit.has(c) && !refOcc.has(c) && !occ.has(c)) tally.set(c, (tally.get(c) ?? 0) + 1);
     }
     const best = [...tally].sort((a, b) => b[1] - a[1]).slice(0, 6);

@@ -19,11 +19,12 @@
  * towards par.
  */
 import { evaluate, type Evaluation } from '../core/rules';
-import { footprint, getType, turnStep } from '../core/registry';
+import { getType, occupiedCells, turnStep } from '../core/registry';
 import { trace, type TraceResult } from '../core/tracer';
 import type { Entity, Surface } from '../core/types';
 import { Session, slotKey } from '../game/session';
 import { boardOf, rotationStepOf, type LevelDef, type SolutionStep } from './schema';
+import { followBest, isTurnable, ownStep, SearchBudget, trayPieces, trayStep, tryPlacements, type Placement, type TrayPiece } from './search';
 
 export interface SolveOptions {
   maxSolutions?: number;
@@ -192,13 +193,9 @@ export function anglesFor(type: string, step: number): number[] {
   return out;
 }
 
-interface TrayPiece {
-  key: string;
-  type: string;
-  params: Record<string, unknown>;
+interface SolverPiece extends TrayPiece {
   /** How far from a lit cell the piece can still matter (gravity), in cells. */
   reach: number;
-  angles: number[];
   /** Set for a picked-up `free` piece: its entity id. It doesn't count towards par. */
   freeId?: string;
   /** The piece stays inside its own cell at every angle, so the last-piece bound applies to it. */
@@ -232,7 +229,7 @@ export function solve(level: LevelDef, opts: SolveOptions = {}): SolveResult {
         return box.every((q) => q.x >= 2 - 1e-9 && q.x <= 3 + 1e-9 && q.y >= 2 - 1e-9 && q.y <= 3 + 1e-9);
       });
     });
-  const trayPiece = (type: string, params: Record<string, unknown>, freeId?: string): TrayPiece => ({
+  const trayPiece = (type: string, params: Record<string, unknown>, freeId?: string): SolverPiece => ({
     inCell: inCell(type, params),
     key: freeId ? `#${freeId}` : slotKey(type, params),
     type,
@@ -241,22 +238,15 @@ export function solve(level: LevelDef, opts: SolveOptions = {}): SolveResult {
     angles: anglesFor(type, step),
     freeId,
   });
-  const inventory: TrayPiece[] = [];
-  for (const item of level.inventory) for (let i = 0; i < item.count; i++) inventory.push(trayPiece(item.type, item.params ?? {}));
+  const inventory = trayPieces(level, (type, params) => trayPiece(type, params));
   const maxPieces = Math.min(opts.maxPieces ?? inventory.length, inventory.length);
 
   const solutions: SolutionStep[][] = [];
   const seen = new Set<string>();
-  let nodes = 0;
-  const deadline = opts.maxMs ? Date.now() + opts.maxMs : Infinity;
-  let timedOut = false;
-  const done = () => {
-    if (solutions.length >= maxSolutions || nodes >= maxNodes || timedOut) return true;
-    if ((nodes & 255) === 0 && Date.now() > deadline) timedOut = true;
-    return timedOut;
-  };
+  const budget = new SearchBudget(maxNodes, opts.maxMs);
+  const done = () => solutions.length >= maxSolutions || budget.spent();
   const run = (entities: Entity[]) => {
-    nodes++;
+    budget.nodes++;
     return trace(entities, board);
   };
   const wins = (entities: Entity[], t: TraceResult) => evaluate(entities, t, level.goal).won;
@@ -267,10 +257,7 @@ export function solve(level: LevelDef, opts: SolveOptions = {}): SolveResult {
   for (let mask = 0; mask < 1 << free.length && !done(); mask++) {
     const lifted = free.filter((_, i) => mask & (1 << i));
     const base = initial.filter((e) => !lifted.includes(e));
-    const turnable = base.filter((e) => {
-      const lock = lockOf(initial.indexOf(e));
-      return (lock === 'rotate' || lock === 'free') && getType(e.type).symmetry !== 360;
-    });
+    const turnable = base.filter((e) => isTurnable(level, initial.indexOf(e)));
     const tray = [...inventory, ...lifted.map((e) => trayPiece(e.type, e.params, e.id))];
     const used = tray.map(() => false);
     const decided = new Set<Entity>();
@@ -292,8 +279,7 @@ export function solve(level: LevelDef, opts: SolveOptions = {}): SolveResult {
       const lit = tray.some((p, i) => !used[i] && p.freeId) ? litCells(t, w, h) : null;
       for (let i = 0; i < tray.length; i++) {
         if (used[i] || !tray[i].freeId) continue;
-        const occ = new Set<number>();
-        for (const e of [...entities, ...parked]) for (const [x, y] of footprint(e)) occ.add(y * w + x);
+        const occ = occupiedCells([...entities, ...parked], w);
         let spot: Entity | null = null;
         for (let c = 0; c < w * h && !spot; c++) {
           if (occ.has(c) || lit!.has(c)) continue;
@@ -307,14 +293,13 @@ export function solve(level: LevelDef, opts: SolveOptions = {}): SolveResult {
       const steps: SolutionStep[] = [];
       const keys: string[] = [];
       for (const r of turnable) {
-        steps.push({ id: r.id, x: r.x, y: r.y, angle: r.angle });
+        steps.push(ownStep(r));
         // The angle of a piece no light reaches doesn't make a different solution.
         keys.push(`${r.id}@${r.x},${r.y},${t.touched.has(r.id) ? r.angle : '*'}`);
       }
       for (const e of [...placed, ...parked]) {
         const isFree = free.some((f) => f.id === e.id);
-        if (isFree) steps.push({ id: e.id, x: e.x, y: e.y, angle: e.angle });
-        else steps.push({ type: e.type, params: Object.keys(e.params).length ? e.params : undefined, x: e.x, y: e.y, angle: e.angle });
+        steps.push(isFree ? ownStep(e) : trayStep(e));
         keys.push(parked.includes(e) ? `${e.id}@parked` : `${isFree ? e.id : slotKey(e.type, e.params)}@${e.x},${e.y},${t.touched.has(e.id) ? e.angle : '*'}`);
       }
       const key = keys.sort().join('|');
@@ -350,9 +335,9 @@ export function solve(level: LevelDef, opts: SolveOptions = {}): SolveResult {
         return;
       }
 
-      const occ = new Set<number>();
-      for (const e of entities) for (const [x, y] of footprint(e)) occ.add(y * w + x);
+      const occ = occupiedCells(entities, w);
       const explored: string[] = [];
+      const placing = { entities, w, banned, stop: done, run };
       const triedKeys = new Set<string>();
       const near = new Map<number, Set<number>>();
       // Placing the last counted piece, with no picked-up piece left to put down after it:
@@ -366,43 +351,22 @@ export function solve(level: LevelDef, opts: SolveOptions = {}): SolveResult {
         used[i] = true;
         if (!near.has(piece.reach)) near.set(piece.reach, piece.reach ? grow(lit, piece.reach, w, h) : lit);
         const sigs = new Set<string>();
-        const queue: { e: Entity; t: TraceResult; ban: string; score: number }[] = [];
-        for (const cell of near.get(piece.reach)!) {
-          if (occ.has(cell)) continue;
-          if (last && !piece.freeId && !piece.reach && piece.inCell && !last.has(cell)) continue;
-          for (const angle of piece.angles) {
-            if (done()) break;
-            const ban = `${piece.key}@${cell},${angle}`;
-            if (banned.has(ban)) continue;
-            const e: Entity = { id: piece.freeId ?? `s${entities.length}`, type: piece.type, x: cell % w, y: Math.floor(cell / w), angle, params: piece.params };
-            entities.push(e);
-            const child = run(entities);
-            if (child.touched.has(e.id)) {
-              if (opts.hunt) {
-                const sig = signature(child, e);
-                if (!sigs.has(sig)) {
-                  sigs.add(sig);
-                  queue.push({ e, t: child, ban, score: progressOf(evaluate(entities, child, level.goal)) });
-                }
-              } else {
-                search(entities, child, piece.freeId ? count : count + 1);
-                banned.add(ban);
-                explored.push(ban);
-              }
-            }
-            entities.pop();
+        const queue: (Placement & { score: number })[] = [];
+        const next = piece.freeId ? count : count + 1;
+        const cells = [...near.get(piece.reach)!].filter((cell) => !occ.has(cell) && !(last && !piece.freeId && !piece.reach && piece.inCell && !last.has(cell)));
+        tryPlacements(placing, piece, piece.freeId ?? `s${entities.length}`, cells, (p) => {
+          if (opts.hunt) {
+            const sig = signature(p.t, p.e);
+            if (sigs.has(sig)) return;
+            sigs.add(sig);
+            queue.push({ ...p, score: progressOf(evaluate(entities, p.t, level.goal)) });
+          } else {
+            search(entities, p.t, next);
+            banned.add(p.ban);
+            explored.push(p.ban);
           }
-          if (done()) break;
-        }
-        queue.sort((a, b) => b.score - a.score);
-        for (const q of queue) {
-          if (done()) break;
-          entities.push(q.e);
-          search(entities, q.t, piece.freeId ? count : count + 1);
-          entities.pop();
-          banned.add(q.ban);
-          explored.push(q.ban);
-        }
+        });
+        followBest(placing, queue, explored, (p) => search(entities, p.t, next));
         used[i] = false;
       }
       for (const ban of explored) banned.delete(ban);
@@ -411,5 +375,5 @@ export function solve(level: LevelDef, opts: SolveOptions = {}): SolveResult {
     const start = [...base];
     search(start, run(start), 0);
   }
-  return { solutions, nodes, exhausted: nodes < maxNodes && !timedOut && solutions.length < maxSolutions, nearMisses, traps };
+  return { solutions, nodes: budget.nodes, exhausted: !budget.ranOut && solutions.length < maxSolutions, nearMisses, traps };
 }

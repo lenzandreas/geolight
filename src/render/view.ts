@@ -52,19 +52,9 @@ export class View {
     else ctx.setTransform(s, 0, 0, s, this.ox * dpr, this.oy * dpr);
   }
 
-  toScreen(p: Vec): Vec {
-    if (this.rotated) return { x: this.ox + (this.gridH - p.y) * this.scale, y: this.oy + p.x * this.scale };
-    return { x: this.ox + p.x * this.scale, y: this.oy + p.y * this.scale };
-  }
-
   toWorld(p: Vec): Vec {
     const x = (p.x - this.ox) / this.scale;
     const y = (p.y - this.oy) / this.scale;
     return this.rotated ? { x: y, y: this.gridH - x } : { x, y };
-  }
-
-  /** Screen-space rotation added to world angles (for on-screen gestures). */
-  get angleOffset(): number {
-    return this.rotated ? 90 : 0;
   }
 }

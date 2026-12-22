@@ -28,6 +28,7 @@ Each layer uses only the layers below it. `level/` holds both the level data (be
 Versioned JSON (`schema: 1`, format in `LEVELS.md`), validated by `parseLevel`; migrations go there. `worlds.json` is the world tree, `galaxies.json` groups worlds into galaxies, each with its place on the universe map. Shadow levels (screens) are named by a world's `shadow` and never drive progression.
 
 - **Solver** (`solver.ts`): exhaustive search over placements the light touches, each set once, with a last-piece bound; `hunt` trades proof for reach.
+- **Shared search parts** (`search.ts`): the trace and time budget, trying a piece on a set of cells, and following light from placed pieces; used by the solver and the rooms search (`rooms.ts`).
 - **Design tools** (`design.ts`, `npm run level`): text picture of a board and a `check` that rates a level (`LEVEL-DESIGN.md`).
 - **Effort** (`effort.ts`): a simulated player's tries (`DIFFICULTY.md`).
 - **Daily** (`daily.ts`): a date-seeded generator; every candidate is verified with the solver.

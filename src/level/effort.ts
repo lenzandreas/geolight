@@ -11,7 +11,7 @@
  * fitted to players' ratings are in docs/DIFFICULTY.md.
  */
 import { evaluate, type Evaluation } from '../core/rules';
-import { footprint, getType } from '../core/registry';
+import { getType, occupiedCells } from '../core/registry';
 import { pointSegmentDistance } from '../core/geometry';
 import { seeded } from '../core/random';
 import { trace, type BeamSegment, type TraceResult } from '../core/tracer';
@@ -175,8 +175,7 @@ function movesFrom(level: LevelDef, s: Session): Move[] {
     if (p.lock === 'tray' || !s.canRotate(p) || !near(p.x, p.y, reach(p))) continue;
     for (const a of anglesFor(p.type, step)) if (a !== p.angle) consider(ents.map((x) => (x === p ? { ...x, angle: a } : x)), p.id);
   }
-  const occupied = new Set<number>();
-  for (const e of ents) for (const [x, y] of footprint(e)) occupied.add(y * w + x);
+  const occupied = occupiedCells(ents, w);
   for (const slot of level.inventory) {
     const key = slotKey(slot.type, slot.params);
     if (s.remaining(key) <= 0) continue;

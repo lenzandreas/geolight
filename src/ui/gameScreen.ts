@@ -18,7 +18,7 @@ import { floorPlan, isRoomsLevel, type FloorPlan } from '../level/rooms';
 import { boardOf, type LevelDef, type SolutionStep } from '../level/schema';
 import { Renderer } from '../render/renderer';
 import { DAY, NIGHT } from '../render/theme';
-import { h, icon, iconButton } from './dom';
+import { h, icon, iconButton, overlay } from './dom';
 import { DEFAULT_ANGLE, pieceIcon, pieceNameKey } from './pieceIcon';
 
 export interface GameScreenOptions {
@@ -680,7 +680,7 @@ export class GameScreen {
       ASK_DIFFICULTY ? this.ratingRow() : null,
       h('div', { class: 'card-actions' }, h('button', { class: 'btn', type: 'button', onclick: () => this.opts.onReplay() }, t('replay')), next),
     );
-    this.overlay = h('div', { class: 'overlay' }, card);
+    this.overlay = overlay(card);
     this.el.append(this.overlay);
     next.focus();
   }

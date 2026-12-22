@@ -173,11 +173,6 @@ export class Renderer {
     return this.movedAt !== 0;
   }
 
-  /** CSS pixels per cell if the whole board were shown. */
-  overviewScale(): number {
-    return this.frame().scale;
-  }
-
   /**
    * The canvas as the camera sees it: its size in CSS pixels less the margin (aw × ah), whether the board
    * is turned (kept while zoomed in), and the cell size of the whole board.

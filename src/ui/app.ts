@@ -8,8 +8,8 @@ import { detectLanguage, isLanguage, loc, onLanguageChange, setLanguage, t } fro
 import { dailyId, dailyKey, generateDaily, previousKey } from '../level/daily';
 import type { LevelDef } from '../level/schema';
 import { GALAXIES, LEVELS, WORLDS } from '../levels';
-import { h } from './dom';
-import { GameScreen, type WinCard } from './gameScreen';
+import { h, overlay } from './dom';
+import { GameScreen, type GameScreenOptions, type WinCard } from './gameScreen';
 import { worldScreen } from './mapScreens';
 import { universeScreen, type UniverseScreen, type UniverseView } from './universeScreen';
 import type { NotebookPage } from '../notebook/pages';
@@ -264,7 +264,7 @@ export class App {
     const i = pages.indexOf(page);
     this.progress.markPageSeen(page.piece);
     const close = () => {
-      overlay.remove();
+      dialog.remove();
       this.current?.refresh?.();
     };
     const card = pageCard({
@@ -273,14 +273,12 @@ export class App {
       next: pages[i + 1],
       onClose: close,
       onTurn: (to) => {
-        overlay.remove();
+        dialog.remove();
         this.openPage(to);
       },
     });
-    const overlay = h('div', { class: 'overlay' }, card);
-    overlay.addEventListener('click', (e) => e.target === overlay && close());
-    overlay.addEventListener('keydown', (e) => e.key === 'Escape' && close());
-    this.modalRoot.append(overlay);
+    const dialog = overlay(card, close);
+    this.modalRoot.append(dialog);
     card.querySelector<HTMLElement>('.card-head button')?.focus();
   }
 
@@ -399,35 +397,36 @@ export class App {
         next: () => this.go(sameWorld ? { name: 'game', id: next!.level.id } : { name: 'map' }),
       };
     };
-    const screen = new GameScreen({
+    return this.play({
       level,
-      session: this.sessionFor(level),
       kicker: `${loc(world.name)} · ${ref.shadow ? t('shadowLevel') : index + 1}`,
       moon: ref.shadow,
-      progress: this.progress,
       winCard,
       onExit: () => this.go({ name: 'world', id: world.id }),
-      onReplay: () => {
-        this.dropLive();
-        this.go({ name: 'game', id }, false);
-      },
-      onSettings: () => this.openSettings(),
+      replay: { name: 'game', id },
     });
-    return { el: screen.el, destroy: () => screen.destroy(), refresh: () => screen.applySettings() };
   }
 
   private daily(key: string): Screen {
     const level = generateDaily(key);
-    const screen = new GameScreen({
+    return this.play({
       level,
-      session: this.sessionFor(level),
       kicker: t('daily'),
-      progress: this.progress,
       winCard: () => ({ text: t('dailyDone'), nextLabel: t('back'), next: () => this.go({ name: 'menu' }) }),
       onExit: () => this.go({ name: 'menu' }),
+      replay: { name: 'daily', key },
+    });
+  }
+
+  /** The game screen for a level; `replay` is the route that starts it afresh. */
+  private play({ replay, ...opts }: Pick<GameScreenOptions, 'level' | 'kicker' | 'winCard' | 'onExit'> & Partial<Pick<GameScreenOptions, 'moon'>> & { replay: Route }): Screen {
+    const screen = new GameScreen({
+      ...opts,
+      session: this.sessionFor(opts.level),
+      progress: this.progress,
       onReplay: () => {
         this.dropLive();
-        this.go({ name: 'daily', key }, false);
+        this.go(replay, false);
       },
       onSettings: () => this.openSettings(),
     });
@@ -437,15 +436,15 @@ export class App {
   /* ---------- Settings ---------- */
 
   private openSettings(): void {
-    const overlay = settingsOverlay({
+    const dialog = settingsOverlay({
       progress: this.progress,
       onClose: () => {
-        overlay.remove();
+        dialog.remove();
         this.current?.refresh?.();
       },
       onLanguage: (lang) => {
         this.progress.updateSettings({ lang });
-        overlay.remove();
+        dialog.remove();
         setLanguage(lang); // Rebuilds the current screen.
         this.openSettings();
       },
@@ -453,11 +452,11 @@ export class App {
         this.progress.resetLevels();
         this.dropLive();
         this.boards.clear();
-        overlay.remove();
+        dialog.remove();
         this.go({ name: 'menu' });
       },
     });
-    this.modalRoot.append(overlay);
-    overlay.querySelector<HTMLElement>('button')?.focus();
+    this.modalRoot.append(dialog);
+    dialog.querySelector<HTMLElement>('button')?.focus();
   }
 }
