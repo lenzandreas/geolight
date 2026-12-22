@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "parasol",
-  "name": { "en": "Parasol", "de": "Sonnenschirm" },
+  "name": { "en": "Parasol", "de": "Sonnen\u00adschirm" },
   "intro": { "en": "The guard in the sunshine must go dark, and the ring in the shade wants a good deal of sunlight. One dish.", "de": "Der Wächter in der Sonne muss dunkel werden, und der Ring im Schatten will reichlich Sonnenlicht. Eine Schale." },
   "grid": { "w": 10, "h": 7 },
   "entities": [

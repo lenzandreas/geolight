@@ -57,7 +57,7 @@ export function skyLines(sky: SkyPicture): Array<[StarRef, StarRef]> {
 
 /**
  * The levels joined to each level by a line of the world's constellation (a line through extra stars
- * counts as joining its ends). Without a constellation, each level is joined to the one before it on its path.
+ * counts as joining its ends).
  */
 export function levelNeighbours(world: Pick<WorldDef, 'levels' | 'bonus' | 'sky'>): Map<string, Set<string>> {
   const ids = worldLevels(world);
@@ -67,10 +67,6 @@ export function levelNeighbours(world: Pick<WorldDef, 'levels' | 'bonus' | 'sky'
     out.get(a)?.add(b);
     out.get(b)?.add(a);
   };
-  if (!world.sky) {
-    for (const [id, route] of levelRoutes(world)) if (route.length) join(route[route.length - 1], id);
-    return out;
-  }
   const n = ids.length;
   const key = (r: StarRef) => ('level' in r ? r.level : n + r.extra);
   const adj = new Map<number, Set<number>>();
@@ -202,8 +198,11 @@ export interface WorldDef {
    */
   shadow?: string;
   /** The world's constellation, from skies.json (see `SkyPicture`). */
-  sky?: SkyPicture;
+  sky: SkyPicture;
 }
+
+/** The side of its star a level's name goes on, on the world screen. */
+export type LabelSide = 'below' | 'above' | 'right' | 'left' | 'below-right' | 'below-left' | 'above-right' | 'above-left';
 
 /**
  * A world's constellation: a picture drawn in stars that fits the world, shown on its card on the
@@ -222,6 +221,11 @@ export interface SkyPicture {
   extra?: Array<[number, number]>;
   /** The picture's lines, each a chain of stars: level numbers from 1, extra stars by letter, e.g. "1-2-3-a-4". */
   lines: string[];
+  /**
+   * Sides for single names, by level number from 1 (`{ "4": "left" }`), where the place the world
+   * screen picks by itself looks wrong. They hold on every screen size and in every language.
+   */
+  names?: Record<string, LabelSide>;
 }
 
 /** Piece kind of an entity type, or null for sources, targets and structures. */

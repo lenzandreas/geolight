@@ -878,7 +878,13 @@ button {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1px;
+}
+/* A name beside its star starts at it. */
+.star-tag:is(.right, .below-right, .above-right) {
+  align-items: flex-start;
+}
+.star-tag:is(.left, .below-left, .above-left) {
+  align-items: flex-end;
 }
 .star-dot {
   width: 44px;
@@ -949,8 +955,25 @@ button {
   /* Hides the constellation lines behind the name. */
   background: rgba(16, 19, 50, 0.8);
 }
-.star-btn .mini-stars span {
-  font-size: 0.7rem;
+.star-tag:is(.right, .below-right, .above-right) .star-label {
+  text-align: left;
+}
+.star-tag:is(.left, .below-left, .above-left) .star-label {
+  text-align: right;
+}
+/* A solved level's stars, inside its dot. */
+.star-dot .mini-stars {
+  display: flex;
+  line-height: 1;
+}
+.star-dot .mini-stars span {
+  font-size: 11px;
+  margin: 0;
+  color: rgba(90, 60, 10, 0.25);
+}
+.star-dot .mini-stars span.on {
+  color: #7a4a08;
+  text-shadow: none;
 }
 .win-par {
   font-size: 0.9rem;
@@ -970,8 +993,16 @@ button {
     left: -18px;
     top: -18px;
   }
+  /* Names of stars at the edge need the room (they have a padding of their own). */
+  .world-body {
+    overflow-x: hidden;
+    padding: 0 0 24px;
+  }
   .star-label {
     font-size: 11.5px;
+  }
+  .star-dot .mini-stars span {
+    font-size: 9.5px;
   }
 }
 
