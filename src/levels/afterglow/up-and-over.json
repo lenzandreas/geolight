@@ -1,0 +1,99 @@
+{
+  "schema": 1,
+  "id": "up-and-over",
+  "name": {
+    "en": "Up and Over",
+    "de": "Hoch und hinüber"
+  },
+  "intro": {
+    "en": "Two corners, two lights, one prism. The red light has the longest way: up, and then over.",
+    "de": "Zwei Ecken, zwei Lichter, ein Prisma. Das rote Licht hat den weitesten Weg: hoch und dann hinüber."
+  },
+  "grid": {
+    "w": 12,
+    "h": 9
+  },
+  "entities": [
+    {
+      "type": "sun",
+      "x": 0,
+      "y": 3,
+      "angle": 0,
+      "params": {
+        "width": 1,
+        "rays": 20,
+        "color": "blue"
+      }
+    },
+    {
+      "type": "laser",
+      "x": 4,
+      "y": 8,
+      "angle": 270,
+      "params": {
+        "color": "magenta"
+      }
+    },
+    {
+      "type": "sink",
+      "x": 0,
+      "y": 8,
+      "params": {
+        "required": 0.026,
+        "color": "green",
+        "strict": true
+      }
+    },
+    {
+      "type": "sink",
+      "x": 11,
+      "y": 1,
+      "params": {
+        "required": 0.077,
+        "color": "red",
+        "strict": true,
+        "radius": 0.12
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "prism",
+      "count": 1
+    },
+    {
+      "type": "grating",
+      "count": 1
+    },
+    {
+      "type": "phosphor",
+      "count": 1,
+      "params": {
+        "color": "green"
+      }
+    }
+  ],
+  "solution": [
+    {
+      "type": "prism",
+      "x": 4,
+      "y": 3,
+      "angle": 30
+    },
+    {
+      "type": "grating",
+      "x": 8,
+      "y": 0,
+      "angle": 15
+    },
+    {
+      "type": "phosphor",
+      "x": 1,
+      "y": 8,
+      "angle": 0,
+      "params": {
+        "color": "green"
+      }
+    }
+  ]
+}
