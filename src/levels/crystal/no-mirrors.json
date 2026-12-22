@@ -1,0 +1,104 @@
+{
+  "schema": 1,
+  "id": "no-mirrors",
+  "name": {
+    "en": "No Mirrors",
+    "de": "Ohne Spiegel"
+  },
+  "intro": {
+    "en": "Two beams have to turn, and there is no mirror in the tray. Gravity bends any light. A cube is choosier.",
+    "de": "Zwei Strahlen müssen abbiegen, und im Vorrat liegt kein Spiegel. Die Schwerkraft krümmt jedes Licht. Ein Würfel ist wählerischer."
+  },
+  "grid": {
+    "w": 9,
+    "h": 8
+  },
+  "par": 3,
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 4,
+      "angle": 0,
+      "params": {
+        "color": "magenta",
+        "pol": 90
+      }
+    },
+    {
+      "type": "laser",
+      "x": 2,
+      "y": 0,
+      "angle": 90,
+      "params": {
+        "color": "blue"
+      }
+    },
+    {
+      "type": "sink",
+      "x": 6,
+      "y": 0,
+      "params": {
+        "required": 0.95,
+        "color": "magenta",
+        "pol": 90,
+        "strict": true,
+        "radius": 0.28
+      }
+    },
+    {
+      "type": "sink",
+      "x": 6,
+      "y": 6,
+      "params": {
+        "required": 0.475,
+        "color": "blue",
+        "pol": 90,
+        "strict": true,
+        "radius": 0.28
+      }
+    },
+    {
+      "type": "sink",
+      "x": 4,
+      "y": 7,
+      "params": {
+        "required": 0.475,
+        "color": "blue",
+        "pol": 0,
+        "strict": true,
+        "radius": 0.28
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "blackHole",
+      "count": 1
+    },
+    {
+      "type": "polCube",
+      "count": 2
+    }
+  ],
+  "solution": [
+    {
+      "type": "blackHole",
+      "x": 3,
+      "y": 3,
+      "angle": 0
+    },
+    {
+      "type": "polCube",
+      "x": 5,
+      "y": 3,
+      "angle": 45
+    },
+    {
+      "type": "polCube",
+      "x": 3,
+      "y": 5,
+      "angle": 135
+    }
+  ]
+}

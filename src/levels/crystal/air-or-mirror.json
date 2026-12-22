@@ -1,0 +1,105 @@
+{
+  "schema": 1,
+  "id": "air-or-mirror",
+  "name": {
+    "en": "Air or Mirror",
+    "de": "Luft oder Spiegel"
+  },
+  "intro": {
+    "en": "For one swing a cube is a mirror, for the other it is thin air. Look at the marks on both beams before you decide.",
+    "de": "Für die eine Schwingung ist ein Würfel ein Spiegel, für die andere bloß Luft. Schau dir die Striche auf beiden Strahlen an, bevor du dich entscheidest."
+  },
+  "grid": {
+    "w": 8,
+    "h": 7
+  },
+  "par": 3,
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 1,
+      "angle": 0,
+      "params": {
+        "color": "blue",
+        "pol": 90
+      }
+    },
+    {
+      "type": "laser",
+      "x": 3,
+      "y": 6,
+      "angle": 270,
+      "params": {
+        "pol": 0
+      }
+    },
+    {
+      "type": "sink",
+      "x": 4,
+      "y": 6,
+      "params": {
+        "required": 0.95,
+        "color": "blue",
+        "pol": 90,
+        "strict": true
+      }
+    },
+    {
+      "type": "sink",
+      "x": 7,
+      "y": 1,
+      "params": {
+        "required": 0.316,
+        "color": "blue",
+        "pol": 0,
+        "strict": true
+      }
+    },
+    {
+      "type": "sink",
+      "x": 7,
+      "y": 6,
+      "params": {
+        "required": 0.316,
+        "color": "red",
+        "pol": 0,
+        "strict": true
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "polCube",
+      "count": 1
+    },
+    {
+      "type": "prism",
+      "count": 1
+    },
+    {
+      "type": "mirror",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "polCube",
+      "x": 4,
+      "y": 1,
+      "angle": 135
+    },
+    {
+      "type": "prism",
+      "x": 3,
+      "y": 4,
+      "angle": 75
+    },
+    {
+      "type": "mirror",
+      "x": 5,
+      "y": 1,
+      "angle": 90
+    }
+  ]
+}

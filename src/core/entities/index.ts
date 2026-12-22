@@ -6,7 +6,7 @@
  * the beam direction for emitters, the surface normal for thin optics.
  */
 import { resolveColor, spectrum, type RGB } from '../color';
-import { absorb, dichroic, diffuse, filter, grating, mirror, polarize, receiver, refract, splitter, thinOptic } from '../interactions';
+import { absorb, dichroic, diffuse, filter, grating, mirror, polarize, polarizingSplitter, receiver, refract, splitter, thinOptic } from '../interactions';
 import { add, fromAngle, perp, scale, type Vec } from '../math';
 import { registerType } from '../registry';
 import { photocellStatus, pixelId, screenStatus, sensorStatus, sinkStatus } from '../targets';
@@ -299,6 +299,23 @@ export const Polarizer: EntityType = {
   },
 };
 
+/** Polarization axis (degrees) a polarizing cube lets through; it mirrors the axis across it. */
+export const CUBE_AXIS = 0;
+/**
+ * Polarizing beam splitter cube. Its coating lies on the diagonal and faces `angle`, like a
+ * mirror. Which polarization passes is fixed by the coating (CUBE_AXIS), not by how the cube
+ * is turned: turning it only changes where the mirrored part goes.
+ */
+export const PolCube: EntityType = {
+  id: 'polCube',
+  category: 'optic',
+  defaults: {},
+  symmetry: 180,
+  surfaces(e, out) {
+    thin(e, polarizingSplitter(CUBE_AXIS), out);
+  },
+};
+
 /** Light closer than this many Schwarzschild radii is captured (the black hole's shadow, 3√3/2). */
 export const SHADOW_FACTOR = (3 * Math.sqrt(3)) / 2;
 
@@ -554,7 +571,7 @@ export const Fibre: EntityType = {
   },
 };
 
-export const BUILTIN_TYPES: EntityType[] = [Laser, Bulb, Sun, Sink, Sensor, Mirror, Splitter, Filter, Dichroic, Lens, CurvedMirror, Prism, GlassBlock, Blocker, Wall, Slit, Polarizer, BlackHole, Photocell, Gate, Grating, Screen, Heater, Diffuser, Phosphor, Moonstone, Fibre];
+export const BUILTIN_TYPES: EntityType[] = [Laser, Bulb, Sun, Sink, Sensor, Mirror, Splitter, Filter, Dichroic, Lens, CurvedMirror, Prism, GlassBlock, Blocker, Wall, Slit, Polarizer, PolCube, BlackHole, Photocell, Gate, Grating, Screen, Heater, Diffuser, Phosphor, Moonstone, Fibre];
 
 let registered = false;
 /** Idempotent registration of the built-in types. */

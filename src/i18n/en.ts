@@ -86,6 +86,7 @@ export const en = {
   piece_block: 'Glass block',
   piece_blocker: 'Shade',
   piece_polarizer: 'Polarizer',
+  piece_polCube: 'Polarizing cube',
   piece_blackHole: 'Black hole',
   piece_grating: 'Diffraction grating',
   piece_heater: 'Hot plate',

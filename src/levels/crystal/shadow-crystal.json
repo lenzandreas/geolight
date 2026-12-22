@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "id": "shadow-crystal",
+  "name": {
+    "en": "Topped Up",
+    "de": "Aufgefüllt"
+  },
+  "intro": {
+    "en": "The second row comes in dimmed, and its pixel wants full light. A mirror would bring some, but stand in the way of the rest.",
+    "de": "Die zweite Reihe kommt gedimmt an, und ihr Bildpunkt will volles Licht. Ein Spiegel brächte welches, stünde aber dem Rest im Weg."
+  },
+  "grid": {
+    "w": 8,
+    "h": 6
+  },
+  "par": 2,
+  "entities": [
+    {
+      "type": "sun",
+      "x": 0,
+      "y": 2.5,
+      "angle": 0,
+      "params": {
+        "width": 4,
+        "power": 4,
+        "rays": 60
+      }
+    },
+    {
+      "type": "polarizer",
+      "x": 2,
+      "y": 2,
+      "angle": 0
+    },
+    {
+      "type": "screen",
+      "x": 7,
+      "y": 1,
+      "angle": 180,
+      "params": {
+        "pattern": "ww.w"
+      }
+    },
+    {
+      "type": "screen",
+      "x": 3,
+      "y": 0,
+      "angle": 90,
+      "params": {
+        "pattern": "..w",
+        "need": 0.15
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "polCube",
+      "count": 1
+    },
+    {
+      "type": "mirror",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "mirror",
+      "x": 5,
+      "y": 3,
+      "angle": 45
+    },
+    {
+      "type": "polCube",
+      "x": 5,
+      "y": 2,
+      "angle": 45
+    }
+  ]
+}

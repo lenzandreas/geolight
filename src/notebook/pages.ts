@@ -256,6 +256,28 @@ export const PAGES: NotebookPage[] = [
     },
   },
   {
+    piece: 'polCube',
+    law: { en: 'One swing passes, the other is mirrored', de: 'Eine Schwingung geht durch, die andere wird gespiegelt' },
+    text: {
+      en: 'A thin coating runs along the diagonal of this glass cube. It lets light through that swings along the cube\'s stripes and mirrors light that swings across them. Slanted light divides: cos² of the angle passes, the rest is mirrored. A polarizer swallows what it does not pass; the cube loses nothing. That also works backwards: two beams with crossed swings merge into one, at full strength.',
+      de: 'Durch die Diagonale dieses Glaswürfels läuft eine dünne Schicht. Sie lässt Licht durch, das entlang der Streifen schwingt, und spiegelt Licht, das quer dazu schwingt. Schräg schwingendes Licht teilt sich: cos² des Winkels geht durch, der Rest wird gespiegelt. Ein Polarisator verschluckt, was er nicht durchlässt; der Würfel verliert nichts. Das geht auch rückwärts: Zwei Strahlen mit gekreuzten Schwingungen werden zu einem, in voller Stärke.',
+    },
+    wild: {
+      en: 'Many cinema projectors sort their light with such a coating before it reaches the picture chips. Quantum labs use the cube to ask single photons which way they swing.',
+      de: 'Viele Kinoprojektoren sortieren ihr Licht mit so einer Schicht, bevor es die Bildchips erreicht. In Quantenlabors fragt man mit dem Würfel einzelne Photonen, wie sie schwingen.',
+    },
+    scene: {
+      w: 8,
+      h: 4,
+      entities: [
+        { type: 'laser', x: 0, y: 2 },
+        { type: 'polCube', x: 3, y: 2, angle: 45 },
+        { type: 'sink', x: 3, y: 0, params: { required: 0.4 } },
+        { type: 'sink', x: 7, y: 2, params: { required: 0.4 } },
+      ],
+    },
+  },
+  {
     piece: 'blackHole',
     law: { en: 'Gravity bends light', de: 'Schwerkraft krümmt Licht' },
     text: {

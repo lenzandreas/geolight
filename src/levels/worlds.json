@@ -439,5 +439,15 @@
     "parents": ["moonstones"],
     "levels": ["blue-for-later", "red-by-day", "put-together", "the-same-road", "trading-colours", "above-and-below"],
     "shadow": "shadow-nightcolours"
+  },
+  {
+    "id": "crystal",
+    "galaxy": "beam",
+    "map": {"x": 7.2, "y": 2.6},
+    "name": {"en": "Crystals", "de": "Kristalle"},
+    "object": "polCube",
+    "parents": ["kaleidoscope", "gravity"],
+    "levels": ["clean-cut", "crossing-over", "sorted-twice", "air-or-mirror", "nothing-wasted", "in-plain-sight", "red-twice", "blue-on-both-sides", "no-mirrors"],
+    "shadow": "shadow-crystal"
   }
 ]

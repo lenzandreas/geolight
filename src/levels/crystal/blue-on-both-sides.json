@@ -1,0 +1,96 @@
+{
+  "schema": 1,
+  "id": "blue-on-both-sides",
+  "name": {
+    "en": "Blue on Both Sides",
+    "de": "Blau auf beiden Seiten"
+  },
+  "intro": {
+    "en": "Blue is wanted twice, and the two rings lie on opposite sides. Three pieces have to do.",
+    "de": "Blau wird zweimal verlangt, und die beiden Ringe liegen auf entgegengesetzten Seiten. Drei Teile müssen reichen."
+  },
+  "grid": {
+    "w": 11,
+    "h": 6
+  },
+  "par": 3,
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 1,
+      "angle": 0,
+      "params": {
+        "color": "magenta",
+        "pol": 60
+      }
+    },
+    {
+      "type": "sink",
+      "x": 7,
+      "y": 2,
+      "params": {
+        "required": 0.475,
+        "color": "red",
+        "pol": 60,
+        "strict": true
+      }
+    },
+    {
+      "type": "sink",
+      "x": 7,
+      "y": 5,
+      "params": {
+        "required": 0.356,
+        "color": "blue",
+        "pol": 90,
+        "strict": true
+      }
+    },
+    {
+      "type": "sink",
+      "x": 5,
+      "y": 2,
+      "params": {
+        "required": 0.118,
+        "color": "blue",
+        "pol": 0,
+        "strict": true
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "prism",
+      "count": 1
+    },
+    {
+      "type": "mirror",
+      "count": 1
+    },
+    {
+      "type": "polCube",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "prism",
+      "x": 5,
+      "y": 1,
+      "angle": 45
+    },
+    {
+      "type": "mirror",
+      "x": 7,
+      "y": 4,
+      "angle": 45
+    },
+    {
+      "type": "polCube",
+      "x": 6,
+      "y": 3,
+      "angle": 45
+    }
+  ]
+}

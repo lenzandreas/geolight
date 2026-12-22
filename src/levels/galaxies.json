@@ -19,7 +19,7 @@
     "name": {"en": "Echo", "de": "Echo"},
     "tagline": {"en": "Mirrored edges: light bounces back from the border, with half its power.", "de": "Spiegelnde Ränder: Licht prallt vom Rand zurück, mit halber Kraft."},
     "edges": "mirror",
-    "origin": {"x": 8.2, "y": 1.2},
+    "origin": {"x": 8.6, "y": 1.2},
     "colour": "#c9d6ee"
   },
   {

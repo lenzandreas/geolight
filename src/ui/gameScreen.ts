@@ -10,6 +10,7 @@ import { inPhase, PHASES, type Entity, type Phase } from '../core/types';
 import { playRecord } from '../game/playtest';
 import type { Progress } from '../game/progress';
 import { Session, starsFor } from '../game/session';
+import { piecesUsed } from '../level/worlds';
 import { loc, t } from '../i18n';
 import type { LevelDef, SolutionStep } from '../level/schema';
 import { Renderer } from '../render/renderer';
@@ -66,6 +67,8 @@ export class GameScreen implements BoardControl {
   /** Day/night boards: the half on screen (null: an ordinary board), and the buttons that switch it. */
   private phase: Phase | null = null;
   private readonly phaseBar: PhaseBar | null;
+  /** The level has a polarizing cube, so beams show which way they swing. */
+  private readonly swings: boolean;
 
   private hint: Hint | null = null;
   /** The level's text tip has been shown (it is the first, free hint). */
@@ -88,6 +91,7 @@ export class GameScreen implements BoardControl {
     const { level, progress } = opts;
     this.session = opts.session ?? new Session(level);
     this.phase = level.dayNight ? 'day' : null;
+    this.swings = piecesUsed(level).has('polCube');
 
     this.canvas = h('canvas', { class: 'board-canvas', tabindex: 0, 'aria-label': loc(level.name) });
     this.renderer = new Renderer(this.canvas, this.phase === 'day' ? DAY : NIGHT, true);
@@ -254,6 +258,7 @@ export class GameScreen implements BoardControl {
       pieces,
       ...(phase ? { other: { phase: otherHalf(phase), entities: optics.filter((e) => e.phase && e.phase !== phase), trace: PhaseBar.otherLight ? display.otherTrace : null } } : {}),
       trace: display.trace,
+      swings: this.swings,
       statuses,
       lockOf: (id) => (id === '__tray' ? 'tray' : this.session.get(id)?.lock ?? 'fixed'),
       selectedId: gestures.draggedId ? null : this.selectedId,

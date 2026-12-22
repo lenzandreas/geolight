@@ -84,6 +84,7 @@ The rules, all enforced by `npm test`:
 | `prism` | `n` per channel ([1.38, 1.5, 1.64]), `radius` (0.46) |
 | `block` | `n` (1.5), `size` (0.8) |
 | `polarizer` | none: a disc whose axis is its `angle` (mod 180°). Unpolarized light loses half its power, polarized light keeps cos²(angle difference) (Malus's law); either way it leaves polarized along the axis. A reflection turns an axis α into −α (0° and 90° stay) |
+| `polCube` | none: a polarizing cube. Its coating faces `angle` like a mirror. Light polarized at 0° passes straight through, light polarized at 90° is mirrored, other polarized light divides (cos² through, sin² mirrored), unpolarized light half and half. Both beams leave polarized and nothing is lost. Turning the cube only turns the mirrored beam; which light passes stays the same. On boards with a cube, polarized beams carry small marks along their swing |
 | `blackHole` | `rs` (0.2): Schwarzschild radius in cells; light passing at distance b turns by 2·rs/b towards it (more on close passes), and light coming within 2.6·rs (its shadow) is swallowed. `reach` (2): its pull is ignored further away. It can't be rotated |
 | `photocell` | `required` (0.1): powered once it receives this much light |
 | `gate` | `w`, `h` like a wall, `by`: a photocell id (or a list of ids). It opens while all of them are powered; a gate can't hold itself open with light that only gets through once it is open |
