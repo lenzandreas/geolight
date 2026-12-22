@@ -152,9 +152,6 @@ export class GameScreen {
   constructor(private opts: GameScreenOptions) {
     const { level } = opts;
     this.session = opts.session ?? new Session(level);
-    // Dev aid for scripted browser tests.
-    if (import.meta.env.DEV) (window as unknown as { __session: Session }).__session = this.session;
-
     this.canvas = h('canvas', { class: 'board-canvas', tabindex: 0, 'aria-label': loc(level.name) });
     this.board = h('div', { class: 'board' }, this.canvas);
     this.toast = h('div', { class: 'toast', role: 'status', 'aria-live': 'polite' });
@@ -167,6 +164,8 @@ export class GameScreen {
     if (level.dayNight) this.phase = 'day';
     this.renderer = new Renderer(this.canvas, this.phase === 'day' ? DAY : NIGHT, true);
     this.renderer.quality = opts.progress.data.settings.quality;
+    // Dev aid for the browser tests (tests/ui).
+    if (import.meta.env.DEV) Object.assign(window, { __session: this.session, __view: this.renderer.view });
 
     this.undoBtn = iconButton('undo', t('undo'), () => this.session.undo());
     this.redoBtn = iconButton('redo', t('redo'), () => this.session.redo());
