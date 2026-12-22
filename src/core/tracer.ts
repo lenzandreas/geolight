@@ -61,6 +61,8 @@ export interface TraceResult {
    * both together, so a search for where light goes covers both; targets are judged per half (`evaluate`).
    */
   phases?: Record<Phase, TraceResult>;
+  /** Day/night boards, on each half: the light every moonstone caught by day and shines with by night. */
+  kept?: Map<string, RGB>;
 }
 
 export interface TraceOptions {
@@ -73,7 +75,7 @@ export interface TraceOptions {
   /** Rays below this power are dropped. */
   minPower?: number;
   maxSegments?: number;
-  /** The board has a day and a night: trace each with the entities it has, and merge them. */
+  /** The board has a day and a night: trace the day, then the night with the light the moonstones kept. */
   dayNight?: boolean;
 }
 
@@ -182,7 +184,11 @@ export function collectSurfaces(entities: Entity[], width: number, height: numbe
  */
 export function trace(entities: Entity[], opts: TraceOptions): TraceResult {
   if (!opts.dayNight) return traceHalf(entities, opts);
-  const phases = { day: traceHalf(inPhase(entities, 'day'), opts), night: traceHalf(inPhase(entities, 'night'), opts) };
+  const day = traceHalf(inPhase(entities, 'day'), opts);
+  const kept = new Map<string, RGB>();
+  for (const e of entities) if (getType(e.type).keepsLight) kept.set(e.id, day.received.get(e.id) ?? black());
+  const lit = inPhase(entities, 'night').map((e) => (kept.has(e.id) ? { ...e, params: { ...e.params, glow: kept.get(e.id) } } : e));
+  const phases = { day: { ...day, kept }, night: { ...traceHalf(lit, opts, true), kept } };
   return { ...mergePhases(phases), phases };
 }
 
@@ -210,7 +216,8 @@ function mergePhases(phases: Record<Phase, TraceResult>): TraceResult {
   return out;
 }
 
-function traceHalf(entities: Entity[], opts: TraceOptions): TraceResult {
+/** One board's light. `dark`: it is night, so lasers and lamps are off (but still in the way). */
+function traceHalf(entities: Entity[], opts: TraceOptions, dark = false): TraceResult {
   const switchable = entities.filter((e) => getType(e.type).isOpen);
   const glowing = entities.filter((e) => getType(e.type).glowFrom);
   const open = new Set<string>();
@@ -218,7 +225,7 @@ function traceHalf(entities: Entity[], opts: TraceOptions): TraceResult {
   let scene = entities;
   let glow = new Map<string, RGB>();
   for (let pass = 0; ; pass++) {
-    const result = traceOnce(scene, opts, open);
+    const result = traceOnce(scene, opts, open, dark);
     result.open = new Set(open);
     let changed = false;
     if (switchable.length) {
@@ -571,7 +578,7 @@ function catchTube(ray: Ray, t: number, catchers: Surface[], ctx: TraceContext, 
   return out;
 }
 
-function traceOnce(entities: Entity[], opts: TraceOptions, open: Set<string>): TraceResult {
+function traceOnce(entities: Entity[], opts: TraceOptions, open: Set<string>, dark: boolean): TraceResult {
   const maxDepth = opts.maxDepth ?? 48;
   const minPower = opts.minPower ?? 1e-5;
   const maxSegments = opts.maxSegments ?? 40000;
@@ -612,7 +619,7 @@ function traceOnce(entities: Entity[], opts: TraceOptions, open: Set<string>): T
 
   for (const e of entities) {
     const t = getType(e.type);
-    if (!t.emit) continue;
+    if (!t.emit || (dark && t.category === 'source')) continue;
     const before = stack.length;
     t.emit(e, stack);
     for (let i = before; i < stack.length; i++) emitted += power(stack[i].c);

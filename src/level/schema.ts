@@ -25,7 +25,7 @@ export interface EntityDef {
   angle?: number;
   params?: Record<string, unknown>;
   lock?: LockMode;
-  /** `dayNight` levels: the entity is there only by day or only by night (fixed ones only). */
+  /** `dayNight` levels: the target (ring, sensor, screen) is there only by day or only by night. */
   phase?: Phase;
 }
 
@@ -60,8 +60,9 @@ export interface LevelDef {
    */
   edges?: 'mirror' | 'wrap';
   /**
-   * The board has a day and a night (the Eclipse galaxy's rule): entities with a `phase` are there in one
-   * half only, everything else, the player's pieces included, in both. The level is won when both are right.
+   * The board has a day and a night (the Eclipse galaxy's rule). Lasers shine by day; by night the only
+   * light is what moonstones caught. Targets with a `phase` are there in one half only, everything else
+   * in both. The level is won when both halves are right.
    */
   dayNight?: boolean;
   /** Rotation snap in degrees (default 15). */

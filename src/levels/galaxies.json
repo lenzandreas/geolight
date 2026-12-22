@@ -37,5 +37,13 @@
     "rooms": true,
     "origin": {"x": 8.4, "y": 5.4},
     "colour": "#ff8fb1"
+  },
+  {
+    "id": "eclipse",
+    "name": {"en": "Eclipse", "de": "Finsternis"},
+    "tagline": {"en": "Day and night: lasers shine by day only, and one layout has to serve both.", "de": "Tag und Nacht: Laser leuchten nur am Tag, und ein Aufbau muss für beide reichen."},
+    "dayNight": true,
+    "origin": {"x": -1.4, "y": 2},
+    "colour": "#f0c878"
   }
 ]

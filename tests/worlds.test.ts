@@ -50,6 +50,8 @@ describe('world structure', () => {
       for (const id of [...worldLevels(w), ...(w.shadow ? [w.shadow] : [])]) {
         const level = LEVELS.find((l) => l.id === id)!;
         expect(level.edges, `${id} (${galaxy.id}) edges`).toBe(galaxy.edges);
+        expect(!!level.dayNight, `${id} (${galaxy.id}) day and night`).toBe(!!galaxy.dayNight);
+        if (galaxy.dayNight) expect(level.entities.some((e) => e.type === 'moonstone'), `${id} needs a moonstone`).toBe(true);
       }
     }
   });
@@ -116,8 +118,8 @@ describe('world structure', () => {
         it("carries its galaxy's idea into every level", () => {
           const galaxy = GALAXIES.find((g) => g.id === world.galaxy)!;
           // A galaxy whose idea is a rule of the board carries it in every level by that rule (tested below).
-          // So does the Rooms galaxy, by its floor plans (tested below).
-          if (galaxy.edges || galaxy.rooms) return;
+          // So do the Rooms galaxy, by its floor plans, and Eclipse, by its day and night (tested above).
+          if (galaxy.edges || galaxy.rooms || galaxy.dayNight) return;
           const introducedHere = new Set(WORLDS.filter((w) => w.galaxy === galaxy.id && w.object).map((w) => w.object as string));
           const own = new Set([...knownPieces(WORLDS, world)].filter((p) => introducedHere.has(p)));
           expect(own.size, `${world.id} needs a parent from its own galaxy`).toBeGreaterThan(0);

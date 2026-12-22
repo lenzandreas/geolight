@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "id": "shadow-nightcolours",
+  "name": {
+    "en": "True Colours",
+    "de": "Echte Farben"
+  },
+  "dayNight": true,
+  "rotationStep": 45,
+  "grid": {
+    "w": 9,
+    "h": 7
+  },
+  "entities": [
+    {
+      "id": "laser1",
+      "type": "laser",
+      "x": 0,
+      "y": 3,
+      "angle": 0
+    },
+    {
+      "id": "moonstone1",
+      "type": "moonstone",
+      "x": 2,
+      "y": 0,
+      "angle": 90
+    },
+    {
+      "id": "screen1",
+      "type": "screen",
+      "x": 8,
+      "y": 1,
+      "angle": 180,
+      "params": {
+        "pattern": "r.c",
+        "need": 0.12
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "splitter",
+      "count": 1
+    },
+    {
+      "type": "mirror",
+      "count": 2
+    },
+    {
+      "type": "dichroic",
+      "count": 1,
+      "params": {
+        "color": "red"
+      }
+    }
+  ],
+  "intro": {
+    "en": "Red on top, cyan below, day and night.",
+    "de": "Rot oben, Cyan unten, Tag und Nacht."
+  },
+  "par": 4,
+  "solution": [
+    {
+      "type": "splitter",
+      "x": 2,
+      "y": 3,
+      "angle": 45
+    },
+    {
+      "type": "mirror",
+      "x": 2,
+      "y": 6,
+      "angle": 90
+    },
+    {
+      "type": "dichroic",
+      "params": {
+        "color": "red"
+      },
+      "x": 5,
+      "y": 3,
+      "angle": 45
+    },
+    {
+      "type": "mirror",
+      "x": 5,
+      "y": 1,
+      "angle": 45
+    }
+  ]
+}

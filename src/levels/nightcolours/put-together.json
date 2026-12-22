@@ -1,0 +1,103 @@
+{
+  "schema": 1,
+  "id": "put-together",
+  "name": {
+    "en": "Put Together",
+    "de": "Zusammengesetzt"
+  },
+  "dayNight": true,
+  "rotationStep": 45,
+  "grid": {
+    "w": 9,
+    "h": 7
+  },
+  "entities": [
+    {
+      "id": "laser1",
+      "type": "laser",
+      "x": 0,
+      "y": 3,
+      "angle": 0
+    },
+    {
+      "id": "dichroic1",
+      "type": "dichroic",
+      "params": {
+        "color": "red"
+      },
+      "x": 5,
+      "y": 3,
+      "angle": 45
+    },
+    {
+      "id": "moonstone1",
+      "type": "moonstone",
+      "x": 8,
+      "y": 1,
+      "angle": 180
+    },
+    {
+      "id": "moonstone2",
+      "type": "moonstone",
+      "x": 8,
+      "y": 5,
+      "angle": 270
+    },
+    {
+      "id": "day1",
+      "type": "sink",
+      "x": 4,
+      "y": 2,
+      "phase": "day",
+      "params": {
+        "required": 0.46
+      }
+    },
+    {
+      "id": "night1",
+      "type": "sink",
+      "x": 4,
+      "y": 6,
+      "phase": "night",
+      "params": {
+        "required": 0.23,
+        "each": true
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "splitter",
+      "count": 1
+    },
+    {
+      "type": "mirror",
+      "count": 2
+    }
+  ],
+  "intro": {
+    "en": "The night ring wants every colour in equal parts. By day something keeps taking them apart.",
+    "de": "Der Nachtring will alle Farben zu gleichen Teilen. Tagsüber nimmt sie etwas auseinander."
+  },
+  "par": 3,
+  "solution": [
+    {
+      "type": "splitter",
+      "x": 4,
+      "y": 3,
+      "angle": 45
+    },
+    {
+      "type": "mirror",
+      "x": 5,
+      "y": 1,
+      "angle": 45
+    },
+    {
+      "type": "mirror",
+      "x": 8,
+      "y": 3,
+      "angle": 135
+    }
+  ]
+}

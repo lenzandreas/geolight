@@ -1,0 +1,121 @@
+{
+  "schema": 1,
+  "id": "the-same-road",
+  "name": {
+    "en": "The Same Road",
+    "de": "Dieselbe Straße"
+  },
+  "dayNight": true,
+  "rotationStep": 45,
+  "grid": {
+    "w": 9,
+    "h": 7
+  },
+  "entities": [
+    {
+      "id": "laser1",
+      "type": "laser",
+      "x": 0,
+      "y": 3,
+      "angle": 0
+    },
+    {
+      "id": "moonstone1",
+      "type": "moonstone",
+      "x": 3,
+      "y": 6,
+      "angle": 270
+    },
+    {
+      "id": "day1",
+      "type": "sink",
+      "x": 8,
+      "y": 3,
+      "phase": "day",
+      "params": {
+        "required": 0.6,
+        "color": "yellow",
+        "strict": true
+      }
+    },
+    {
+      "id": "night1",
+      "type": "sink",
+      "x": 8,
+      "y": 3,
+      "phase": "night",
+      "params": {
+        "required": 0.3,
+        "color": "blue",
+        "strict": true
+      }
+    },
+    {
+      "id": "wall1",
+      "type": "wall",
+      "x": 7,
+      "y": 2,
+      "params": {
+        "w": 2,
+        "h": 1
+      }
+    },
+    {
+      "id": "wall2",
+      "type": "wall",
+      "x": 7,
+      "y": 4,
+      "params": {
+        "w": 2,
+        "h": 1
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "dichroic",
+      "count": 1,
+      "params": {
+        "color": "blue"
+      }
+    },
+    {
+      "type": "mirror",
+      "count": 3
+    }
+  ],
+  "intro": {
+    "en": "One way in, for yellow by day and for blue by night.",
+    "de": "Ein einziger Zugang, für Gelb am Tag und für Blau in der Nacht."
+  },
+  "par": 4,
+  "solution": [
+    {
+      "type": "dichroic",
+      "params": {
+        "color": "blue"
+      },
+      "x": 3,
+      "y": 3,
+      "angle": 45
+    },
+    {
+      "type": "mirror",
+      "x": 3,
+      "y": 0,
+      "angle": 45
+    },
+    {
+      "type": "mirror",
+      "x": 6,
+      "y": 0,
+      "angle": 135
+    },
+    {
+      "type": "mirror",
+      "x": 6,
+      "y": 6,
+      "angle": 45
+    }
+  ]
+}

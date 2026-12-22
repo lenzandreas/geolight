@@ -495,6 +495,29 @@ export const Phosphor: EntityType = {
   },
 };
 
+export const MOONSTONE_RADIUS = 0.3;
+
+/**
+ * A moonstone, a fixed part of a board with a day and a night. By day it catches all light that falls on it, from any
+ * side; by night it sends that light, colours and all, out as one beam along its angle. The tracer
+ * passes what it caught in as the `glow` parameter, power per channel. The beam is unpolarized.
+ */
+export const Moonstone: EntityType = {
+  id: 'moonstone',
+  category: 'structure',
+  defaults: { glow: null },
+  keepsLight: true,
+  surfaces(e, out) {
+    out.push({ shape: { kind: 'circle', c: centre(e), r: MOONSTONE_RADIUS }, entity: e, interact: receiver(e), catches: true });
+  },
+  emit(e, out) {
+    const glow = param<RGB | null>(e, Moonstone, 'glow');
+    if (!glow || glow[0] + glow[1] + glow[2] <= 0) return;
+    const d = fromAngle(e.angle);
+    out.push({ o: add(centre(e), scale(d, MOONSTONE_RADIUS + 0.01)), d, c: [...glow] as RGB, depth: 0, source: e.id });
+  },
+};
+
 /* ---------- Fibres ---------- */
 
 export const FIBRE_SIZE = 0.5;
@@ -531,7 +554,7 @@ export const Fibre: EntityType = {
   },
 };
 
-export const BUILTIN_TYPES: EntityType[] = [Laser, Bulb, Sun, Sink, Sensor, Mirror, Splitter, Filter, Dichroic, Lens, CurvedMirror, Prism, GlassBlock, Blocker, Wall, Slit, Polarizer, BlackHole, Photocell, Gate, Grating, Screen, Heater, Diffuser, Phosphor, Fibre];
+export const BUILTIN_TYPES: EntityType[] = [Laser, Bulb, Sun, Sink, Sensor, Mirror, Splitter, Filter, Dichroic, Lens, CurvedMirror, Prism, GlassBlock, Blocker, Wall, Slit, Polarizer, BlackHole, Photocell, Gate, Grating, Screen, Heater, Diffuser, Phosphor, Moonstone, Fibre];
 
 let registered = false;
 /** Idempotent registration of the built-in types. */

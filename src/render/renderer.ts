@@ -29,7 +29,7 @@ export interface RenderState {
   gridW: number;
   gridH: number;
   pieces: Entity[];
-  /** Day/night boards: what stands on the board in the other half (its cells are taken), and its light if that is to be shown. */
+  /** Day/night boards: the targets of the other half (their cells are taken), and its light if that is to be shown. */
   other?: { phase: Phase; entities: Entity[]; trace: TraceResult | null };
   trace: TraceResult;
   statuses: Map<string, TargetStatus>;
@@ -670,7 +670,7 @@ export class Renderer {
     for (const e of s.pieces) {
       if (drawLayer(e.type) === 'base') continue;
       const demand = e.type === 'sink' && varied ? need(e) / hungriest : undefined;
-      getDrawer(e.type)?.(e, { ctx, theme: t, time, status: s.statuses.get(e.id), demand, caught: s.trace.received.get(e.id) });
+      getDrawer(e.type)?.(e, { ctx, theme: t, time, status: s.statuses.get(e.id), demand, off: s.other?.phase === 'day', caught: s.trace.kept?.get(e.id) ?? s.trace.received.get(e.id) });
     }
 
     if (s.floating) {
@@ -724,8 +724,8 @@ export class Renderer {
     const taken = new Set(pieces.flatMap((e) => footprint(e).map(([x, y]) => `${x},${y}`)));
     for (const e of o.entities) {
       const cells = footprint(e);
-      if (cells.length > 1 || drawLayer(e.type) === 'base') {
-        // Walls and gates: the outline of their cells.
+      if (e.type === 'screen') {
+        // Screens: the outline of their cells.
         for (const [x, y] of cells) {
           roundRect(ctx, x + 0.1, y + 0.1, 0.8, 0.8, 0.12);
           ctx.strokeStyle = rgba(tint, 0.6);
@@ -741,7 +741,7 @@ export class Renderer {
       ctx.save();
       ctx.translate(e.x + (small ? 0.86 : 0.5), e.y + (small ? 0.14 : 0.5));
       if (small) ctx.scale(0.62, 0.62);
-      const colour = e.type === 'laser' || e.type === 'sink' ? resolveColor((e.params.color as string | undefined) ?? 'white') : null;
+      const colour = e.type === 'sink' ? resolveColor((e.params.color as string | undefined) ?? 'white') : null;
       this.drawSymbol(e, rgba(tint, 0.85), colour && colour.some((v) => v === 0) ? rgba(lightColor(this.theme, colour), 0.9) : null);
       drawBadge(ctx, 0.27, -0.27, 0.1, o.phase, rgba(tint, 0.95));
       ctx.restore();
@@ -749,38 +749,19 @@ export class Renderer {
     ctx.restore();
   }
 
-  /** A flat symbol for a level's thing, drawn round the origin: a ring, an eye, an arrow, a tilted line; anything else a diamond. `light`: its colour, if not white. */
+  /** A flat symbol for a target, drawn round the origin: a ring, or a sensor's eye. `light`: its colour, if not white. */
   private drawSymbol(e: Entity, line: string, light: string | null): void {
     const ctx = this.ctx;
     ctx.strokeStyle = line;
     ctx.lineWidth = 0.045;
     ctx.beginPath();
     if (e.type === 'sink') ctx.arc(0, 0, 0.2, 0, Math.PI * 2);
-    else if (e.type === 'sensor') {
+    else {
       ctx.moveTo(-0.24, 0);
       ctx.quadraticCurveTo(0, -0.24, 0.24, 0);
       ctx.quadraticCurveTo(0, 0.24, -0.24, 0);
       ctx.moveTo(0.05, 0);
       ctx.arc(0, 0, 0.05, 0, Math.PI * 2);
-    } else if (e.type === 'laser') {
-      const a = (e.angle * Math.PI) / 180;
-      const at = (x: number, y: number): [number, number] => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)];
-      ctx.moveTo(...at(-0.16, -0.17));
-      ctx.lineTo(...at(0.2, 0));
-      ctx.lineTo(...at(-0.16, 0.17));
-      ctx.closePath();
-    } else if (e.type === 'mirror') {
-      // Along the mirror's face (its angle is the way it looks), so its tilt can be read.
-      const a = (e.angle * Math.PI) / 180;
-      ctx.lineWidth = 0.06;
-      ctx.moveTo(-0.36 * Math.sin(a), 0.36 * Math.cos(a));
-      ctx.lineTo(0.36 * Math.sin(a), -0.36 * Math.cos(a));
-    } else {
-      ctx.moveTo(0, -0.2);
-      ctx.lineTo(0.2, 0);
-      ctx.lineTo(0, 0.2);
-      ctx.lineTo(-0.2, 0);
-      ctx.closePath();
     }
     ctx.stroke();
     if (light) {

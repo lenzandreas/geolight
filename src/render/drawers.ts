@@ -23,7 +23,9 @@ export interface DrawContext {
   demand?: number;
   /** Gates: currently open. */
   open?: boolean;
-  /** Glow stones: the light they caught. */
+  /** Lasers on a day/night board: it is night, so they are off. */
+  off?: boolean;
+  /** Glow stones and moonstones: the light they caught (moonstones: by day). */
   caught?: readonly number[];
 }
 
@@ -252,7 +254,7 @@ registerDrawer('slit', (e, { ctx, theme }) => {
 
 /* ---------- Sources ---------- */
 
-registerDrawer('laser', (e, { ctx, theme }) => {
+registerDrawer('laser', (e, { ctx, theme, off }) => {
   const col = lightColor(theme, resolveColor(param(e, getType('laser'), 'color')));
   local(e, ctx, () => {
     roundRect(ctx, -0.31, -0.21, 0.62, 0.42, 0.12);
@@ -265,14 +267,14 @@ registerDrawer('laser', (e, { ctx, theme }) => {
     ctx.lineWidth = 0.02;
     ctx.stroke();
     // Status light and nozzle.
-    ctx.fillStyle = rgba(col, 0.9);
+    ctx.fillStyle = rgba(col, off ? 0.25 : 0.9);
     ctx.beginPath();
     ctx.arc(-0.14, 0, 0.045, 0, Math.PI * 2);
     ctx.fill();
     roundRect(ctx, 0.22, -0.09, 0.14, 0.18, 0.05);
     ctx.fillStyle = theme.metalDark;
     ctx.fill();
-    softGlow(ctx, 0.34, 0, 0.22, col, 0.55);
+    if (!off) softGlow(ctx, 0.34, 0, 0.22, col, 0.55);
   });
   const pol = param<number | null>(e, getType('laser'), 'pol');
   if (pol !== null && pol !== undefined) {
@@ -651,6 +653,40 @@ registerDrawer('phosphor', (e, { ctx, theme, time, caught }) => {
   ctx.arc(c.x - 0.04, c.y - 0.04, 0.08, 0, Math.PI * 2);
   ctx.fillStyle = `rgba(255, 255, 255, ${0.25 + 0.4 * on})`;
   ctx.fill();
+});
+
+registerDrawer('moonstone', (e, { ctx, theme, time, caught }) => {
+  // A round milky stone with a bright crescent on the side its beam will leave from, and an arrow tip there.
+  // It fills with the colour of the light it holds: empty it is pale and dull.
+  const held = caught ? caught[0] + caught[1] + caught[2] : 0;
+  const col = held > 0 ? lightColor(theme, [caught![0], caught![1], caught![2]]) : theme.moon;
+  const on = Math.min(1, Math.sqrt(held));
+  const c = centre(e);
+  if (on > 0) softGlow(ctx, c.x, c.y, 0.55 * (1 + Math.sin(time * 1.1) * 0.03), col, 0.45 * on);
+  local(e, ctx, () => {
+    ctx.beginPath();
+    ctx.arc(0, 0, 0.28, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(46, 54, 104, 0.95)';
+    ctx.fill();
+    ctx.fillStyle = rgba(col, 0.12 + 0.6 * on);
+    ctx.fill();
+    ctx.strokeStyle = rgba(theme.moon, 0.85);
+    ctx.lineWidth = 0.03;
+    ctx.stroke();
+    // The crescent: the disc's front rim, less a disc shifted back.
+    ctx.beginPath();
+    ctx.arc(0, 0, 0.24, -Math.PI / 2, Math.PI / 2);
+    ctx.quadraticCurveTo(0.2, 0, 0, -0.24);
+    ctx.fillStyle = on > 0 ? rgba([255, 255, 255], 0.55 + 0.4 * on) : rgba(theme.moon, 0.7);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(0.33, -0.09);
+    ctx.lineTo(0.45, 0);
+    ctx.lineTo(0.33, 0.09);
+    ctx.closePath();
+    ctx.fillStyle = rgba(on > 0 ? col : theme.moon, 0.95);
+    ctx.fill();
+  });
 });
 
 /**

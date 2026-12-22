@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "id": "first-moon",
+  "name": {
+    "en": "First Moon",
+    "de": "Der erste Mond"
+  },
+  "introOnStart": true,
+  "dayNight": true,
+  "rotationStep": 45,
+  "grid": {
+    "w": 9,
+    "h": 7
+  },
+  "entities": [
+    {
+      "id": "laser1",
+      "type": "laser",
+      "x": 0,
+      "y": 4,
+      "angle": 0
+    },
+    {
+      "id": "moonstone1",
+      "type": "moonstone",
+      "x": 5,
+      "y": 1,
+      "angle": 0
+    },
+    {
+      "id": "day1",
+      "type": "sink",
+      "x": 8,
+      "y": 4,
+      "phase": "day",
+      "params": {
+        "required": 0.46
+      }
+    },
+    {
+      "id": "night1",
+      "type": "sink",
+      "x": 7,
+      "y": 6,
+      "phase": "night",
+      "params": {
+        "required": 0.46
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "splitter",
+      "count": 1
+    },
+    {
+      "type": "mirror",
+      "count": 1
+    }
+  ],
+  "intro": {
+    "en": "Lasers shine by day only. The moonstone catches light by day and sends it out at night, the way its tip points. Your pieces stay where they are; the buttons above the board switch between day and night.",
+    "de": "Laser leuchten nur am Tag. Der Mondstein fängt tagsüber Licht und schickt es nachts dorthin, wohin seine Spitze zeigt. Deine Teile bleiben stehen; die Knöpfe über dem Brett wechseln zwischen Tag und Nacht."
+  },
+  "par": 2,
+  "solution": [
+    {
+      "type": "splitter",
+      "x": 5,
+      "y": 4,
+      "angle": 45
+    },
+    {
+      "type": "mirror",
+      "x": 7,
+      "y": 1,
+      "angle": 135
+    }
+  ]
+}

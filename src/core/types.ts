@@ -3,7 +3,10 @@ import type { Shape } from './geometry';
 import type { Vec } from './math';
 import type { Light, TargetStatus } from './targets';
 
-/** The two halves of a day/night board (`dayNight` levels): each has its own light, the player's pieces stand in both. */
+/**
+ * The two halves of a day/night board (`dayNight` levels). Lasers shine by day only; the night's light is
+ * what moonstones caught by day. All pieces stand in both.
+ */
 export type Phase = 'day' | 'night';
 export const PHASES: readonly Phase[] = ['day', 'night'];
 
@@ -16,7 +19,7 @@ export const inPhase = <E extends { phase?: Phase }>(entities: readonly E[], pha
  * added by registering a new type without touching the tracer.
  */
 export interface Entity {
-  /** Boards with a day and a night: the half this entity belongs to (absent: it is there in both). */
+  /** Boards with a day and a night: the half this target belongs to (absent: it must come right in both). */
   phase?: Phase;
   /** Unique within a level. */
   id: string;
@@ -176,6 +179,11 @@ export interface EntityType {
    * for the light `caught`. The tracer passes it back in as the `glow` parameter (see `trace`).
    */
   glowFrom?(e: Entity, caught: RGB): RGB;
+  /**
+   * Pieces that keep the day's light for the night (moonstones), on boards with a day and a night: they
+   * shine by night with the light they caught by day, passed back in as the `glow` parameter (see `trace`).
+   */
+  keepsLight?: boolean;
   /** Targets (rings, sensors, screens, solar cells): what the received light amounts to. */
   status?(e: Entity, light: Light): TargetStatus;
 }
