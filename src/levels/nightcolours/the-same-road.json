@@ -33,7 +33,7 @@
       "y": 3,
       "phase": "day",
       "params": {
-        "required": 0.6,
+        "required": 0.3,
         "color": "yellow",
         "strict": true
       }
@@ -45,7 +45,31 @@
       "y": 3,
       "phase": "night",
       "params": {
+        "required": 0.15,
+        "color": "blue",
+        "strict": true
+      }
+    },
+    {
+      "id": "day2",
+      "type": "sink",
+      "x": 6,
+      "y": 0,
+      "phase": "day",
+      "params": {
         "required": 0.3,
+        "color": "yellow",
+        "strict": true
+      }
+    },
+    {
+      "id": "night2",
+      "type": "sink",
+      "x": 6,
+      "y": 0,
+      "phase": "night",
+      "params": {
+        "required": 0.15,
         "color": "blue",
         "strict": true
       }
@@ -81,12 +105,16 @@
     },
     {
       "type": "mirror",
-      "count": 3
+      "count": 2
+    },
+    {
+      "type": "splitter",
+      "count": 1
     }
   ],
   "intro": {
-    "en": "One way in, for yellow by day and for blue by night.",
-    "de": "Ein einziger Zugang, für Gelb am Tag und für Blau in der Nacht."
+    "en": "Two rings, yellow by day and blue by night. The day is quickly done.",
+    "de": "Zwei Ringe, gelb am Tag und blau in der Nacht. Der Tag ist schnell geschafft."
   },
   "par": 4,
   "solution": [
@@ -95,6 +123,18 @@
       "params": {
         "color": "blue"
       },
+      "x": 2,
+      "y": 3,
+      "angle": 135
+    },
+    {
+      "type": "mirror",
+      "x": 2,
+      "y": 6,
+      "angle": 135
+    },
+    {
+      "type": "splitter",
       "x": 3,
       "y": 3,
       "angle": 45
@@ -103,18 +143,6 @@
       "type": "mirror",
       "x": 3,
       "y": 0,
-      "angle": 45
-    },
-    {
-      "type": "mirror",
-      "x": 6,
-      "y": 0,
-      "angle": 135
-    },
-    {
-      "type": "mirror",
-      "x": 6,
-      "y": 6,
       "angle": 45
     }
   ]
