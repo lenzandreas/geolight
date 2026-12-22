@@ -112,7 +112,7 @@ export function universeScreen(o: UniverseOptions): UniverseScreen {
   canvas.width = Math.round(size.w * dpr);
   canvas.height = Math.round(size.h * dpr);
   const ctx = canvas.getContext('2d');
-  const near = nearLayer({ campaign, solved: (id) => !!o.progress.level(id), geo, compact });
+  const near = nearLayer({ campaign, solved: (id) => !!o.progress.level(id), geo, compact, screenW: size.w });
   const farScene = farDrawing(campaign, geo, k, fo);
   const far = farLayer(farScene.scene);
   const lit: Highlight = { hover: null, focus: null };
@@ -167,7 +167,10 @@ export function universeScreen(o: UniverseOptions): UniverseScreen {
       const box = near.cardBox(w.id);
       const a = { x: cam.t.x + cam.s * box.x0, y: cam.t.y + cam.s * box.y0 };
       const z = { x: cam.t.x + cam.s * box.x1, y: cam.t.y + cam.s * box.y1 };
-      if (a.x < 0 || a.y < HEADER_SPACE || z.x > size.w || z.y > size.h) fly(nearCam(campaign.galaxy(w.galaxy)!, w.id), () => settle(true));
+      if (a.x < 0 || a.y < HEADER_SPACE || z.x > size.w || z.y > size.h) {
+        arrived = '';
+        fly(nearCam(campaign.galaxy(w.galaxy)!, w.id), () => settle(true));
+      }
       redraw();
     });
     b.addEventListener('blur', () => {
@@ -218,10 +221,17 @@ export function universeScreen(o: UniverseOptions): UniverseScreen {
     banner.textContent = hint ?? '';
     banner.hidden = !hint;
   };
+  /**
+   * The galaxy under the middle of the screen when a galaxy was asked for. The camera can't centre one at
+   * the map's edge, so this may be its neighbour: the asked one keeps its name until the middle moves on.
+   */
+  let arrived = '';
   /** In the near view, names the galaxy under the middle of the screen, and tells the app when it changes. */
   const follow = () => {
     if (!isNear) return;
     const id = galaxyAt(geo, mapPoint(viewMiddle()));
+    if (id === arrived) return;
+    arrived = '';
     if (id === current) return;
     name(id);
     o.onPan(id);
@@ -247,6 +257,7 @@ export function universeScreen(o: UniverseOptions): UniverseScreen {
   /** After a gesture: tells the app the view it came to rest in, if that is the other one. */
   const announce = (toNear: boolean) => {
     const was = isNear;
+    if (was !== toNear) arrived = '';
     settle(toNear);
     if (was === toNear) return;
     quiet = true;
@@ -522,6 +533,7 @@ export function universeScreen(o: UniverseOptions): UniverseScreen {
     const galaxy = toNear ? campaign.galaxy(view.galaxy!) ?? campaign.galaxies[0] : null;
     if (galaxy) name(galaxy.id);
     const target = galaxy ? nearCam(galaxy, 'focus' in view ? view.focus : undefined) : farCam;
+    arrived = galaxy ? galaxyAt(geo, mapPoint(viewMiddle(), target)) : '';
     if (!animate || !el.isConnected) {
       stop();
       cam = target;

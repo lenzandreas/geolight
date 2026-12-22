@@ -25,7 +25,7 @@ src/game/       session (placing, undo, hints), saved progress, playtest data
 src/render/     Canvas 2D drawing
 src/ui/         screens and input
 src/audio/      sound effects and the notes rings hold
-src/notebook/   notebook pages
+src/notebook/   notebook pages: one per piece (pages.ts), one per galaxy (galaxyPages.ts)
 src/i18n/       English and German strings
 src/platform/   storage and service worker
 tests/          unit tests; tests/ui/ drives the play screen in a browser

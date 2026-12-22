@@ -6,8 +6,9 @@ import { trace } from '../src/core/tracer';
 import type { Entity } from '../src/core/types';
 import { Campaign } from '../src/game/campaign';
 import { Progress } from '../src/game/progress';
-import { LEVELS, WORLDS } from '../src/levels';
+import { GALAXIES, LEVELS, WORLDS } from '../src/levels';
 import { worldLevels } from '../src/level/worlds';
+import { GALAXY_PAGES, openGalaxyPages } from '../src/notebook/galaxyPages';
 import { openPages, PAGES } from '../src/notebook/pages';
 import { memoryStore } from './memoryStore';
 
@@ -20,16 +21,30 @@ describe('notebook', () => {
     expect(PAGES.map((p) => p.piece).sort()).toEqual(introduced);
   });
 
+  it('has exactly one page for every galaxy', () => {
+    expect(GALAXY_PAGES.map((p) => p.galaxy)).toEqual(GALAXIES.map((g) => g.id));
+  });
+
+  const all = [...PAGES.map((p) => ({ name: p.piece as string, ...p })), ...GALAXY_PAGES.map((p) => ({ name: p.galaxy, ...p }))];
+
   it('writes every page in English and German', () => {
-    for (const p of PAGES) for (const text of [p.law, p.text, p.wild]) expect(text.en && text.de, p.piece).toBeTruthy();
+    for (const p of all) for (const text of [p.law, p.text, p.wild]) expect(text.en && text.de, p.name).toBeTruthy();
+  });
+
+  it("draws a galaxy's scene on that galaxy's board", () => {
+    for (const p of GALAXY_PAGES) {
+      const galaxy = GALAXIES.find((g) => g.id === p.galaxy)!;
+      expect(p.scene.edges, p.galaxy).toBe(galaxy.edges);
+      expect(!!p.scene.dayNight, p.galaxy).toBe(!!galaxy.dayNight);
+    }
   });
 
   it('draws scenes that fit their board and light every ring in them', () => {
-    for (const p of PAGES) {
-      const entities = p.scene.entities.map((e, i) => ({ id: `e${i}`, type: e.type, x: e.x, y: e.y, angle: e.angle ?? 0, params: e.params ?? {} }));
-      for (const e of entities) expect(e.x >= 0 && e.y >= 0 && e.x < p.scene.w && e.y < p.scene.h, p.piece).toBe(true);
-      const result = trace(entities, { width: p.scene.w, height: p.scene.h });
-      for (const s of evaluate(entities, result).targets) expect(s.ok, `${p.piece}: ${s.id}`).toBe(true);
+    for (const { name, scene } of all) {
+      const entities = scene.entities.map((e, i) => ({ id: `e${i}`, type: e.type, x: e.x, y: e.y, angle: e.angle ?? 0, params: e.params ?? {}, ...(e.phase ? { phase: e.phase } : {}) }));
+      for (const e of entities) expect(e.x >= 0 && e.y >= 0 && e.x < scene.w && e.y < scene.h, name).toBe(true);
+      const result = trace(entities, { width: scene.w, height: scene.h, edges: scene.edges, dayNight: scene.dayNight });
+      for (const s of evaluate(entities, result).targets) expect(s.ok, `${name}: ${s.id}`).toBe(true);
     }
   });
 
@@ -40,6 +55,15 @@ describe('notebook', () => {
     expect(open()).toEqual(['mirror']);
     for (const id of worldLevels(WORLDS[0]).slice(0, 4)) solved.add(id);
     expect(open()).toEqual(['mirror', 'splitter']);
+  });
+
+  it("opens a galaxy's page when the galaxy opens", () => {
+    const solved = new Set<string>();
+    const campaign = new Campaign(WORLDS, LEVELS, (id) => solved.has(id), false, GALAXIES);
+    const open = () => openGalaxyPages(GALAXIES, (g) => campaign.galaxyOpen(g)).map((p) => p.galaxy);
+    expect(open()).toEqual(['beam']);
+    for (const id of ['mirror', 'splitter']) for (const level of worldLevels(WORLDS.find((w) => w.id === id)!).slice(0, 4)) solved.add(level);
+    expect(open()).toEqual(['beam', 'glow']);
   });
 
   it('remembers which pages were read, until progress is reset', () => {

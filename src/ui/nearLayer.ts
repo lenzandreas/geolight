@@ -69,13 +69,13 @@ export interface NearLayer {
   cardBox(id: string): Rect;
 }
 
-export function nearLayer(o: { campaign: Campaign; solved(id: string): boolean; geo: Universe; compact: boolean }): NearLayer {
+export function nearLayer(o: { campaign: Campaign; solved(id: string): boolean; geo: Universe; compact: boolean; screenW: number }): NearLayer {
   const { campaign, geo, compact } = o;
   const font = getComputedStyle(document.body).fontFamily;
   const fonts = {
     name: `${compact ? 11.52 : 13.12}px ${font}`,
     status: `${compact ? 11.52 : 11.52}px ${font}`,
-    title: `300 ${compact ? 48 : 73.6}px ${font}`,
+    title: (size: number) => `300 ${size}px ${font}`,
   };
   const nameLine = (compact ? 11.52 : 13.12) * 1.15;
   const colourOf = new Map(campaign.galaxies.map((g) => [g.id, g.colour]));
@@ -97,6 +97,24 @@ export function nearLayer(o: { campaign: Campaign; solved(id: string): boolean; 
     if (line) lines.push(line);
     return lines;
   };
+
+  // Each galaxy's title: over the middle of its top edge, moved in where a long name would leave the
+  // map's side (the camera stops there, so the rest could never be read), and smaller where it would be
+  // wider than the screen.
+  const TITLE = { size: compact ? 48 : 73.6, spacing: 0.24, margin: 24 };
+  const titles = geo.regions.map((r) => {
+    const g = campaign.galaxy(r.galaxy)!;
+    const text = loc(g.name).toUpperCase();
+    measure.font = fonts.title(TITLE.size);
+    const full = measure.measureText(text).width + TITLE.size * TITLE.spacing * (text.length - 1);
+    const fit = Math.min(1, (o.screenW - 2 * TITLE.margin) / full);
+    const size = TITLE.size * fit;
+    const half = (full * fit) / 2;
+    const middle = (r.bounds.x0 + r.bounds.x1) / 2;
+    const x = Math.max(half, Math.min(geo.width - half, middle));
+    const y = r.bounds.y0 - TITLE.size * 0.1;
+    return { text, x, y, font: fonts.title(size), spacing: size * TITLE.spacing, colour: g.colour, box: { x0: x - half, y0: y - size / 2, x1: x + half, y1: y + size / 2 } };
+  });
 
   const cards: Card[] = campaign.worlds.map((w) => {
     const r = geo.rects.get(w.id)!;
@@ -232,15 +250,14 @@ export function nearLayer(o: { campaign: Campaign; solved(id: string): boolean; 
       // Each galaxy's name, large and faint over its top edge.
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.font = fonts.title;
-      const spacing = (compact ? 48 : 73.6) * 0.24;
-      if ('letterSpacing' in ctx) (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = `${spacing}px`;
-      for (const r of geo.regions) {
-        if (!seen(r.bounds)) continue;
-        const g = campaign.galaxy(r.galaxy)!;
+      for (const title of titles) {
+        if (!seen(title.box)) continue;
+        ctx.font = title.font;
+        if ('letterSpacing' in ctx) (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = `${title.spacing}px`;
         ctx.globalAlpha = alpha * 0.14;
-        ctx.fillStyle = g.colour;
-        ctx.fillText(loc(g.name).toUpperCase(), (r.bounds.x0 + r.bounds.x1) / 2 + spacing / 2, r.bounds.y0 - (compact ? 48 : 73.6) * 0.1);
+        ctx.fillStyle = title.colour;
+        // Spacing follows the last letter too: half of it off centres the letters themselves.
+        ctx.fillText(title.text, title.x + title.spacing / 2, title.y);
       }
       if ('letterSpacing' in ctx) (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = '0px';
 

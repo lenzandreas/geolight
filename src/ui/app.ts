@@ -13,8 +13,7 @@ import { GameScreen, type GameScreenOptions } from './gameScreen';
 import { worldScreen } from './mapScreens';
 import type { WinCard } from './play/winCard';
 import { universeScreen, type UniverseScreen, type UniverseView } from './universeScreen';
-import type { NotebookPage } from '../notebook/pages';
-import { hasNewPage, notebookScreen, pageCard, readablePages } from './notebookScreen';
+import { hasNewPage, notebookScreen, pageCard, pageId, pagesBeside, type AnyPage, type NotebookTab } from './notebookScreen';
 import { settingsOverlay } from './settings';
 
 type Route =
@@ -45,6 +44,8 @@ export class App {
   private route: Route = { name: 'menu' };
   /** The world last opened, so the star map can centre on it. */
   private lastWorld: string | undefined;
+  /** The notebook's tab shown last, to come back to. */
+  private notebookTab: NotebookTab = 'pieces';
   private modalRoot = h('div', { class: 'modal-root' });
 
   constructor(private root: HTMLElement) {
@@ -245,6 +246,12 @@ export class App {
       notebookScreen({
         campaign: this.campaign(),
         progress: this.progress,
+        tab: this.notebookTab,
+        onTab: (tab) => {
+          this.notebookTab = tab;
+          screen.refresh!();
+          screen.el.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')?.focus();
+        },
         onBack: () => this.go({ name: 'map' }),
         onSettings: () => this.openSettings(),
         onPage: (page) => this.openPage(page),
@@ -260,15 +267,17 @@ export class App {
   }
 
   /** Show a notebook page over the current screen and mark it read. */
-  private openPage(page: NotebookPage): void {
-    const pages = readablePages(this.campaign());
+  private openPage(page: AnyPage): void {
+    const campaign = this.campaign();
+    const pages = pagesBeside(campaign, page);
     const i = pages.indexOf(page);
-    this.progress.markPageSeen(page.piece);
+    this.progress.markPageSeen(pageId(page));
     const close = () => {
       dialog.remove();
       this.current?.refresh?.();
     };
     const card = pageCard({
+      campaign,
       page,
       previous: pages[i - 1],
       next: pages[i + 1],
