@@ -1,7 +1,7 @@
 /**
  * The play screen: wires a headless Session to the renderer, the HUD and the player's input. Its parts
  * are in play/: camera, gestures (pointer), keys, tray, display (what the board shows while it eases
- * after the session), win card, day/night bar and messages. Rendering happens only while something moves.
+ * after the session), win card, day/night switch and messages. Rendering happens only while something moves.
  */
 import { voicesFor } from '../audio/harmony';
 import { sound } from '../audio/sound';
@@ -22,7 +22,7 @@ import type { BoardControl } from './play/control';
 import { Display } from './play/display';
 import { Gestures, type Listen } from './play/gestures';
 import { handleKey } from './play/keys';
-import { PhaseBar } from './play/phaseBar';
+import { PhaseSwitch } from './play/phaseSwitch';
 import { Toast } from './play/toast';
 import { Tray } from './play/tray';
 import { winCard, type WinCard } from './play/winCard';
@@ -64,9 +64,9 @@ export class GameScreen implements BoardControl {
   private readonly toast = new Toast();
   private readonly undoBtn: HTMLButtonElement;
   private readonly redoBtn: HTMLButtonElement;
-  /** Day/night boards: the half on screen (null: an ordinary board), and the buttons that switch it. */
+  /** Day/night boards: the half on screen (null: an ordinary board), and the switch. */
   private phase: Phase | null = null;
-  private readonly phaseBar: PhaseBar | null;
+  private readonly phaseSwitch: PhaseSwitch | null;
   /** The level has a polarizing cube, so beams show which way they swing. */
   private readonly swings: boolean;
 
@@ -111,8 +111,8 @@ export class GameScreen implements BoardControl {
       h('div', { class: 'level-title' }, h('span', { class: 'level-num' }, opts.kicker), h('span', { class: 'level-name' }, loc(level.name))),
       h('div', { class: 'header-actions' }, this.undoBtn, this.redoBtn, iconButton('reset', t('reset'), () => !this.won && this.session.reset()), iconButton('hint', t('hint'), () => this.showHint()), iconButton('settings', t('settings'), () => opts.onSettings())),
     );
-    this.phaseBar = this.phase ? new PhaseBar({ phase: (p) => this.showPhase(p), otherLight: () => this.requestFrame() }) : null;
-    this.tray = new Tray(this.session, {
+    this.phaseSwitch = this.phase ? new PhaseSwitch({ flip: () => this.flipPhase(), otherLight: () => this.requestFrame() }) : null;
+    this.tray = new Tray(this.session, this.phaseSwitch?.el ?? null, {
       onDown: (ev, key) => this.gestures.onTrayDown(ev, key),
       onEnter: (key) => {
         this.autoPlace(key);
@@ -122,7 +122,7 @@ export class GameScreen implements BoardControl {
       turn: (steps) => this.selectedId && this.turn(this.selectedId, steps),
       remove: () => this.removeSelected(),
     });
-    this.el = h('section', { class: 'screen game-screen' }, header, this.phaseBar?.el, this.board, this.tray.el);
+    this.el = h('section', { class: 'screen game-screen' }, header, this.board, this.tray.el);
     // Rooms levels need the height: on short landscape screens the tray moves to a side column (styles.css).
     if (this.camera.rooms) this.el.classList.add('rooms-level');
 
@@ -256,7 +256,7 @@ export class GameScreen implements BoardControl {
       gridW: grid.w,
       gridH: grid.h,
       pieces,
-      ...(phase ? { other: { phase: otherHalf(phase), entities: optics.filter((e) => e.phase && e.phase !== phase), trace: PhaseBar.otherLight ? display.otherTrace : null } } : {}),
+      ...(phase ? { other: { phase: otherHalf(phase), entities: optics.filter((e) => e.phase && e.phase !== phase), trace: PhaseSwitch.otherLight ? display.otherTrace : null } } : {}),
       trace: display.trace,
       swings: this.swings,
       statuses,
@@ -323,7 +323,7 @@ export class GameScreen implements BoardControl {
 
   /* ---------- HUD ---------- */
 
-  /** Bring the buttons, the tray and the day/night bar up to date. */
+  /** Bring the buttons, the tray and the day/night switch up to date. */
   private updateHud(): void {
     const { session, won } = this;
     this.undoBtn.disabled = !session.canUndo || won;
@@ -331,11 +331,13 @@ export class GameScreen implements BoardControl {
     this.tray.refresh(won);
     this.tray.showSelection((this.selectedId && session.get(this.selectedId)) || null);
     const halves = session.result().evaluation.phases;
-    if (this.phase && halves) this.phaseBar!.update(this.phase, halves);
+    if (this.phase && halves) this.phaseSwitch!.update(this.phase, halves);
   }
 
-  private showPhase(phase: Phase): void {
-    if (!this.phase || phase === this.phase) return;
+  /** Day/night boards: show the other half. */
+  private flipPhase(): void {
+    if (!this.phase) return;
+    const phase = otherHalf(this.phase);
     this.phase = phase;
     this.renderer.setTheme(phase === 'day' ? DAY : NIGHT);
     this.display.switchPhase();
@@ -402,7 +404,7 @@ export class GameScreen implements BoardControl {
     // Keys meant for something outside this screen are left alone.
     const target = ev.target as HTMLElement | null;
     if (target && target !== document.body && !this.el.contains(target)) return;
-    const actions = { hint: () => this.showHint(), remove: () => this.removeSelected(), otherPhase: () => this.phase && this.showPhase(otherHalf(this.phase)), exit: () => this.opts.onExit() };
+    const actions = { hint: () => this.showHint(), remove: () => this.removeSelected(), otherPhase: () => this.flipPhase(), exit: () => this.opts.onExit() };
     handleKey(ev, this, this.camera, actions, this.canvas, this.renderer.view.rotated);
   }
 }

@@ -447,7 +447,7 @@
     "name": {"en": "Crystals", "de": "Kristalle"},
     "object": "polCube",
     "parents": ["kaleidoscope", "gravity"],
-    "levels": ["clean-cut", "crossing-over", "sorted-twice", "air-or-mirror", "nothing-wasted", "in-plain-sight", "red-twice", "blue-on-both-sides", "no-mirrors"],
+    "levels": ["clean-cut", "air-or-mirror", "nothing-wasted", "in-plain-sight", "red-twice", "blue-on-both-sides", "no-mirrors", "crossing-over", "sorted-twice"],
     "shadow": "shadow-crystal"
   }
 ]

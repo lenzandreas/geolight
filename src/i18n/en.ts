@@ -7,6 +7,8 @@ export const en = {
   day: 'Day',
   night: 'Night',
   otherLight: "Show the other half's light",
+  toDay: 'Show day',
+  toNight: 'Show night',
   halfRight: 'solved',
   halfOpen: 'not solved yet',
   sensorTrippedDay: 'By day, a sensor sees light!',

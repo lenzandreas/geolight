@@ -26,6 +26,8 @@ export class Tray {
 
   constructor(
     private session: Session,
+    /** Day/night boards: the switch, at the right end. */
+    phaseSwitch: HTMLElement | null,
     private on: TrayActions,
   ) {
     this.list = h('div', { class: 'tray-list', role: 'toolbar', 'aria-label': t('tray') });
@@ -35,7 +37,7 @@ export class Tray {
     this.remove = iconButton('tray', t('removePiece'), () => on.remove());
     this.selBar = h('div', { class: 'sel-bar' }, this.left, this.right, this.remove);
     const dropLabel = h('div', { class: 'tray-drop-label', 'aria-hidden': 'true' }, icon('tray'), h('span', {}, t('removePiece')));
-    this.el = h('footer', { class: 'tray' }, this.list, this.selBar, dropLabel);
+    this.el = h('footer', { class: 'tray' }, this.list, this.selBar, phaseSwitch, dropLabel);
     this.build();
   }
 
