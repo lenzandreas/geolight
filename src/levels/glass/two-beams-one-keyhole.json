@@ -1,0 +1,117 @@
+{
+  "schema": 1,
+  "id": "two-beams-one-keyhole",
+  "name": {
+    "en": "Two Beams, One Keyhole",
+    "de": "Zwei Strahlen, ein Schlüsselloch"
+  },
+  "intro": {
+    "en": "Red and blue both have to get past the wall, and there is only one opening.",
+    "de": "Rot und Blau müssen beide an der Wand vorbei, und es gibt nur eine Öffnung."
+  },
+  "grid": {
+    "w": 11,
+    "h": 7
+  },
+  "par": 3,
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 3,
+      "angle": 0,
+      "params": {
+        "color": "red"
+      }
+    },
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "params": {
+        "color": "blue"
+      }
+    },
+    {
+      "type": "wall",
+      "x": 5,
+      "y": 0,
+      "params": {
+        "w": 1,
+        "h": 4
+      }
+    },
+    {
+      "type": "slit",
+      "x": 5,
+      "y": 4,
+      "angle": 0,
+      "params": {
+        "gap": 0.12,
+        "offset": 0.155
+      }
+    },
+    {
+      "type": "wall",
+      "x": 5,
+      "y": 5,
+      "params": {
+        "w": 1,
+        "h": 2
+      }
+    },
+    {
+      "type": "sink",
+      "x": 8,
+      "y": 6,
+      "params": {
+        "required": 0.9,
+        "color": "red",
+        "strict": true,
+        "radius": 0.25
+      }
+    },
+    {
+      "type": "sink",
+      "x": 9,
+      "y": 2,
+      "params": {
+        "required": 0.9,
+        "color": "blue",
+        "strict": true,
+        "radius": 0.25
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "mirror",
+      "count": 2
+    },
+    {
+      "type": "block",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "mirror",
+      "x": 3,
+      "y": 3,
+      "angle": 105
+    },
+    {
+      "type": "mirror",
+      "x": 4,
+      "y": 0,
+      "angle": 150
+    },
+    {
+      "type": "block",
+      "x": 1,
+      "y": 6,
+      "angle": 45
+    }
+  ]
+}

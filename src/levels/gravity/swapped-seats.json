@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "id": "swapped-seats",
+  "name": {
+    "en": "Swapped Seats",
+    "de": "Plätze getauscht"
+  },
+  "intro": {
+    "en": "Each ring lies straight ahead of a laser. Of the wrong one.",
+    "de": "Jeder Ring liegt genau vor einem Laser. Vor dem falschen."
+  },
+  "grid": {
+    "w": 12,
+    "h": 8
+  },
+  "par": 2,
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 3,
+      "angle": 0,
+      "params": {
+        "color": "red"
+      }
+    },
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 6,
+      "angle": 0,
+      "params": {
+        "color": "blue"
+      }
+    },
+    {
+      "type": "sink",
+      "x": 11,
+      "y": 6,
+      "params": {
+        "required": 0.9,
+        "color": "red",
+        "strict": true,
+        "radius": 0.3
+      }
+    },
+    {
+      "type": "sink",
+      "x": 11,
+      "y": 3,
+      "params": {
+        "required": 0.9,
+        "color": "blue",
+        "strict": true,
+        "radius": 0.3
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "blackHole",
+      "count": 2
+    }
+  ],
+  "solution": [
+    {
+      "type": "blackHole",
+      "x": 6,
+      "y": 4,
+      "angle": 0
+    },
+    {
+      "type": "blackHole",
+      "x": 6,
+      "y": 5,
+      "angle": 0
+    }
+  ]
+}

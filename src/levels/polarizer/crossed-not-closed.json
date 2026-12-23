@@ -1,0 +1,116 @@
+{
+  "schema": 1,
+  "id": "crossed-not-closed",
+  "name": {
+    "en": "Crossed, Not Closed",
+    "de": "Gekreuzt, nicht zu"
+  },
+  "intro": {
+    "en": "The two discs are crossed, so the light dies at the second one. A third disc in between helps, but the ring wants nearly all that the first disc lets through.",
+    "de": "Die beiden Scheiben sind gekreuzt, das Licht endet an der zweiten. Eine dritte dazwischen hilft, aber der Ring will fast alles, was die erste durchlässt."
+  },
+  "grid": {
+    "w": 11,
+    "h": 8
+  },
+  "par": 1,
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 6,
+      "angle": 0
+    },
+    {
+      "type": "polarizer",
+      "x": 1,
+      "y": 6,
+      "angle": 45
+    },
+    {
+      "id": "m1",
+      "type": "mirror",
+      "x": 4,
+      "y": 6,
+      "angle": 45,
+      "lock": "rotate"
+    },
+    {
+      "id": "m2",
+      "type": "mirror",
+      "x": 4,
+      "y": 2,
+      "angle": 45,
+      "lock": "rotate"
+    },
+    {
+      "type": "polarizer",
+      "x": 9,
+      "y": 2,
+      "angle": 135
+    },
+    {
+      "type": "sink",
+      "x": 10,
+      "y": 2,
+      "params": {
+        "required": 0.45
+      }
+    },
+    {
+      "type": "wall",
+      "x": 10,
+      "y": 1
+    },
+    {
+      "type": "wall",
+      "x": 10,
+      "y": 3
+    },
+    {
+      "type": "wall",
+      "x": 9,
+      "y": 1
+    },
+    {
+      "type": "wall",
+      "x": 9,
+      "y": 3
+    },
+    {
+      "type": "sensor",
+      "x": 6,
+      "y": 3
+    }
+  ],
+  "inventory": [
+    {
+      "type": "mirror",
+      "count": 2
+    },
+    {
+      "type": "polarizer",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "id": "m1",
+      "x": 4,
+      "y": 6,
+      "angle": 60
+    },
+    {
+      "id": "m2",
+      "x": 4,
+      "y": 2,
+      "angle": 30
+    },
+    {
+      "type": "mirror",
+      "x": 5,
+      "y": 4,
+      "angle": 0
+    }
+  ]
+}

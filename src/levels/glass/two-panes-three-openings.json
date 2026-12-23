@@ -1,0 +1,125 @@
+{
+  "schema": 1,
+  "id": "two-panes-three-openings",
+  "name": {
+    "en": "Two Panes, Three Openings",
+    "de": "Zwei Scheiben, drei Öffnungen"
+  },
+  "intro": {
+    "en": "Every opening is off-centre. Count the openings, then count the panes in the box.",
+    "de": "Jede Öffnung liegt außermittig. Zähl die Öffnungen und dann die Scheiben in der Kiste."
+  },
+  "grid": {
+    "w": 11,
+    "h": 8
+  },
+  "par": 4,
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 5,
+      "angle": 0
+    },
+    {
+      "type": "splitter",
+      "x": 7,
+      "y": 5,
+      "angle": 45
+    },
+    {
+      "type": "slit",
+      "x": 2,
+      "y": 6,
+      "angle": 90,
+      "params": {
+        "gap": 0.05,
+        "offset": 0.155
+      }
+    },
+    {
+      "type": "sink",
+      "x": 2,
+      "y": 7,
+      "params": {
+        "required": 0.45
+      }
+    },
+    {
+      "type": "slit",
+      "x": 7,
+      "y": 1,
+      "angle": 90,
+      "params": {
+        "gap": 0.05,
+        "offset": -0.227
+      }
+    },
+    {
+      "type": "sink",
+      "x": 7,
+      "y": 0,
+      "params": {
+        "required": 0.225
+      }
+    },
+    {
+      "type": "slit",
+      "x": 9,
+      "y": 1,
+      "angle": 90,
+      "params": {
+        "gap": 0.05,
+        "offset": -0.227
+      }
+    },
+    {
+      "type": "sink",
+      "x": 9,
+      "y": 0,
+      "params": {
+        "required": 0.225
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "block",
+      "count": 2
+    },
+    {
+      "type": "mirror",
+      "count": 1
+    },
+    {
+      "type": "splitter",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "block",
+      "x": 1,
+      "y": 5,
+      "angle": 60
+    },
+    {
+      "type": "block",
+      "x": 3,
+      "y": 5,
+      "angle": 75
+    },
+    {
+      "type": "mirror",
+      "x": 9,
+      "y": 5,
+      "angle": 45
+    },
+    {
+      "type": "splitter",
+      "x": 2,
+      "y": 5,
+      "angle": 135
+    }
+  ]
+}

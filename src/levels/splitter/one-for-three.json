@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "id": "one-for-three",
+  "name": {
+    "en": "One for Three",
+    "de": "Einer für drei"
+  },
+  "intro": {
+    "en": "Three rings, one splitter, and a splitter only ever makes two beams out of one.",
+    "de": "Drei Ringe, ein Strahlteiler, und der macht aus einem Strahl immer nur zwei."
+  },
+  "grid": {
+    "w": 10,
+    "h": 6
+  },
+  "par": 3,
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 3,
+      "angle": 0
+    },
+    {
+      "type": "sink",
+      "x": 0,
+      "y": 4,
+      "params": {
+        "required": 0.47
+      }
+    },
+    {
+      "type": "sink",
+      "x": 5,
+      "y": 5,
+      "params": {
+        "required": 0.23
+      }
+    },
+    {
+      "type": "sink",
+      "x": 1,
+      "y": 5,
+      "params": {
+        "required": 0.23
+      }
+    },
+    {
+      "type": "sensor",
+      "x": 6,
+      "y": 2
+    },
+    {
+      "type": "sensor",
+      "x": 5,
+      "y": 3
+    }
+  ],
+  "inventory": [
+    {
+      "type": "splitter",
+      "count": 1
+    },
+    {
+      "type": "mirror",
+      "count": 3
+    }
+  ],
+  "solution": [
+    {
+      "type": "splitter",
+      "x": 2,
+      "y": 3,
+      "angle": 165
+    },
+    {
+      "type": "mirror",
+      "x": 4,
+      "y": 3,
+      "angle": 45
+    },
+    {
+      "type": "mirror",
+      "x": 4,
+      "y": 0,
+      "angle": 105
+    }
+  ]
+}

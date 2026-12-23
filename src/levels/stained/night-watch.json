@@ -1,1 +1,150 @@
-{"schema": 1, "id": "night-watch", "name": {"en": "Night Watch", "de": "Nachtwache"}, "intro": {"en": "The eye must stay dark. Yellow glass swallows blue, and blue glass swallows yellow.", "de": "Das Auge muss dunkel bleiben. Gelbes Glas schluckt Blau, und blaues Glas schluckt Gelb."}, "grid": {"w": 7, "h": 3}, "par": 2, "entities": [{"type": "laser", "x": 0, "y": 2, "angle": 0}, {"type": "splitter", "x": 2, "y": 2, "angle": 45}, {"id": "b1", "type": "block", "x": 3, "y": 2, "angle": 0, "lock": "rotate"}, {"id": "b2", "type": "block", "x": 4, "y": 2, "angle": 0, "lock": "rotate"}, {"type": "slit", "x": 5, "y": 2, "angle": 0, "params": {"gap": 0.04, "offset": 0.108}}, {"type": "sink", "x": 6, "y": 2, "params": {"color": "yellow", "each": true, "strict": true, "required": 0.3}}, {"type": "sensor", "x": 2, "y": 0}, {"type": "wall", "x": 0, "y": 0, "params": {"w": 2, "h": 2}}, {"type": "wall", "x": 3, "y": 0, "params": {"w": 4, "h": 2}}], "inventory": [{"type": "filter", "count": 1, "params": {"color": "yellow"}}, {"type": "filter", "count": 1, "params": {"color": "blue"}}, {"type": "filter", "count": 1, "params": {"color": "red"}}, {"type": "filter", "count": 1, "params": {"color": "cyan"}}], "solution": [{"id": "b1", "x": 3, "y": 2, "angle": 60}, {"id": "b2", "x": 4, "y": 2, "angle": 45}, {"type": "filter", "params": {"color": "yellow"}, "x": 1, "y": 2, "angle": 0}, {"type": "filter", "params": {"color": "blue"}, "x": 2, "y": 1, "angle": 90}]}
+{
+  "schema": 1,
+  "id": "night-watch",
+  "name": {
+    "en": "Night Watch",
+    "de": "Nachtwache"
+  },
+  "intro": {
+    "en": "The eye must stay dark, and there is nothing in the box but glass.",
+    "de": "Das Auge muss dunkel bleiben, und in der Kiste ist nichts als Glas."
+  },
+  "grid": {
+    "w": 9,
+    "h": 7
+  },
+  "par": 3,
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 2,
+      "angle": 0,
+      "params": {
+        "color": "magenta"
+      }
+    },
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 5,
+      "angle": 0
+    },
+    {
+      "type": "laser",
+      "x": 2,
+      "y": 6,
+      "angle": 270,
+      "params": {
+        "color": "yellow"
+      }
+    },
+    {
+      "type": "laser",
+      "x": 4,
+      "y": 6,
+      "angle": 270
+    },
+    {
+      "type": "slit",
+      "x": 7,
+      "y": 2,
+      "angle": 0,
+      "params": {
+        "gap": 0.05,
+        "offset": 0.155
+      }
+    },
+    {
+      "type": "sink",
+      "x": 8,
+      "y": 2,
+      "params": {
+        "required": 0.45,
+        "color": "blue",
+        "strict": true
+      }
+    },
+    {
+      "type": "sink",
+      "x": 8,
+      "y": 5,
+      "params": {
+        "required": 0.6,
+        "color": "cyan",
+        "strict": true
+      }
+    },
+    {
+      "type": "sensor",
+      "x": 2,
+      "y": 0
+    },
+    {
+      "type": "slit",
+      "x": 4,
+      "y": 1,
+      "angle": 90,
+      "params": {
+        "gap": 0.05,
+        "offset": -0.155
+      }
+    },
+    {
+      "type": "sink",
+      "x": 4,
+      "y": 0,
+      "params": {
+        "required": 0.6,
+        "color": "cyan",
+        "strict": true
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "block",
+      "count": 1
+    },
+    {
+      "type": "filter",
+      "count": 1,
+      "params": {
+        "color": "cyan"
+      }
+    },
+    {
+      "type": "filter",
+      "count": 1,
+      "params": {
+        "color": "blue"
+      }
+    }
+  ],
+  "solution": [
+    {
+      "type": "block",
+      "x": 4,
+      "y": 2,
+      "angle": 30
+    },
+    {
+      "type": "filter",
+      "x": 4,
+      "y": 5,
+      "angle": 45,
+      "params": {
+        "color": "cyan"
+      }
+    },
+    {
+      "type": "filter",
+      "x": 2,
+      "y": 2,
+      "angle": 45,
+      "params": {
+        "color": "blue"
+      }
+    }
+  ]
+}

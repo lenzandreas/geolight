@@ -11,7 +11,7 @@ The estimate rests on one player's ratings of about 100 levels, from 1 (trivial)
 - **Glow is easy to picture.** Glow worlds are rated easy, whatever bends the light: sunlight through a prism or a grating (Sunbow, five levels rated 1, solved in 5 to 30 s), glow stones (Afterglow, 1–2) and frosted glass (Haze, all 2 but one). A glow fans out on its own, so where its colours go is no surprise, and wide bands and big rings forgive a lot.
 - **An intro that names the spot gives the level away.** Burning Glass ("one lens … exactly where they meet") takes 10 s.
 - **Amounts stay hard and unmeasured.** Nothing to Spare (Shares, rated 4, 6 minutes) is two splitters and two lasers of unequal power; the model sees a few foreseen mirror turns.
-- **Colour mirrors stay overrated.** Blue Key, Colour Trade and Projector: rated 2, solved in about a minute, effort 85 to 180.
+- **Colour mirrors stay overrated.** Blue Key, Colour Trade (both since replaced, see `docs/BEAMS-IDEAS.md`) and Projector: rated 2, solved in about a minute, effort 85 to 180.
 
 ### Where the model stands
 

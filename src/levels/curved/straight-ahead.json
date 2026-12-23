@@ -1,0 +1,88 @@
+{
+  "schema": 1,
+  "id": "straight-ahead",
+  "name": {
+    "en": "Straight Ahead",
+    "de": "Geradeaus"
+  },
+  "intro": {
+    "en": "Both rings lie dead ahead of their lasers. If only nothing heavy stood in between.",
+    "de": "Beide Ringe liegen genau vor ihren Lasern. Stünde nur nichts Schweres dazwischen."
+  },
+  "grid": {
+    "w": 12,
+    "h": 7
+  },
+  "par": 2,
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 2,
+      "angle": 0,
+      "params": {
+        "color": "red"
+      }
+    },
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 4,
+      "angle": 0,
+      "params": {
+        "color": "blue"
+      }
+    },
+    {
+      "type": "blackHole",
+      "x": 7,
+      "y": 3
+    },
+    {
+      "type": "sink",
+      "x": 11,
+      "y": 2,
+      "params": {
+        "required": 0.9,
+        "color": "red",
+        "strict": true,
+        "radius": 0.2
+      }
+    },
+    {
+      "type": "sink",
+      "x": 11,
+      "y": 4,
+      "params": {
+        "required": 0.9,
+        "color": "blue",
+        "strict": true,
+        "radius": 0.2
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "blackHole",
+      "count": 1
+    },
+    {
+      "type": "heater",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "blackHole",
+      "x": 7,
+      "y": 1,
+      "angle": 0
+    },
+    {
+      "type": "heater",
+      "x": 6,
+      "y": 3,
+      "angle": 90
+    }
+  ]
+}

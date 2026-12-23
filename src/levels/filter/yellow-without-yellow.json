@@ -1,0 +1,105 @@
+{
+  "schema": 1,
+  "id": "yellow-without-yellow",
+  "name": {
+    "en": "Yellow Without Yellow",
+    "de": "Gelb ohne Gelb"
+  },
+  "intro": {
+    "en": "The ring wants pure yellow. There is no yellow glass, and red glass behind green glass lets nothing through.",
+    "de": "Der Ring will reines Gelb. Gelbes Glas gibt es nicht, und rotes Glas hinter grünem lässt nichts durch."
+  },
+  "grid": {
+    "w": 10,
+    "h": 6
+  },
+  "par": 4,
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 3,
+      "angle": 0
+    },
+    {
+      "type": "mirror",
+      "x": 4,
+      "y": 2,
+      "angle": 45
+    },
+    {
+      "type": "sink",
+      "x": 9,
+      "y": 3,
+      "params": {
+        "required": 0.3,
+        "color": "yellow",
+        "each": true,
+        "strict": true
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "filter",
+      "count": 1,
+      "params": {
+        "color": "red"
+      }
+    },
+    {
+      "type": "filter",
+      "count": 1,
+      "params": {
+        "color": "green"
+      }
+    },
+    {
+      "type": "filter",
+      "count": 1,
+      "params": {
+        "color": "magenta"
+      }
+    },
+    {
+      "type": "splitter",
+      "count": 1
+    },
+    {
+      "type": "mirror",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "splitter",
+      "x": 4,
+      "y": 3,
+      "angle": 45
+    },
+    {
+      "type": "mirror",
+      "x": 9,
+      "y": 2,
+      "angle": 135
+    },
+    {
+      "type": "filter",
+      "x": 7,
+      "y": 3,
+      "angle": 45,
+      "params": {
+        "color": "red"
+      }
+    },
+    {
+      "type": "filter",
+      "x": 5,
+      "y": 2,
+      "angle": 45,
+      "params": {
+        "color": "green"
+      }
+    }
+  ]
+}
