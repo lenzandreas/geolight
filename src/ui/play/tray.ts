@@ -34,7 +34,7 @@ export class Tray {
     this.list.addEventListener('scroll', () => this.updateFade(), { passive: true });
     this.left = iconButton('rotl', t('rotateLeft'), () => on.turn(-1));
     this.right = iconButton('rotr', t('rotateRight'), () => on.turn(1));
-    this.remove = iconButton('tray', t('removePiece'), () => on.remove());
+    this.remove = iconButton('tray', t('removePiece'), () => on.remove(), 'put-back');
     this.selBar = h('div', { class: 'sel-bar' }, this.left, this.right, this.remove);
     const dropLabel = h('div', { class: 'tray-drop-label', 'aria-hidden': 'true' }, icon('tray'), h('span', {}, t('removePiece')));
     this.el = h('footer', { class: 'tray' }, this.list, this.selBar, phaseSwitch, dropLabel);

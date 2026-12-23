@@ -487,11 +487,37 @@ button {
   /* Hidden bars take no room, so the tray gets the full width until a piece is selected. */
   display: none;
   flex: none;
-  gap: 2px;
-  padding: 4px;
-  border-radius: 14px;
+  gap: 6px;
+  padding: 5px;
+  border-radius: 17px;
   background: var(--panel);
   border: 1px solid var(--panel-edge);
+}
+.sel-bar .icon-btn {
+  width: 44px;
+  background: rgba(150, 160, 255, 0.14);
+  color: var(--accent-strong);
+  transition: background 0.2s, color 0.2s, transform 0.15s;
+}
+.sel-bar .icon-btn .icon {
+  width: 25px;
+  height: 25px;
+}
+.sel-bar .icon-btn:hover:not(:disabled) {
+  background: rgba(150, 160, 255, 0.28);
+  color: #fff;
+}
+.sel-bar .icon-btn:active:not(:disabled) {
+  transform: scale(0.93);
+}
+/* Taking the piece off the board is set apart from turning it. */
+.sel-bar .put-back {
+  background: rgba(255, 143, 168, 0.13);
+  color: var(--danger);
+}
+.sel-bar .put-back:hover:not(:disabled) {
+  background: rgba(255, 143, 168, 0.26);
+  color: #ffc2d0;
 }
 .sel-bar.visible {
   display: flex;
@@ -707,6 +733,14 @@ button {
   }
   .game-header {
     min-height: 48px;
+  }
+  .sel-bar {
+    gap: 5px;
+    padding: 4px;
+  }
+  .sel-bar .icon-btn {
+    width: 40px;
+    height: 40px;
   }
   /* The buttons of the selected piece need the room. */
   .sel-bar.visible + .phase-bar .other-light {
