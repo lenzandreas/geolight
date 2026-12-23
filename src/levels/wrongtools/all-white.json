@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "id": "all-white",
+  "name": {
+    "en": "All White",
+    "de": "Alles in Weiß"
+  },
+  "intro": {
+    "en": "Two rings want half of the white light each. In the box: three prisms. No splitter, no mirror, and please no rainbow.",
+    "de": "Zwei Ringe wollen je die Hälfte des weißen Lichts. In der Kiste: drei Prismen. Kein Strahlteiler, kein Spiegel, und bitte kein Regenbogen."
+  },
+  "grid": {
+    "w": 10,
+    "h": 11
+  },
+  "par": 3,
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 5,
+      "angle": 0
+    },
+    {
+      "type": "sink",
+      "x": 4,
+      "y": 0,
+      "params": {
+        "each": true,
+        "required": 0.45,
+        "radius": 0.25
+      }
+    },
+    {
+      "type": "sink",
+      "x": 4,
+      "y": 10,
+      "params": {
+        "each": true,
+        "required": 0.45,
+        "radius": 0.25
+      }
+    },
+    {
+      "type": "sensor",
+      "x": 5,
+      "y": 2
+    },
+    {
+      "type": "sensor",
+      "x": 5,
+      "y": 8
+    }
+  ],
+  "inventory": [
+    {
+      "type": "prism",
+      "count": 3
+    }
+  ],
+  "solution": [
+    {
+      "type": "prism",
+      "x": 2,
+      "y": 5,
+      "angle": 0
+    },
+    {
+      "type": "prism",
+      "x": 4,
+      "y": 2,
+      "angle": 75
+    },
+    {
+      "type": "prism",
+      "x": 4,
+      "y": 8,
+      "angle": 45
+    }
+  ]
+}

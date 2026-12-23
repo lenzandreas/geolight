@@ -27,3 +27,28 @@ With `--deep`, every level has a single winning layout except Straight Ahead (tw
 | Stained Glass | Four Beams, Three Panes | Eclipse | Every pane stands on a crossing and works for both beams. | Colour each beam on its own: a pane short. | 66 |
 | Curved Space | Straight Ahead | Odd Angle | Both rings lie straight ahead, but a bolted hole pulls both beams off. A second hole and warm air hold them straight. | Either piece alone: both beams end up in the same ring. | 57 |
 | Spectrometer | All Three at Once | Far Apart | One lens catches all three colours and sorts them to three rings. | Bend one colour after another: there is only one lens. | 88 |
+
+## The Wrong Tools
+
+World `wrongtools`, after **Shimmer**, with the colour mirror as its extra piece. Its idea in one sentence: the piece you obviously need is never in the box, so another one has to do its job (point 11, with 3 and 6). It is meant to be solved by thinking: light runs along rows, columns and clear angles, and apart from two eyes in All White nothing is there only to close other solutions. No level has a wall.
+
+What the pieces can do that nobody expects of them (all of it follows from the ordinary optics, none of it is special to these levels):
+
+- **A prism turns white light without a rainbow.** Light that is reflected inside it leaves with all its colours together: at 15° or 105° it turns a level beam by exactly 90°, about 0.39 cells beside the middle of the prism.
+- **A prism with its tip in the beam is a fork.** At 0° a beam through the middle leaves as two halves, 60° up and 60° down, still white. Shift the beam a little before it and all of it goes to one side.
+- **A glass block is a mirror near its edge.** Light that enters beside a corner is reflected inside. A slanted beam meets some cells far enough from the middle.
+- **A reflection turns a shift over.** Glass on a crossing moves both beams; after an odd number of mirrors one of them is off to the other side.
+
+| # | Level | Twist | Trap | Par | Layouts | Effort |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | Cold Shoulder | The hot plate is a shade: it stands where two beams cross, stops both and bends a third. | One cell further left: the ring is full and one eye is shut, the other stays awake. | 1 | 1 | 12 |
+| 2 | Swapped Labels | The polarizer takes out a colour, the blue pane takes out a swing. | The polarizer for the ring with the swing: only a blue pane is left for the red ring. | 3 | 1 | 2 |
+| 3 | Odd Shares | A colour mirror is a splitter that knows thirds. | The colour mirror in the other arm: the ring for a third stops at 78 %, one for a quarter at 69 %. | 3 | 1 | 2 |
+| 4 | Round the Corner in White | The prism is a mirror for white light. | The prism alone: the white beam goes round the corner and passes just beside the ring. The pane has to nudge it first. | 1 | 1 | 32 |
+| 5 | Switching Points | A pane of glass is a railway switch for a prism, and on the crossing it sets two. | The pane right in front of one prism: that ring is full, the other stays at 56 %. | 1 | 2 | 35 |
+| 6 | Turned Away | One pane is a mirror for two beams at once. | The pane in the right cell but square to the board: each beam bounces into the other one's laser, which shows that glass can reflect. | 1 | 1 | 28 |
+| 7 | All White | Three prisms are a splitter and two mirrors. | Turning the first prism so that it bends the beam: a rainbow, and no ring wants one colour. | 3 | 2 | 92 |
+| 8 | Sorted by Clear Glass | Clear glass sorts colours: it shifts red and blue the same way, but blue still has three mirrors to go. | The pane in front of the prism: both colours go up. In one beam only: one colour is sorted, the other still goes both ways. | 1 | 2 | 31 |
+| ☾ | No Shade in the Box (shadow) | Two panes of different colours in a row are a shade, and each pane colours a point on both screens. | — | 3 | 1 | 10 |
+
+All White meets the bar of 80 tries (with `check --deep`). The others don't, on purpose: the model counts moves, and here the difficulty is to think of the move at all. It also misses amounts (Odd Shares). Where two layouts win, they are the same idea with the pane turned by 15° or 30°, except in All White, whose second one starts a cell further right. For the shadow level `check` runs out of time; the single layout follows from the two pictures: each dark point needs two panes of different colours in its line, and with three panes they have to share one.

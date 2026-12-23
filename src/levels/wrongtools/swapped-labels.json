@@ -1,0 +1,109 @@
+{
+  "schema": 1,
+  "id": "swapped-labels",
+  "name": {
+    "en": "Swapped Labels",
+    "de": "Vertauschte Etiketten"
+  },
+  "intro": {
+    "en": "One ring wants pure red, and the only pane is blue. The other wants light that swings upright, and there is only one polarizer.",
+    "de": "Ein Ring will reines Rot, und die einzige Scheibe ist blau. Der andere will Licht, das aufrecht schwingt, und es gibt nur einen Polarisator."
+  },
+  "grid": {
+    "w": 10,
+    "h": 7
+  },
+  "par": 3,
+  "rotationStep": 45,
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 3,
+      "angle": 0,
+      "params": {
+        "color": "red",
+        "pol": 0
+      }
+    },
+    {
+      "type": "laser",
+      "x": 2,
+      "y": 6,
+      "angle": 270,
+      "params": {
+        "color": "blue",
+        "pol": 90
+      }
+    },
+    {
+      "type": "dichroic",
+      "x": 2,
+      "y": 3,
+      "angle": 45,
+      "params": {
+        "color": "blue"
+      }
+    },
+    {
+      "type": "sink",
+      "x": 9,
+      "y": 3,
+      "params": {
+        "color": "red",
+        "strict": true,
+        "required": 0.45
+      }
+    },
+    {
+      "type": "sink",
+      "x": 5,
+      "y": 0,
+      "params": {
+        "pol": 90,
+        "strict": true,
+        "required": 0.45
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "splitter",
+      "count": 1
+    },
+    {
+      "type": "polarizer",
+      "count": 1
+    },
+    {
+      "type": "filter",
+      "count": 1,
+      "params": {
+        "color": "blue"
+      }
+    }
+  ],
+  "solution": [
+    {
+      "type": "splitter",
+      "x": 5,
+      "y": 3,
+      "angle": 45
+    },
+    {
+      "type": "polarizer",
+      "x": 7,
+      "y": 3,
+      "angle": 0
+    },
+    {
+      "type": "filter",
+      "params": {
+        "color": "blue"
+      },
+      "x": 5,
+      "y": 1,
+      "angle": 90
+    }
+  ]
+}

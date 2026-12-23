@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "id": "turned-away",
+  "name": {
+    "en": "Turned Away",
+    "de": "Abgewiesen"
+  },
+  "intro": {
+    "en": "Both beams run away from their rings, and there is no mirror. Just a pane of glass, and glass lets light through. Mostly.",
+    "de": "Beide Strahlen laufen von ihren Ringen weg, und es gibt keinen Spiegel. Nur eine Glasscheibe, und Glas lässt Licht durch. Meistens."
+  },
+  "grid": {
+    "w": 13,
+    "h": 9
+  },
+  "par": 1,
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 1,
+      "angle": 30,
+      "params": {
+        "color": "red"
+      }
+    },
+    {
+      "type": "laser",
+      "x": 12,
+      "y": 1,
+      "angle": 150,
+      "params": {
+        "color": "blue"
+      }
+    },
+    {
+      "type": "sink",
+      "x": 4,
+      "y": 0,
+      "params": {
+        "color": "red",
+        "strict": true
+      }
+    },
+    {
+      "type": "sink",
+      "x": 8,
+      "y": 0,
+      "params": {
+        "color": "blue",
+        "strict": true
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "block",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "block",
+      "x": 6,
+      "y": 4,
+      "angle": 45
+    }
+  ]
+}

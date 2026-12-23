@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "id": "white-corner",
+  "name": {
+    "en": "Round the Corner in White",
+    "de": "Weiß um die Ecke"
+  },
+  "intro": {
+    "en": "The ring wants white light with every colour in it. A prism takes white light apart. So what is it doing in this box, and where is the mirror?",
+    "de": "Der Ring will weißes Licht mit allen Farben. Ein Prisma zerlegt weißes Licht. Was macht es also in dieser Kiste, und wo ist der Spiegel?"
+  },
+  "grid": {
+    "w": 10,
+    "h": 10
+  },
+  "par": 1,
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 8,
+      "angle": 0
+    },
+    {
+      "id": "g1",
+      "type": "block",
+      "x": 3,
+      "y": 8,
+      "angle": 0,
+      "lock": "rotate"
+    },
+    {
+      "type": "sink",
+      "x": 6,
+      "y": 1,
+      "params": {
+        "each": true,
+        "radius": 0.25
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "prism",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "id": "g1",
+      "x": 3,
+      "y": 8,
+      "angle": 30
+    },
+    {
+      "type": "prism",
+      "x": 6,
+      "y": 8,
+      "angle": 105
+    }
+  ]
+}

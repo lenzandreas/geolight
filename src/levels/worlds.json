@@ -491,5 +491,16 @@
     "parents": ["mirrorbox"],
     "levels": ["one-way-only", "let-them-sleep", "do-not-disturb", "behind-closed-doors", "second-voice", "pin-drop"],
     "shadow": "shadow-whispers"
+  },
+  {
+    "id": "wrongtools",
+    "galaxy": "beam",
+    "map": {"x": 6, "y": -0.2},
+    "name": {"en": "The Wrong Tools", "de": "Falsches Werkzeug"},
+    "about": {"en": "The piece you obviously need is never in the box, so another one has to do its job: glass is a mirror, a prism turns white light without a rainbow, a polarizer sorts colours. Every level looks impossible until a piece turns out to do something nobody asked of it.", "de": "Das Teil, das man offensichtlich braucht, liegt nie in der Kiste, also muss ein anderes seine Arbeit machen: Glas ist ein Spiegel, ein Prisma lenkt weißes Licht ohne Regenbogen um, ein Polarisator sortiert Farben. Jedes Level sieht unmöglich aus, bis ein Teil etwas kann, was niemand von ihm erwartet hat."},
+    "parents": ["shimmer"],
+    "extra": "dichroic",
+    "levels": ["cold-shoulder", "swapped-labels", "odd-shares", "white-corner", "points", "turned-away", "all-white", "clear-sorting"],
+    "shadow": "shadow-wrongtools"
   }
 ]
