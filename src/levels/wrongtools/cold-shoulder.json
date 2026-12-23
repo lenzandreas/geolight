@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "id": "cold-shoulder",
+  "name": {
+    "en": "Cold Shoulder",
+    "de": "Kalte Schulter"
+  },
+  "intro": {
+    "en": "Two eyes are wide awake, and there is nothing in the box to shut them with. Only a hot plate, and that is for bending light. Isn't it?",
+    "de": "Zwei Augen sind hellwach, und in der Kiste liegt nichts, um sie zu schließen. Nur eine Heizplatte, und die ist zum Lichtbiegen da. Oder?"
+  },
+  "grid": {
+    "w": 11,
+    "h": 8
+  },
+  "par": 1,
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 3,
+      "angle": 0,
+      "params": {
+        "color": "green"
+      }
+    },
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 4,
+      "angle": 0,
+      "params": {
+        "color": "red"
+      }
+    },
+    {
+      "type": "laser",
+      "x": 5,
+      "y": 7,
+      "angle": 270,
+      "params": {
+        "color": "blue"
+      }
+    },
+    {
+      "type": "sink",
+      "x": 8,
+      "y": 2,
+      "params": {
+        "color": "green",
+        "strict": true
+      }
+    },
+    {
+      "type": "sensor",
+      "x": 10,
+      "y": 4
+    },
+    {
+      "type": "sensor",
+      "x": 5,
+      "y": 0
+    }
+  ],
+  "inventory": [
+    {
+      "type": "heater",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "heater",
+      "x": 5,
+      "y": 4,
+      "angle": 270
+    }
+  ]
+}

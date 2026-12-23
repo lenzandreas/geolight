@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "id": "points",
+  "name": {
+    "en": "Switching Points",
+    "de": "Weichenstellung"
+  },
+  "intro": {
+    "en": "Both prisms are bolted down and throw half of the light away. Both rings are half full. In the box: one small pane of clear glass.",
+    "de": "Beide Prismen sind festgeschraubt und werfen die Hälfte des Lichts weg. Beide Ringe sind halb voll. In der Kiste: eine kleine Scheibe klares Glas."
+  },
+  "grid": {
+    "w": 11,
+    "h": 11
+  },
+  "par": 1,
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 4,
+      "angle": 0
+    },
+    {
+      "type": "laser",
+      "x": 3,
+      "y": 0,
+      "angle": 90
+    },
+    {
+      "type": "prism",
+      "x": 5,
+      "y": 4,
+      "angle": 0
+    },
+    {
+      "type": "prism",
+      "x": 3,
+      "y": 7,
+      "angle": 90
+    },
+    {
+      "type": "sink",
+      "x": 7,
+      "y": 1,
+      "params": {
+        "each": true
+      }
+    },
+    {
+      "type": "sink",
+      "x": 6,
+      "y": 9,
+      "params": {
+        "each": true
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "block",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "block",
+      "x": 3,
+      "y": 4,
+      "angle": 30
+    }
+  ]
+}

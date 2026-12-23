@@ -1,0 +1,96 @@
+{
+  "schema": 1,
+  "id": "clear-sorting",
+  "name": {
+    "en": "Sorted by Clear Glass",
+    "de": "Farblos sortiert"
+  },
+  "intro": {
+    "en": "Red and blue arrive together at a prism that sends half of everything each way. Red belongs above, blue below. In the box: one pane of clear glass, which has never cared about colours.",
+    "de": "Rot und Blau kommen zusammen bei einem Prisma an, das von allem die Hälfte in jede Richtung schickt. Rot gehört nach oben, Blau nach unten. In der Kiste: eine Scheibe klares Glas, der Farben immer egal waren."
+  },
+  "grid": {
+    "w": 12,
+    "h": 9
+  },
+  "par": 1,
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 4,
+      "angle": 0,
+      "params": {
+        "color": "red"
+      }
+    },
+    {
+      "type": "laser",
+      "x": 2,
+      "y": 0,
+      "angle": 90,
+      "params": {
+        "color": "blue"
+      }
+    },
+    {
+      "type": "mirror",
+      "x": 2,
+      "y": 7,
+      "angle": 135
+    },
+    {
+      "type": "mirror",
+      "x": 5,
+      "y": 7,
+      "angle": 45
+    },
+    {
+      "type": "dichroic",
+      "x": 5,
+      "y": 4,
+      "angle": 45,
+      "params": {
+        "color": "blue"
+      }
+    },
+    {
+      "type": "prism",
+      "x": 7,
+      "y": 4,
+      "angle": 0
+    },
+    {
+      "type": "sink",
+      "x": 9,
+      "y": 1,
+      "params": {
+        "color": "red",
+        "strict": true
+      }
+    },
+    {
+      "type": "sink",
+      "x": 9,
+      "y": 7,
+      "params": {
+        "color": "blue",
+        "strict": true
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "block",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "block",
+      "x": 2,
+      "y": 4,
+      "angle": 30
+    }
+  ]
+}

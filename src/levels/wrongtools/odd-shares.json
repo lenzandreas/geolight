@@ -1,0 +1,94 @@
+{
+  "schema": 1,
+  "id": "odd-shares",
+  "name": {
+    "en": "Odd Shares",
+    "de": "Krumme Anteile"
+  },
+  "intro": {
+    "en": "A third, two quarters and a sixth, in any colour you like. A splitter only knows halves. The other mirror throws yellow aside, which is red and green, and lets blue pass. Can one of them count to three?",
+    "de": "Ein Drittel, zwei Viertel und ein Sechstel, die Farbe ist egal. Ein Strahlteiler kennt nur Hälften. Der andere Spiegel wirft Gelb zur Seite, also Rot und Grün, und lässt Blau durch. Kann einer von ihnen bis drei zählen?"
+  },
+  "grid": {
+    "w": 11,
+    "h": 9
+  },
+  "par": 3,
+  "rotationStep": 45,
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 5,
+      "angle": 0
+    },
+    {
+      "type": "sink",
+      "x": 6,
+      "y": 8,
+      "params": {
+        "required": 0.32
+      }
+    },
+    {
+      "type": "sink",
+      "x": 10,
+      "y": 5,
+      "params": {
+        "required": 0.16
+      }
+    },
+    {
+      "type": "sink",
+      "x": 9,
+      "y": 2,
+      "params": {
+        "required": 0.24
+      }
+    },
+    {
+      "type": "sink",
+      "x": 3,
+      "y": 0,
+      "params": {
+        "required": 0.24
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "splitter",
+      "count": 2
+    },
+    {
+      "type": "dichroic",
+      "count": 1,
+      "params": {
+        "color": "yellow"
+      }
+    }
+  ],
+  "solution": [
+    {
+      "type": "splitter",
+      "x": 3,
+      "y": 5,
+      "angle": 45
+    },
+    {
+      "type": "dichroic",
+      "params": {
+        "color": "yellow"
+      },
+      "x": 6,
+      "y": 5,
+      "angle": 135
+    },
+    {
+      "type": "splitter",
+      "x": 3,
+      "y": 2,
+      "angle": 45
+    }
+  ]
+}

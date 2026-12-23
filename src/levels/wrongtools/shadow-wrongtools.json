@@ -1,0 +1,111 @@
+{
+  "schema": 1,
+  "id": "shadow-wrongtools",
+  "name": {
+    "en": "No Shade in the Box",
+    "de": "Kein Schatten in der Kiste"
+  },
+  "intro": {
+    "en": "Two suns, two pictures, and two pixels that have to stay dark. The box holds nothing but coloured panes.",
+    "de": "Zwei Sonnen, zwei Bilder und zwei Punkte, die dunkel bleiben müssen. In der Kiste liegen nur farbige Scheiben."
+  },
+  "grid": {
+    "w": 7,
+    "h": 7
+  },
+  "par": 3,
+  "entities": [
+    {
+      "type": "sun",
+      "x": 0,
+      "y": 2.5,
+      "angle": 0,
+      "params": {
+        "width": 4,
+        "power": 4,
+        "rays": 60
+      }
+    },
+    {
+      "type": "sun",
+      "x": 3.5,
+      "y": 0,
+      "angle": 90,
+      "params": {
+        "width": 4,
+        "power": 4,
+        "rays": 60
+      }
+    },
+    {
+      "type": "screen",
+      "x": 6,
+      "y": 1,
+      "angle": 180,
+      "params": {
+        "pattern": "w.wb"
+      }
+    },
+    {
+      "type": "screen",
+      "x": 2,
+      "y": 6,
+      "angle": 270,
+      "params": {
+        "pattern": "rw.w"
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "filter",
+      "count": 1,
+      "params": {
+        "color": "red"
+      }
+    },
+    {
+      "type": "filter",
+      "count": 1,
+      "params": {
+        "color": "green"
+      }
+    },
+    {
+      "type": "filter",
+      "count": 1,
+      "params": {
+        "color": "blue"
+      }
+    }
+  ],
+  "solution": [
+    {
+      "type": "filter",
+      "params": {
+        "color": "red"
+      },
+      "x": 2,
+      "y": 2,
+      "angle": 45
+    },
+    {
+      "type": "filter",
+      "params": {
+        "color": "green"
+      },
+      "x": 4,
+      "y": 2,
+      "angle": 45
+    },
+    {
+      "type": "filter",
+      "params": {
+        "color": "blue"
+      },
+      "x": 4,
+      "y": 4,
+      "angle": 45
+    }
+  ]
+}
