@@ -1,0 +1,152 @@
+{
+  "schema": 1,
+  "id": "window-or-wall",
+  "name": {
+    "en": "Window or Wall",
+    "de": "Fenster oder Wand"
+  },
+  "intro": {
+    "en": "Five beams, three panes, and an eye that must stay dark. There is no wall in the box.",
+    "de": "Fünf Strahlen, drei Scheiben und ein Auge, das dunkel bleiben muss. Eine Wand ist nicht in der Kiste."
+  },
+  "grid": {
+    "w": 11,
+    "h": 8
+  },
+  "par": 3,
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 2,
+      "angle": 0
+    },
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 5,
+      "angle": 0
+    },
+    {
+      "type": "laser",
+      "x": 2,
+      "y": 7,
+      "angle": 270,
+      "params": {
+        "color": "magenta"
+      }
+    },
+    {
+      "type": "laser",
+      "x": 4,
+      "y": 7,
+      "angle": 270
+    },
+    {
+      "type": "laser",
+      "x": 6,
+      "y": 7,
+      "angle": 270,
+      "params": {
+        "color": "yellow"
+      }
+    },
+    {
+      "type": "sink",
+      "x": 10,
+      "y": 2,
+      "params": {
+        "required": 0.6,
+        "color": "yellow",
+        "strict": true
+      }
+    },
+    {
+      "type": "sink",
+      "x": 10,
+      "y": 5,
+      "params": {
+        "required": 0.3,
+        "color": "green",
+        "strict": true
+      }
+    },
+    {
+      "type": "sensor",
+      "x": 2,
+      "y": 0
+    },
+    {
+      "type": "sink",
+      "x": 4,
+      "y": 0,
+      "params": {
+        "required": 0.6,
+        "color": "yellow",
+        "strict": true
+      }
+    },
+    {
+      "type": "sink",
+      "x": 6,
+      "y": 0,
+      "params": {
+        "required": 0.45,
+        "color": "green",
+        "strict": true
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "filter",
+      "count": 1,
+      "params": {
+        "color": "yellow"
+      }
+    },
+    {
+      "type": "filter",
+      "count": 1,
+      "params": {
+        "color": "cyan"
+      }
+    },
+    {
+      "type": "filter",
+      "count": 1,
+      "params": {
+        "color": "green"
+      }
+    }
+  ],
+  "solution": [
+    {
+      "type": "filter",
+      "x": 4,
+      "y": 2,
+      "angle": 45,
+      "params": {
+        "color": "yellow"
+      }
+    },
+    {
+      "type": "filter",
+      "x": 6,
+      "y": 5,
+      "angle": 45,
+      "params": {
+        "color": "cyan"
+      }
+    },
+    {
+      "type": "filter",
+      "x": 2,
+      "y": 5,
+      "angle": 45,
+      "params": {
+        "color": "green"
+      }
+    }
+  ]
+}

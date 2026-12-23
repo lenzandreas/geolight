@@ -1,0 +1,98 @@
+{
+  "schema": 1,
+  "id": "red-takes-a-lap",
+  "name": {
+    "en": "Red Takes a Lap",
+    "de": "Rot dreht eine Runde"
+  },
+  "intro": {
+    "en": "The bolted colour mirror throws all the red out of the beam. The ring wants the beam white, as if nothing had happened.",
+    "de": "Der festgeschraubte Farbspiegel wirft alles Rot aus dem Strahl. Der Ring will ihn weiß, als wäre nichts gewesen."
+  },
+  "grid": {
+    "w": 11,
+    "h": 8
+  },
+  "par": 2,
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 5,
+      "angle": 0
+    },
+    {
+      "type": "dichroic",
+      "x": 1,
+      "y": 5,
+      "angle": 135,
+      "params": {
+        "color": "red"
+      }
+    },
+    {
+      "id": "m1",
+      "type": "mirror",
+      "x": 5,
+      "y": 0,
+      "angle": 90,
+      "lock": "rotate"
+    },
+    {
+      "type": "sink",
+      "x": 10,
+      "y": 5,
+      "params": {
+        "required": 0.95,
+        "color": "white",
+        "each": true
+      }
+    },
+    {
+      "type": "wall",
+      "x": 10,
+      "y": 4
+    },
+    {
+      "type": "wall",
+      "x": 10,
+      "y": 6
+    },
+    {
+      "type": "wall",
+      "x": 9,
+      "y": 4
+    },
+    {
+      "type": "wall",
+      "x": 9,
+      "y": 6
+    }
+  ],
+  "inventory": [
+    {
+      "type": "mirror",
+      "count": 2
+    }
+  ],
+  "solution": [
+    {
+      "id": "m1",
+      "x": 5,
+      "y": 0,
+      "angle": 150
+    },
+    {
+      "type": "mirror",
+      "x": 1,
+      "y": 7,
+      "angle": 105
+    },
+    {
+      "type": "mirror",
+      "x": 1,
+      "y": 0,
+      "angle": 45
+    }
+  ]
+}

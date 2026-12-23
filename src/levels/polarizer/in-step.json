@@ -1,0 +1,86 @@
+{
+  "schema": 1,
+  "id": "in-step",
+  "name": {
+    "en": "In Step",
+    "de": "Im Gleichtakt"
+  },
+  "intro": {
+    "en": "Both rings want light with the same swing. There is one disc in the box, and a mirror turns every swing round.",
+    "de": "Beide Ringe wollen Licht mit derselben Schwingung. In der Kiste ist nur eine Scheibe, und jeder Spiegel kehrt die Schwingung um."
+  },
+  "grid": {
+    "w": 10,
+    "h": 6
+  },
+  "par": 3,
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 4,
+      "angle": 0
+    },
+    {
+      "type": "sink",
+      "x": 4,
+      "y": 1,
+      "params": {
+        "required": 0.23,
+        "pol": 15,
+        "strict": true,
+        "radius": 0.12
+      }
+    },
+    {
+      "type": "sink",
+      "x": 8,
+      "y": 3,
+      "params": {
+        "required": 0.23,
+        "pol": 15,
+        "strict": true,
+        "radius": 0.12
+      }
+    },
+    {
+      "type": "sensor",
+      "x": 4,
+      "y": 2
+    }
+  ],
+  "inventory": [
+    {
+      "type": "polarizer",
+      "count": 1
+    },
+    {
+      "type": "splitter",
+      "count": 1
+    },
+    {
+      "type": "mirror",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "polarizer",
+      "x": 1,
+      "y": 4,
+      "angle": 165
+    },
+    {
+      "type": "splitter",
+      "x": 8,
+      "y": 4,
+      "angle": 45
+    },
+    {
+      "type": "mirror",
+      "x": 9,
+      "y": 4,
+      "angle": 15
+    }
+  ]
+}

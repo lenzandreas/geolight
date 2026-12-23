@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "id": "three-to-one",
+  "name": {
+    "en": "Three to One",
+    "de": "Drei zu eins"
+  },
+  "intro": {
+    "en": "One ring wants three quarters of the light, the other only the last one. A splitter knows nothing but halves.",
+    "de": "Ein Ring will drei Viertel des Lichts, der andere nur das letzte. Ein Strahlteiler kennt nichts als Hälften."
+  },
+  "grid": {
+    "w": 9,
+    "h": 6
+  },
+  "par": 3,
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 1,
+      "angle": 0
+    },
+    {
+      "type": "sink",
+      "x": 7,
+      "y": 0,
+      "params": {
+        "required": 0.71
+      }
+    },
+    {
+      "type": "sink",
+      "x": 7,
+      "y": 4,
+      "params": {
+        "required": 0.23
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "splitter",
+      "count": 1
+    },
+    {
+      "type": "mirror",
+      "count": 2
+    }
+  ],
+  "solution": [
+    {
+      "type": "splitter",
+      "x": 5,
+      "y": 1,
+      "angle": 75
+    },
+    {
+      "type": "mirror",
+      "x": 6,
+      "y": 1,
+      "angle": 15
+    },
+    {
+      "type": "mirror",
+      "x": 5,
+      "y": 0,
+      "angle": 45
+    }
+  ]
+}

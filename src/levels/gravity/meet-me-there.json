@@ -1,0 +1,83 @@
+{
+  "schema": 1,
+  "id": "meet-me-there",
+  "name": {
+    "en": "Meet Me There",
+    "de": "Treffen wir uns dort"
+  },
+  "intro": {
+    "en": "Red and blue run side by side and never meet. The tiny ring wants both at once.",
+    "de": "Rot und Blau laufen nebeneinander her und treffen sich nie. Der winzige Ring will beide zugleich."
+  },
+  "grid": {
+    "w": 11,
+    "h": 9
+  },
+  "par": 2,
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 5,
+      "angle": 0,
+      "params": {
+        "color": "red"
+      }
+    },
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 7,
+      "angle": 0,
+      "params": {
+        "color": "blue"
+      }
+    },
+    {
+      "type": "sink",
+      "x": 8,
+      "y": 4,
+      "params": {
+        "required": 1.8,
+        "color": "magenta",
+        "each": true,
+        "strict": true,
+        "radius": 0.2
+      }
+    },
+    {
+      "type": "sensor",
+      "x": 7,
+      "y": 4
+    },
+    {
+      "type": "sensor",
+      "x": 6,
+      "y": 5
+    }
+  ],
+  "inventory": [
+    {
+      "type": "blackHole",
+      "count": 1
+    },
+    {
+      "type": "mirror",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "blackHole",
+      "x": 0,
+      "y": 6,
+      "angle": 0
+    },
+    {
+      "type": "mirror",
+      "x": 8,
+      "y": 6,
+      "angle": 45
+    }
+  ]
+}

@@ -1,0 +1,155 @@
+{
+  "schema": 1,
+  "id": "four-beams-three-panes",
+  "name": {
+    "en": "Four Beams, Three Panes",
+    "de": "Vier Strahlen, drei Scheiben"
+  },
+  "intro": {
+    "en": "Not one of the four rings can use its beam the way it comes.",
+    "de": "Keiner der vier Ringe kann seinen Strahl so brauchen, wie er kommt."
+  },
+  "grid": {
+    "w": 8,
+    "h": 8
+  },
+  "par": 3,
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 2,
+      "angle": 0,
+      "params": {
+        "color": "yellow"
+      }
+    },
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 6,
+      "angle": 0
+    },
+    {
+      "type": "laser",
+      "x": 1,
+      "y": 7,
+      "angle": 270,
+      "params": {
+        "color": "cyan"
+      }
+    },
+    {
+      "type": "laser",
+      "x": 5,
+      "y": 7,
+      "angle": 270
+    },
+    {
+      "type": "sink",
+      "x": 7,
+      "y": 2,
+      "params": {
+        "required": 0.45,
+        "color": "green",
+        "strict": true
+      }
+    },
+    {
+      "type": "slit",
+      "x": 6,
+      "y": 6,
+      "angle": 0,
+      "params": {
+        "gap": 0.05,
+        "offset": -0.263
+      }
+    },
+    {
+      "type": "sink",
+      "x": 7,
+      "y": 6,
+      "params": {
+        "required": 0.3,
+        "color": "yellow",
+        "strict": true
+      }
+    },
+    {
+      "type": "sink",
+      "x": 1,
+      "y": 0,
+      "params": {
+        "required": 0.45,
+        "color": "green",
+        "strict": true
+      }
+    },
+    {
+      "type": "slit",
+      "x": 5,
+      "y": 1,
+      "angle": 90,
+      "params": {
+        "gap": 0.05,
+        "offset": 0.263
+      }
+    },
+    {
+      "type": "sink",
+      "x": 5,
+      "y": 0,
+      "params": {
+        "required": 0.3,
+        "color": "cyan",
+        "strict": true
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "block",
+      "count": 1
+    },
+    {
+      "type": "filter",
+      "count": 1,
+      "params": {
+        "color": "yellow"
+      }
+    },
+    {
+      "type": "filter",
+      "count": 1,
+      "params": {
+        "color": "cyan"
+      }
+    }
+  ],
+  "solution": [
+    {
+      "type": "block",
+      "x": 5,
+      "y": 6,
+      "angle": 45
+    },
+    {
+      "type": "filter",
+      "x": 1,
+      "y": 6,
+      "angle": 45,
+      "params": {
+        "color": "yellow"
+      }
+    },
+    {
+      "type": "filter",
+      "x": 5,
+      "y": 2,
+      "angle": 45,
+      "params": {
+        "color": "cyan"
+      }
+    }
+  ]
+}

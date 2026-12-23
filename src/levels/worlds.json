@@ -16,7 +16,7 @@
     "name": {"en": "Forks", "de": "Gabelungen"},
     "object": "splitter",
     "parents": ["mirror"],
-    "levels": ["half-and-half", "fork", "merge", "both-halves", "twin-forks", "chandelier", "power-grid", "slanted-blend", "even-split", "red-first"],
+    "levels": ["half-and-half", "fork", "merge", "both-halves", "one-for-three", "chandelier", "power-grid", "slanted-blend", "even-split", "red-first"],
     "shadow": "shadow-splitter"
   },
   {
@@ -26,7 +26,7 @@
     "name": {"en": "Shares", "de": "Anteile"},
     "about": {"en": "Every ring wants its own share of the light. Split it, count the halves, and pay the gates first.", "de": "Jeder Ring will seinen Anteil am Licht. Teile es auf, zähle die Hälften und bezahle zuerst die Tore."},
     "parents": ["splitter"],
-    "levels": ["pay-the-toll", "quarter-shares", "meeting-point", "nothing-to-spare", "second-helping", "colour-accounts", "overdrawn", "pooling"],
+    "levels": ["pay-the-toll", "meeting-point", "second-helping", "three-to-one", "nothing-to-spare", "all-of-it", "overdrawn", "pooling"],
     "bonus": ["thirds", "even-scales"],
     "shadow": "shadow-shares"
   },
@@ -68,7 +68,7 @@
     "name": {"en": "Through the Glass", "de": "Durch das Glas"},
     "object": "block",
     "parents": ["splitter"],
-    "levels": ["nudge", "thread-the-needle", "shared-pane", "zigzag", "split-decision", "glass-maze", "glass-key", "shared-shift", "off-by-two"],
+    "levels": ["nudge", "thread-the-needle", "shared-pane", "zigzag", "glass-maze", "glass-key", "two-panes-three-openings", "two-beams-one-keyhole", "off-by-two"],
     "shadow": "shadow-glass"
   },
   {
@@ -79,7 +79,7 @@
     "object": "heater",
     "parents": ["glass"],
     "levels": ["warm-air", "detour", "even-out", "hot-corner", "tilted-fork", "fata-morgana", "hot-spot"],
-    "bonus": ["second-wind", "heat-shield"],
+    "bonus": ["second-wind", "head-on"],
     "shadow": "shadow-mirage"
   },
   {
@@ -89,7 +89,7 @@
     "name": {"en": "Colours", "de": "Farben"},
     "object": "filter",
     "parents": ["splitter"],
-    "levels": ["red-light", "seeing-red", "traffic-light", "two-from-yellow", "split-colours", "unmix", "colour-lock", "shared-fork", "crossed-colours", "colour-lattice"],
+    "levels": ["red-light", "seeing-red", "traffic-light", "two-from-yellow", "unmix", "colour-lock", "window-or-wall", "yellow-without-yellow", "crossed-colours", "colour-lattice"],
     "shadow": "shadow-filter"
   },
   {
@@ -99,7 +99,7 @@
     "name": {"en": "Colour Mirrors", "de": "Farbspiegel"},
     "object": "dichroic",
     "parents": ["filter"],
-    "levels": ["colour-sort", "rgb-sort", "too-much-red", "blue-key", "colour-trade", "projector", "encore", "blue-toll"],
+    "levels": ["colour-sort", "rgb-sort", "too-much-red", "all-the-red", "projector", "red-takes-a-lap", "encore", "blue-toll"],
     "shadow": "shadow-dichroic"
   },
   {
@@ -119,7 +119,7 @@
     "name": {"en": "Polarity", "de": "Polarität"},
     "object": "polarizer",
     "parents": ["prism"],
-    "levels": ["crossed", "paradox", "slow-turn", "shutter", "reflected-swing", "crossed-corridor", "sort-the-light", "key-light", "bounce-back", "small-steps", "polarized-rainbow", "shared-twist", "optical-bench", "double-rainbow", "turned-over"],
+    "levels": ["crossed", "paradox", "slow-turn", "shutter", "reflected-swing", "crossed-corridor", "sort-the-light", "in-step", "crossed-not-closed", "small-steps", "polarized-rainbow", "shared-twist", "optical-bench", "double-rainbow", "turned-over"],
     "shadow": "shadow-polarizer"
   },
   {
@@ -129,7 +129,7 @@
     "name": {"en": "Event Horizon", "de": "Ereignishorizont"},
     "object": "blackHole",
     "parents": ["prism"],
-    "levels": ["gentle-pull", "two-jobs", "crossed-wires", "second-pass", "close-shave", "bent-both-ways", "slingshot", "sorting-the-rainbow", "level-blue", "chain-reaction", "pulled-together"],
+    "levels": ["gentle-pull", "two-jobs", "crossed-wires", "second-pass", "bent-both-ways", "sorting-the-rainbow", "swapped-seats", "meet-me-there", "level-blue", "behind-the-dark", "pulled-together"],
     "shadow": "shadow-gravity"
   },
   {
@@ -148,7 +148,7 @@
     "map": {"x": 3.2, "y": 1.7},
     "name": {"en": "Stained Glass", "de": "Buntglas"},
     "parents": ["glass", "filter"],
-    "levels": ["crossroads", "glass-lock", "night-watch", "two-cells-two-jobs", "green-from-gold", "two-for-one", "eclipse", "rose-window", "one-seat-each"],
+    "levels": ["crossroads", "two-panes-four-jobs", "night-watch", "two-cells-two-jobs", "green-from-gold", "two-for-one", "four-beams-three-panes", "rose-window", "one-seat-each"],
     "shadow": "shadow-stained"
   },
   {
@@ -166,7 +166,7 @@
     "map": {"x": 5.4, "y": 3.6},
     "name": {"en": "Curved Space", "de": "Gekrümmter Raum"},
     "parents": ["mirage", "gravity"],
-    "levels": ["close-company", "green-thread", "pry-apart", "two-of-three", "odd-angle", "spectral-lines", "photon-sphere", "swallowed"],
+    "levels": ["close-company", "green-thread", "pry-apart", "two-of-three", "spectral-lines", "straight-ahead", "photon-sphere", "swallowed"],
     "shadow": "shadow-curved"
   },
   {
@@ -249,7 +249,7 @@
     "about": {"en": "Prisms and gratings fan light into its colours; lenses and dishes gather each colour where it belongs.", "de": "Prismen und Gitter fächern Licht in seine Farben auf; Linsen und Schalen sammeln jede Farbe dort, wo sie hingehört."},
     "extra": "dichroic",
     "parents": ["haze"],
-    "levels": ["green-line", "bend-the-blue", "far-apart", "purple-again", "green-goes-its-way", "back-to-front", "line-spectrum", "three-lines", "green-twice"],
+    "levels": ["green-line", "bend-the-blue", "all-three-at-once", "purple-again", "green-goes-its-way", "back-to-front", "line-spectrum", "three-lines", "green-twice"],
     "shadow": "shadow-spectrometer"
   },
   {

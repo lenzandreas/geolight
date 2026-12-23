@@ -1,0 +1,88 @@
+{
+  "schema": 1,
+  "id": "all-three-at-once",
+  "name": {
+    "en": "All Three at Once",
+    "de": "Alle drei auf einmal"
+  },
+  "intro": {
+    "en": "Three small rings, one for each colour, and only one lens to bend all three lines.",
+    "de": "Drei kleine Ringe, einer für jede Farbe, und nur eine Linse, um alle drei Linien zu biegen."
+  },
+  "grid": {
+    "w": 12,
+    "h": 9
+  },
+  "par": 2,
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 1,
+      "angle": 0
+    },
+    {
+      "type": "sink",
+      "x": 10,
+      "y": 8,
+      "params": {
+        "required": 0.3,
+        "color": "red",
+        "strict": true,
+        "radius": 0.2
+      }
+    },
+    {
+      "type": "sink",
+      "x": 6,
+      "y": 4,
+      "params": {
+        "required": 0.3,
+        "color": "green",
+        "strict": true,
+        "radius": 0.2
+      }
+    },
+    {
+      "type": "sink",
+      "x": 9,
+      "y": 8,
+      "params": {
+        "required": 0.3,
+        "color": "blue",
+        "strict": true,
+        "radius": 0.2
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "prism",
+      "count": 1
+    },
+    {
+      "type": "lens",
+      "count": 1,
+      "params": {
+        "f": 1
+      }
+    }
+  ],
+  "solution": [
+    {
+      "type": "prism",
+      "x": 3,
+      "y": 1,
+      "angle": 285
+    },
+    {
+      "type": "lens",
+      "x": 4,
+      "y": 2,
+      "angle": 195,
+      "params": {
+        "f": 1
+      }
+    }
+  ]
+}

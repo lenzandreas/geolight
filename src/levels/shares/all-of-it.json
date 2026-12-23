@@ -1,0 +1,88 @@
+{
+  "schema": 1,
+  "id": "all-of-it",
+  "name": {
+    "en": "All of It",
+    "de": "Alles davon"
+  },
+  "intro": {
+    "en": "The splitter is bolted down and sends half of the light away. The ring wants all of it.",
+    "de": "Der Strahlteiler ist festgeschraubt und schickt die Hälfte des Lichts weg. Der Ring will alles."
+  },
+  "grid": {
+    "w": 9,
+    "h": 7
+  },
+  "par": 2,
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 3,
+      "angle": 0
+    },
+    {
+      "type": "splitter",
+      "x": 1,
+      "y": 3,
+      "angle": 45
+    },
+    {
+      "type": "sink",
+      "x": 1,
+      "y": 0,
+      "params": {
+        "required": 0.95
+      }
+    },
+    {
+      "type": "wall",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "type": "wall",
+      "x": 2,
+      "y": 0
+    },
+    {
+      "type": "wall",
+      "x": 0,
+      "y": 1
+    },
+    {
+      "type": "wall",
+      "x": 2,
+      "y": 1
+    },
+    {
+      "type": "wall",
+      "x": 2,
+      "y": 4
+    }
+  ],
+  "inventory": [
+    {
+      "type": "mirror",
+      "count": 2
+    },
+    {
+      "type": "splitter",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "mirror",
+      "x": 6,
+      "y": 3,
+      "angle": 165
+    },
+    {
+      "type": "mirror",
+      "x": 1,
+      "y": 6,
+      "angle": 120
+    }
+  ]
+}

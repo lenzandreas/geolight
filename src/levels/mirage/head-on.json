@@ -1,0 +1,93 @@
+{
+  "schema": 1,
+  "id": "head-on",
+  "name": {
+    "en": "Head-On",
+    "de": "Frontal"
+  },
+  "intro": {
+    "en": "Red and blue run straight at each other. One hot plate and one mirror have to look after both.",
+    "de": "Rot und Blau laufen genau aufeinander zu. Eine Heizplatte und ein Spiegel müssen sich um beide kümmern."
+  },
+  "grid": {
+    "w": 12,
+    "h": 7
+  },
+  "par": 2,
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 3,
+      "angle": 0,
+      "params": {
+        "color": "red"
+      }
+    },
+    {
+      "type": "laser",
+      "x": 11,
+      "y": 3,
+      "angle": 180,
+      "params": {
+        "color": "blue"
+      }
+    },
+    {
+      "type": "sink",
+      "x": 7,
+      "y": 6,
+      "params": {
+        "required": 0.9,
+        "color": "red",
+        "strict": true,
+        "radius": 0.15
+      }
+    },
+    {
+      "type": "sink",
+      "x": 10,
+      "y": 1,
+      "params": {
+        "required": 0.9,
+        "color": "blue",
+        "strict": true,
+        "radius": 0.15
+      }
+    },
+    {
+      "type": "sensor",
+      "x": 9,
+      "y": 4
+    },
+    {
+      "type": "sensor",
+      "x": 8,
+      "y": 5
+    }
+  ],
+  "inventory": [
+    {
+      "type": "heater",
+      "count": 1
+    },
+    {
+      "type": "mirror",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "heater",
+      "x": 8,
+      "y": 2,
+      "angle": 90
+    },
+    {
+      "type": "mirror",
+      "x": 8,
+      "y": 3,
+      "angle": 150
+    }
+  ]
+}

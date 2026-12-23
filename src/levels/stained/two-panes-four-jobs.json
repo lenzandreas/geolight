@@ -1,0 +1,125 @@
+{
+  "schema": 1,
+  "id": "two-panes-four-jobs",
+  "name": {
+    "en": "Two Panes, Four Jobs",
+    "de": "Zwei Scheiben, vier Aufgaben"
+  },
+  "intro": {
+    "en": "The eye must stay dark, and there is no wall in the box. Both rings want something as well.",
+    "de": "Das Auge muss dunkel bleiben, und eine Wand ist nicht in der Kiste. Und beide Ringe wollen auch noch etwas."
+  },
+  "grid": {
+    "w": 9,
+    "h": 6
+  },
+  "par": 2,
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 2,
+      "angle": 0
+    },
+    {
+      "type": "laser",
+      "x": 1,
+      "y": 5,
+      "angle": 270,
+      "params": {
+        "color": "yellow"
+      }
+    },
+    {
+      "type": "laser",
+      "x": 3,
+      "y": 5,
+      "angle": 270,
+      "params": {
+        "color": "green"
+      }
+    },
+    {
+      "type": "slit",
+      "x": 7,
+      "y": 2,
+      "angle": 0,
+      "params": {
+        "gap": 0.05,
+        "offset": -0.263
+      }
+    },
+    {
+      "type": "sink",
+      "x": 8,
+      "y": 2,
+      "params": {
+        "required": 0.15,
+        "color": "blue",
+        "strict": true
+      }
+    },
+    {
+      "type": "sensor",
+      "x": 1,
+      "y": 0
+    },
+    {
+      "type": "slit",
+      "x": 3,
+      "y": 1,
+      "angle": 90,
+      "params": {
+        "gap": 0.05,
+        "offset": 0.263
+      }
+    },
+    {
+      "type": "sink",
+      "x": 3,
+      "y": 0,
+      "params": {
+        "required": 0.45,
+        "color": "green",
+        "strict": true
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "block",
+      "count": 1
+    },
+    {
+      "type": "filter",
+      "count": 1,
+      "params": {
+        "color": "blue"
+      }
+    },
+    {
+      "type": "filter",
+      "count": 1,
+      "params": {
+        "color": "magenta"
+      }
+    }
+  ],
+  "solution": [
+    {
+      "type": "block",
+      "x": 3,
+      "y": 2,
+      "angle": 45
+    },
+    {
+      "type": "filter",
+      "x": 1,
+      "y": 2,
+      "angle": 45,
+      "params": {
+        "color": "blue"
+      }
+    }
+  ]
+}

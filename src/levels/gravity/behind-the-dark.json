@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "id": "behind-the-dark",
+  "name": {
+    "en": "Behind the Dark",
+    "de": "Hinter dem Dunkel"
+  },
+  "intro": {
+    "en": "The ring wants red and blue, and not a trace of green. There is no filter in the box.",
+    "de": "Der Ring will Rot und Blau und keine Spur von Grün. Ein Filter ist nicht in der Kiste."
+  },
+  "grid": {
+    "w": 12,
+    "h": 9
+  },
+  "par": 2,
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 1,
+      "angle": 0
+    },
+    {
+      "type": "sink",
+      "x": 11,
+      "y": 6,
+      "params": {
+        "required": 0.6,
+        "color": "magenta",
+        "each": true,
+        "strict": true
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "prism",
+      "count": 1
+    },
+    {
+      "type": "blackHole",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "prism",
+      "x": 3,
+      "y": 1,
+      "angle": 45
+    },
+    {
+      "type": "blackHole",
+      "x": 7,
+      "y": 5,
+      "angle": 0
+    }
+  ]
+}
