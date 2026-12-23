@@ -122,9 +122,11 @@ Ordered from easy to hard (effort from `npm run level -- check --deep`; all have
 | 1 | Both Greens | Tutorial: a cyan laser and a grating. The ring needs both green side lines, one of them over a seam (1/6 + 1/12). | 1 | 39 |
 | 2 | Green from Both | A yellow and a cyan laser cross; the grating at the crossing serves both (point 3), and the green ring needs a line from each laser. | 1 | 87 |
 | 3 | Twice Round | A magenta laser, a mirror to turn and a prism: each ring takes its colour once from a short lap and once from a long one (¼ + ⅛). | 1 | 107 |
-| 4 | Where Rainbows Meet | A prism splits the beam into an upper and a lower fan; over the top and under the bottom edge the two blues, and the two reds, meet again. | 1 | 114 |
-| 5 | Three Reds | Yellow light: the green ring needs two lines, the red ring three. | 1 | 119 |
-| 6 | Clear the Way | A white laser, a grating and a mirror. The two greens meet on the far row; the blue ring sits in the white beam, so the mirror has to send the white away, and its light then adds blue laps (point 9). | 2 | 307 |
+| 4 | Meeting Again | White light and a grating: the green ring needs two lines (1/9 + 1/18), and the blue ring two that have crossed a different number of seams (1/9 + 1/36). | 1 | 45 |
+| 5 | Where Rainbows Meet | A prism splits the beam into an upper and a lower fan; over the top and under the bottom edge the two blues, and the two reds, meet again. | 1 | 114 |
+| 6 | Three Reds | Yellow light: the green ring needs two lines, the red ring three. | 1 | 119 |
+| 7 | Clear the Way | A white laser, a grating and a mirror. The two greens meet on the far row; the blue ring sits in the white beam, so the mirror has to send the white away, and its light then adds blue laps (point 9). | 2 | 307 |
+| 8 | Yellow Laps | A yellow laser and a grating: two red laps have to cross on the red ring (1/6 + 1/12), while the same grating puts one green line on the green ring. Added later; easier than its place at the end suggests. | 1 | 45 |
 | ☾ | Side by Side (shadow) | A green and a blue dot next to each other, far from where the beam starts. | 1 | 28 |
 
 Sums of splitter laps (½ + ⅛ + …) make weak levels here: they are easy to picture, and placements that ignore the lap usually win. That is why the sums come from gratings and prisms.
