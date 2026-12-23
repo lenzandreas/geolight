@@ -6,14 +6,14 @@
     "de": "Gelb ohne Gelb"
   },
   "intro": {
-    "en": "The ring wants pure yellow. There is no yellow glass, and red glass behind green glass lets nothing through.",
-    "de": "Der Ring will reines Gelb. Gelbes Glas gibt es nicht, und rotes Glas hinter grünem lässt nichts durch."
+    "en": "One ring wants pure yellow. There is no yellow glass, and red glass behind green glass lets nothing through.",
+    "de": "Ein Ring will reines Gelb. Gelbes Glas gibt es nicht, und rotes Glas hinter grünem lässt nichts durch."
   },
   "grid": {
-    "w": 10,
-    "h": 6
+    "w": 8,
+    "h": 9
   },
-  "par": 4,
+  "par": 3,
   "entities": [
     {
       "type": "laser",
@@ -22,19 +22,89 @@
       "angle": 0
     },
     {
-      "type": "mirror",
+      "type": "laser",
+      "x": 6,
+      "y": 8,
+      "angle": 270
+    },
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 5,
+      "angle": 0
+    },
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 7,
+      "angle": 0,
+      "params": {
+        "color": "yellow"
+      }
+    },
+    {
+      "type": "laser",
+      "x": 2,
+      "y": 8,
+      "angle": 270
+    },
+    {
+      "type": "laser",
       "x": 4,
-      "y": 2,
-      "angle": 45
+      "y": 8,
+      "angle": 270,
+      "params": {
+        "color": "magenta"
+      }
     },
     {
       "type": "sink",
-      "x": 9,
+      "x": 6,
       "y": 3,
       "params": {
-        "required": 0.3,
+        "required": 0.6,
         "color": "yellow",
         "each": true,
+        "strict": true
+      }
+    },
+    {
+      "type": "sink",
+      "x": 7,
+      "y": 5,
+      "params": {
+        "required": 0.3,
+        "color": "green",
+        "strict": true
+      }
+    },
+    {
+      "type": "sink",
+      "x": 7,
+      "y": 7,
+      "params": {
+        "required": 0.45,
+        "color": "green",
+        "strict": true
+      }
+    },
+    {
+      "type": "sink",
+      "x": 2,
+      "y": 0,
+      "params": {
+        "required": 0.3,
+        "color": "red",
+        "strict": true
+      }
+    },
+    {
+      "type": "sink",
+      "x": 4,
+      "y": 0,
+      "params": {
+        "required": 0.45,
+        "color": "blue",
         "strict": true
       }
     }
@@ -58,48 +128,44 @@
       "type": "filter",
       "count": 1,
       "params": {
-        "color": "magenta"
+        "color": "cyan"
       }
     },
     {
-      "type": "splitter",
-      "count": 1
-    },
-    {
-      "type": "mirror",
-      "count": 1
+      "type": "filter",
+      "count": 1,
+      "params": {
+        "color": "magenta"
+      }
     }
   ],
   "solution": [
     {
-      "type": "splitter",
-      "x": 4,
+      "type": "filter",
+      "params": {
+        "color": "red"
+      },
+      "x": 2,
       "y": 3,
       "angle": 45
     },
     {
-      "type": "mirror",
-      "x": 9,
-      "y": 2,
-      "angle": 135
-    },
-    {
       "type": "filter",
-      "x": 7,
-      "y": 3,
-      "angle": 45,
-      "params": {
-        "color": "red"
-      }
-    },
-    {
-      "type": "filter",
-      "x": 5,
-      "y": 2,
-      "angle": 45,
       "params": {
         "color": "green"
-      }
+      },
+      "x": 6,
+      "y": 5,
+      "angle": 45
+    },
+    {
+      "type": "filter",
+      "params": {
+        "color": "cyan"
+      },
+      "x": 4,
+      "y": 7,
+      "angle": 45
     }
   ]
 }

@@ -2,7 +2,7 @@
 
 These levels replaced easier ones in the Beams galaxy. Each starts from a setup that looks impossible, or at least a piece short. The table holds each level's twist and trap (`docs/LEVEL-DESIGN.md`, "Fun and surprise"), so that later changes keep them.
 
-Every level has a single known winning layout, except Straight Ahead (two) and Yellow Without Yellow (two: red and green can change places, which the check counts as one). The checks found no win with fewer pieces. Effort is the count of tries from `npm run level -- check`; the bar is 80, and only All Three at Once reaches it. The rest were kept for their idea, on purpose.
+With `--deep`, every level has a single winning layout except Straight Ahead (two), and none can be won with fewer pieces. Only the search for Two Panes, Three Openings ran out of time; it had found one layout. Effort is the count of tries from `npm run level -- check`; the bar is 80, and only All Three at Once reaches it. The rest were kept for their idea, on purpose.
 
 | World | Level | Replaces | Twist | Trap | Effort |
 | --- | --- | --- | --- | --- | --- |
@@ -12,8 +12,8 @@ Every level has a single known winning layout, except Straight Ahead (two) and Y
 | Through the Glass | Two Panes, Three Openings | Split Decision | A pane before the fork moves all three arms; the second pane adds to it for the two far openings, which no single pane reaches. | A pane in the near arm: that ring is full, and the last pane is not enough for the far ones. | 36 |
 | Through the Glass | Two Beams, One Keyhole | Shared Shift | Both beams pass one opening on different slants, and glass nudges the one that misses. | A mirror for each beam: red gets through, blue hits the wall beside the opening. | 39 |
 | Mirage | Head-On | Heat Shield | One hot plate bends two beams that run at each other, and one mirror serves both sides. | Aim for one ring; the other beam then misses its own. | 74 |
-| Colours | Yellow Without Yellow | Split Colours | Red and green light meet in the ring, each from its own arm. | Red and green glass in one beam: black. | 21 |
 | Colours | Window or Wall | Shared Fork | The same pane is a window for one beam and a wall for the one that crosses it. | Pick the panes for the rings only: the eye is still lit. | 28 |
+| Colours | Yellow Without Yellow | Split Colours | Red and green light meet in the ring, each from its own beam, and every pane stands on a crossing where it also colours a second beam. | Red and green glass in one beam: black. Or the right two panes the wrong way round: the yellow ring is full and the others are spoiled. | 41 |
 | Colour Mirrors | All the Red | Blue Key | Two red mirrors take the red out of both arms and send it to one ring. | One red mirror: the red ring gets exactly half. | 49 |
 | Colour Mirrors | Red Takes a Lap | Colour Trade | The thrown-out red goes round and rejoins the beam at the mirror that threw it out. | Send the red straight to the ring: it can't get in from the side. | 22 |
 | Polarity | In Step | Bounce Back | Every bounce flips the swing, so a disc before the fork and one more bounce make both arms agree. | The one disc in one arm: the other ring gets light without a swing. | 16 |

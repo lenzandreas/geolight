@@ -89,7 +89,7 @@
     "name": {"en": "Colours", "de": "Farben"},
     "object": "filter",
     "parents": ["splitter"],
-    "levels": ["red-light", "seeing-red", "traffic-light", "two-from-yellow", "unmix", "colour-lock", "yellow-without-yellow", "window-or-wall", "crossed-colours", "colour-lattice"],
+    "levels": ["red-light", "seeing-red", "traffic-light", "two-from-yellow", "unmix", "colour-lock", "window-or-wall", "yellow-without-yellow", "crossed-colours", "colour-lattice"],
     "shadow": "shadow-filter"
   },
   {
