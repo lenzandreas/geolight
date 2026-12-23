@@ -28,23 +28,23 @@
       }
     },
     {
-      "id": "sink1",
+      "id": "ring1",
       "type": "sink",
-      "x": 4,
+      "x": 0,
       "y": 4,
       "params": {
-        "required": 0.35,
+        "required": 0.189,
         "pol": 120,
         "strict": true
       }
     },
     {
-      "id": "sink2",
+      "id": "ring2",
       "type": "sink",
-      "x": 7,
-      "y": 0,
+      "x": 0,
+      "y": 2,
       "params": {
-        "required": 0.046,
+        "required": 0.355,
         "pol": 120,
         "strict": true
       }
@@ -52,12 +52,12 @@
   ],
   "inventory": [
     {
-      "type": "polarizer",
-      "count": 1
-    },
-    {
       "type": "splitter",
       "count": 2
+    },
+    {
+      "type": "polarizer",
+      "count": 1
     }
   ],
   "solution": [
@@ -69,8 +69,8 @@
     },
     {
       "type": "splitter",
-      "x": 7,
-      "y": 4,
+      "x": 6,
+      "y": 2,
       "angle": 45
     },
     {

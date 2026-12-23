@@ -6,8 +6,8 @@
     "de": "Rechtsherum, linksherum"
   },
   "intro": {
-    "en": "Four rings, one laser. The way out is also a way round.",
-    "de": "Vier Ringe, ein Laser. Der Weg hinaus ist auch ein Weg herum."
+    "en": "Three rings, one laser. The way out is also a way round.",
+    "de": "Drei Ringe, ein Laser. Der Weg hinaus ist auch ein Weg herum."
   },
   "edges": "wrap",
   "rotationStep": 45,
@@ -15,67 +15,58 @@
     "w": 9,
     "h": 7
   },
-  "par": 4,
+  "par": 3,
   "entities": [
     {
       "id": "laser1",
       "type": "laser",
       "x": 0,
-      "y": 2,
-      "angle": 270,
+      "y": 0,
+      "angle": 0,
       "params": {
-        "color": "magenta"
+        "color": "cyan"
       }
     },
     {
       "id": "ring1",
       "type": "sink",
-      "x": 6,
-      "y": 0,
+      "x": 8,
+      "y": 2,
       "params": {
-        "color": "magenta",
-        "required": 0.133,
+        "required": 0.116,
+        "color": "green",
         "strict": true
       }
     },
     {
       "id": "ring2",
       "type": "sink",
-      "x": 8,
-      "y": 3,
+      "x": 0,
+      "y": 2,
       "params": {
-        "color": "red",
-        "required": 0.058,
+        "required": 0.116,
+        "color": "green",
         "strict": true
       }
     },
     {
       "id": "ring3",
       "type": "sink",
-      "x": 6,
+      "x": 8,
       "y": 6,
       "params": {
+        "required": 0.174,
         "color": "blue",
-        "required": 0.066,
         "strict": true
       }
     },
     {
-      "id": "ring4",
-      "type": "sink",
-      "x": 8,
-      "y": 5,
-      "params": {
-        "color": "red",
-        "required": 0.058,
-        "strict": true
-      }
-    },
-    {
-      "id": "sensor1",
-      "type": "sensor",
-      "x": 0,
-      "y": 4
+      "id": "splitter1",
+      "type": "splitter",
+      "x": 1,
+      "y": 0,
+      "angle": 0,
+      "lock": "rotate"
     }
   ],
   "inventory": [
@@ -84,44 +75,50 @@
       "count": 1
     },
     {
-      "type": "splitter",
-      "count": 2
+      "type": "dichroic",
+      "params": {
+        "color": "blue"
+      },
+      "count": 1
     },
     {
       "type": "dichroic",
-      "count": 1,
       "params": {
-        "color": "red"
-      }
+        "color": "green"
+      },
+      "count": 1
     }
   ],
   "solution": [
     {
       "type": "mirror",
-      "x": 0,
+      "x": 6,
       "y": 0,
-      "angle": 90
+      "angle": 0
     },
     {
-      "type": "splitter",
-      "x": 0,
-      "y": 1,
-      "angle": 135
+      "id": "splitter1",
+      "x": 1,
+      "y": 0,
+      "angle": 45
     },
     {
       "type": "dichroic",
-      "x": 8,
-      "y": 1,
+      "x": 1,
+      "y": 6,
       "angle": 135,
       "params": {
-        "color": "red"
+        "color": "blue"
       }
     },
     {
-      "type": "splitter",
-      "x": 6,
-      "y": 1,
-      "angle": 45
+      "type": "dichroic",
+      "x": 1,
+      "y": 2,
+      "angle": 45,
+      "params": {
+        "color": "green"
+      }
     }
   ]
 }

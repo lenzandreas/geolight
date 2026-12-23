@@ -221,10 +221,10 @@ Each of the nine levels has **exactly one solution** with its whole tray (found 
 
 | # | Level | Twist | Trap | Par |
 |---|---|---|---|---|
-| 1 | Behind Your Back | A mirror sends light back into the splitter, which throws it into the passage next to the lamp. | Straight into the passage with the first half: the far ring gets twice what it needs, the near one half (54 %). | 2 |
-| 2 | Through the Cellar | The same trick in a room the light enters by a passage; the light that comes back goes down, not up. | The splitter turned the other way: the two small rings are full, the big one gets half (54 %). | 3 |
-| 3 | In by the Exit | A flat splitter sends light back into the passage it came from, and it feeds a ring in the room before. | Shared out in the first room: that room is lit, the far ring gets half (55 %). | 3 |
-| 4 | Return Ticket | The big ring needs a little more than the splitter's half. The colour mirror that sorts out red can send it back through the passage, and that makes up the rest. | Everything shared out neatly: both small rings are full, the big one stops at 97 %. | 3 |
+| 1 | Behind Your Back | A mirror sends light back into the splitter, which throws it into the passage next to the lamp. A second mirror has to catch it in the far room. | The splitter turned the other way: the near ring gets twice what it needs, the far one half (54 %). | 3 |
+| 2 | Through the Cellar | The same trick in a room the light enters by a passage; the light that comes back goes down, not up, and is shared once more below. | The splitter turned the other way: the big ring is full, the two in the cellar room get half (54 %). | 3 |
+| 3 | Return Ticket | The big ring needs a little more than the splitter's half. The colour mirror that sorts out red can send it back through the passage, and that makes up the rest. | Red simply sorted out: both small rings are full, the big one stops at 97 %. | 4 |
+| 4 | In by the Exit | Two flat splitters in a row let a third of the light through, not a quarter, because it keeps bouncing between them; the rest goes back into the passage it came from. | One flat splitter and one at a slant: everything is full but one ring (81 %). | 4 |
 | 5 | Door Money | The door takes half of all the light. A ring wants most of the rest, so the light for the room upstairs has to come from a mirror behind it. | The splitter turned the other way: door open, far ring full, near ring at 54 %. | 4 |
 | 6 | Hold the Door | The light at the door can't open it. The half that has gone on through the passage sends some back, and that pays the key. | Key paid from the light at the door itself: the door opens, but its ring gets half (54 %). | 4 |
 | ☾ | Light in the Attic | Two passages lead to the window; the colour mirror decides who takes which. | — | 3 |

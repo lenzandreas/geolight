@@ -14,7 +14,7 @@
     "w": 16,
     "h": 9
   },
-  "par": 3,
+  "par": 4,
   "entities": [
     {
       "id": "wall1",
@@ -100,30 +100,30 @@
       }
     },
     {
-      "id": "sink1",
+      "id": "ring1",
       "type": "sink",
-      "x": 15,
+      "x": 12,
       "y": 6,
       "params": {
-        "required": 0.115
+        "required": 0.155
       }
     },
     {
-      "id": "sink2",
+      "id": "ring2",
       "type": "sink",
       "x": 10,
       "y": 5,
       "params": {
-        "required": 0.46
+        "required": 0.465
       }
     },
     {
-      "id": "sink3",
+      "id": "ring3",
       "type": "sink",
-      "x": 5,
+      "x": 6,
       "y": 8,
       "params": {
-        "required": 0.229
+        "required": 0.155
       }
     }
   ],
@@ -134,7 +134,7 @@
     },
     {
       "type": "splitter",
-      "count": 2
+      "count": 3
     }
   ],
   "solution": [
@@ -153,6 +153,12 @@
     {
       "type": "splitter",
       "x": 1,
+      "y": 8,
+      "angle": 0
+    },
+    {
+      "type": "splitter",
+      "x": 3,
       "y": 8,
       "angle": 0
     }

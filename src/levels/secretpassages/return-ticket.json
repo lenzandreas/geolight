@@ -14,7 +14,7 @@
     "w": 15,
     "h": 10
   },
-  "par": 3,
+  "par": 4,
   "entities": [
     {
       "id": "wall1",
@@ -111,7 +111,7 @@
       "x": 10,
       "y": 5,
       "params": {
-        "required": 0.515
+        "required": 0.517
       }
     },
     {
@@ -120,8 +120,8 @@
       "x": 3,
       "y": 2,
       "params": {
-        "color": "cyan",
         "required": 0.155,
+        "color": "cyan",
         "strict": true
       }
     },
@@ -131,33 +131,29 @@
       "x": 1,
       "y": 3,
       "params": {
-        "color": "cyan",
         "required": 0.155,
+        "color": "cyan",
         "strict": true
       }
     },
     {
       "id": "sensor1",
       "type": "sensor",
-      "x": 10,
-      "y": 9
-    },
-    {
-      "id": "dichroic1",
-      "type": "dichroic",
-      "x": 1,
-      "y": 1,
-      "angle": 135,
-      "lock": "rotate",
-      "params": {
-        "color": "red"
-      }
+      "x": 12,
+      "y": 5
     }
   ],
   "inventory": [
     {
       "type": "splitter",
       "count": 2
+    },
+    {
+      "type": "dichroic",
+      "params": {
+        "color": "red"
+      },
+      "count": 1
     },
     {
       "type": "mirror",
@@ -172,15 +168,18 @@
       "angle": 45
     },
     {
-      "id": "dichroic1",
+      "type": "dichroic",
       "x": 1,
       "y": 1,
-      "angle": 90
+      "angle": 90,
+      "params": {
+        "color": "red"
+      }
     },
     {
       "type": "mirror",
       "x": 10,
-      "y": 8,
+      "y": 7,
       "angle": 90
     },
     {

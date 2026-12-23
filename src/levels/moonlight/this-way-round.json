@@ -6,8 +6,8 @@
     "de": "So herum"
   },
   "intro": {
-    "en": "The day has light to spare. At night the ring at the top is still waiting.",
-    "de": "Am Tag ist genug Licht da. In der Nacht wartet noch der Ring ganz oben."
+    "en": "One ring by day, one ring by night. That sounds easier than it is.",
+    "de": "Ein Ring am Tag, ein Ring in der Nacht. Das klingt leichter, als es ist."
   },
   "dayNight": true,
   "rotationStep": 45,
@@ -15,7 +15,7 @@
     "w": 8,
     "h": 7
   },
-  "par": 3,
+  "par": 4,
   "entities": [
     {
       "id": "laser1",
@@ -47,17 +47,17 @@
     {
       "id": "ring2",
       "type": "sink",
-      "x": 2,
-      "y": 0,
+      "x": 7,
+      "y": 3,
       "phase": "night",
       "params": {
-        "required": 0.232
+        "required": 0.116
       }
     },
     {
       "id": "sensor1",
       "type": "sensor",
-      "x": 5,
+      "x": 6,
       "y": 1
     }
   ],
@@ -72,7 +72,7 @@
     },
     {
       "type": "splitter",
-      "count": 1
+      "count": 2
     }
   ],
   "solution": [
@@ -86,13 +86,19 @@
       "type": "polCube",
       "x": 2,
       "y": 1,
-      "angle": 45
+      "angle": 135
     },
     {
       "type": "splitter",
       "x": 3,
       "y": 1,
       "angle": 45
+    },
+    {
+      "type": "splitter",
+      "x": 2,
+      "y": 3,
+      "angle": 135
     }
   ]
 }

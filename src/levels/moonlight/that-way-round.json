@@ -15,7 +15,7 @@
     "w": 8,
     "h": 7
   },
-  "par": 3,
+  "par": 4,
   "entities": [
     {
       "id": "laser1",
@@ -47,17 +47,17 @@
     {
       "id": "ring2",
       "type": "sink",
-      "x": 2,
-      "y": 0,
+      "x": 7,
+      "y": 3,
       "phase": "night",
       "params": {
-        "required": 0.232
+        "required": 0.116
       }
     },
     {
       "id": "sensor1",
       "type": "sensor",
-      "x": 5,
+      "x": 6,
       "y": 1
     }
   ],
@@ -72,26 +72,32 @@
     },
     {
       "type": "splitter",
-      "count": 1
+      "count": 2
     }
   ],
   "solution": [
     {
-      "type": "mirror",
+      "type": "splitter",
       "x": 4,
       "y": 1,
       "angle": 45
     },
     {
-      "type": "splitter",
-      "x": 2,
+      "type": "mirror",
+      "x": 5,
       "y": 1,
-      "angle": 45
+      "angle": 135
     },
     {
       "type": "polCube",
-      "x": 2,
+      "x": 4,
       "y": 2,
+      "angle": 45
+    },
+    {
+      "type": "splitter",
+      "x": 5,
+      "y": 3,
       "angle": 135
     }
   ]

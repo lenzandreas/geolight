@@ -15,7 +15,7 @@
     "w": 9,
     "h": 6
   },
-  "par": 2,
+  "par": 3,
   "entities": [
     {
       "id": "laser1",
@@ -35,32 +35,42 @@
       "angle": 180
     },
     {
-      "id": "sink1",
+      "id": "ring1",
       "type": "sink",
       "x": 7,
-      "y": 0,
+      "y": 1,
       "params": {
-        "required": 0.45
+        "required": 0.465
       },
       "phase": "day"
     },
     {
-      "id": "sink2",
+      "id": "ring2",
       "type": "sink",
       "x": 4,
       "y": 5,
       "params": {
-        "required": 0.112
+        "required": 0.116
       },
       "phase": "night"
     },
     {
-      "id": "sink3",
+      "id": "ring3",
       "type": "sink",
-      "x": 7,
+      "x": 5,
       "y": 5,
       "params": {
-        "required": 0.224
+        "required": 0.116
+      },
+      "phase": "night"
+    },
+    {
+      "id": "ring4",
+      "type": "sink",
+      "x": 2,
+      "y": 2,
+      "params": {
+        "required": 0.116
       },
       "phase": "night"
     }
@@ -72,7 +82,7 @@
     },
     {
       "type": "splitter",
-      "count": 1
+      "count": 2
     }
   ],
   "solution": [
@@ -86,6 +96,12 @@
       "type": "splitter",
       "x": 7,
       "y": 2,
+      "angle": 45
+    },
+    {
+      "type": "splitter",
+      "x": 7,
+      "y": 5,
       "angle": 45
     }
   ]
