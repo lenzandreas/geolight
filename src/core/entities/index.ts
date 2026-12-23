@@ -561,7 +561,8 @@ export const Fibre: EntityType = {
     const facing = fromAngle(e.angle);
     const interact: Interaction = partner
       ? (ray, _hit, ctx) => {
-          if (ray.d.x * facing.x + ray.d.y * facing.y >= 0) return;
+          // Light that crosses the end exactly sideways doesn't go in either (the margin absorbs rounding).
+          if (ray.d.x * facing.x + ray.d.y * facing.y > -1e-9) return;
           const d = fromAngle(partner.angle);
           ctx.emit({ ...ray, tube: undefined, edges: undefined, scattered: false }, add(centre(partner), scale(d, FIBRE_SIZE / 2 + 0.02)), d, ray.c, null);
         }

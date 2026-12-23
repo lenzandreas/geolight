@@ -1,0 +1,181 @@
+{
+  "schema": 1,
+  "id": "hold-the-door",
+  "name": {
+    "en": "Hold the Door",
+    "de": "Halt die Tür auf"
+  },
+  "intro": {
+    "en": "The light at the door cannot open it. Is somebody already inside?",
+    "de": "Das Licht vor der Tür kann sie nicht öffnen. Ist schon jemand drin?"
+  },
+  "rotationStep": 45,
+  "grid": {
+    "w": 14,
+    "h": 10
+  },
+  "par": 4,
+  "entities": [
+    {
+      "id": "wall1",
+      "type": "wall",
+      "x": 0,
+      "y": 4,
+      "params": {
+        "w": 2,
+        "h": 1
+      }
+    },
+    {
+      "id": "wall2",
+      "type": "wall",
+      "x": 3,
+      "y": 4,
+      "params": {
+        "w": 11,
+        "h": 1
+      }
+    },
+    {
+      "id": "wall3",
+      "type": "wall",
+      "x": 4,
+      "y": 1,
+      "params": {
+        "w": 1,
+        "h": 3
+      }
+    },
+    {
+      "id": "wall4",
+      "type": "wall",
+      "x": 4,
+      "y": 5,
+      "params": {
+        "w": 1,
+        "h": 5
+      }
+    },
+    {
+      "id": "laser1",
+      "type": "laser",
+      "x": 13,
+      "y": 1,
+      "angle": 180
+    },
+    {
+      "id": "fibre1",
+      "type": "fibre",
+      "x": 11,
+      "y": 0,
+      "angle": 90,
+      "params": {
+        "to": "fibre2"
+      }
+    },
+    {
+      "id": "fibre2",
+      "type": "fibre",
+      "x": 3,
+      "y": 6,
+      "angle": 180,
+      "params": {
+        "to": "fibre1"
+      }
+    },
+    {
+      "id": "fibre3",
+      "type": "fibre",
+      "x": 1,
+      "y": 6,
+      "angle": 0,
+      "params": {
+        "to": "fibre4"
+      }
+    },
+    {
+      "id": "fibre4",
+      "type": "fibre",
+      "x": 9,
+      "y": 6,
+      "angle": 180,
+      "params": {
+        "to": "fibre3"
+      }
+    },
+    {
+      "id": "gate1",
+      "type": "gate",
+      "x": 2,
+      "y": 4,
+      "params": {
+        "w": 1,
+        "h": 1,
+        "by": "key1"
+      }
+    },
+    {
+      "id": "key1",
+      "type": "photocell",
+      "x": 2,
+      "y": 9,
+      "params": {
+        "required": 0.115
+      }
+    },
+    {
+      "id": "ring1",
+      "type": "sink",
+      "x": 2,
+      "y": 2,
+      "params": {
+        "required": 0.465
+      }
+    },
+    {
+      "id": "ring2",
+      "type": "sink",
+      "x": 6,
+      "y": 5,
+      "params": {
+        "required": 0.232
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "mirror",
+      "count": 2
+    },
+    {
+      "type": "splitter",
+      "count": 2
+    }
+  ],
+  "solution": [
+    {
+      "type": "mirror",
+      "x": 11,
+      "y": 1,
+      "angle": 135
+    },
+    {
+      "type": "mirror",
+      "x": 6,
+      "y": 6,
+      "angle": 135
+    },
+    {
+      "type": "splitter",
+      "x": 7,
+      "y": 6,
+      "angle": 0
+    },
+    {
+      "type": "splitter",
+      "x": 2,
+      "y": 6,
+      "angle": 135
+    }
+  ]
+}

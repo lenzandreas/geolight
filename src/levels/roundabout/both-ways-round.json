@@ -1,0 +1,124 @@
+{
+  "schema": 1,
+  "id": "both-ways-round",
+  "name": {
+    "en": "Both Ways Round",
+    "de": "Rechtsherum, linksherum"
+  },
+  "intro": {
+    "en": "Three rings, one laser. The way out is also a way round.",
+    "de": "Drei Ringe, ein Laser. Der Weg hinaus ist auch ein Weg herum."
+  },
+  "edges": "wrap",
+  "rotationStep": 45,
+  "grid": {
+    "w": 9,
+    "h": 7
+  },
+  "par": 3,
+  "entities": [
+    {
+      "id": "laser1",
+      "type": "laser",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "params": {
+        "color": "cyan"
+      }
+    },
+    {
+      "id": "ring1",
+      "type": "sink",
+      "x": 8,
+      "y": 2,
+      "params": {
+        "required": 0.116,
+        "color": "green",
+        "strict": true
+      }
+    },
+    {
+      "id": "ring2",
+      "type": "sink",
+      "x": 0,
+      "y": 2,
+      "params": {
+        "required": 0.116,
+        "color": "green",
+        "strict": true
+      }
+    },
+    {
+      "id": "ring3",
+      "type": "sink",
+      "x": 8,
+      "y": 6,
+      "params": {
+        "required": 0.174,
+        "color": "blue",
+        "strict": true
+      }
+    },
+    {
+      "id": "splitter1",
+      "type": "splitter",
+      "x": 1,
+      "y": 0,
+      "angle": 0,
+      "lock": "rotate"
+    }
+  ],
+  "inventory": [
+    {
+      "type": "mirror",
+      "count": 1
+    },
+    {
+      "type": "dichroic",
+      "params": {
+        "color": "blue"
+      },
+      "count": 1
+    },
+    {
+      "type": "dichroic",
+      "params": {
+        "color": "green"
+      },
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "mirror",
+      "x": 6,
+      "y": 0,
+      "angle": 0
+    },
+    {
+      "id": "splitter1",
+      "x": 1,
+      "y": 0,
+      "angle": 45
+    },
+    {
+      "type": "dichroic",
+      "x": 1,
+      "y": 6,
+      "angle": 135,
+      "params": {
+        "color": "blue"
+      }
+    },
+    {
+      "type": "dichroic",
+      "x": 1,
+      "y": 2,
+      "angle": 45,
+      "params": {
+        "color": "green"
+      }
+    }
+  ]
+}

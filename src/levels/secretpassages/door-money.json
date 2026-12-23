@@ -1,0 +1,193 @@
+{
+  "schema": 1,
+  "id": "door-money",
+  "name": {
+    "en": "Door Money",
+    "de": "Eintrittsgeld"
+  },
+  "intro": {
+    "en": "The door upstairs is dear: it takes half of everything.",
+    "de": "Die Tür nach oben ist teuer: Sie kostet die Hälfte von allem."
+  },
+  "rotationStep": 45,
+  "grid": {
+    "w": 15,
+    "h": 10
+  },
+  "par": 4,
+  "entities": [
+    {
+      "id": "wall1",
+      "type": "wall",
+      "x": 0,
+      "y": 4
+    },
+    {
+      "id": "wall2",
+      "type": "wall",
+      "x": 2,
+      "y": 4,
+      "params": {
+        "w": 6,
+        "h": 1
+      }
+    },
+    {
+      "id": "wall3",
+      "type": "wall",
+      "x": 9,
+      "y": 4,
+      "params": {
+        "w": 6,
+        "h": 1
+      }
+    },
+    {
+      "id": "wall4",
+      "type": "wall",
+      "x": 5,
+      "y": 0,
+      "params": {
+        "w": 1,
+        "h": 2
+      }
+    },
+    {
+      "id": "wall5",
+      "type": "wall",
+      "x": 5,
+      "y": 3
+    },
+    {
+      "id": "wall6",
+      "type": "wall",
+      "x": 5,
+      "y": 6,
+      "params": {
+        "w": 1,
+        "h": 4
+      }
+    },
+    {
+      "id": "laser1",
+      "type": "laser",
+      "x": 14,
+      "y": 8,
+      "angle": 180
+    },
+    {
+      "id": "fibre1",
+      "type": "fibre",
+      "x": 13,
+      "y": 7,
+      "angle": 90,
+      "params": {
+        "to": "fibre2"
+      }
+    },
+    {
+      "id": "fibre2",
+      "type": "fibre",
+      "x": 3,
+      "y": 8,
+      "angle": 180,
+      "params": {
+        "to": "fibre1"
+      }
+    },
+    {
+      "id": "fibre3",
+      "type": "fibre",
+      "x": 1,
+      "y": 3,
+      "angle": 90,
+      "params": {
+        "to": "fibre4"
+      }
+    },
+    {
+      "id": "fibre4",
+      "type": "fibre",
+      "x": 8,
+      "y": 2,
+      "angle": 0,
+      "params": {
+        "to": "fibre3"
+      }
+    },
+    {
+      "id": "gate1",
+      "type": "gate",
+      "x": 1,
+      "y": 4,
+      "params": {
+        "w": 1,
+        "h": 1,
+        "by": "key1"
+      }
+    },
+    {
+      "id": "key1",
+      "type": "photocell",
+      "x": 2,
+      "y": 9,
+      "params": {
+        "required": 0.46
+      }
+    },
+    {
+      "id": "ring1",
+      "type": "sink",
+      "x": 1,
+      "y": 9,
+      "params": {
+        "required": 0.232
+      }
+    },
+    {
+      "id": "ring2",
+      "type": "sink",
+      "x": 14,
+      "y": 2,
+      "params": {
+        "required": 0.116
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "mirror",
+      "count": 2
+    },
+    {
+      "type": "splitter",
+      "count": 2
+    }
+  ],
+  "solution": [
+    {
+      "type": "mirror",
+      "x": 13,
+      "y": 8,
+      "angle": 135
+    },
+    {
+      "type": "splitter",
+      "x": 1,
+      "y": 8,
+      "angle": 45
+    },
+    {
+      "type": "splitter",
+      "x": 2,
+      "y": 8,
+      "angle": 45
+    },
+    {
+      "type": "mirror",
+      "x": 0,
+      "y": 8,
+      "angle": 0
+    }
+  ]
+}

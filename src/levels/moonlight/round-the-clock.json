@@ -1,0 +1,140 @@
+{
+  "schema": 1,
+  "id": "round-the-clock",
+  "name": {
+    "en": "Round the Clock",
+    "de": "Rund um die Uhr"
+  },
+  "intro": {
+    "en": "Nobody here works only days. Or only nights.",
+    "de": "Hier arbeitet niemand nur am Tag. Oder nur in der Nacht."
+  },
+  "dayNight": true,
+  "rotationStep": 45,
+  "grid": {
+    "w": 7,
+    "h": 7
+  },
+  "par": 5,
+  "entities": [
+    {
+      "id": "laser1",
+      "type": "laser",
+      "x": 0,
+      "y": 5,
+      "angle": 0,
+      "params": {
+        "pol": 90
+      }
+    },
+    {
+      "id": "laser2",
+      "type": "laser",
+      "x": 3,
+      "y": 6,
+      "angle": 270,
+      "params": {
+        "pol": 0
+      }
+    },
+    {
+      "id": "moon1",
+      "type": "moonstone",
+      "x": 1,
+      "y": 0,
+      "angle": 90
+    },
+    {
+      "id": "ring1",
+      "type": "sink",
+      "x": 4,
+      "y": 6,
+      "phase": "day",
+      "params": {
+        "required": 0.465
+      }
+    },
+    {
+      "id": "ring2",
+      "type": "sink",
+      "x": 2,
+      "y": 3,
+      "phase": "night",
+      "params": {
+        "required": 0.145
+      }
+    },
+    {
+      "id": "ring3",
+      "type": "sink",
+      "x": 0,
+      "y": 3,
+      "phase": "day",
+      "params": {
+        "required": 0.232
+      }
+    },
+    {
+      "id": "ring4",
+      "type": "sink",
+      "x": 1,
+      "y": 6,
+      "phase": "day",
+      "params": {
+        "required": 0.93
+      }
+    },
+    {
+      "id": "sensor1",
+      "type": "sensor",
+      "x": 6,
+      "y": 3
+    }
+  ],
+  "inventory": [
+    {
+      "type": "polCube",
+      "count": 1
+    },
+    {
+      "type": "splitter",
+      "count": 2
+    },
+    {
+      "type": "mirror",
+      "count": 2
+    }
+  ],
+  "solution": [
+    {
+      "type": "polCube",
+      "x": 1,
+      "y": 5,
+      "angle": 135
+    },
+    {
+      "type": "splitter",
+      "x": 3,
+      "y": 5,
+      "angle": 45
+    },
+    {
+      "type": "mirror",
+      "x": 3,
+      "y": 3,
+      "angle": 135
+    },
+    {
+      "type": "mirror",
+      "x": 4,
+      "y": 5,
+      "angle": 135
+    },
+    {
+      "type": "splitter",
+      "x": 1,
+      "y": 3,
+      "angle": 135
+    }
+  ]
+}

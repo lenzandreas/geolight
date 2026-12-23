@@ -1,0 +1,84 @@
+{
+  "schema": 1,
+  "id": "shadow-roundabout",
+  "name": {
+    "en": "Traffic Lights",
+    "de": "Verkehrsampel"
+  },
+  "intro": {
+    "en": "Red, green, a gap, blue. The laser looks the other way.",
+    "de": "Rot, Grün, eine Lücke, Blau. Der Laser schaut in die andere Richtung."
+  },
+  "edges": "wrap",
+  "rotationStep": 45,
+  "grid": {
+    "w": 9,
+    "h": 7
+  },
+  "par": 3,
+  "entities": [
+    {
+      "id": "laser1",
+      "type": "laser",
+      "x": 3,
+      "y": 0,
+      "angle": 270
+    },
+    {
+      "type": "screen",
+      "x": 8,
+      "y": 2,
+      "angle": 180,
+      "params": {
+        "pattern": "rg.b",
+        "need": 0.46
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "dichroic",
+      "count": 1,
+      "params": {
+        "color": "blue"
+      }
+    },
+    {
+      "type": "dichroic",
+      "count": 1,
+      "params": {
+        "color": "green"
+      }
+    },
+    {
+      "type": "mirror",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "dichroic",
+      "x": 3,
+      "y": 5,
+      "angle": 45,
+      "params": {
+        "color": "blue"
+      }
+    },
+    {
+      "type": "dichroic",
+      "x": 3,
+      "y": 3,
+      "angle": 45,
+      "params": {
+        "color": "green"
+      }
+    },
+    {
+      "type": "mirror",
+      "x": 3,
+      "y": 2,
+      "angle": 45
+    }
+  ]
+}

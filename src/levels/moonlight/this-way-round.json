@@ -1,0 +1,104 @@
+{
+  "schema": 1,
+  "id": "this-way-round",
+  "name": {
+    "en": "This Way Round",
+    "de": "So herum"
+  },
+  "intro": {
+    "en": "One ring by day, one ring by night. That sounds easier than it is.",
+    "de": "Ein Ring am Tag, ein Ring in der Nacht. Das klingt leichter, als es ist."
+  },
+  "dayNight": true,
+  "rotationStep": 45,
+  "grid": {
+    "w": 8,
+    "h": 7
+  },
+  "par": 4,
+  "entities": [
+    {
+      "id": "laser1",
+      "type": "laser",
+      "x": 4,
+      "y": 0,
+      "angle": 90,
+      "params": {
+        "pol": 0
+      }
+    },
+    {
+      "id": "moon1",
+      "type": "moonstone",
+      "x": 1,
+      "y": 1,
+      "angle": 0
+    },
+    {
+      "id": "ring1",
+      "type": "sink",
+      "x": 3,
+      "y": 2,
+      "phase": "day",
+      "params": {
+        "required": 0.465
+      }
+    },
+    {
+      "id": "ring2",
+      "type": "sink",
+      "x": 7,
+      "y": 3,
+      "phase": "night",
+      "params": {
+        "required": 0.116
+      }
+    },
+    {
+      "id": "sensor1",
+      "type": "sensor",
+      "x": 6,
+      "y": 1
+    }
+  ],
+  "inventory": [
+    {
+      "type": "mirror",
+      "count": 1
+    },
+    {
+      "type": "polCube",
+      "count": 1
+    },
+    {
+      "type": "splitter",
+      "count": 2
+    }
+  ],
+  "solution": [
+    {
+      "type": "mirror",
+      "x": 4,
+      "y": 1,
+      "angle": 45
+    },
+    {
+      "type": "polCube",
+      "x": 2,
+      "y": 1,
+      "angle": 135
+    },
+    {
+      "type": "splitter",
+      "x": 3,
+      "y": 1,
+      "angle": 45
+    },
+    {
+      "type": "splitter",
+      "x": 2,
+      "y": 3,
+      "angle": 135
+    }
+  ]
+}

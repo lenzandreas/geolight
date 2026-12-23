@@ -1,0 +1,137 @@
+{
+  "schema": 1,
+  "id": "behind-your-back",
+  "name": {
+    "en": "Behind Your Back",
+    "de": "Hinter deinem Rücken"
+  },
+  "intro": {
+    "en": "The passage starts right next to the lamp, but nothing points at it.",
+    "de": "Der Geheimgang beginnt direkt neben der Lampe, aber nichts zeigt auf ihn."
+  },
+  "rotationStep": 45,
+  "grid": {
+    "w": 17,
+    "h": 9
+  },
+  "par": 3,
+  "entities": [
+    {
+      "id": "wall1",
+      "type": "wall",
+      "x": 0,
+      "y": 4
+    },
+    {
+      "id": "wall2",
+      "type": "wall",
+      "x": 2,
+      "y": 4,
+      "params": {
+        "w": 15,
+        "h": 1
+      }
+    },
+    {
+      "id": "wall3",
+      "type": "wall",
+      "x": 8,
+      "y": 0,
+      "params": {
+        "w": 1,
+        "h": 4
+      }
+    },
+    {
+      "id": "wall4",
+      "type": "wall",
+      "x": 8,
+      "y": 5
+    },
+    {
+      "id": "wall5",
+      "type": "wall",
+      "x": 8,
+      "y": 7,
+      "params": {
+        "w": 1,
+        "h": 2
+      }
+    },
+    {
+      "id": "laser1",
+      "type": "laser",
+      "x": 0,
+      "y": 1,
+      "angle": 0
+    },
+    {
+      "id": "f1a",
+      "type": "fibre",
+      "x": 1,
+      "y": 0,
+      "angle": 90,
+      "params": {
+        "to": "f1b"
+      }
+    },
+    {
+      "id": "f1b",
+      "type": "fibre",
+      "x": 9,
+      "y": 5,
+      "angle": 90,
+      "params": {
+        "to": "f1a"
+      }
+    },
+    {
+      "id": "ring1",
+      "type": "sink",
+      "x": 11,
+      "y": 7,
+      "params": {
+        "required": 0.465
+      }
+    },
+    {
+      "id": "ring2",
+      "type": "sink",
+      "x": 1,
+      "y": 2,
+      "params": {
+        "required": 0.232
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "mirror",
+      "count": 2
+    },
+    {
+      "type": "splitter",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "mirror",
+      "x": 3,
+      "y": 1,
+      "angle": 0
+    },
+    {
+      "type": "splitter",
+      "x": 1,
+      "y": 1,
+      "angle": 45
+    },
+    {
+      "type": "mirror",
+      "x": 9,
+      "y": 7,
+      "angle": 135
+    }
+  ]
+}

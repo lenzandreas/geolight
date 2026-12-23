@@ -1,0 +1,166 @@
+{
+  "schema": 1,
+  "id": "in-by-the-exit",
+  "name": {
+    "en": "In by the Exit",
+    "de": "Zum Ausgang hinein"
+  },
+  "intro": {
+    "en": "A passage has no exit, only two entrances.",
+    "de": "Ein Geheimgang hat keinen Ausgang, nur zwei Eingänge."
+  },
+  "rotationStep": 45,
+  "grid": {
+    "w": 16,
+    "h": 9
+  },
+  "par": 4,
+  "entities": [
+    {
+      "id": "wall1",
+      "type": "wall",
+      "x": 0,
+      "y": 4,
+      "params": {
+        "w": 16,
+        "h": 1
+      }
+    },
+    {
+      "id": "wall2",
+      "type": "wall",
+      "x": 7,
+      "y": 0,
+      "params": {
+        "w": 1,
+        "h": 4
+      }
+    },
+    {
+      "id": "wall3",
+      "type": "wall",
+      "x": 7,
+      "y": 5,
+      "params": {
+        "w": 1,
+        "h": 2
+      }
+    },
+    {
+      "id": "wall4",
+      "type": "wall",
+      "x": 7,
+      "y": 8
+    },
+    {
+      "id": "laser1",
+      "type": "laser",
+      "x": 0,
+      "y": 0,
+      "angle": 0
+    },
+    {
+      "id": "f1a",
+      "type": "fibre",
+      "x": 1,
+      "y": 0,
+      "angle": 180,
+      "params": {
+        "to": "f1b"
+      }
+    },
+    {
+      "id": "f1b",
+      "type": "fibre",
+      "x": 13,
+      "y": 7,
+      "angle": 180,
+      "params": {
+        "to": "f1a"
+      }
+    },
+    {
+      "id": "f2a",
+      "type": "fibre",
+      "x": 9,
+      "y": 6,
+      "angle": 0,
+      "params": {
+        "to": "f2b"
+      }
+    },
+    {
+      "id": "f2b",
+      "type": "fibre",
+      "x": 0,
+      "y": 8,
+      "angle": 0,
+      "params": {
+        "to": "f2a"
+      }
+    },
+    {
+      "id": "ring1",
+      "type": "sink",
+      "x": 12,
+      "y": 6,
+      "params": {
+        "required": 0.155
+      }
+    },
+    {
+      "id": "ring2",
+      "type": "sink",
+      "x": 10,
+      "y": 5,
+      "params": {
+        "required": 0.465
+      }
+    },
+    {
+      "id": "ring3",
+      "type": "sink",
+      "x": 6,
+      "y": 8,
+      "params": {
+        "required": 0.155
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "mirror",
+      "count": 1
+    },
+    {
+      "type": "splitter",
+      "count": 3
+    }
+  ],
+  "solution": [
+    {
+      "type": "mirror",
+      "x": 10,
+      "y": 7,
+      "angle": 135
+    },
+    {
+      "type": "splitter",
+      "x": 10,
+      "y": 6,
+      "angle": 135
+    },
+    {
+      "type": "splitter",
+      "x": 1,
+      "y": 8,
+      "angle": 0
+    },
+    {
+      "type": "splitter",
+      "x": 3,
+      "y": 8,
+      "angle": 0
+    }
+  ]
+}

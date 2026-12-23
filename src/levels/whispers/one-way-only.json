@@ -1,0 +1,107 @@
+{
+  "schema": 1,
+  "id": "one-way-only",
+  "name": {
+    "en": "One Way Only",
+    "de": "Nur in eine Richtung"
+  },
+  "intro": {
+    "en": "Let it out as loud as it likes. Just don't let it back in.",
+    "de": "Hinaus darf es, so laut es will. Aber nicht wieder herein."
+  },
+  "edges": "mirror",
+  "rotationStep": 45,
+  "grid": {
+    "w": 9,
+    "h": 6
+  },
+  "par": 3,
+  "entities": [
+    {
+      "id": "laser1",
+      "type": "laser",
+      "x": 3,
+      "y": 0,
+      "angle": 90,
+      "params": {
+        "pol": 45
+      }
+    },
+    {
+      "id": "splitter1",
+      "type": "splitter",
+      "x": 3,
+      "y": 5,
+      "angle": 135
+    },
+    {
+      "id": "ring1",
+      "type": "sink",
+      "x": 4,
+      "y": 0,
+      "params": {
+        "required": 0.058
+      }
+    },
+    {
+      "id": "ring2",
+      "type": "sink",
+      "x": 6,
+      "y": 3,
+      "params": {
+        "required": 0.465
+      }
+    },
+    {
+      "id": "ring3",
+      "type": "sink",
+      "x": 0,
+      "y": 5,
+      "params": {
+        "required": 0.087
+      }
+    },
+    {
+      "id": "sensor1",
+      "type": "sensor",
+      "x": 1,
+      "y": 3
+    },
+    {
+      "id": "sensor2",
+      "type": "sensor",
+      "x": 2,
+      "y": 3
+    }
+  ],
+  "inventory": [
+    {
+      "type": "polarizer",
+      "count": 1
+    },
+    {
+      "type": "splitter",
+      "count": 2
+    }
+  ],
+  "solution": [
+    {
+      "type": "polarizer",
+      "x": 3,
+      "y": 4,
+      "angle": 45
+    },
+    {
+      "type": "splitter",
+      "x": 3,
+      "y": 3,
+      "angle": 135
+    },
+    {
+      "type": "splitter",
+      "x": 4,
+      "y": 5,
+      "angle": 135
+    }
+  ]
+}

@@ -1,0 +1,192 @@
+{
+  "schema": 1,
+  "id": "return-ticket",
+  "name": {
+    "en": "Return Ticket",
+    "de": "Rückfahrkarte"
+  },
+  "intro": {
+    "en": "The last ring always lacks a little. Something that has already left would be enough.",
+    "de": "Dem letzten Ring fehlt immer ein bisschen. Etwas, das schon weg ist, würde reichen."
+  },
+  "rotationStep": 45,
+  "grid": {
+    "w": 15,
+    "h": 10
+  },
+  "par": 4,
+  "entities": [
+    {
+      "id": "wall1",
+      "type": "wall",
+      "x": 1,
+      "y": 4,
+      "params": {
+        "w": 12,
+        "h": 1
+      }
+    },
+    {
+      "id": "wall2",
+      "type": "wall",
+      "x": 14,
+      "y": 4
+    },
+    {
+      "id": "wall3",
+      "type": "wall",
+      "x": 6,
+      "y": 0
+    },
+    {
+      "id": "wall4",
+      "type": "wall",
+      "x": 6,
+      "y": 2,
+      "params": {
+        "w": 1,
+        "h": 2
+      }
+    },
+    {
+      "id": "wall5",
+      "type": "wall",
+      "x": 6,
+      "y": 5,
+      "params": {
+        "w": 1,
+        "h": 5
+      }
+    },
+    {
+      "id": "laser1",
+      "type": "laser",
+      "x": 14,
+      "y": 0,
+      "angle": 180
+    },
+    {
+      "id": "fibre1",
+      "type": "fibre",
+      "x": 12,
+      "y": 0,
+      "angle": 0,
+      "params": {
+        "to": "fibre2"
+      }
+    },
+    {
+      "id": "fibre2",
+      "type": "fibre",
+      "x": 9,
+      "y": 6,
+      "angle": 0,
+      "params": {
+        "to": "fibre1"
+      }
+    },
+    {
+      "id": "fibre3",
+      "type": "fibre",
+      "x": 11,
+      "y": 6,
+      "angle": 180,
+      "params": {
+        "to": "fibre4"
+      }
+    },
+    {
+      "id": "fibre4",
+      "type": "fibre",
+      "x": 1,
+      "y": 0,
+      "angle": 90,
+      "params": {
+        "to": "fibre3"
+      }
+    },
+    {
+      "id": "ring1",
+      "type": "sink",
+      "x": 10,
+      "y": 5,
+      "params": {
+        "required": 0.517
+      }
+    },
+    {
+      "id": "ring2",
+      "type": "sink",
+      "x": 3,
+      "y": 2,
+      "params": {
+        "required": 0.155,
+        "color": "cyan",
+        "strict": true
+      }
+    },
+    {
+      "id": "ring3",
+      "type": "sink",
+      "x": 1,
+      "y": 3,
+      "params": {
+        "required": 0.155,
+        "color": "cyan",
+        "strict": true
+      }
+    },
+    {
+      "id": "sensor1",
+      "type": "sensor",
+      "x": 12,
+      "y": 5
+    }
+  ],
+  "inventory": [
+    {
+      "type": "splitter",
+      "count": 2
+    },
+    {
+      "type": "dichroic",
+      "params": {
+        "color": "red"
+      },
+      "count": 1
+    },
+    {
+      "type": "mirror",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "splitter",
+      "x": 10,
+      "y": 6,
+      "angle": 45
+    },
+    {
+      "type": "dichroic",
+      "x": 1,
+      "y": 1,
+      "angle": 90,
+      "params": {
+        "color": "red"
+      }
+    },
+    {
+      "type": "mirror",
+      "x": 10,
+      "y": 7,
+      "angle": 90
+    },
+    {
+      "type": "splitter",
+      "x": 1,
+      "y": 2,
+      "angle": 135
+    }
+  ]
+}

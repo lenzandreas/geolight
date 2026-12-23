@@ -449,5 +449,47 @@
     "parents": ["kaleidoscope", "gravity"],
     "levels": ["clean-cut", "air-or-mirror", "nothing-wasted", "in-plain-sight", "red-twice", "blue-on-both-sides", "no-mirrors", "crossing-over", "sorted-twice"],
     "shadow": "shadow-crystal"
+  },
+  {
+    "id": "moonlight",
+    "galaxy": "eclipse",
+    "map": {"x": -1.3, "y": 0.9},
+    "name": {"en": "Moonlight", "de": "Mondlicht"},
+    "about": {"en": "The laser swings one way only, so by day the polarizing cube is a clear window or a plain mirror. A moonstone forgets the swing: by night the same cube, in the same place, splits the light.", "de": "Der Laser schwingt nur in eine Richtung, also ist der Polarisationswürfel am Tag ein klares Fenster oder ein einfacher Spiegel. Ein Mondstein vergisst die Schwingung: In der Nacht teilt derselbe Würfel an derselben Stelle das Licht."},
+    "object": "polCube",
+    "parents": ["nightcolours"],
+    "levels": ["clear-by-day", "every-last-bit", "night-porter", "this-way-round", "that-way-round", "round-the-clock"],
+    "shadow": "shadow-moonlight"
+  },
+  {
+    "id": "roundabout",
+    "galaxy": "loop",
+    "map": {"x": 2.5, "y": 0},
+    "name": {"en": "Roundabout", "de": "Kreisverkehr"},
+    "about": {"en": "Colour mirrors on a board that wraps round: what a piece lets past goes round the board and meets the same piece from behind, weaker by half. Each colour takes its own exit after its own number of laps.", "de": "Farbspiegel auf einem Brett, das sich schließt: Was ein Teil durchlässt, fährt um das Brett und trifft dasselbe Teil von hinten, nur noch halb so stark. Jede Farbe nimmt ihre eigene Ausfahrt, nach ihrer eigenen Zahl von Runden."},
+    "object": "dichroic",
+    "parents": ["wraparound"],
+    "levels": ["once-round", "toll-road", "no-entry", "trading-places", "scenic-route", "both-ways-round"],
+    "shadow": "shadow-roundabout"
+  },
+  {
+    "id": "secretpassages",
+    "galaxy": "rooms",
+    "map": {"x": 3.2, "y": 1.8},
+    "name": {"en": "Secret Passages", "de": "Geheimgänge"},
+    "about": {"en": "Fibres are the hidden passages of the house. They start behind the light's back, end where nobody looks, and carry light both ways at once: the way out is also a way in. Pieces turn in steps of 45 degrees, so everything can be thought through.", "de": "Glasfasern sind die Geheimgänge des Hauses. Sie beginnen im Rücken des Lichts, enden, wo niemand hinsieht, und tragen Licht in beide Richtungen zugleich: Der Ausgang ist auch ein Eingang. Die Teile drehen sich in Schritten von 45 Grad, man kann also alles durchdenken."},
+    "parents": ["wingsofcolour"],
+    "levels": ["behind-your-back", "through-the-cellar", "return-ticket", "in-by-the-exit", "door-money", "hold-the-door"],
+    "shadow": "shadow-secretpassages"
+  },
+  {
+    "id": "whispers",
+    "galaxy": "echo",
+    "map": {"x": 1.4, "y": 0},
+    "name": {"en": "Whispers", "de": "Flüstern"},
+    "about": {"en": "A polarizer in front of a mirrored edge is a volume knob for the echo: the light comes back swinging the other way, so the polarizer lets all of it, some of it or none of it out again.", "de": "Ein Polarisator vor dem spiegelnden Rand ist ein Lautstärkeregler für das Echo: Das Licht schwingt nach dem Abprall andersherum, also lässt er alles, etwas oder gar nichts wieder heraus."},
+    "parents": ["mirrorbox"],
+    "levels": ["one-way-only", "let-them-sleep", "do-not-disturb", "behind-closed-doors", "second-voice", "pin-drop"],
+    "shadow": "shadow-whispers"
   }
 ]
