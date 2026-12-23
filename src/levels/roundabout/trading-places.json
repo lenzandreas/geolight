@@ -1,0 +1,143 @@
+{
+  "schema": 1,
+  "id": "trading-places",
+  "name": {
+    "en": "Trading Places",
+    "de": "Platztausch"
+  },
+  "intro": {
+    "en": "Two mirrors in two colours, and everybody ends up on the other side.",
+    "de": "Zwei Spiegel in zwei Farben, und jeder landet auf der anderen Seite."
+  },
+  "edges": "wrap",
+  "rotationStep": 45,
+  "grid": {
+    "w": 9,
+    "h": 7
+  },
+  "par": 4,
+  "entities": [
+    {
+      "id": "laser1",
+      "type": "laser",
+      "x": 5,
+      "y": 1,
+      "angle": 180,
+      "params": {
+        "color": "magenta"
+      }
+    },
+    {
+      "id": "ring1",
+      "type": "sink",
+      "x": 4,
+      "y": 6,
+      "params": {
+        "color": "blue",
+        "required": 0.232,
+        "strict": true
+      }
+    },
+    {
+      "id": "ring2",
+      "type": "sink",
+      "x": 2,
+      "y": 3,
+      "params": {
+        "color": "blue",
+        "required": 0.116,
+        "strict": true
+      }
+    },
+    {
+      "id": "ring3",
+      "type": "sink",
+      "x": 0,
+      "y": 6,
+      "params": {
+        "color": "red",
+        "required": 0.232,
+        "strict": true
+      }
+    },
+    {
+      "id": "ring4",
+      "type": "sink",
+      "x": 1,
+      "y": 3,
+      "params": {
+        "color": "red",
+        "required": 0.116,
+        "strict": true
+      }
+    },
+    {
+      "id": "sensor1",
+      "type": "sensor",
+      "x": 2,
+      "y": 0
+    },
+    {
+      "id": "sensor2",
+      "type": "sensor",
+      "x": 2,
+      "y": 2
+    }
+  ],
+  "inventory": [
+    {
+      "type": "mirror",
+      "count": 1
+    },
+    {
+      "type": "splitter",
+      "count": 1
+    },
+    {
+      "type": "dichroic",
+      "count": 1,
+      "params": {
+        "color": "red"
+      }
+    },
+    {
+      "type": "dichroic",
+      "count": 1,
+      "params": {
+        "color": "blue"
+      }
+    }
+  ],
+  "solution": [
+    {
+      "type": "mirror",
+      "x": 0,
+      "y": 1,
+      "angle": 45
+    },
+    {
+      "type": "splitter",
+      "x": 4,
+      "y": 1,
+      "angle": 45
+    },
+    {
+      "type": "dichroic",
+      "x": 4,
+      "y": 3,
+      "angle": 135,
+      "params": {
+        "color": "red"
+      }
+    },
+    {
+      "type": "dichroic",
+      "x": 0,
+      "y": 3,
+      "angle": 45,
+      "params": {
+        "color": "blue"
+      }
+    }
+  ]
+}

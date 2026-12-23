@@ -1,0 +1,135 @@
+{
+  "schema": 1,
+  "id": "night-porter",
+  "name": {
+    "en": "Night Porter",
+    "de": "Nachtportier"
+  },
+  "intro": {
+    "en": "Someone has to guard the door by day and open it at night.",
+    "de": "Jemand muss die Tür am Tag bewachen und in der Nacht öffnen."
+  },
+  "dayNight": true,
+  "rotationStep": 45,
+  "grid": {
+    "w": 9,
+    "h": 7
+  },
+  "par": 3,
+  "entities": [
+    {
+      "id": "laser1",
+      "type": "laser",
+      "x": 8,
+      "y": 2,
+      "angle": 180,
+      "params": {
+        "pol": 90
+      }
+    },
+    {
+      "id": "laser2",
+      "type": "laser",
+      "x": 4,
+      "y": 0,
+      "angle": 90,
+      "params": {
+        "pol": 0
+      }
+    },
+    {
+      "id": "moon1",
+      "type": "moonstone",
+      "x": 4,
+      "y": 1,
+      "angle": 90
+    },
+    {
+      "id": "gate1",
+      "type": "gate",
+      "x": 2,
+      "y": 2,
+      "params": {
+        "w": 1,
+        "h": 1,
+        "by": "key1"
+      }
+    },
+    {
+      "id": "key1",
+      "type": "photocell",
+      "x": 7,
+      "y": 4,
+      "params": {
+        "required": 0.258
+      }
+    },
+    {
+      "id": "ring1",
+      "type": "sink",
+      "x": 5,
+      "y": 4,
+      "phase": "day",
+      "params": {
+        "required": 0.465
+      }
+    },
+    {
+      "id": "ring2",
+      "type": "sink",
+      "x": 7,
+      "y": 2,
+      "phase": "night",
+      "params": {
+        "required": 0.13
+      }
+    },
+    {
+      "id": "ring3",
+      "type": "sink",
+      "x": 0,
+      "y": 2,
+      "phase": "night",
+      "params": {
+        "required": 0.261
+      }
+    },
+    {
+      "id": "sensor1",
+      "type": "sensor",
+      "x": 1,
+      "y": 2,
+      "phase": "day"
+    }
+  ],
+  "inventory": [
+    {
+      "type": "polCube",
+      "count": 1
+    },
+    {
+      "type": "splitter",
+      "count": 2
+    }
+  ],
+  "solution": [
+    {
+      "type": "polCube",
+      "x": 4,
+      "y": 4,
+      "angle": 135
+    },
+    {
+      "type": "splitter",
+      "x": 4,
+      "y": 2,
+      "angle": 45
+    },
+    {
+      "type": "splitter",
+      "x": 3,
+      "y": 2,
+      "angle": 0
+    }
+  ]
+}

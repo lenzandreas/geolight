@@ -56,18 +56,18 @@ Pieces turn in steps of 45° (`"rotationStep": 45`). Every beam can be pictured,
 
 ### Moonlight (brings in the polarizing cube)
 
-`moonlight`, after *Colours of the Night*. One cube, two jobs: the laser swings at 0° (the cube is a clear window) or at 90° (it is a plain mirror), and by night the same cube splits the stone's light in two (points 3, 5, 6 and 11).
+`moonlight`, after *Colours of the Night*. One cube, two jobs: the laser swings at 0° (the cube is a clear window) or at 90° (it is a plain mirror), and by night the same cube splits the stone's light in two (points 3, 5, 6 and 11). The levels are built so that day and night compete: light spent in one half is missing in the other, and a piece put down for the day also stands there at night.
 
 | # | Level | Twist | Trap | Par | Layouts |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Clear by Day | The cube stands in the laser's road, where it isn't there by day and splits by night. | Cube and splitter swapped: both night rings are full and the day ring is dark. | 2 | 1 (exact) |
-| 2 | Mirror by Day | By day cube and mirror can be swapped, by night they can't. | Swapped: the day is perfect, one night ring stays dark and the other gets twice its share. | 3 | 1 (exact) |
-| 3 | Sorted Once | A second cube never divides what the first has sorted; it is a plain mirror for it. | The second cube in the splitter's other arm divides that ring's light: 56 %. | 3 | 1 (exact) |
-| 4 | Open and Shut | One cube is a window for one laser and a mirror for the other, at the same time. | Mirror and cube swapped: both day rings are full and the night is black. | 3 | 1 (exact) |
-| 5 | No Blue Tonight | Blue has to be sent off before the stone, although by day nothing asks for it there. | Blue taken from the laser's own beam: every ring but the white day ring is full (74 %). | 4 | 2 (hunt) |
-| 6 | Fair Shares | The day is solved before the first move. Splitter and cubes share the stone's light into four eighths and stay out of the day's way. | Both cubes in a row, as in Sorted Once: the second one doesn't share, and one ring gets a double portion while two stay dark. | 5 | 2 (exact, see below) |
+| 2 | This Way Round | The mirror feeds the row, and the cube in it only matters at night. | Cube behind the splitter: the day is done, the night ring stops at 54 %. | 3 | 1 (exact) |
+| 3 | That Way Round | The same board and the same pieces with the laser's swing turned: what was a window is now a mirror, and the plan has to be a new one. | The solution of *This Way Round*: the day is still done, the night ring is black. | 3 | 1 (exact) |
+| 4 | Night Porter | One door, two shifts: by day it must stay shut in front of the alarm, by night the stone's light has to pay for it and go through. | Cube and splitter swapped: the night is perfect, the day ring has only half (54 %). | 3 | 1 (exact) |
+| 5 | Every Last Bit | The night ring is full before the first move and the day's pieces take that light away. It wants three eighths, so two paths have to meet in it again. | A splitter for the day ring: the night ring stops at 72 %. | 4 | 1 (exact) |
+| 6 | Round the Clock | Light passes all five pieces by day and by night, so no piece can be moved for one half alone. | The same picture one cell higher, past the cube's row: everything is full but the night ring (86 %). | 5 | 1 (exact) |
 
-"Exact" for Fair Shares comes from a search for straight-line boards that is not in the repository; `check` stops counting at 2.
+"Exact" comes from a search for straight-line boards that is not in the repository. For Round the Clock `check` runs out of time before it has counted the layouts.
 
 Shadow levels: *Night Picture* and *True Colours* show the same picture day and night (screens without a phase). *The Same Window* (Moonlight) has a screen for each half in the same place, each with its own picture.
 

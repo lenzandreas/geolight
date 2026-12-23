@@ -217,16 +217,16 @@ Each of the nine levels has **exactly one solution** with its whole tray (found 
 
 ## World 7: Secret Passages (fibres from behind)
 
-`secretpassages`, deepening **Wings of Colour**. Until now a fibre was a pipe: light in at one end, out at the other. Here it is a hidden passage. It starts behind the light's back, its exit is also an entrance, and light can go through it both ways at once (points 3, 5, 6 and 8). Pieces turn in steps of 45°; the houses are smaller than elsewhere (four to six rooms, 15×10 to 17×11), and some rooms are only there to be ruled out.
+`secretpassages`, deepening **Wings of Colour**. Until now a fibre was a pipe: light in at one end, out at the other. Here it is a hidden passage. It starts behind the light's back, its exit is also an entrance, and light can go through it both ways at once (points 3, 5, 6 and 8). Pieces turn in steps of 45°; the houses are smaller than elsewhere (four rooms, 14×10 to 17×9), and some rooms are only there to be ruled out.
 
 | # | Level | Twist | Trap | Par |
 |---|---|---|---|---|
 | 1 | Behind Your Back | A mirror sends light back into the splitter, which throws it into the passage next to the lamp. | Straight into the passage with the first half: the far ring gets twice what it needs, the near one half (54 %). | 2 |
 | 2 | Through the Cellar | The same trick in a room the light enters by a passage; the light that comes back goes down, not up. | The splitter turned the other way: the two small rings are full, the big one gets half (54 %). | 3 |
 | 3 | In by the Exit | A flat splitter sends light back into the passage it came from, and it feeds a ring in the room before. | Shared out in the first room: that room is lit, the far ring gets half (55 %). | 3 |
-| 4 | Upstairs, Downstairs | Half, quarter and eighth from two splitters: the eighth comes from the light that is sent back. | The splitter turned the other way swaps quarter and eighth (55 %). | 4 |
-| 5 | Let Yourself Out | The light goes away through a passage, comes back through it, pays the key and leaves by the door that opens. | Straight at the door: it is locked. Pay the key first, and no light is left for the door. | 3 |
-| 6 | Hold the Door | Cyan is shared: one half opens the gate, the other half comes through it from the far side. | Red sorted out after the split: everything works, but red has only half (54 %). | 4 |
+| 4 | Return Ticket | The big ring needs a little more than the splitter's half. The colour mirror that sorts out red can send it back through the passage, and that makes up the rest. | Everything shared out neatly: both small rings are full, the big one stops at 97 %. | 3 |
+| 5 | Door Money | The door takes half of all the light. A ring wants most of the rest, so the light for the room upstairs has to come from a mirror behind it. | The splitter turned the other way: door open, far ring full, near ring at 54 %. | 4 |
+| 6 | Hold the Door | The light at the door can't open it. The half that has gone on through the passage sends some back, and that pays the key. | Key paid from the light at the door itself: the door opens, but its ring gets half (54 %). | 4 |
 | ☾ | Light in the Attic | Two passages lead to the window; the colour mirror decides who takes which. | — | 3 |
 
 `npm run level -- rooms` finds no win with fewer pieces than par in any level, and one plan at par in each (its rules are above). As in Chain Reaction, `check`'s bar of 80 tries doesn't apply to this galaxy.

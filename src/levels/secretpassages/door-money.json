@@ -1,18 +1,18 @@
 {
   "schema": 1,
-  "id": "upstairs-downstairs",
+  "id": "door-money",
   "name": {
-    "en": "Upstairs, Downstairs",
-    "de": "Treppauf, treppab"
+    "en": "Door Money",
+    "de": "Eintrittsgeld"
   },
   "intro": {
-    "en": "A half, a quarter and an eighth, and three rooms that know nothing of each other.",
-    "de": "Eine Hälfte, ein Viertel und ein Achtel, und drei Zimmer, die nichts voneinander wissen."
+    "en": "The door upstairs is dear: it takes half of everything.",
+    "de": "Die Tür nach oben ist teuer: Sie kostet die Hälfte von allem."
   },
   "rotationStep": 45,
   "grid": {
     "w": 15,
-    "h": 11
+    "h": 10
   },
   "par": 4,
   "entities": [
@@ -20,36 +20,52 @@
       "id": "wall1",
       "type": "wall",
       "x": 0,
-      "y": 5,
-      "params": {
-        "w": 13,
-        "h": 1
-      }
+      "y": 4
     },
     {
       "id": "wall2",
       "type": "wall",
-      "x": 14,
-      "y": 5
+      "x": 2,
+      "y": 4,
+      "params": {
+        "w": 6,
+        "h": 1
+      }
     },
     {
       "id": "wall3",
       "type": "wall",
-      "x": 7,
-      "y": 0,
+      "x": 9,
+      "y": 4,
       "params": {
-        "w": 1,
-        "h": 5
+        "w": 6,
+        "h": 1
       }
     },
     {
       "id": "wall4",
       "type": "wall",
-      "x": 7,
+      "x": 5,
+      "y": 0,
+      "params": {
+        "w": 1,
+        "h": 2
+      }
+    },
+    {
+      "id": "wall5",
+      "type": "wall",
+      "x": 5,
+      "y": 3
+    },
+    {
+      "id": "wall6",
+      "type": "wall",
+      "x": 5,
       "y": 6,
       "params": {
         "w": 1,
-        "h": 5
+        "h": 4
       }
     },
     {
@@ -60,83 +76,82 @@
       "angle": 180
     },
     {
-      "id": "f1a",
+      "id": "fibre1",
       "type": "fibre",
-      "x": 11,
-      "y": 8,
-      "angle": 0,
+      "x": 13,
+      "y": 7,
+      "angle": 90,
       "params": {
-        "to": "f1b"
+        "to": "fibre2"
       }
     },
     {
-      "id": "f1b",
+      "id": "fibre2",
       "type": "fibre",
       "x": 3,
       "y": 8,
       "angle": 180,
       "params": {
-        "to": "f1a"
+        "to": "fibre1"
       }
     },
     {
-      "id": "f2a",
+      "id": "fibre3",
       "type": "fibre",
-      "x": 2,
-      "y": 10,
-      "angle": 270,
+      "x": 1,
+      "y": 3,
+      "angle": 90,
       "params": {
-        "to": "f2b"
+        "to": "fibre4"
       }
     },
     {
-      "id": "f2b",
+      "id": "fibre4",
       "type": "fibre",
       "x": 8,
-      "y": 4,
+      "y": 2,
       "angle": 0,
       "params": {
-        "to": "f2a"
+        "to": "fibre3"
       }
     },
     {
-      "id": "sink1",
-      "type": "sink",
-      "x": 11,
-      "y": 1,
+      "id": "gate1",
+      "type": "gate",
+      "x": 1,
+      "y": 4,
       "params": {
-        "required": 0.115
+        "w": 1,
+        "h": 1,
+        "by": "key1"
       }
     },
     {
-      "id": "sink2",
-      "type": "sink",
+      "id": "key1",
+      "type": "photocell",
       "x": 2,
-      "y": 7,
-      "params": {
-        "required": 0.229
-      }
-    },
-    {
-      "id": "sink3",
-      "type": "sink",
-      "x": 13,
-      "y": 10,
+      "y": 9,
       "params": {
         "required": 0.46
       }
     },
     {
-      "id": "wall5",
-      "type": "wall",
-      "x": 0,
-      "y": 8
+      "id": "ring1",
+      "type": "sink",
+      "x": 1,
+      "y": 9,
+      "params": {
+        "required": 0.232
+      }
     },
     {
-      "id": "wall6",
-      "type": "wall",
-      "x": 12,
-      "y": 1
+      "id": "ring2",
+      "type": "sink",
+      "x": 14,
+      "y": 2,
+      "params": {
+        "required": 0.116
+      }
     }
   ],
   "inventory": [
@@ -152,13 +167,13 @@
   "solution": [
     {
       "type": "mirror",
-      "x": 1,
+      "x": 13,
       "y": 8,
-      "angle": 0
+      "angle": 135
     },
     {
       "type": "splitter",
-      "x": 13,
+      "x": 1,
       "y": 8,
       "angle": 45
     },
@@ -166,13 +181,13 @@
       "type": "splitter",
       "x": 2,
       "y": 8,
-      "angle": 135
+      "angle": 45
     },
     {
       "type": "mirror",
-      "x": 11,
-      "y": 4,
-      "angle": 45
+      "x": 0,
+      "y": 8,
+      "angle": 0
     }
   ]
 }

@@ -1,0 +1,122 @@
+{
+  "schema": 1,
+  "id": "toll-road",
+  "name": {
+    "en": "Toll Road",
+    "de": "Mautstraße"
+  },
+  "intro": {
+    "en": "Red stands at the barrier. Somebody else has to pay.",
+    "de": "Rot steht vor der Schranke. Bezahlen muss jemand anders."
+  },
+  "edges": "wrap",
+  "rotationStep": 45,
+  "grid": {
+    "w": 8,
+    "h": 6
+  },
+  "par": 3,
+  "entities": [
+    {
+      "id": "laser1",
+      "type": "laser",
+      "x": 5,
+      "y": 3,
+      "angle": 90
+    },
+    {
+      "id": "gate1",
+      "type": "gate",
+      "x": 0,
+      "y": 4,
+      "params": {
+        "w": 1,
+        "h": 1,
+        "by": "key1"
+      }
+    },
+    {
+      "id": "key1",
+      "type": "photocell",
+      "x": 6,
+      "y": 0,
+      "params": {
+        "required": 0.076
+      }
+    },
+    {
+      "id": "ring1",
+      "type": "sink",
+      "x": 0,
+      "y": 0,
+      "params": {
+        "color": "red",
+        "required": 0.31,
+        "strict": true
+      }
+    },
+    {
+      "id": "ring2",
+      "type": "sink",
+      "x": 5,
+      "y": 0,
+      "params": {
+        "color": "blue",
+        "required": 0.077,
+        "strict": true
+      }
+    },
+    {
+      "id": "sensor1",
+      "type": "sensor",
+      "x": 6,
+      "y": 4
+    }
+  ],
+  "inventory": [
+    {
+      "type": "mirror",
+      "count": 1
+    },
+    {
+      "type": "dichroic",
+      "count": 1,
+      "params": {
+        "color": "red"
+      }
+    },
+    {
+      "type": "dichroic",
+      "count": 1,
+      "params": {
+        "color": "green"
+      }
+    }
+  ],
+  "solution": [
+    {
+      "type": "mirror",
+      "x": 5,
+      "y": 5,
+      "angle": 45
+    },
+    {
+      "type": "dichroic",
+      "x": 0,
+      "y": 5,
+      "angle": 135,
+      "params": {
+        "color": "red"
+      }
+    },
+    {
+      "type": "dichroic",
+      "x": 6,
+      "y": 5,
+      "angle": 45,
+      "params": {
+        "color": "green"
+      }
+    }
+  ]
+}

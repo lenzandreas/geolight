@@ -136,14 +136,14 @@ Sixth world, `roundabout`, after **Wraparound**; it brings in the colour mirror.
 | # | Level | Twist | Trap | Par | Layouts | Effort |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Once Round | What passes the fixed splitter goes round and through the back of the colour mirror into the first ring. | Green sent off one cell lower: the white ring stops at 94 %. | 1 | 1 | 3 |
-| 2 | No Entry | A colour mirror turned flat against the light is a gate: blue is thrown back, green drives through. | Red alone sorted out: blue rides along with green and spoils its ring. | 2 | 1 | 1 |
-| 3 | Last Exit | Mirror, splitter and colour mirror stand in one column; green goes round once more, hits the mirror a second time and leaves last. | Colour mirror and mirror swapped: green and blue are full, the cyan ring gets only half (54 %). | 3 | 1 | 5 |
-| 4 | The Missing Green | Green turns off at once, and the part of it that comes round finishes the yellow ring. | Splitter and green colour mirror swapped: yellow and green are full, blue stops at 73 %. | 3 | 1 | 5 |
-| 5 | The Scenic Route | The colour mirror takes blue out of the light that goes round, so what comes back is yellow. | The colour mirror turned the other way: only the blue ring is short (55 %). | 3 | 1 | 39 |
-| 6 | Both Ways Round | A flat mirror sends light back through the splitter, so half of it goes round the other way and meets both colour mirrors from behind: four rings from two mirrors. | No near miss at par: without the flat mirror only the two strong rings fill. | 4 | 1 | 43 |
+| 2 | Toll Road | Red needs the door. Green, sent round the board with half its power, pays for it. | Red turned the wrong way: it reaches its ring round the edge, not through the door, with half its power (54 %). | 3 | 1 | 14 |
+| 3 | No Entry | A colour mirror turned flat against the light is a gate: blue drives through, green is thrown back into the splitter and leaves round the edge. | The green mirror at a slant, to send green off to its ring: the green ring stays dark and blue is spoiled. | 3 | 1 | 17 |
+| 4 | The Scenic Route | The colour mirror takes blue out of the light that goes round, so what comes back is yellow. | The colour mirror turned the other way: only the blue ring is short (55 %). | 3 | 1 | 39 |
+| 5 | Trading Places | Two colour mirrors swap red and blue twice, and the edge brings each colour to the other's side. | The two colour mirrors swapped: all four rings get light, every one the wrong colour. | 4 | 1 | 18 |
+| 6 | Both Ways Round | A flat mirror sends light back through the splitter, so it goes round both ways and feeds four rings of three colours. | Splitter and colour mirror turned the other way: three rings are full, blue stops at 62 %. | 4 | 1 | 26 |
 | ☾ | Traffic Lights (shadow) | The laser looks away from the screen; its light comes back in from the other side and is sorted from the bottom up. | — | 3 | 1 | 3 |
 
-No level meets the bar of 80 tries. The model takes a wrapped beam for a foreseen one and doesn't count amounts, so the numbers are rather low; colour mirrors, on the other hand, it overrates.
+No level meets the bar of 80 tries. For Trading Places and Both Ways Round `check` runs out of time before it has counted the layouts; the single one was counted with a search that is not in the repository. The model takes a wrapped beam for a foreseen one and doesn't count amounts, so the numbers are rather low; colour mirrors, on the other hand, it overrates.
 
 ## Ideas for more worlds
 

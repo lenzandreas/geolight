@@ -6,8 +6,8 @@
     "de": "Einfahrt verboten"
   },
   "intro": {
-    "en": "Red leaves at once. Green is welcome, but blue keeps tagging along.",
-    "de": "Rot biegt sofort ab. Grün ist willkommen, aber Blau fährt immer mit."
+    "en": "Green would like to stay with blue. Send it back.",
+    "de": "Grün würde gern bei Blau bleiben. Schick es zurück."
   },
   "edges": "wrap",
   "rotationStep": 45,
@@ -15,71 +15,89 @@
     "w": 9,
     "h": 6
   },
-  "par": 2,
+  "par": 3,
   "entities": [
     {
       "id": "laser1",
       "type": "laser",
-      "x": 0,
-      "y": 1,
-      "angle": 270
+      "x": 4,
+      "y": 5,
+      "angle": 180,
+      "params": {
+        "color": "cyan"
+      }
     },
     {
-      "id": "sink1",
+      "id": "ring1",
       "type": "sink",
-      "x": 8,
+      "x": 2,
       "y": 0,
       "params": {
-        "required": 0.306,
-        "color": "red",
+        "color": "blue",
+        "required": 0.232,
         "strict": true
       }
     },
     {
-      "id": "sink2",
+      "id": "ring2",
       "type": "sink",
-      "x": 0,
-      "y": 4,
+      "x": 6,
+      "y": 2,
       "params": {
-        "required": 0.153,
+        "color": "cyan",
+        "required": 0.465,
+        "strict": true
+      }
+    },
+    {
+      "id": "ring3",
+      "type": "sink",
+      "x": 8,
+      "y": 2,
+      "params": {
         "color": "green",
+        "required": 0.058,
         "strict": true
       }
     }
   ],
   "inventory": [
     {
-      "type": "dichroic",
-      "count": 1,
-      "params": {
-        "color": "blue"
-      }
+      "type": "mirror",
+      "count": 1
+    },
+    {
+      "type": "splitter",
+      "count": 1
     },
     {
       "type": "dichroic",
       "count": 1,
       "params": {
-        "color": "red"
+        "color": "green"
       }
     }
   ],
   "solution": [
     {
-      "type": "dichroic",
-      "x": 0,
-      "y": 0,
-      "angle": 45,
-      "params": {
-        "color": "red"
-      }
+      "type": "mirror",
+      "x": 2,
+      "y": 5,
+      "angle": 135
+    },
+    {
+      "type": "splitter",
+      "x": 2,
+      "y": 2,
+      "angle": 45
     },
     {
       "type": "dichroic",
-      "x": 0,
-      "y": 5,
+      "x": 2,
+      "y": 1,
       "angle": 90,
       "params": {
-        "color": "blue"
+        "color": "green"
       }
     }
   ]
