@@ -127,6 +127,7 @@ Rules that make this work:
 | 4 | Guest Rooms | Two lasers, red and blue; each guest room needs its own colour, and the magenta ring in the middle needs both combined by a splitter. Par 4. | 3, 5, 8 |
 | 5 | Night Shift | Exact shares (½ ¼ ⅛ ⅛) with nothing to spare, and a detour round a sensor. The straight beam reaches the strict red ring and spoils it. Doors are slits. Par 8. | 5, 6, 8, 10 |
 | 6 | Grand Tour | Everything: key cell, gate, fibre, a red filter, five rooms. Par 5 (one mirror spare) plus turning the fibre exit. A deep `check` (25 min) finds no win with up to 4 tray pieces (no proof), and its layout count does not finish. | 3, 5, 8, 10 |
+| Bonus | Three Eighths | Two rings want ⅜ each, which no single beam brings: ¼ and ⅛ have to meet on each of them. A splitter turned to a slant sends the second ⅛ up to the far ring. Par 4 (two mirrors spare). | 3, 8 |
 | ☾ | Two Windows | Shadow level: two light patches on a screen, one through a slit, one by fibre. | — |
 
 `check` ratings: Entrance Hall trivial, Guest Rooms medium (32), Grand Tour very hard (306); for this galaxy those numbers mean little (see testing above).
@@ -145,6 +146,7 @@ A **polarizing door** is a fixed polarizer in a doorway: it passes only light th
 | 6 | Double Lock | One polarizer at 30° before a splitter serves two windows at 60° and 120°, thanks to the flip. | 3, 8, 11 | medium (40) |
 | 7 | Particular Guests | Rings that count only light of one swing (strict `pol`); narrow doors (slits) allow no slanted tricks; a key on the far side. | 6, 8, 10 | medium (53) |
 | 8 | Master Key | Three keys, two gates, two windows, one polarizer. | 3, 8, 10 | hard (83) |
+| 9 | Swing Door | The splitter's reflection turns the swing over, so one polarizer before the split serves a key and a ring that want different swings. Trap: the polarizer set to the door's own 60° leaves the key at 0.094 of the 0.1 it needs. The second polarizer is a decoy. | 3, 6, 8, 11 | easy (11) |
 | ☾ | Shutters | A crossed shutter and a locked door. | — | easy |
 
 ## World 3: Moving House (furniture)
@@ -160,9 +162,10 @@ The tray is empty; mirrors, splitters and filters stand in the house as `free` p
 | 5 | Coloured Panes | The leftover light must be stopped before the sleeping cat: a red and a blue filter together stop everything. | 9, 11 |
 | 6 | Night Nursery | The baby moved, the east door is locked: five pieces, exact shares. | 6, 8, 10 |
 | 7 | Moving Day | The nursery with one mirror fewer: a splitter turns the beam and the fibre adds two beams up. | 3, 6, 8, 10 |
+| 8 | House Call | The mirror that fills the hall ring at the start has to give up its place to a splitter, so that the light can reach the key next door and the locked back room. The hall ring wants 0.3, so a quarter is not enough for it. | 5, 6, 8, 10 |
 | ☾ | Rearranged | Two windows from furniture. | — |
 
-`check` does not model moving a `free` piece well (it counts few possible moves), so its effort numbers (5–17) are far too low here, and the layout counts do not finish.
+`check` does not model moving a `free` piece well (it counts few possible moves), so its effort numbers (5–20) are far too low here, and the layout counts do not finish.
 
 ## World 4: Wings of Colour (colour mirror comes back; merges 2 and 3)
 
@@ -176,11 +179,14 @@ The tray is empty; mirrors, splitters and filters stand in the house as `free` p
 | 6 | Half of Everything | One splitter halves red and blue together (magenta) instead of two splitters. | 3, 8 | medium (32) |
 | 7 | Making White | Three coloured lasers: split red and blue, merge them with turned-round colour mirrors into white and magenta. | 3, 8, 11 | very hard (236) |
 | 8 | Open House | Everything: polarizing windows, a green key, furniture splitters, four colours. | 3, 8, 10, 12 | very hard (421) |
+| 9 | Halves First | Split the white light before sorting it: the red mirror then leaves cyan in one arm and the green mirror leaves magenta in the other. Trap: sort first, and a room gets a whole colour while the others go without. | 6, 8 | medium (53) |
+| Bonus | Spare Blue | No ring wants blue, so all of it pays the key, and what is left is already yellow. Trap: half of the white light for the key also opens the door, but leaves blue in the other half. | 6, 8, 10 | easy (12) |
+| Bonus | Mixed Doubles | Red and blue meet on one splitter from two sides, so both its arms are magenta: one feeds the magenta ring, the red mirror sorts the other. | 3, 8 | easy (25) |
 | ☾ | Stained Glass | A cyan and a red window. | — | — |
 
 ## World 5: House of Prisms (prism comes back)
 
-`prismhouse`, deepening **Wings of Colour**. The prism comes back: one white beam becomes red, green and blue, each for its own room. A prism's fan is narrow (its three colours leave 10° to 25° apart), so it cannot aim colours at doors spread across a building; instead each fan lands in the rooms next to it, and the plan is about the white light *before* the prism: how much of it reaches the prism, which room gets the white that is left, and which colour pays a key. All six levels share one house of four rooms (entrance hall, north gallery, south-west room, south-east hall), whose tenants change their wishes from level to level ("the sequel that breaks").
+`prismhouse`, deepening **Wings of Colour**. The prism comes back: one white beam becomes red, green and blue, each for its own room. A prism's fan is narrow (its three colours leave 10° to 25° apart), so it cannot aim colours at doors spread across a building; instead each fan lands in the rooms next to it, and the plan is about the white light *before* the prism: how much of it reaches the prism, which room gets the white that is left, and which colour pays a key. All seven levels share one house of four rooms (entrance hall, north gallery, south-west room, south-east hall), whose tenants change their wishes from level to level ("the sequel that breaks").
 
 | # | Level | Idea | Points | `check` |
 |---|---|---|---|---|
@@ -188,8 +194,9 @@ The tray is empty; mirrors, splitters and filters stand in the house as `free` p
 | 2 | Half for the Hall | The south-east hall wants white: split first, the prism only gets the other half (⅙ per colour). Par 3. | 6, 8, 10 | very hard (188) |
 | 3 | The Gallery | The entrance hall wants white this time: the prism moves up into the gallery, and its blue goes down into the south-east hall. Par 2. | 5, 6 | hard (97), 1 plan (4 layouts) |
 | 4 | Paid in Blue | The door to the south-east hall is a gate; the prism's blue pays its key in the south-west room while the white goes the long way round through the gallery. Par 4. | 8, 10 | very hard (441) |
-| 5 | Two Rainbows | Five strict rings: one prism cannot reach them all, so the white is split and each half gets its own prism. Par 4. | 3, 8 | very hard (473) |
-| 6 | The Rainbow Key | Two Rainbows behind the gate: the first rainbow's blue pays the key that lets the second rainbow's blue in. Par 4. | 8, 10 | very hard (436) |
+| 5 | Quiet Gallery | Someone sleeps in the gallery, so all the light goes down first and is split there; the prism fans its half out in the south-east hall. Trap: the split in the entrance hall, as before, wakes the gallery. Par 3. | 5, 6 | hard (148), 1 plan |
+| 6 | Two Rainbows | Five strict rings: one prism cannot reach them all, so the white is split and each half gets its own prism. Par 4. | 3, 8 | very hard (473) |
+| 7 | The Rainbow Key | Two Rainbows behind the gate: the first rainbow's blue pays the key that lets the second rainbow's blue in. Par 4. | 8, 10 | very hard (436) |
 | ☾ | Green on the Floor | Shadow level: one green spot on the floor of the next room; where the prism sits along the beam decides which tile. | — | medium |
 
 `rooms`: no shortcut with up to 2 pieces in any level; for the par-4 levels a 5-minute search of 3 pieces (about 2.4 million boards each) finds none either, which is evidence, not proof. As in the other Rooms worlds the effort numbers mean little here; the prism steps are rated as unforeseen moves, the splitters and mirrors as foreseen ones.
