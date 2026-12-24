@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "id": "red-in-the-shade",
+  "name": {
+    "en": "Red in the Shade",
+    "de": "Rot im Schatten"
+  },
+  "intro": {
+    "en": "The red ring stands in the middle of the sunlight, and white spoils it. The other ring can't get enough of it.",
+    "de": "Der rote Ring steht mitten im Sonnenlicht, und Weiß verdirbt ihn. Der andere Ring kann davon nicht genug bekommen."
+  },
+  "grid": {"w": 11, "h": 10},
+  "par": 2,
+  "entities": [
+    {"type": "sun", "x": 0, "y": 4, "angle": 0, "params": {"width": 3, "power": 3, "rays": 45}},
+    {"type": "sink", "x": 5, "y": 5, "params": {"required": 0.11, "color": "red", "strict": true, "radius": 0.2}},
+    {"type": "sink", "x": 7, "y": 0, "params": {"required": 0.3, "each": true, "radius": 0.2}}
+  ],
+  "inventory": [
+    {"type": "prism", "count": 1},
+    {"type": "mirror", "count": 1}
+  ],
+  "solution": [
+    {"type": "prism", "x": 3, "y": 4, "angle": 30},
+    {"type": "mirror", "x": 4, "y": 5, "angle": 60}
+  ]
+}

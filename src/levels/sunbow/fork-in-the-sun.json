@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "id": "fork-in-the-sun",
+  "name": {
+    "en": "Fork in the Sun",
+    "de": "Gabel in der Sonne"
+  },
+  "intro": {
+    "en": "One ring wants white light, two want a single colour each. There is no splitter in the box, only two prisms.",
+    "de": "Ein Ring will weißes Licht, zwei wollen je eine einzige Farbe. In der Kiste liegt kein Strahlteiler, nur zwei Prismen."
+  },
+  "grid": {"w": 12, "h": 10},
+  "par": 2,
+  "entities": [
+    {"type": "sun", "x": 0, "y": 5, "angle": 0, "params": {"width": 0.6, "rays": 20}},
+    {"type": "sink", "x": 5, "y": 2, "params": {"required": 0.47, "each": true, "radius": 0.2}},
+    {"type": "sink", "x": 9, "y": 2, "params": {"required": 0.095, "color": "blue", "strict": true, "radius": 0.2}},
+    {"type": "sink", "x": 9, "y": 9, "params": {"required": 0.11, "color": "green", "strict": true, "radius": 0.2}}
+  ],
+  "inventory": [
+    {"type": "prism", "count": 2}
+  ],
+  "solution": [
+    {"type": "prism", "x": 3, "y": 5, "angle": 0},
+    {"type": "prism", "x": 5, "y": 8, "angle": 30}
+  ]
+}

@@ -492,7 +492,7 @@ export function check(raw: unknown, opts: CheckOptions = {}): CheckResult {
 
   /* 5. How long does a player take? */
   const effort = playerEffort(level);
-  out.push('', `Player effort: about ${Math.round(effort.tries)} tries (${effort.name}, grade ${effort.grade} of 5). A simulated player makes the solution's moves, trying first what looks most promising. A move whose light they can picture (mirrors, splitters, hot plates, polarizers: turns in steps of 15°) costs a short thought; a move whose light they must see first (gratings, prisms, lenses, black holes, colour changes, two beams on one piece) costs a whole try. Moves per step:`);
+  out.push('', `Player effort: about ${Math.round(effort.tries)} tries (${effort.name}, grade ${effort.grade} of 5). A simulated player makes the solution's moves, trying first what looks most promising. A move whose light they can picture (mirrors, splitters, hot plates, polarizers: turns in steps of 15°) costs a short thought, a little more if it leaves a ring with too little light; a move whose light they must see first (gratings, prisms, lenses, black holes, colour changes, two beams on one piece) costs a whole try. A wrong move that looks better than the right one leads them into a dead end and costs two tries more. Moves per step:`);
   for (const s of effort.steps) out.push(`  ${stepText(s.step)}: ${fmt(s.tries, 1)} tries among ${s.options} possible moves${s.unforeseen ? ' (has to be tried to be seen)' : ''}`);
   if (!proven) out.push('  (info) the shortcut search was a hunt, not a proof. Use --deep for a longer search.');
   if (effort.tries < EFFORT_BAR) {

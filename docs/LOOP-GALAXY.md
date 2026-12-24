@@ -54,7 +54,7 @@ Ordered from easy to hard (`npm run level -- check <id>` gives each level's curr
 | 11 | The Other Half | A magenta laser and a pre-placed splitter to turn. The half it sends off the board crosses two seams and passes the same prism a second time; only that second fan reaches the red ring (points 1, 3 and 5). | 1 |
 | ☾ | Sunrise from Below (shadow) | The sun shines up, away from the screen; its light comes back in at the bottom. | 2 |
 
-The effort model does not know about wrapping: it rates any 15° turn as foreseen, even when the beam then crosses one or two seams, and it misses glass sums. Levels 2–4 rate trivial but are probably harder for real players. Upstream (about 200 tries, 2 layouts) and The Other Half (about 370 tries, 1 layout) meet the bar; they close the world and form the head of its arrow-shaped constellation.
+The effort model does not know about wrapping: it rates any 15° turn as foreseen, even when the beam then crosses one or two seams. Levels 2–4 rate trivial or easy, and a player agreed (1 to 2 of 5, about 20 s each). Upstream (about 280 tries, 2 layouts) and The Other Half (about 340 tries, 1 layout) meet the bar; they close the world and form the head of its arrow-shaped constellation.
 
 ## Orbit: the levels
 
@@ -100,16 +100,16 @@ Ordered from easy to hard (effort from `npm run level -- check`; every level has
 
 | # | Level | Idea | Par | Effort |
 | --- | --- | --- | --- | --- |
-| 1 | Bent Rainbow | Tutorial: a fixed hole pulls one green side beam onto its ring; the player only places and turns the grating. | 1 | 44 |
-| 2 | Neighbours | A pre-placed grating to turn and a hole to place: green and blue are pulled onto two rings side by side. | 1 | 40 |
-| 3 | Feeding Time | A cyan laser. The hole has to sit right in the main beam and swallow it, so only the side beams go on (point 5); a sensor spoils the route that keeps it. | 2 | 77 |
-| 4 | Before and After | A grating to turn and two holes from the tray: one bends the laser's beam before it reaches the grating, the other the colours after it. Three strict rings. | 2 | 114 |
-| 5 | Close Behind | A fixed hole and one from the tray serve three strict rings of three colours; the placed hole sits behind the grating, next to the laser. | 2 | 151 |
-| 6 | Second Lap | The blue ring needs 1/9 + 1/18: blue from two laps, which only a hole by the far seam gathers (point 8). | 2 | 253 |
-| 7 | Shooting Star | The laser fires at a slant and its beam crosses the whole board lap after lap, so the grating could go almost anywhere; a hole gathers two laps of blue and green. | 2 | 432 |
+| 1 | Bent Rainbow | Tutorial: a fixed hole pulls one green side beam onto its ring; the player only places and turns the grating. | 1 | 51 |
+| 2 | Neighbours | A pre-placed grating to turn and a hole to place: green and blue are pulled onto two rings side by side. | 1 | 49 |
+| 3 | Feeding Time | A cyan laser. The hole has to sit right in the main beam and swallow it, so only the side beams go on (point 5); a sensor spoils the route that keeps it. | 2 | 76 |
+| 4 | Before and After | A grating to turn and two holes from the tray: one bends the laser's beam before it reaches the grating, the other the colours after it. Three strict rings. | 2 | 127 |
+| 5 | Close Behind | A fixed hole and one from the tray serve three strict rings of three colours; the placed hole sits behind the grating, next to the laser. | 2 | 86 |
+| 6 | Second Lap | The blue ring needs 1/9 + 1/18: blue from two laps, which only a hole by the far seam gathers (point 8). | 2 | 98 |
+| 7 | Shooting Star | The laser fires at a slant and its beam crosses the whole board lap after lap, so the grating could go almost anywhere; a hole gathers two laps of blue and green. | 2 | 558 |
 | ☾ | Dark Centre (shadow) | The screen faces away from the laser. A grating sends two pairs of dots round the board, and the hole has to swallow the white beam that would light the middle. | 2 | 27 |
 
-The check does not count amounts, so Second Lap and Shooting Star, whose rings need light from two laps, may play harder than rated. Feeding Time is just below the bar (77 tries); it is the step between the tutorials and the hard levels.
+Only Before and After and Shooting Star meet the bar of 120 tries. Second Lap (98), whose ring needs light from two laps, may play harder than rated. Feeding Time is the step between the tutorials and the hard levels.
 
 ## Overlap: the levels
 
@@ -119,15 +119,15 @@ Ordered from easy to hard (effort from `npm run level -- check --deep`; all have
 
 | # | Level | Idea | Par | Effort |
 | --- | --- | --- | --- | --- |
-| 1 | Both Greens | Tutorial: a cyan laser and a grating. The ring needs both green side lines, one of them over a seam (1/6 + 1/12). | 1 | 39 |
-| 2 | Green from Both | A yellow and a cyan laser cross; the grating at the crossing serves both (point 3), and the green ring needs a line from each laser. | 1 | 87 |
-| 3 | Twice Round | A magenta laser, a mirror to turn and a prism: each ring takes its colour once from a short lap and once from a long one (¼ + ⅛). | 1 | 107 |
-| 4 | Meeting Again | White light and a grating: the green ring needs two lines (1/9 + 1/18), and the blue ring two that have crossed a different number of seams (1/9 + 1/36). | 1 | 45 |
-| 5 | Where Rainbows Meet | A prism splits the beam into an upper and a lower fan; over the top and under the bottom edge the two blues, and the two reds, meet again. | 1 | 114 |
-| 6 | Three Reds | Yellow light: the green ring needs two lines, the red ring three. | 1 | 119 |
-| 7 | Clear the Way | A white laser, a grating and a mirror. The two greens meet on the far row; the blue ring sits in the white beam, so the mirror has to send the white away, and its light then adds blue laps (point 9). | 2 | 307 |
-| 8 | Yellow Laps | A yellow laser and a grating: two red laps have to cross on the red ring (1/6 + 1/12), while the same grating puts one green line on the green ring. Added later; easier than its place at the end suggests. | 1 | 45 |
-| ☾ | Side by Side (shadow) | A green and a blue dot next to each other, far from where the beam starts. | 1 | 28 |
+| 1 | Both Greens | Tutorial: a cyan laser and a grating. The ring needs both green side lines, one of them over a seam (1/6 + 1/12). | 1 | 46 |
+| 2 | Green from Both | A yellow and a cyan laser cross; the grating at the crossing serves both (point 3), and the green ring needs a line from each laser. | 1 | 82 |
+| 3 | Twice Round | A magenta laser, a mirror to turn and a prism: each ring takes its colour once from a short lap and once from a long one (¼ + ⅛). | 1 | 208 |
+| 4 | Meeting Again | White light and a grating: the green ring needs two lines (1/9 + 1/18), and the blue ring two that have crossed a different number of seams (1/9 + 1/36). | 1 | 42 |
+| 5 | Where Rainbows Meet | A prism splits the beam into an upper and a lower fan; over the top and under the bottom edge the two blues, and the two reds, meet again. | 1 | 211 |
+| 6 | Three Reds | Yellow light: the green ring needs two lines, the red ring three. | 1 | 185 |
+| 7 | Clear the Way | A white laser, a grating and a mirror. The two greens meet on the far row; the blue ring sits in the white beam, so the mirror has to send the white away, and its light then adds blue laps (point 9). | 2 | 232 |
+| 8 | Yellow Laps | A yellow laser and a grating: two red laps have to cross on the red ring (1/6 + 1/12), while the same grating puts one green line on the green ring. Added later; easier than its place at the end suggests. | 1 | 51 |
+| ☾ | Side by Side (shadow) | A green and a blue dot next to each other, far from where the beam starts. | 1 | 32 |
 
 Sums of splitter laps (½ + ⅛ + …) make weak levels here: they are easy to picture, and placements that ignore the lap usually win. That is why the sums come from gratings and prisms.
 
@@ -137,19 +137,19 @@ Sixth world, `roundabout`, after **Wraparound**; it brings in the colour mirror.
 
 | # | Level | Twist | Trap | Par | Layouts | Effort |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Once Round | The laser looks out of the board; its light comes back from below, and the magenta ring is fed from a splitter behind the laser's back. | Colour mirror and splitter one row higher: two rings are full, the last green one stops at 92 %. | 3 | 1 | 2 |
-| 2 | Toll Road | Red needs the door. Green, sorted out on the other side of the edge, pays for it. | Red turned the wrong way: the door is open, but red goes round the edge to its ring and has only half (54 %). | 3 | 1 | 22 |
-| 3 | No Entry | A colour mirror turned flat against the light is a gate: blue drives through, green is thrown back into the splitter and leaves round the edge. | The green mirror at a slant, to send green off to its ring: the green ring stays dark and blue is spoiled. | 3 | 1 | 17 |
-| 4 | Trading Places | Two colour mirrors swap red and blue twice, and the edge brings each colour to the other's side. | The two colour mirrors swapped: all four rings get light, every one the wrong colour. | 4 | 1 | 18 |
-| 5 | The Scenic Route | The colour mirror takes blue out of the light that goes round, so what comes back is yellow. Two splitters side by side have to share what is left. | The colour mirror turned the other way: yellow is full, blue stops at 92 % and white at 74 %. | 4 | 1 | 75 |
-| 6 | Both Ways Round | A flat mirror sends light back through the splitter, so half of it goes round the other way: both colour mirrors are hit from two sides, and the green one feeds two rings. | The splitter turned the other way: two rings are full, the green one on the left has only half (54 %). | 3 | 1 | 86 |
-| ☾ | Traffic Lights (shadow) | The laser looks away from the screen; its light comes back in from the other side and is sorted from the bottom up. | — | 3 | 1 | 3 |
+| 1 | Once Round | The laser looks out of the board; its light comes back from below, and the magenta ring is fed from a splitter behind the laser's back. | Colour mirror and splitter one row higher: two rings are full, the last green one stops at 92 %. | 3 | 1 | 4 |
+| 2 | Toll Road | Red needs the door. Green, sorted out on the other side of the edge, pays for it. | Red turned the wrong way: the door is open, but red goes round the edge to its ring and has only half (54 %). | 3 | 1 | 48 |
+| 3 | No Entry | A colour mirror turned flat against the light is a gate: blue drives through, green is thrown back into the splitter and leaves round the edge. | The green mirror at a slant, to send green off to its ring: the green ring stays dark and blue is spoiled. | 3 | 1 | 78 |
+| 4 | Trading Places | Two colour mirrors swap red and blue twice, and the edge brings each colour to the other's side. | The two colour mirrors swapped: all four rings get light, every one the wrong colour. | 4 | 1 | 30 |
+| 5 | The Scenic Route | The colour mirror takes blue out of the light that goes round, so what comes back is yellow. Two splitters side by side have to share what is left. | The colour mirror turned the other way: yellow is full, blue stops at 92 % and white at 74 %. | 4 | 1 | 34 |
+| 6 | Both Ways Round | A flat mirror sends light back through the splitter, so half of it goes round the other way: both colour mirrors are hit from two sides, and the green one feeds two rings. | The splitter turned the other way: two rings are full, the green one on the left has only half (54 %). | 3 | 1 | 43 |
+| ☾ | Traffic Lights (shadow) | The laser looks away from the screen; its light comes back in from the other side and is sorted from the bottom up. | — | 3 | 1 | 1 |
 
-Both Ways Round meets the bar of 80 tries (with `check --deep`), The Scenic Route is just below it. For Trading Places and The Scenic Route `check` runs out of time before it has counted the layouts; the single one was counted with a search that is not in the repository. The model takes a wrapped beam for a foreseen one and doesn't count amounts, so some numbers are rather low; colour mirrors, on the other hand, it overrates, so the two high ones may play easier than they look.
+None of them meets the bar of 120 tries. For Trading Places and The Scenic Route `check` runs out of time before it has counted the layouts; the single one was counted with a search that is not in the repository. The model takes a wrapped beam for a foreseen one and only knows of amounts that they can't be seen in advance, so the numbers are rather low.
 
 ## Ideas for more worlds
 
 - **Polar loop** (wrap + polarizers): each lap passes the same polarizer again, so amounts follow cos² twice. Points 3 and 8.
 - **Mixed borders** (a later rule): some sides wrap and some reflect, shown by the seam or the silver frame. Only once players know both rules well.
 
-Ratings of Wraparound (Settings → Playtest data) would show whether wrapped slanted beams are as hard as expected. If so, teach the effort model that light crossing a seam is not foreseen (`src/level/effort.ts`).
+The ratings of eleven levels on wrapped boards do not show that crossing a seam is hard in itself: with a rule for it the effort model agrees with them no better (`docs/DIFFICULTY.md`). What makes such levels hard is odd angles and glass shifts, as elsewhere.

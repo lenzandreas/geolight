@@ -96,7 +96,7 @@ The usual tools don't fit levels of this size:
 
 - **The exact solver doesn't reach.** It grows about 300× per tray piece and proves nothing beyond 2 pieces on a 22×14 board in 2 minutes. Its hunt can miss shortcuts.
 - **Searching room by room isn't exact either.** One open room of 7×7 has about as many layouts as a whole small board, and the choices multiply from room to room. The room search below proves "no win with up to 3 pieces" in under a minute; each piece more costs about 50 times as much.
-- **The effort model doesn't apply.** It scores light nobody can picture (points 1–2), which this galaxy avoids, and misses amounts and dependence, which it is built on. Its bar (80 tries) and its advice ("make the light harder to picture") mean nothing here.
+- **The effort model doesn't apply.** It scores light nobody can picture (points 1–2), which this galaxy avoids, and knows little of amounts and nothing of dependence, which it is built on. Its bar (120 tries) and its advice ("make the light harder to picture") mean nothing here.
 
 So the testing for this galaxy is:
 
@@ -130,7 +130,7 @@ Rules that make this work:
 | Bonus | Three Eighths | Two rings want ⅜ each, which no single beam brings: ¼ and ⅛ have to meet on each of them. A splitter turned to a slant sends the second ⅛ up to the far ring. Par 4 (two mirrors spare). | 3, 8 |
 | ☾ | Two Windows | Shadow level: two light patches on a screen, one through a slit, one by fibre. | — |
 
-`check` ratings: Entrance Hall trivial, Guest Rooms medium (32), Grand Tour very hard (306); for this galaxy those numbers mean little (see testing above).
+`check` ratings: Entrance Hall trivial, Guest Rooms medium (64), Grand Tour very hard (345); for this galaxy those numbers mean little (see testing above).
 
 ## World 2: Locked Doors (polarizer comes back)
 
@@ -138,16 +138,16 @@ A **polarizing door** is a fixed polarizer in a doorway: it passes only light th
 
 | # | Level | Idea | Points | `check` |
 |---|---|---|---|---|
-| 1 | The Polarized Door | Two polarizers let more light through a crossed door than one. | 5, 8 | trivial |
-| 2 | Two Bounces | One bounce flips the light the wrong way; two slanted bounces don't. | 6, 11 | trivial |
-| 3 | Key Behind Glass | The key sits behind a window; the polarizer must go after the splitter's reflection. | 6, 8, 10 | easy (19) |
-| 4 | Opposite Windows | The window straight ahead is shut to reflected light; go round through the locked door instead. | 6, 10 | medium (27) |
-| 5 | Enfilade | Three windows in a row: an extra polarizer in front of a window lets *more* light through (two 15° steps lose less than one 30° step). | 5, 8, 11 | trivial by the model; amounts |
-| 6 | Double Lock | One polarizer at 30° before a splitter serves two windows at 60° and 120°, thanks to the flip. | 3, 8, 11 | medium (40) |
-| 7 | Particular Guests | Rings that count only light of one swing (strict `pol`); narrow doors (slits) allow no slanted tricks; a key on the far side. | 6, 8, 10 | medium (53) |
-| 8 | Master Key | Three keys, two gates, two windows, one polarizer. | 3, 8, 10 | hard (83) |
-| 9 | Swing Door | The splitter's reflection turns the swing over, so one polarizer before the split serves a key and a ring that want different swings. Trap: the polarizer set to the door's own 60° leaves the key at 0.094 of the 0.1 it needs. The second polarizer is a decoy. | 3, 6, 8, 11 | easy (11) |
-| ☾ | Shutters | A crossed shutter and a locked door. | — | easy |
+| 1 | The Polarized Door | Two polarizers let more light through a crossed door than one. | 5, 8 | easy (11) |
+| 2 | Two Bounces | One bounce flips the light the wrong way; two slanted bounces don't. | 6, 11 | easy (11) |
+| 3 | Key Behind Glass | The key sits behind a window; the polarizer must go after the splitter's reflection. | 6, 8, 10 | medium (64) |
+| 4 | Opposite Windows | The window straight ahead is shut to reflected light; go round through the locked door instead. | 6, 10 | easy (29) |
+| 5 | Enfilade | Three windows in a row: an extra polarizer in front of a window lets *more* light through (two 15° steps lose less than one 30° step). | 5, 8, 11 | easy (38) |
+| 6 | Double Lock | One polarizer at 30° before a splitter serves two windows at 60° and 120°, thanks to the flip. | 3, 8, 11 | easy (41) |
+| 7 | Particular Guests | Rings that count only light of one swing (strict `pol`); narrow doors (slits) allow no slanted tricks; a key on the far side. | 6, 8, 10 | medium (59) |
+| 8 | Master Key | Three keys, two gates, two windows, one polarizer. | 3, 8, 10 | medium (118) |
+| 9 | Swing Door | The splitter's reflection turns the swing over, so one polarizer before the split serves a key and a ring that want different swings. Trap: the polarizer set to the door's own 60° leaves the key at 0.094 of the 0.1 it needs. The second polarizer is a decoy. | 3, 6, 8, 11 | easy (12) |
+| ☾ | Shutters | A crossed shutter and a locked door. | — | easy (19) |
 
 ## World 3: Moving House (furniture)
 
@@ -165,23 +165,23 @@ The tray is empty; mirrors, splitters and filters stand in the house as `free` p
 | 8 | House Call | The mirror that fills the hall ring at the start has to give up its place to a splitter, so that the light can reach the key next door and the locked back room. The hall ring wants 0.3, so a quarter is not enough for it. | 5, 6, 8, 10 |
 | ☾ | Rearranged | Two windows from furniture. | — |
 
-`check` does not model moving a `free` piece well (it counts few possible moves), so its effort numbers (5–20) are far too low here, and the layout counts do not finish.
+`check` does not model moving a `free` piece well (it counts few possible moves), so its effort numbers (2–24) are far too low here, and the layout counts do not finish.
 
 ## World 4: Wings of Colour (colour mirror comes back; merges 2 and 3)
 
 | # | Level | Idea | Points | `check` |
 |---|---|---|---|---|
 | 1 | The Red Wing | A colour mirror sorts without losing anything. | — | trivial |
-| 2 | Three Wings | The far white hall must be served first, by a long way round. | 5, 6, 8 | medium (49) |
-| 3 | Repainting | Furniture: a colour mirror turned round merges red and blue for the magenta room. | 11, 12 | medium (37) |
-| 4 | Colour Key | A window shuts out reflected blue, so blue goes round; green is the key. | 6, 8, 10 | medium (71) |
-| 5 | Turning Colours | Mirror the whole beam first, then let the colour mirrors flip each colour into its window. | 6, 11 | easy (24) |
-| 6 | Half of Everything | One splitter halves red and blue together (magenta) instead of two splitters. | 3, 8 | medium (32) |
-| 7 | Making White | Three coloured lasers: split red and blue, merge them with turned-round colour mirrors into white and magenta. | 3, 8, 11 | very hard (236) |
-| 8 | Open House | Everything: polarizing windows, a green key, furniture splitters, four colours. | 3, 8, 10, 12 | very hard (421) |
-| 9 | Halves First | Split the white light before sorting it: the red mirror then leaves cyan in one arm and the green mirror leaves magenta in the other. Trap: sort first, and a room gets a whole colour while the others go without. | 6, 8 | medium (53) |
-| Bonus | Spare Blue | No ring wants blue, so all of it pays the key, and what is left is already yellow. Trap: half of the white light for the key also opens the door, but leaves blue in the other half. | 6, 8, 10 | easy (12) |
-| Bonus | Mixed Doubles | Red and blue meet on one splitter from two sides, so both its arms are magenta: one feeds the magenta ring, the red mirror sorts the other. | 3, 8 | easy (25) |
+| 2 | Three Wings | The far white hall must be served first, by a long way round. | 5, 6, 8 | medium (55) |
+| 3 | Repainting | Furniture: a colour mirror turned round merges red and blue for the magenta room. | 11, 12 | easy (17) |
+| 4 | Colour Key | A window shuts out reflected blue, so blue goes round; green is the key. | 6, 8, 10 | medium (53) |
+| 5 | Turning Colours | Mirror the whole beam first, then let the colour mirrors flip each colour into its window. | 6, 11 | easy (30) |
+| 6 | Half of Everything | One splitter halves red and blue together (magenta) instead of two splitters. | 3, 8 | easy (18) |
+| 7 | Making White | Three coloured lasers: split red and blue, merge them with turned-round colour mirrors into white and magenta. | 3, 8, 11 | very hard (768) |
+| 8 | Open House | Everything: polarizing windows, a green key, furniture splitters, four colours. | 3, 8, 10, 12 | very hard (247) |
+| 9 | Halves First | Split the white light before sorting it: the red mirror then leaves cyan in one arm and the green mirror leaves magenta in the other. Trap: sort first, and a room gets a whole colour while the others go without. | 6, 8 | medium (77) |
+| Bonus | Spare Blue | No ring wants blue, so all of it pays the key, and what is left is already yellow. Trap: half of the white light for the key also opens the door, but leaves blue in the other half. | 6, 8, 10 | easy (19) |
+| Bonus | Mixed Doubles | Red and blue meet on one splitter from two sides, so both its arms are magenta: one feeds the magenta ring, the red mirror sorts the other. | 3, 8 | easy (44) |
 | ☾ | Stained Glass | A cyan and a red window. | — | — |
 
 ## World 5: House of Prisms (prism comes back)
@@ -190,14 +190,14 @@ The tray is empty; mirrors, splitters and filters stand in the house as `free` p
 
 | # | Level | Idea | Points | `check` |
 |---|---|---|---|---|
-| 1 | Rainbow Room | Introduction: one prism sends red into the gallery, green stays in the hall, blue goes down into the south-west room. Par 1. | 1, 2 | medium (74), 1 layout |
-| 2 | Half for the Hall | The south-east hall wants white: split first, the prism only gets the other half (⅙ per colour). Par 3. | 6, 8, 10 | very hard (188) |
-| 3 | The Gallery | The entrance hall wants white this time: the prism moves up into the gallery, and its blue goes down into the south-east hall. Par 2. | 5, 6 | hard (97), 1 plan (4 layouts) |
-| 4 | Paid in Blue | The door to the south-east hall is a gate; the prism's blue pays its key in the south-west room while the white goes the long way round through the gallery. Par 4. | 8, 10 | very hard (441) |
-| 5 | Quiet Gallery | Someone sleeps in the gallery, so all the light goes down first and is split there; the prism fans its half out in the south-east hall. Trap: the split in the entrance hall, as before, wakes the gallery. Par 3. | 5, 6 | hard (148), 1 plan |
-| 6 | Two Rainbows | Five strict rings: one prism cannot reach them all, so the white is split and each half gets its own prism. Par 4. | 3, 8 | very hard (473) |
-| 7 | The Rainbow Key | Two Rainbows behind the gate: the first rainbow's blue pays the key that lets the second rainbow's blue in. Par 4. | 8, 10 | very hard (436) |
-| ☾ | Green on the Floor | Shadow level: one green spot on the floor of the next room; where the prism sits along the beam decides which tile. | — | medium |
+| 1 | Rainbow Room | Introduction: one prism sends red into the gallery, green stays in the hall, blue goes down into the south-west room. Par 1. | 1, 2 | medium (88), 1 layout |
+| 2 | Half for the Hall | The south-east hall wants white: split first, the prism only gets the other half (⅙ per colour). Par 3. | 6, 8, 10 | hard (195) |
+| 3 | The Gallery | The entrance hall wants white this time: the prism moves up into the gallery, and its blue goes down into the south-east hall. Par 2. | 5, 6 | medium (92), 1 plan (4 layouts) |
+| 4 | Paid in Blue | The door to the south-east hall is a gate; the prism's blue pays its key in the south-west room while the white goes the long way round through the gallery. Par 4. | 8, 10 | hard (140) |
+| 5 | Quiet Gallery | Someone sleeps in the gallery, so all the light goes down first and is split there; the prism fans its half out in the south-east hall. Trap: the split in the entrance hall, as before, wakes the gallery. Par 3. | 5, 6 | hard (145), 1 plan |
+| 6 | Two Rainbows | Five strict rings: one prism cannot reach them all, so the white is split and each half gets its own prism. Par 4. | 3, 8 | very hard (279) |
+| 7 | The Rainbow Key | Two Rainbows behind the gate: the first rainbow's blue pays the key that lets the second rainbow's blue in. Par 4. | 8, 10 | very hard (290) |
+| ☾ | Green on the Floor | Shadow level: one green spot on the floor of the next room; where the prism sits along the beam decides which tile. | — | easy (26) |
 
 `rooms`: no shortcut with up to 2 pieces in any level; for the par-4 levels a 5-minute search of 3 pieces (about 2.4 million boards each) finds none either, which is evidence, not proof. As in the other Rooms worlds the effort numbers mean little here; the prism steps are rated as unforeseen moves, the splitters and mirrors as foreseen ones.
 
@@ -220,7 +220,7 @@ The tray is empty; mirrors, splitters and filters stand in the house as `free` p
 
 Each of the nine levels has **exactly one solution** with its whole tray (found by an exact search for straight-line boards, which is not in the repository), and none wins with a piece left out.
 
-`check` confirms the parts it can reach: no win with up to 3 pieces except the par, and no other layout found, but from par 4 on its count does not finish. Its effort numbers are 1 to 18 tries (trivial to easy), so **none of these levels meets the bar of 80**. As in the other Rooms worlds that number says little: the model rates light nobody can picture, which is left out here on purpose, and does not see that a door is shut. A better hint at how tempting the wrong plans are: with doors and alarms taken away, Last Things First has 1584 winning layouts, Spare Colours 1142, Clockwork 1007; with them, one.
+`check` confirms the parts it can reach: no win with up to 3 pieces except the par, and no other layout found, but from par 4 on its count does not finish. Its effort numbers are 2 to 31 tries (trivial to easy), except Better Left Shut (130), so **only that one meets the bar of 120**. As in the other Rooms worlds that number says little: the model rates light nobody can picture, which is left out here on purpose, and does not see that a door is shut. A better hint at how tempting the wrong plans are: with doors and alarms taken away, Last Things First has 1584 winning layouts, Spare Colours 1142, Clockwork 1007; with them, one.
 
 ## World 7: Secret Passages (fibres from behind)
 
@@ -236,4 +236,4 @@ Each of the nine levels has **exactly one solution** with its whole tray (found 
 | 6 | Hold the Door | The light at the door can't open it. The half that has gone on through the passage sends some back, and that pays the key. | Key paid from the light at the door itself: the door opens, but its ring gets half (54 %). | 4 |
 | ☾ | Light in the Attic | Two passages lead to the window; the colour mirror decides who takes which. | — | 3 |
 
-`npm run level -- rooms` finds no win with fewer pieces than par in any level, and one plan at par in each (its rules are above). As in Chain Reaction, `check`'s bar of 80 tries doesn't apply to this galaxy.
+`npm run level -- rooms` finds no win with fewer pieces than par in any level, and one plan at par in each (its rules are above). As in Chain Reaction, `check`'s bar of 120 tries doesn't apply to this galaxy.

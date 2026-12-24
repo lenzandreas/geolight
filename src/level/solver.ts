@@ -147,7 +147,8 @@ export function cellsCrossed(a: { x: number; y: number }, b: { x: number; y: num
  * the rings' total shortfall can't be more than the power entering the cell.
  */
 function lastPieceCells(t: TraceResult, ev: Evaluation, w: number, h: number): Set<number> | null {
-  if (t.truncated) return null;
+  // Diffuse light passes the rings it spoils and is wider than the line it is traced along, so neither rule holds for it.
+  if (t.truncated || t.segments.some((s) => s.quad)) return null;
   const powerIn = new Map<number, number>();
   const own: Set<number>[] = [];
   t.segments.forEach((s, i) => {

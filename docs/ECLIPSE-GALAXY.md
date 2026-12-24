@@ -71,7 +71,7 @@ Pieces turn in steps of 45° (`"rotationStep": 45`). Every beam can be pictured,
 
 Shadow levels: *Night Picture* and *True Colours* show the same picture day and night (screens without a phase). *The Same Window* (Moonlight) has a screen for each half in the same place, each with its own picture.
 
-The effort model rates all of them trivial or easy (0 to 19 tries), so none meets the bar of 80. It builds one solution move by move and does not see that a move that is right by day can be wrong by night, so its number says little here. Players' times and ratings count (Settings → Playtest data).
+The effort model rates all of them trivial or easy (0 to 32 tries), so none meets the bar of 120. It judges both halves at once, while a player sees one at a time and has to remember the other, so its number says little here. The ratings of the eight prototypes (1 to 3) are too few to teach it that. Players' times and ratings count (Settings → Playtest data).
 
 ## Designing more levels
 
