@@ -114,6 +114,17 @@ export class Play {
     await this.drag(await middle(this.tray.nth(i)), await this.cell(x, y));
   }
 
+  /** Put a tray piece on a cell at once. (A drag near the edge of a zoomed board scrolls it, so it may end a cell off.) */
+  async put(i: number, x: number, y: number, angle: number): Promise<void> {
+    await this.page.evaluate(
+      ([i, x, y, angle]) => {
+        const { __session: s } = window as unknown as DevWindow;
+        s.place(s.slots[i].key, x, y, angle);
+      },
+      [i, x, y, angle],
+    );
+  }
+
   /** Give the board the keyboard, without touching what is on it. */
   focusBoard(): Promise<void> {
     return this.page.locator('.board-canvas').focus();

@@ -242,7 +242,8 @@ test.describe('while the view moves', () => {
     // (Lines around the old view are a little softer until the camera rests.)
     expect(await compare(page, 60)).toBeLessThan(0.03);
     // A mirror put into the beam while zoomed in: the light around the old view is the new light.
-    await g.dragFromTray(1, 9, 1);
+    await g.put(1, 9, 1, 45);
+    await g.expectPieces('mirror@9,1:45');
     await page.waitForTimeout(500);
     expect(await compare(page, 100)).toBeLessThan(0.008);
     await expect(g.overview).toBeHidden();
