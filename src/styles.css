@@ -282,6 +282,8 @@ button {
   position: relative;
   flex: 1;
   min-height: 0;
+  /* The layers moved with the camera reach beyond it. */
+  overflow: hidden;
 }
 .board-canvas {
   position: absolute;
