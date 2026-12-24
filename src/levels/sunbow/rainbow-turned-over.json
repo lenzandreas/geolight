@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "id": "rainbow-turned-over",
+  "name": {
+    "en": "Rainbow Turned Over",
+    "de": "Umgedrehter Regenbogen"
+  },
+  "intro": {
+    "en": "A grating always fans out its colours in the same order. These rings want them in another one.",
+    "de": "Ein Gitter fächert seine Farben immer in derselben Reihenfolge auf. Diese Ringe wollen sie in einer anderen."
+  },
+  "grid": {"w": 12, "h": 9},
+  "par": 2,
+  "entities": [
+    {"type": "sun", "x": 0, "y": 2, "angle": 0, "params": {"width": 0.6, "rays": 20}},
+    {"type": "sink", "x": 6, "y": 4, "params": {"required": 0.045, "color": "blue", "strict": true, "radius": 0.2}},
+    {"type": "sink", "x": 6, "y": 5, "params": {"required": 0.06, "color": "red", "strict": true, "radius": 0.2}},
+    {"type": "sink", "x": 8, "y": 6, "params": {"required": 0.05, "color": "green", "strict": true, "radius": 0.2}},
+    {"type": "sensor", "x": 8, "y": 8}
+  ],
+  "inventory": [
+    {"type": "grating", "count": 1},
+    {"type": "lens", "count": 1, "params": {"f": 2}}
+  ],
+  "solution": [
+    {"type": "grating", "x": 3, "y": 2, "angle": 0},
+    {"type": "lens", "x": 4, "y": 3, "angle": 45, "params": {"f": 2}}
+  ]
+}

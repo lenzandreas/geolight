@@ -8,7 +8,7 @@ The estimate rests on one player's ratings of about 130 levels, from 1 (trivial)
 
 - **Ratings fall with familiarity:** replays are rated up to 2.5 lower. Prefer first-sight ratings.
 - **Time is the better measure:** over 80 timed first solves, active time ranks the levels like the ratings (Spearman 0.84), and so do board changes (0.79). Rated 1: a median of 12 s; 2: 47 s; 3: about 2 minutes; 4 and more: 4 to 5 minutes.
-- **Glow is easy to picture.** Glow worlds are rated easy, whatever bends the light: sunlight through a prism or a grating (Sunbow, five levels rated 1, solved in 5 to 30 s), glow stones (Afterglow, 1–2) and frosted glass (Haze, all 2 but one). A glow fans out on its own, so where its colours go is no surprise, and wide bands and big rings forgive a lot.
+- **Glow is easy to picture.** Glow worlds are rated easy, whatever bends the light: sunlight through a prism or a grating (Sunbow, five levels rated 1, solved in 5 to 30 s; most are since replaced, see `docs/SUNBOW.md`), glow stones (Afterglow, 1–2) and frosted glass (Haze, all 2 but one). A glow fans out on its own, so where its colours go is no surprise, and wide bands and big rings forgive a lot.
 - **An intro that names the spot gives the level away.** Burning Glass ("one lens … exactly where they meet") takes 10 s.
 - **Working out amounts is hard.** Nothing to Spare (Shares, rated 4, 6 minutes) is two splitters and two lasers of unequal power. The model (11 tries) knows that amounts can't be seen in advance, not that these have to be calculated.
 - **Glass shifts are hard.** Off by a Hair (rated 5, 17 minutes) and Rose Window (rated 4, 7 minutes) turn on where a glass block shifts a beam to.

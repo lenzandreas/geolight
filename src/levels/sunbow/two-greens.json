@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "id": "two-greens",
+  "name": {
+    "en": "Two Kinds of Green",
+    "de": "Zweierlei Grün"
+  },
+  "intro": {
+    "en": "The green ring wants a lot, the red ring only a little. But whichever piece stands first in the sun takes light from the other.",
+    "de": "Der grüne Ring will viel, der rote nur wenig. Aber was zuerst in der Sonne steht, nimmt dem anderen Licht weg."
+  },
+  "grid": {"w": 13, "h": 10},
+  "par": 2,
+  "entities": [
+    {"type": "sun", "x": 0, "y": 4, "angle": 0, "params": {"width": 0.6, "rays": 20}},
+    {"type": "sink", "x": 11, "y": 9, "params": {"required": 0.14, "color": "green", "strict": true, "radius": 0.2}},
+    {"type": "sink", "x": 8, "y": 0, "params": {"required": 0.05, "color": "red", "strict": true, "radius": 0.2}}
+  ],
+  "inventory": [
+    {"type": "grating", "count": 1},
+    {"type": "prism", "count": 1}
+  ],
+  "solution": [
+    {"type": "grating", "x": 3, "y": 4, "angle": 0},
+    {"type": "prism", "x": 6, "y": 4, "angle": 30}
+  ]
+}

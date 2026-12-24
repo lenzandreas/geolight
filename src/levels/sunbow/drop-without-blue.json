@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "id": "drop-without-blue",
+  "name": {
+    "en": "The Drop Without Blue",
+    "de": "Der Tropfen ohne Blau"
+  },
+  "intro": {
+    "en": "You know this board. But the laser is yellow now, and the last drop has to come from somewhere else.",
+    "de": "Dieses Brett kennst du. Aber der Laser ist jetzt gelb, und der letzte Tropfen muss woanders herkommen."
+  },
+  "grid": {"w": 12, "h": 9},
+  "par": 2,
+  "entities": [
+    {"type": "sun", "x": 0, "y": 3, "angle": 0, "params": {"width": 0.6, "rays": 20}},
+    {"type": "laser", "x": 6, "y": 8, "angle": 270, "params": {"color": "yellow"}},
+    {"type": "sink", "x": 0, "y": 8, "params": {"required": 0.14, "radius": 0.12, "color": "red", "strict": true}},
+    {"type": "sink", "x": 5, "y": 3, "params": {"required": 0.434, "radius": 0.12}},
+    {"type": "sensor", "x": 8, "y": 1}
+  ],
+  "inventory": [
+    {"type": "grating", "count": 1},
+    {"type": "mirror", "count": 1}
+  ],
+  "solution": [
+    {"type": "grating", "x": 6, "y": 4, "angle": 15},
+    {"type": "mirror", "x": 3, "y": 2, "angle": 75}
+  ]
+}
