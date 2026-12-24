@@ -139,6 +139,19 @@ describe('solver', () => {
     }
   });
 
+  it('finds the last placement in sunlight too, which passes the ring it spoils', () => {
+    const level = base({
+      entities: [
+        { type: 'sun', x: 0, y: 2, angle: 0, params: { width: 0.6, rays: 10 } },
+        { type: 'sink', x: 5, y: 2, params: { color: 'red', strict: true, required: 0.1 } },
+      ],
+      inventory: [{ type: 'filter', count: 1, params: { color: 'red' } }],
+    });
+    const opts = { maxPieces: 1, maxSolutions: 1000 };
+    expect(solve(level, opts).solutions.length).toBeGreaterThan(0);
+    expect(solve(level, opts).solutions.length).toBe(solve(level, { ...opts, noBound: true }).solutions.length);
+  });
+
   it('stops at its time limit', () => {
     const level = base({ grid: { w: 12, h: 9 }, entities: [{ type: 'laser', x: 0, y: 4, angle: 0 }, { type: 'sink', x: 11, y: 0, params: { required: 5 } }], inventory: [{ type: 'mirror', count: 4 }, { type: 'splitter', count: 2 }] });
     const t0 = Date.now();
