@@ -56,6 +56,8 @@ function scenePicture(scene: SceneDef, cssW: number, label: string): HTMLElement
     const canvas = h('canvas', { class: 'page-scene', role: 'img', 'aria-label': phase ? `${label}: ${t(phase)}` : label });
     const renderer = new Renderer(canvas, phase === 'day' ? DAY : NIGHT);
     renderer.resize(cssW, Math.round((cssW * scene.h) / scene.w), scene.w, scene.h, scene.edges);
+    // A scroll bar in the card leaves less room than `cssW`: the picture then shrinks with it.
+    Object.assign(canvas.style, { maxWidth: '100%', height: 'auto' });
     const other = phase === 'day' ? 'night' : 'day';
     renderer.draw({
       gridW: scene.w,
@@ -186,7 +188,8 @@ export interface PageCardOptions {
 export function pageCard(o: PageCardOptions): HTMLElement {
   const { page, campaign } = o;
   const title = pageTitle(campaign, page);
-  const width = Math.min(460, window.innerWidth - 32) - 48;
+  // The card's width (see .page-card) without its padding and border.
+  const width = Math.min(460, window.innerWidth - 32) - 50;
   const turn = (to: AnyPage | undefined, name: 'back' | 'forward', label: string) => {
     const b = iconButton(name, label, () => to && o.onTurn(to));
     b.disabled = !to;
