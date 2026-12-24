@@ -207,21 +207,20 @@ export class BandsGL {
     const { gl, canvas } = this;
     if (gl.isContextLost()) return false;
     if (this.count === 0) return true;
-    // Grow only, so renderers of different sizes don't make it reallocate every time.
-    if (canvas.width < w || canvas.height < h) {
-      canvas.width = Math.max(canvas.width, w);
-      canvas.height = Math.max(canvas.height, h);
+    // Just the size needed: without a graphics chip, copying from a larger canvas costs as much as all of it.
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
     }
-    // The picture goes in the top-left corner (GL counts rows from the bottom).
-    gl.viewport(0, canvas.height - h, w, h);
+    gl.viewport(0, 0, w, h);
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.uniform2f(this.size, w, h);
-    gl.uniform1f(this.top, canvas.height);
+    gl.uniform1f(this.top, h);
     gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
     gl.bufferData(gl.ARRAY_BUFFER, this.data.subarray(0, this.count * STRIDE), gl.STREAM_DRAW);
     gl.drawArrays(gl.TRIANGLES, 0, this.count);
-    ctx.drawImage(canvas, 0, 0, w, h, 0, 0, w, h);
+    ctx.drawImage(canvas, 0, 0);
     return true;
   }
 }

@@ -24,6 +24,9 @@ const dragThreshold = (ev: PointerEvent): number => (ev.pointerType === 'touch' 
 /** On touch, the dragged piece floats this far (CSS px) above the finger so it stays visible. */
 const TOUCH_LIFT = 56;
 
+/** The id on the board of a piece dragged in from the tray. */
+export const TRAY_PIECE = '__tray';
+
 /** Adds a listener that is removed when the screen goes. */
 export type Listen = <K extends keyof HTMLElementEventMap>(target: HTMLElement | Window, type: K, fn: (ev: HTMLElementEventMap[K]) => void, opts?: AddEventListenerOptions) => void;
 
@@ -69,6 +72,11 @@ export class Gestures {
 
   /* ---------- What the board shows of a gesture ---------- */
 
+  /** The id on the board of the piece being dragged, from the board or the tray. */
+  get carriedId(): string | null {
+    return this.gesture?.kind === 'tray' && this.gesture.moved ? TRAY_PIECE : this.draggedId;
+  }
+
   /** The piece being dragged across the board. */
   get draggedId(): string | null {
     return this.gesture?.kind === 'piece' && this.gesture.moved ? this.gesture.id : null;
@@ -111,7 +119,7 @@ export class Gestures {
     }
     if (g?.kind === 'tray' && g.moved && this.at) {
       const slot = control.session.slots.find((s) => s.key === g.key)!;
-      drag({ id: '__tray', type: slot.type, x: 0, y: 0, angle: DEFAULT_ANGLE[slot.type] ?? 0, params: slot.params }, this.at);
+      drag({ id: TRAY_PIECE, type: slot.type, x: 0, y: 0, angle: DEFAULT_ANGLE[slot.type] ?? 0, params: slot.params }, this.at);
     }
     return { optics, floating };
   }

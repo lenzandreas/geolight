@@ -20,7 +20,7 @@ import { DEFAULT_ANGLE } from './pieceIcon';
 import { Camera } from './play/camera';
 import type { BoardControl } from './play/control';
 import { Display } from './play/display';
-import { Gestures, type Listen } from './play/gestures';
+import { Gestures, TRAY_PIECE, type Listen } from './play/gestures';
 import { handleKey } from './play/keys';
 import { PhaseSwitch } from './play/phaseSwitch';
 import { Toast } from './play/toast';
@@ -42,6 +42,9 @@ export interface GameScreenOptions {
   onReplay(): void;
   onSettings(): void;
 }
+
+/** The light of a board is drawn sharp again once the piece being dragged has not moved for this long (ms). */
+const CARRY_REST_MS = 200;
 
 /** A ghost that shows where a piece belongs: the solution step it stands for, and until when it pulses. */
 interface Hint {
@@ -243,13 +246,13 @@ export class GameScreen implements BoardControl {
     // Each ring holds its note at the level its meter shows, so sweeping a beam across it is heard.
     const pieces = this.phase ? inPhase(optics, this.phase) : optics;
     sound.sustain(voicesFor(pieces, shown));
-    this.draw(now, optics, pieces, floating, shown, still && wonFor >= 0 ? 0.6 : wonFor);
-    // The lower layers follow a camera move by a CSS transform until it rests; then they are redrawn.
+    this.draw(now, optics, pieces, floating, shown, turning || (!!this.gestures.carriedId && now - this.lastChange < CARRY_REST_MS), still && wonFor >= 0 ? 0.6 : wonFor);
+    // `settling`: the lower layers follow a camera move by a CSS transform, and changing light is drawn coarser, until things rest.
     if (gliding || scrolling || turning || moving || animated || this.renderer.settling) this.requestFrame();
   };
 
   /** Draw the board. `optics`: all pieces as shown; `pieces`: those of the half on screen. */
-  private draw(now: number, optics: Entity[], pieces: Entity[], floating: { entity: Entity; valid: boolean } | null, statuses: Map<string, TargetStatus>, wonFor: number): void {
+  private draw(now: number, optics: Entity[], pieces: Entity[], floating: { entity: Entity; valid: boolean } | null, statuses: Map<string, TargetStatus>, busy: boolean, wonFor: number): void {
     const { phase, display, gestures } = this;
     const { grid } = this.session.level;
     this.renderer.draw({
@@ -260,12 +263,14 @@ export class GameScreen implements BoardControl {
       trace: display.trace,
       swings: this.swings,
       statuses,
-      lockOf: (id) => (id === '__tray' ? 'tray' : this.session.get(id)?.lock ?? 'fixed'),
+      lockOf: (id) => (id === TRAY_PIECE ? 'tray' : this.session.get(id)?.lock ?? 'fixed'),
       selectedId: gestures.draggedId ? null : this.selectedId,
       hoverId: gestures.hoverId,
       floating,
       hint: this.hint?.ghost ?? null,
       dropCell: gestures.dropCell(),
+      carriedId: gestures.carriedId,
+      busy,
       time: this.reducedMotion ? 0 : (now - this.t0) / 1000,
       wonFor,
     });

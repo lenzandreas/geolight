@@ -298,3 +298,42 @@ test.describe('touch', () => {
     await g.expectPieces();
   });
 });
+
+test.describe('on a dense screen', () => {
+  test.use({ viewport: { width: 700, height: 560 }, deviceScaleFactor: 2 });
+
+  test('the light is drawn coarser while a piece moves, and sharp once it rests', async ({ page }) => {
+    await g.open('the-east-wing', { motion: true });
+    /** Canvas pixels per CSS pixel of the board's layer and the light's. */
+    const sharpness = () => page.evaluate(() => [...document.querySelectorAll<HTMLCanvasElement>('.board-layer')].map((c) => Math.round((10 * c.width) / parseFloat(c.style.width)) / 10));
+    expect(await sharpness()).toEqual([2, 2]);
+    // Carried along the laser beam: every cell changes the light.
+    const box = (await g.tray.nth(1).boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    for (let x = 4; x < 12; x++) {
+      const p = await g.cell(x, 1);
+      await page.mouse.move(p.x, p.y);
+      await page.waitForTimeout(30);
+    }
+    expect(await sharpness()).toEqual([2, 1]);
+    // Held still, it is sharp too.
+    await expect.poll(sharpness).toEqual([2, 2]);
+    await page.mouse.up();
+    await expect.poll(sharpness).toEqual([2, 2]);
+    // Turning it: coarser, then sharp again.
+    await page.evaluate(() => {
+      const w = window as unknown as { __coarse: boolean };
+      const look = () => {
+        if (document.querySelectorAll<HTMLCanvasElement>('.board-layer')[1].width < 1000) w.__coarse = true;
+        else requestAnimationFrame(look);
+      };
+      look();
+    });
+    const p = await g.cell(11, 1);
+    await page.mouse.click(p.x, p.y);
+    await page.mouse.click(p.x, p.y);
+    await expect.poll(() => page.evaluate(() => (window as unknown as { __coarse?: boolean }).__coarse)).toBe(true);
+    await expect.poll(sharpness).toEqual([2, 2]);
+  });
+});
