@@ -17,6 +17,9 @@
  * underneath (`wide`): one more canvas, moved the same way, with a hole where the sharp layers lie. It is
  * kept only while the camera is zoomed in, and shown only while something is uncovered. (Copying strips
  * of it onto the top canvas instead made browsers that draw on the CPU miss half the frames of a zoom.)
+ *
+ * Repainting the light is the dearest part of a frame, so on the game board new light is first drawn at
+ * half the resolution on dense screens (`DRAFT`), and sharp once it has stayed the same for `SETTLE_MS`.
  */
 import { power, resolveColor } from '../core/color';
 import { centre } from '../core/entities/shapes';
@@ -47,6 +50,10 @@ export interface RenderState {
   /** A piece being dragged where it can't be dropped. */
   floating: { entity: Entity; valid: boolean } | null;
   hint: Entity | null;
+  /** The piece being carried where it can be dropped: it is among `pieces`, in the cell it would land in. */
+  carriedId?: string | null;
+  /** A piece is turning or being moved, so the light is likely to change again at once. */
+  busy?: boolean;
   /** Drop-target cell highlight while dragging. */
   dropCell: { x: number; y: number; valid: boolean } | null;
   time: number;
@@ -70,8 +77,13 @@ const BAND_HALO = 0.35;
 const DIFFUSE_GAIN = 18;
 /** Diffuse rays are smeared over this width (cells), so their density reads as a smooth glow. */
 const DIFFUSE_WIDTH = 0.08;
-/** How long the camera must rest before the moved lower layers are redrawn at the new view (ms). */
+/** How long the camera must rest before the moved lower layers are redrawn at the new view, and the light before it is drawn sharp (ms). */
 const SETTLE_MS = 120;
+/**
+ * The share of the resolution at which light that has just changed is drawn on the game board, but at
+ * least one canvas pixel per CSS pixel: with fewer, thin beams look wider and paler.
+ */
+const DRAFT = 0.5;
 /** How long the board and the light must stay the same before the picture of the whole board is redrawn (ms). */
 const WIDE_MS = 150;
 
@@ -83,7 +95,7 @@ interface DrawnAt {
   rotated: boolean;
 }
 
-/** What the lower layers show: the light, and the base without the drop-cell highlight (see `underKey`). */
+/** What the lower layers show: the light, and the base (see `underKey`). */
 interface Content {
   trace: TraceResult;
   under: string;
@@ -130,6 +142,8 @@ export class Renderer {
   private bgAt: DrawnAt | null = null;
   private baseAt: DrawnAt | null = null;
   private beamsAt: DrawnAt | null = null;
+  /** The light was drawn at a lower resolution (see `DRAFT`). */
+  private beamsDraft = false;
   /** When the camera last moved on the game board (0: at rest, and the layers drawn at the view). */
   private movedAt = 0;
   /** The whole board, for what a camera move uncovers (null: at the whole board, or not drawn yet). */
@@ -205,7 +219,7 @@ export class Renderer {
 
   /** True while a picture is still to be redrawn once the board rests: keep calling `draw` until it is false. */
   get settling(): boolean {
-    return this.movedAt !== 0 || this.wideDue;
+    return this.movedAt !== 0 || this.wideDue || this.beamsDraft;
   }
 
   /**
@@ -282,7 +296,7 @@ export class Renderer {
     this.refit();
     this.drawBackground(this.grid.w, this.grid.h, this.grid.edges);
     this.base = canvas;
-    this.drawBase({ ...s, dropCell: null });
+    this.drawBase(s);
     // The board's own picture has done its part, so its canvas serves for the light.
     this.beams = this.bg;
     this.bgAt = null;
@@ -310,7 +324,7 @@ export class Renderer {
   /** The camera has left the whole board and the layers still show all of it: keep a copy of them as `wide`. */
   private copyWide(content: Content): void {
     const at = this.drawnAt(this.wholeView());
-    if (this.beamsFor !== content.trace || this.baseFor !== content.under) return;
+    if (this.beamsFor !== content.trace || this.beamsDraft || this.baseFor !== content.under) return;
     if (!this.baseAt || !this.beamsAt || !sameView(this.baseAt, at) || !sameView(this.beamsAt, at)) return;
     const canvas = this.wide?.canvas ?? this.wideCanvas();
     const ctx = canvas.getContext('2d')!;
@@ -419,7 +433,8 @@ export class Renderer {
     ctx.fill();
   }
 
-  private drawBeams(trace: TraceResult, swings: boolean): void {
+  /** Draw the light onto its layer, with `dpr` canvas pixels per CSS pixel. */
+  private drawBeams(trace: TraceResult, swings: boolean, dpr = this.dpr): void {
     // Strong beams (lasers) are batched into a handful of paths by quantised colour and
     // brightness. Weak rays (diffuse sources: hundreds of them) are added up in floating point
     // and turned into a glow image in one go: stroking them one by one into an 8-bit canvas
@@ -545,6 +560,9 @@ export class Renderer {
     stroke(g, 0.2, 0.12, 0);
     this.softenGlow();
 
+    const w = Math.round(this.cssW * dpr);
+    const h = Math.round(this.cssH * dpr);
+    if (this.beams.width !== w || this.beams.height !== h) Object.assign(this.beams, { width: w, height: h });
     const ctx = this.beams.getContext('2d')!;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, this.beams.width, this.beams.height);
@@ -552,13 +570,13 @@ export class Renderer {
     // Already softened, so a plain (bilinear) upscale is smooth; 'high' cost far more for no visible gain.
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'low';
-    const up = GLOW_DOWNSCALE * this.dpr;
+    const up = GLOW_DOWNSCALE * dpr;
     ctx.drawImage(this.glow, -GLOW_MARGIN * up, -GLOW_MARGIN * up, this.glow.width * up, this.glow.height * up);
-    if (strips.length && !this.drawBands(ctx, strips)) {
-      prep(ctx, this.dpr);
+    if (strips.length && !this.drawBands(ctx, strips, dpr)) {
+      prep(ctx, dpr);
       fill(ctx, 1);
     }
-    prep(ctx, this.dpr);
+    prep(ctx, dpr);
     if (this.quality === 'high') stroke(ctx, 0.1, 0.12, 0.15);
     stroke(ctx, 0.045, 0.85, 0.3);
     if (swings) {
@@ -575,10 +593,10 @@ export class Renderer {
   }
 
   /** Draw the strips of strong bands of light onto the beams layer on the GPU; false if it can't. */
-  private drawBands(ctx: CanvasRenderingContext2D, strips: { quad: NonNullable<BeamSegment['quad']>; col: readonly number[]; a: number }[]): boolean {
+  private drawBands(ctx: CanvasRenderingContext2D, strips: { quad: NonNullable<BeamSegment['quad']>; col: readonly number[]; a: number }[], dpr: number): boolean {
     const gl = BandsGL.get();
     if (!gl) return false;
-    this.view.apply(ctx, this.dpr);
+    this.view.apply(ctx, dpr);
     const m = ctx.getTransform();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     const xs = [0, 0, 0, 0];
@@ -774,8 +792,8 @@ export class Renderer {
   draw(s: RenderState): void {
     const ctx = this.ctx;
     const t = this.theme;
-    const steadyUnder = this.underKey(s);
-    if (this.content?.trace !== s.trace || this.content.under !== steadyUnder) this.content = { trace: s.trace, under: steadyUnder, since: performance.now() };
+    const under = this.underKey(s);
+    if (this.content?.trace !== s.trace || this.content.under !== under) this.content = { trace: s.trace, under, since: performance.now() };
     // The camera has rested: redraw the moved layers sharp at the new view.
     if (this.movedAt && performance.now() - this.movedAt >= SETTLE_MS) {
       this.movedAt = 0;
@@ -786,12 +804,15 @@ export class Renderer {
       if (!this.baseAt || !sameView(this.baseAt, now)) this.baseFor = null;
     }
     // A layer whose content changes is drawn at the current view, also while the camera moves.
-    if (this.beamsFor !== s.trace) {
-      this.drawBeams(s.trace, s.swings);
+    // New light starts as a draft; the same light drawn again (sharpened, or at a new view) is drawn in full.
+    const steady = !s.busy && performance.now() - this.content.since >= SETTLE_MS;
+    if (this.beamsFor !== s.trace || (this.beamsDraft && steady && !this.movedAt)) {
+      const draft = Math.max(1, this.dpr * DRAFT);
+      this.beamsDraft = this.layered && !!this.beamsAt && !steady && draft < this.dpr;
+      this.drawBeams(s.trace, s.swings, this.beamsDraft ? draft : this.dpr);
       this.beamsFor = s.trace;
       this.beamsAt = this.drawnAt();
     }
-    const under = (s.dropCell ? `d${s.dropCell.x},${s.dropCell.y},${s.dropCell.valid};` : '') + steadyUnder;
     // The base has to reach as far as the light: `wide` leaves room for both in one hole.
     const short = this.layered && this.baseAt && !this.covers(this.baseAt) && this.covers(this.beamsAt!);
     if (under !== this.baseFor || short) {
@@ -811,6 +832,16 @@ export class Renderer {
     if (!this.layered) for (const layer of [this.base, this.beams]) ctx.drawImage(layer, 0, 0);
     this.view.apply(ctx, this.dpr);
     const time = s.time;
+
+    // The drop-cell highlight and the carried piece's tile go with it from cell to cell, so they are drawn
+    // here rather than on the base, which would have to be redrawn for each cell.
+    if (s.dropCell) {
+      ctx.fillStyle = rgba(s.dropCell.valid ? t.tile : t.invalid, 0.1);
+      roundRect(ctx, s.dropCell.x + 0.06, s.dropCell.y + 0.06, 0.88, 0.88, 0.16);
+      ctx.fill();
+    }
+    const carried = s.carriedId ? s.pieces.find((e) => e.id === s.carriedId) : undefined;
+    if (carried) this.drawTile(ctx, carried);
 
     // Under this half's own pieces.
     if (s.other) this.drawOther(s.other, s.pieces);
@@ -938,12 +969,12 @@ export class Renderer {
     }
   }
 
-  /** Everything the base layer shows over the board, but for the drop-cell highlight; it is redrawn only when this changes. */
+  /** Everything the base layer shows over the board; it is redrawn only when this changes. */
   private underKey(s: RenderState): string {
     const parts: string[] = [];
     for (const e of s.pieces) {
       const lock = s.lockOf(e.id);
-      if (lock === 'tray' || lock === 'free' || lock === 'rotate') parts.push(`${lock[0]}${e.x},${e.y}`);
+      if (e.id !== s.carriedId && (lock === 'tray' || lock === 'free' || lock === 'rotate')) parts.push(`${lock[0]}${e.x},${e.y}`);
       if (drawLayer(e.type) === 'base') parts.push(`${e.type}${e.id},${e.x},${e.y},${e.angle},${!!s.trace.open?.has(e.id)}`);
       if (e.type === 'fibre') parts.push(`f${e.id},${e.x},${e.y},${e.angle}`);
       if (e.type === 'gate') for (const id of gateInputs(e)) parts.push(`w${id},${(s.statuses.get(id)?.progress ?? 0) > 0.995}`);
@@ -951,7 +982,7 @@ export class Renderer {
     return parts.join(';');
   }
 
-  /** The base layer: the board, then under the light the drop-cell highlight, tiles and pivots, wires, and the pieces drawn there (walls, gates). */
+  /** The base layer: the board, then under the light tiles and pivots, wires, and the pieces drawn there (walls, gates). */
   private drawBase(s: RenderState): void {
     const ctx = this.base.getContext('2d')!;
     const t = this.theme;
@@ -960,21 +991,13 @@ export class Renderer {
     ctx.drawImage(this.bg, 0, 0);
     this.view.apply(ctx, this.dpr);
 
-    // Drop-cell highlight.
-    if (s.dropCell) {
-      ctx.fillStyle = rgba(s.dropCell.valid ? t.tile : t.invalid, 0.1);
-      roundRect(ctx, s.dropCell.x + 0.06, s.dropCell.y + 0.06, 0.88, 0.88, 0.16);
-      ctx.fill();
-    }
-
     // Tiles under player pieces, pivots under rotatable ones.
     for (const e of s.pieces) {
       const lock = s.lockOf(e.id);
       const c = centre(e);
+      if (e.id === s.carriedId) continue;
       if (lock === 'tray' || lock === 'free') {
-        roundRect(ctx, e.x + 0.08, e.y + 0.08, 0.84, 0.84, 0.2);
-        ctx.fillStyle = rgba(t.tile, 0.07);
-        ctx.fill();
+        this.drawTile(ctx, e);
       } else if (lock === 'rotate') {
         ctx.beginPath();
         ctx.arc(c.x, c.y, 0.44, 0, Math.PI * 2);
@@ -1003,6 +1026,13 @@ export class Renderer {
       if (b && a.id < b.id) drawFibreCable(ctx, a, b, t);
     }
     for (const e of s.pieces) if (drawLayer(e.type) === 'base') getDrawer(e.type)?.(e, { ctx, theme: t, time: s.time, open: s.trace.open?.has(e.id) });
+  }
+
+  /** The tile under a piece the player may move. */
+  private drawTile(ctx: CanvasRenderingContext2D, e: Entity): void {
+    roundRect(ctx, e.x + 0.08, e.y + 0.08, 0.84, 0.84, 0.2);
+    ctx.fillStyle = rgba(this.theme.tile, 0.07);
+    ctx.fill();
   }
 
   /** Radius of the rotation handle around a selected piece (world units). */
