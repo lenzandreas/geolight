@@ -12,6 +12,11 @@
  * While the camera moves on the game board, the lower two layers are not redrawn: their canvases are
  * slid and scaled with a CSS transform (the compositor's work) and redrawn sharp once the camera has
  * rested for `SETTLE_MS`. Redrawing them every frame made a pan cost as much as turning a piece.
+ * They were drawn for the view they were drawn at, so a pan or a zoom out uncovers parts of the board
+ * they don't hold. There a second picture of both, with the whole board on it, shows through from
+ * underneath (`wide`): one more canvas, moved the same way, with a hole where the sharp layers lie. It is
+ * kept only while the camera is zoomed in, and shown only while something is uncovered. (Copying strips
+ * of it onto the top canvas instead made browsers that draw on the CPU miss half the frames of a zoom.)
  */
 import { power, resolveColor } from '../core/color';
 import { centre } from '../core/entities/shapes';
@@ -53,6 +58,8 @@ export type Quality = 'high' | 'low';
 
 /** The glow layer has one pixel per this many CSS pixels (whatever the screen's pixel ratio: it is blurred anyway). */
 const GLOW_DOWNSCALE = 5;
+/** It reaches this many of its pixels beyond the canvas on every side, so its blur doesn't darken the edges. */
+const GLOW_MARGIN = 4;
 /** Paths emitted weaker than this (fractions of a diffuse source) are drawn as glow only. */
 const STRONG_RAY = 0.02;
 /** How bright a strong band of light is per square root of its power per cell across it, and its halo. */
@@ -65,6 +72,8 @@ const DIFFUSE_GAIN = 18;
 const DIFFUSE_WIDTH = 0.08;
 /** How long the camera must rest before the moved lower layers are redrawn at the new view (ms). */
 const SETTLE_MS = 120;
+/** How long the board and the light must stay the same before the picture of the whole board is redrawn (ms). */
+const WIDE_MS = 150;
 
 /** Where a layer's picture was drawn: the view's scale, where it puts the world's frame corner (CSS px), and its turn. */
 interface DrawnAt {
@@ -72,6 +81,20 @@ interface DrawnAt {
   tx: number;
   ty: number;
   rotated: boolean;
+}
+
+/** What the lower layers show: the light, and the base without the drop-cell highlight (see `underKey`). */
+interface Content {
+  trace: TraceResult;
+  under: string;
+}
+
+/** Both lower layers with the whole board on them, in one canvas under theirs, and what it shows. */
+interface WidePicture extends Content {
+  canvas: HTMLCanvasElement;
+  at: DrawnAt;
+  /** Its clip path: all of it but the hole. */
+  clip: string;
 }
 /*
  * The glow layer is softened before it is scaled up, so halos fade out instead of showing the
@@ -109,6 +132,12 @@ export class Renderer {
   private beamsAt: DrawnAt | null = null;
   /** When the camera last moved on the game board (0: at rest, and the layers drawn at the view). */
   private movedAt = 0;
+  /** The whole board, for what a camera move uncovers (null: at the whole board, or not drawn yet). */
+  private wide: WidePicture | null = null;
+  /** `wide` is out of date and waits to be redrawn. */
+  private wideDue = false;
+  /** What the lower layers have to show, and since when. */
+  private content: (Content & { since: number }) | null = null;
   private dpr = 1;
   private cssW = 1;
   private cssH = 1;
@@ -144,10 +173,11 @@ export class Renderer {
       }
     }
     if (this.layered && this.canvas.parentElement && !this.base.isConnected) this.canvas.before(this.base, this.beams);
-    this.glow.width = Math.ceil(this.cssW / GLOW_DOWNSCALE);
-    this.glow.height = Math.ceil(this.cssH / GLOW_DOWNSCALE);
+    this.glow.width = Math.ceil(this.cssW / GLOW_DOWNSCALE) + 2 * GLOW_MARGIN;
+    this.glow.height = Math.ceil(this.cssH / GLOW_DOWNSCALE) + 2 * GLOW_MARGIN;
     this.grid = { w: gridW, h: gridH, edges };
     this.movedAt = 0;
+    this.dropWide();
     this.refit();
     this.invalidate();
   }
@@ -160,6 +190,7 @@ export class Renderer {
   setTheme(theme: Theme): void {
     if (theme === this.theme) return;
     this.theme = theme;
+    this.dropWide();
     this.invalidate();
   }
 
@@ -172,9 +203,9 @@ export class Renderer {
     else this.invalidate();
   }
 
-  /** True while the lower layers show a moved picture still to be redrawn: keep calling `draw` until it is false. */
+  /** True while a picture is still to be redrawn once the board rests: keep calling `draw` until it is false. */
   get settling(): boolean {
-    return this.movedAt !== 0;
+    return this.movedAt !== 0 || this.wideDue;
   }
 
   /**
@@ -182,8 +213,7 @@ export class Renderer {
    * is turned (kept while zoomed in), and the cell size of the whole board.
    */
   frame(): { cssW: number; cssH: number; aw: number; ah: number; rotated: boolean; scale: number } {
-    const probe = new View();
-    probe.fit(this.cssW, this.cssH, this.grid.w, this.grid.h, this.pad);
+    const probe = this.wholeView();
     return { cssW: this.cssW, cssH: this.cssH, aw: Math.max(1, this.cssW - this.pad * 2), ah: Math.max(1, this.cssH - this.pad * 2), rotated: probe.rotated, scale: probe.scale };
   }
 
@@ -191,10 +221,16 @@ export class Renderer {
     return Math.min(this.cssW, this.cssH) < 500 ? 8 : 24;
   }
 
-  private refit(): void {
-    // Keep the board's orientation while zoomed in, so the camera doesn't flip between rooms.
+  /** The view of the whole board. */
+  private wholeView(): View {
     const whole = new View();
     whole.fit(this.cssW, this.cssH, this.grid.w, this.grid.h, this.pad);
+    return whole;
+  }
+
+  private refit(): void {
+    // Keep the board's orientation while zoomed in, so the camera doesn't flip between rooms.
+    const whole = this.wholeView();
     this.view.fit(this.cssW, this.cssH, this.grid.w, this.grid.h, this.pad, this.camera, whole.rotated);
   }
 
@@ -205,9 +241,8 @@ export class Renderer {
     this.baseFor = null;
   }
 
-  /** The current view as a `DrawnAt`. */
-  private drawnAt(): DrawnAt {
-    const v = this.view;
+  /** A view (by default the current one) as a `DrawnAt`. */
+  private drawnAt(v = this.view): DrawnAt {
     return { s: v.scale, tx: v.ox + (v.rotated ? v.gridH * v.scale : 0), ty: v.oy, rotated: v.rotated };
   }
 
@@ -220,6 +255,96 @@ export class Renderer {
       transform = `translate(${now.tx - k * at.tx}px, ${now.ty - k * at.ty}px) scale(${k})`;
     }
     if (layer.style.transform !== transform) layer.style.transform = transform;
+  }
+
+  /** Whether a layer drawn at `at` still fills the canvas at the current view. */
+  private covers(at: DrawnAt): boolean {
+    const now = this.drawnAt();
+    const k = now.s / at.s;
+    const x = now.tx - k * at.tx;
+    const y = now.ty - k * at.ty;
+    const e = 0.01;
+    return x <= e && y <= e && x + k * this.cssW >= this.cssW - e && y + k * this.cssH >= this.cssH - e;
+  }
+
+  /** Bring `wide` up to date, if it is needed: at a quiet moment, or at once if there is none and `uncovered` shows it. */
+  private updateWide(s: RenderState, content: Content & { since: number }, uncovered: boolean): void {
+    const { wide } = this;
+    this.wideDue = wide ? !!this.camera && (wide.trace !== content.trace || wide.under !== content.under) : !!this.camera || uncovered;
+    if (!this.wideDue) return;
+    // While the light changes from frame to frame (a piece dragged to the edge) a slightly old picture has to do.
+    const steady = performance.now() - content.since >= WIDE_MS;
+    if (uncovered ? wide && !steady : this.movedAt || !steady) return;
+    const { camera, base, beams } = this;
+    const canvas = wide?.canvas ?? this.wideCanvas();
+    // Draw both layers as usual, but at the whole board's view, and put them together on the one canvas.
+    this.camera = null;
+    this.refit();
+    this.drawBackground(this.grid.w, this.grid.h, this.grid.edges);
+    this.base = canvas;
+    this.drawBase({ ...s, dropCell: null });
+    // The board's own picture has done its part, so its canvas serves for the light.
+    this.beams = this.bg;
+    this.bgAt = null;
+    this.drawBeams(s.trace, s.swings);
+    drawOver(canvas, this.beams);
+    this.setWide(canvas, this.drawnAt(), content);
+    [this.base, this.beams] = [base, beams];
+    this.camera = camera;
+    this.refit();
+    this.wideDue = false;
+  }
+
+  private wideCanvas(): HTMLCanvasElement {
+    const { width, height, className, style } = this.base;
+    const c = Object.assign(document.createElement('canvas'), { width, height, className, hidden: true });
+    Object.assign(c.style, { width: style.width, height: style.height });
+    this.base.before(c);
+    return c;
+  }
+
+  private setWide(canvas: HTMLCanvasElement, at: DrawnAt, { trace, under }: Content): void {
+    this.wide = { canvas, at, trace, under, clip: this.wide?.clip ?? '' };
+  }
+
+  /** The camera has left the whole board and the layers still show all of it: keep a copy of them as `wide`. */
+  private copyWide(content: Content): void {
+    const at = this.drawnAt(this.wholeView());
+    if (this.beamsFor !== content.trace || this.baseFor !== content.under) return;
+    if (!this.baseAt || !this.beamsAt || !sameView(this.baseAt, at) || !sameView(this.beamsAt, at)) return;
+    const canvas = this.wide?.canvas ?? this.wideCanvas();
+    const ctx = canvas.getContext('2d')!;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    drawOver(canvas, this.base);
+    drawOver(canvas, this.beams);
+    this.setWide(canvas, at, content);
+  }
+
+  /** Show the picture of the whole board wherever the lower layers don't reach, or hide it. */
+  private showWide(wide: WidePicture): void {
+    // The base always reaches as far as the light (see `draw`), so the hole is where the light's layer lies.
+    const layerAt = this.beamsAt!;
+    const { canvas, at } = wide;
+    const hide = this.covers(layerAt);
+    if (canvas.hidden !== hide) canvas.hidden = hide;
+    if (hide) return;
+    this.place(canvas, at);
+    // In the picture's own pixels: its outline, then the hole, filled even-odd. Both lie still on the
+    // board, so the path stays the same for a whole camera move.
+    const k = at.s / layerAt.s;
+    const x = at.tx - k * layerAt.tx;
+    const y = at.ty - k * layerAt.ty;
+    const px = (v: number, max: number) => `${Math.min(max, Math.max(0, v)).toFixed(2)}px`;
+    const [x0, x1] = [px(x, this.cssW), px(x + k * this.cssW, this.cssW)];
+    const [y0, y1] = [px(y, this.cssH), px(y + k * this.cssH, this.cssH)];
+    const clip = `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ${x0} ${y0}, ${x1} ${y0}, ${x1} ${y1}, ${x0} ${y1}, ${x0} ${y0})`;
+    if (wide.clip !== clip) canvas.style.clipPath = wide.clip = clip;
+  }
+
+  private dropWide(): void {
+    this.wide?.canvas.remove();
+    this.wide = null;
   }
 
   /** Canvas pixels of the glow layer per world unit's CSS pixel. */
@@ -413,6 +538,8 @@ export class Renderer {
     g.clearRect(0, 0, this.glow.width, this.glow.height);
     if (weak.length) g.putImageData(this.diffuse(weak), 0, 0);
     prep(g, this.glowScale);
+    const { a, b, c, d, e, f } = g.getTransform();
+    g.setTransform(a, b, c, d, e + GLOW_MARGIN, f + GLOW_MARGIN);
     fill(g, BAND_HALO);
     stroke(g, 0.5, 0.07, 0);
     stroke(g, 0.2, 0.12, 0);
@@ -426,7 +553,7 @@ export class Renderer {
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'low';
     const up = GLOW_DOWNSCALE * this.dpr;
-    ctx.drawImage(this.glow, 0, 0, this.glow.width * up, this.glow.height * up);
+    ctx.drawImage(this.glow, -GLOW_MARGIN * up, -GLOW_MARGIN * up, this.glow.width * up, this.glow.height * up);
     if (strips.length && !this.drawBands(ctx, strips)) {
       prep(ctx, this.dpr);
       fill(ctx, 1);
@@ -544,8 +671,8 @@ export class Renderer {
     buf.fill(0);
     const k = this.glowScale;
     const s = this.view.scale * k;
-    const ox = this.view.ox * k;
-    const oy = this.view.oy * k;
+    const ox = this.view.ox * k + GLOW_MARGIN;
+    const oy = this.view.oy * k + GLOW_MARGIN;
     const rot = this.view.rotated;
     const gh = this.view.gridH;
     const width = DIFFUSE_WIDTH * s;
@@ -647,9 +774,13 @@ export class Renderer {
   draw(s: RenderState): void {
     const ctx = this.ctx;
     const t = this.theme;
+    const steadyUnder = this.underKey(s);
+    if (this.content?.trace !== s.trace || this.content.under !== steadyUnder) this.content = { trace: s.trace, under: steadyUnder, since: performance.now() };
     // The camera has rested: redraw the moved layers sharp at the new view.
     if (this.movedAt && performance.now() - this.movedAt >= SETTLE_MS) {
       this.movedAt = 0;
+      if (this.camera) this.copyWide(this.content);
+      else this.dropWide();
       const now = this.drawnAt();
       if (!this.beamsAt || !sameView(this.beamsAt, now)) this.beamsFor = null;
       if (!this.baseAt || !sameView(this.baseAt, now)) this.baseFor = null;
@@ -660,19 +791,23 @@ export class Renderer {
       this.beamsFor = s.trace;
       this.beamsAt = this.drawnAt();
     }
-    const under = this.underKey(s);
-    if (under !== this.baseFor) {
+    const under = (s.dropCell ? `d${s.dropCell.x},${s.dropCell.y},${s.dropCell.valid};` : '') + steadyUnder;
+    // The base has to reach as far as the light: `wide` leaves room for both in one hole.
+    const short = this.layered && this.baseAt && !this.covers(this.baseAt) && this.covers(this.beamsAt!);
+    if (under !== this.baseFor || short) {
       if (!this.bgAt || !sameView(this.bgAt, this.drawnAt())) this.drawBackground(this.grid.w, this.grid.h, this.grid.edges);
       this.drawBase(s);
       this.baseFor = under;
       this.baseAt = this.drawnAt();
     }
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
     if (this.layered) {
       this.place(this.base, this.baseAt);
       this.place(this.beams, this.beamsAt);
+      this.updateWide(s, this.content, !this.covers(this.beamsAt!));
+      if (this.wide) this.showWide(this.wide);
     }
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
     if (!this.layered) for (const layer of [this.base, this.beams]) ctx.drawImage(layer, 0, 0);
     this.view.apply(ctx, this.dpr);
     const time = s.time;
@@ -803,10 +938,9 @@ export class Renderer {
     }
   }
 
-  /** Everything the base layer shows over the board; it is redrawn only when this changes. */
+  /** Everything the base layer shows over the board, but for the drop-cell highlight; it is redrawn only when this changes. */
   private underKey(s: RenderState): string {
     const parts: string[] = [];
-    if (s.dropCell) parts.push(`d${s.dropCell.x},${s.dropCell.y},${s.dropCell.valid}`);
     for (const e of s.pieces) {
       const lock = s.lockOf(e.id);
       if (lock === 'tray' || lock === 'free' || lock === 'rotate') parts.push(`${lock[0]}${e.x},${e.y}`);
@@ -952,6 +1086,15 @@ function drawBadge(ctx: CanvasRenderingContext2D, x: number, y: number, r: numbe
     ctx.fill();
   }
   ctx.restore();
+}
+
+/** Draw a canvas over another of the same size. */
+function drawOver(canvas: HTMLCanvasElement, layer: HTMLCanvasElement): void {
+  const ctx = canvas.getContext('2d')!;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.drawImage(layer, 0, 0);
 }
 
 function sameView(a: DrawnAt, b: DrawnAt): boolean {
