@@ -870,11 +870,39 @@ button {
 
 .world-body {
   flex: 1;
-  overflow: auto;
-  padding: 0 14px 24px;
+  position: relative;
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  align-items: safe center;
+}
+.all-stars {
+  color: var(--warm);
+}
+/* A view on content that can be zoomed and moved (zoomPane.ts). */
+.zoom-pane {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  /* Never scrolled, not even by the browser to show what has the focus: the camera does that. */
+  overflow: hidden;
+  overflow: clip;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.zoom-content {
+  transform-origin: 0 0;
+}
+.zoom-pane.pannable {
+  cursor: grab;
+}
+.zoom-pane.dragging,
+.zoom-pane.dragging * {
+  cursor: grabbing;
+}
+/* A locked star lets the pane have the pointer, so a drag can start on it. */
+.zoom-pane button:disabled {
+  pointer-events: none;
 }
 .world-intro {
   display: flex;
@@ -1028,11 +1056,6 @@ button {
   .star-btn .star-dot {
     left: -18px;
     top: -18px;
-  }
-  /* Names of stars at the edge need the room (they have a padding of their own). */
-  .world-body {
-    overflow-x: hidden;
-    padding: 0 0 24px;
   }
   .star-label {
     font-size: 11.5px;
@@ -1273,6 +1296,20 @@ button {
   text-align: left;
   flex: none;
   transition: background 0.2s, border-color 0.2s;
+}
+/* On a low screen (a phone held sideways) it lies in the corner and leaves the stars the height. */
+@media (max-height: 480px) {
+  .world-body .moon-btn {
+    position: absolute;
+    left: 14px;
+    top: 0;
+    z-index: 2;
+    margin: 0;
+  }
+  .world-body .room-overview {
+    left: auto;
+    right: 14px;
+  }
 }
 .moon-btn .icon {
   width: 26px;

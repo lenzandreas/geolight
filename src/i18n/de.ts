@@ -28,6 +28,7 @@ export const de: Strings = {
   galaxyLockedHint: 'Löse {n} Level in {worlds}, um diese Galaxie zu öffnen.',
   and: 'und',
   or: 'oder',
+  starCount: '{got} von {all} Sternen',
   galaxyProgress: '{lit} von {total} Sternbildern leuchten',
   worldComplete: 'Sternbild vollständig!',
   toMap: 'Sternkarte',

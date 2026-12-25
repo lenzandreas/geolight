@@ -17,6 +17,15 @@ describe('progress', () => {
     expect(new Progress(kv).level('a')).toEqual({ stars: 3, bestPieces: 2 });
   });
 
+  it('adds up the stars of some levels', () => {
+    const p = new Progress(memoryStore());
+    p.complete('a', 2, 3);
+    p.complete('b', 3, 1);
+    p.complete('c', 1, 5);
+    expect(p.stars(['a', 'b', 'unsolved'])).toBe(5);
+    expect(p.stars([])).toBe(0);
+  });
+
   it('counts daily streaks', () => {
     const p = new Progress(memoryStore());
     const id = (k: string) => `daily-${k}`;

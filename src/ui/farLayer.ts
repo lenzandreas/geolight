@@ -1,7 +1,7 @@
 /**
  * The universe from afar, painted on the universe screen's canvas: each galaxy a cluster of dots
  * (gold once lit, blue-white while open, dim while locked) in its haze, joined by its trails, with a
- * label (its name and how many of its worlds are lit, or a lock). It is painted at the camera's zoom
+ * label (its name in the galaxy's colour and the stars collected there, or a lock). It is painted at the camera's zoom
  * and fades out as the camera comes close, where the near layer (nearLayer.ts) takes over.
  */
 import type { Point } from './constellation';
@@ -12,13 +12,15 @@ export type FarItem =
   | { kind: 'haze'; cx: number; cy: number; rx: number; ry: number; colour: string; alpha: number }
   | { kind: 'line'; path: string; colour: string }
   | { kind: 'dot'; x: number; y: number; state: 'lit' | 'open' | 'locked' }
-  | { kind: 'label'; x: number; y: number; w: number; name: string; count: string | null };
+  | { kind: 'label'; x: number; y: number; w: number; name: string; colour: string; stars: { got: number; all: number } | null };
 
 /** The far drawing: what to paint, `k` screen pixels per map pixel and `fo` where the map's corner lies on screen. */
 export interface FarScene {
   items: FarItem[];
   k: number;
   fo: Point;
+  /** The type its labels are set in. */
+  type: ReturnType<typeof labelFont>;
 }
 
 /** The camera: a point p of the far view at rest is at `b + a·p` on screen. */
@@ -43,9 +45,11 @@ const LABEL_DETAIL = 2;
 /** A label's height (screen pixels at rest), and the room its text shadow takes around it. */
 const LABEL_H = 44;
 const LABEL_PAD = 14;
-const TEXT = '#e9ecff';
 const TEXT_DIM = '#a3a9d6';
 const WARM = '#ffd88f';
+
+/** The labels' type: the name in spaced capitals, smaller on a narrow screen, and the stars under it (CSS font shorthand; the page's font follows). */
+export const labelFont = (compact: boolean) => ({ name: compact ? '600 15px' : '600 18px', spacing: compact ? 2 : 3, stars: '13px' });
 
 export interface FarLayer {
   /** Paints the far drawing at the camera, at the given opacity, over what the canvas holds. */
@@ -80,7 +84,7 @@ function prepare(ctx: CanvasRenderingContext2D, scene: FarScene, dpr: number) {
     }
   }
   const dots = Object.fromEntries(Object.entries(DOTS).map(([state, d]) => [state, dotPicture(d, dpr * DOT_DETAIL)])) as Record<keyof typeof DOTS, DotPicture>;
-  const style = { lock: new Path2D(PATHS.lock), font: getComputedStyle(document.body).fontFamily };
+  const style = { type: scene.type, lock: new Path2D(PATHS.lock), font: getComputedStyle(document.body).fontFamily };
   const labels = new Map<FarItem, HTMLCanvasElement>();
   for (const it of scene.items) if (it.kind === 'label') labels.set(it, labelPicture(it, style, dpr * LABEL_DETAIL));
   return { paths, gradients, dots, labels };
@@ -178,12 +182,14 @@ function paint(ctx: CanvasRenderingContext2D, scene: FarScene, ready: ReturnType
 }
 
 interface LabelStyle {
+  type: FarScene['type'];
   lock: Path2D;
   font: string;
 }
 
 /**
- * A galaxy's label, laid out as its HTML is: the name on a 24px line, under it the count (or a lock).
+ * A galaxy's label: the name on a 24px line, under it the stars collected, all gold once there are no
+ * more to get (or a lock).
  * `shadowScale`: how much finer than the screen's device pixels it is drawn (a canvas shadow is
  * measured in canvas pixels, whatever the transform).
  */
@@ -194,10 +200,15 @@ function label(ctx: CanvasRenderingContext2D, it: Extract<FarItem, { kind: 'labe
   ctx.shadowColor = 'rgba(0, 0, 0, 0.8)';
   ctx.shadowOffsetY = shadowScale;
   ctx.shadowBlur = 6 * shadowScale;
-  ctx.font = `500 20px ${ready.font}`;
-  ctx.fillStyle = it.count === null ? TEXT_DIM : TEXT;
-  ctx.fillText(it.name, mid, it.y + 12);
-  if (it.count === null) {
+  ctx.font = `${ready.type.name} ${ready.font}`;
+  ctx.fillStyle = it.stars ? it.colour : rgba(it.colour, 0.6);
+  const spaced = ctx as CanvasRenderingContext2D & { letterSpacing: string };
+  const canSpace = 'letterSpacing' in ctx;
+  if (canSpace) spaced.letterSpacing = `${ready.type.spacing}px`;
+  // Spacing follows the last letter too: half of it off centres the letters themselves.
+  ctx.fillText(it.name, mid + (canSpace ? ready.type.spacing / 2 : 0), it.y + 12);
+  if (canSpace) spaced.letterSpacing = '0px';
+  if (!it.stars) {
     ctx.shadowColor = 'transparent';
     ctx.translate(mid - 7, it.y + 26);
     ctx.scale(14 / 24, 14 / 24);
@@ -207,15 +218,15 @@ function label(ctx: CanvasRenderingContext2D, it: Extract<FarItem, { kind: 'labe
     ctx.stroke(ready.lock);
     return;
   }
-  ctx.font = `13px ${ready.font}`;
+  ctx.font = `${ready.type.stars} ${ready.font}`;
   const star = '★';
-  const rest = ` ${it.count}`;
+  const rest = ` ${it.stars.got}/${it.stars.all}`;
   const sw = ctx.measureText(star).width;
   const left = mid - (sw + ctx.measureText(rest).width) / 2;
   ctx.textAlign = 'left';
   ctx.fillStyle = WARM;
   ctx.fillText(star, left, it.y + 33);
-  ctx.fillStyle = TEXT_DIM;
+  if (it.stars.got < it.stars.all) ctx.fillStyle = TEXT_DIM;
   ctx.fillText(rest, left + sw, it.y + 33);
   ctx.shadowColor = 'transparent';
 }

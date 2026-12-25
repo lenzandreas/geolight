@@ -187,3 +187,16 @@ export function placeLabels(dots: LabelDot[], shapes: Array<Array<{ w: number; h
   }
   return picked.map(({ side, box }) => ({ side, box }));
 }
+
+/** Whether every label is clear of the other labels and of the other labels' stars (a slight touch is let pass). */
+export function labelsClear(dots: LabelDot[], labels: LabelPlace[]): boolean {
+  const TOUCH = 2;
+  return labels.every(({ box }, i) =>
+    labels.every(
+      (o, j) =>
+        i === j ||
+        (pointGap(dots[j], box) > dots[j].r - TOUCH &&
+          (Math.min(box.x1, o.box.x1) - Math.max(box.x0, o.box.x0) <= TOUCH || Math.min(box.y1, o.box.y1) - Math.max(box.y0, o.box.y0) <= TOUCH)),
+    ),
+  );
+}

@@ -15,12 +15,13 @@ import { loc, t } from '../i18n';
 import type { GalaxyDef, WorldDef } from '../level/worlds';
 import type { Point } from './constellation';
 import { h, icon, iconButton } from './dom';
-import { farLayer, rgba, type FarItem, type FarScene } from './farLayer';
-import { galaxyLockedHint } from './mapScreens';
+import { farLayer, labelFont, rgba, type FarItem, type FarScene } from './farLayer';
+import { galaxyLockedHint, starTotal } from './mapScreens';
 import { nearLayer, worldLabel, type Camera, type Highlight } from './nearLayer';
 import { skyBackground } from './skyBackground';
 import { bezierAt, trailPath } from './skyGeometry';
 import { galaxyAt, universeGeometry, type Universe } from './universeGeometry';
+import { DRAG, wheelZoom, ZOOM_RATE } from './zoomPane';
 
 /** What the screen shows: one galaxy up close (centred on a world), or the whole universe from afar. */
 export type UniverseView = { galaxy: string; focus?: string } | { galaxy?: undefined };
@@ -56,13 +57,10 @@ const HEADER_SPACE = 104;
 const MOVE = { duration: 640, bezier: [0.45, 0.05, 0.25, 1] as const };
 /**
  * Zooming: the near view's smallest and largest zoom (below the smallest, the far view takes over;
- * on a large screen it takes over sooner, so that it is always the smaller picture), how fast a wheel
- * step and a trackpad pinch zoom (per pixel of delta), one + or - key press, and how long a gesture
- * must rest before a half-done switch glides on (ms).
+ * on a large screen it takes over sooner, so that it is always the smaller picture), and how long a
+ * gesture must rest before a half-done switch glides on (ms).
  */
-const ZOOM = { nearMin: 0.5, nearMax: 1.6, wheelRate: 0.0015, pinchRate: 0.01, keyStep: 1.25, restAfter: 180 };
-/** A drag: how far the pointer moves before it pans rather than clicks, and how fast a flung map slows (ms). */
-const DRAG = { slop: 6, decay: 325 };
+const ZOOM = { nearMin: 0.5, nearMax: 1.6, restAfter: 180 };
 
 export function universeScreen(o: UniverseOptions): UniverseScreen {
   const { campaign } = o;
@@ -122,9 +120,9 @@ export function universeScreen(o: UniverseOptions): UniverseScreen {
   canvas.width = Math.round(size.w * dpr);
   canvas.height = Math.round(size.h * dpr);
   const ctx = canvas.getContext('2d');
-  const near = nearLayer({ campaign, solved: (id) => !!o.progress.level(id), geo, compact, screenW: size.w });
+  const near = nearLayer({ campaign, progress: o.progress, geo, compact, screenW: size.w });
   titleRoom = Math.max(0, ...campaign.galaxies.map((g) => -near.titleBox(g.id).y0));
-  const farScene = farDrawing(campaign, geo, k, fo);
+  const farScene = farDrawing(campaign, o.progress, geo, k, fo, compact);
   const far = farLayer(farScene.scene);
   const lit: Highlight = { hover: null, focus: null };
 
@@ -170,7 +168,7 @@ export function universeScreen(o: UniverseOptions): UniverseScreen {
   const worldList = h('div', { class: 'visually-hidden', role: 'list' });
   for (const w of campaign.worlds) {
     const open = campaign.worldOpen(w);
-    const b = h('button', { type: 'button', role: 'listitem', 'aria-label': worldLabel(campaign, w), ...(open ? {} : { 'aria-disabled': 'true' }) });
+    const b = h('button', { type: 'button', role: 'listitem', 'aria-label': worldLabel(campaign, o.progress, w), ...(open ? {} : { 'aria-disabled': 'true' }) });
     if (open) b.addEventListener('click', () => o.onWorld(w));
     b.addEventListener('focus', () => {
       lit.focus = w.id;
@@ -405,7 +403,7 @@ export function universeScreen(o: UniverseOptions): UniverseScreen {
     const world = target && 'world' in target ? target.world : null;
     const id = world?.id ?? null;
     canvas.style.cursor = target && (!world || campaign.worldOpen(world)) ? 'pointer' : '';
-    canvas.title = world ? worldLabel(campaign, world) : target && 'galaxy' in target ? farScene.labels.get(target.galaxy.id)! : '';
+    canvas.title = world ? worldLabel(campaign, o.progress, world) : target && 'galaxy' in target ? farScene.labels.get(target.galaxy.id)! : '';
     if (id !== lit.hover) {
       lit.hover = id;
       redraw();
@@ -505,16 +503,13 @@ export function universeScreen(o: UniverseOptions): UniverseScreen {
     'wheel',
     (e) => {
       e.preventDefault();
-      // Ctrl + wheel (and a trackpad pinch, which arrives as one) zooms, and so does a mouse wheel, which
-      // moves in whole lines or large steps. A trackpad's small smooth steps pan.
-      const wheelish = e.deltaMode !== 0 || (Math.abs(e.deltaY) >= 40 && e.deltaX === 0 && Number.isInteger(e.deltaY));
-      if (!e.ctrlKey && !wheelish) {
+      const f = wheelZoom(e);
+      if (f === null) {
         stop();
         panBy(-e.deltaX, -e.deltaY);
         return;
       }
-      const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * 400 : e.deltaY;
-      zoomBy(Math.exp(-dy * (e.ctrlKey ? ZOOM.pinchRate : ZOOM.wheelRate)), screenPoint(e.clientX, e.clientY));
+      zoomBy(f, screenPoint(e.clientX, e.clientY));
       restSoon();
     },
     { passive: false },
@@ -522,7 +517,7 @@ export function universeScreen(o: UniverseOptions): UniverseScreen {
   // The keyboard: + and - zoom about the middle of the screen, the arrow keys pan.
   el.addEventListener('keydown', (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
-    const f = e.key === '+' || e.key === '=' ? ZOOM.keyStep : e.key === '-' ? 1 / ZOOM.keyStep : 0;
+    const f = e.key === '+' || e.key === '=' ? ZOOM_RATE.key : e.key === '-' ? 1 / ZOOM_RATE.key : 0;
     const arrows: Record<string, Point> = { ArrowLeft: { x: 80, y: 0 }, ArrowRight: { x: -80, y: 0 }, ArrowUp: { x: 0, y: 80 }, ArrowDown: { x: 0, y: -80 } };
     if (f) {
       e.preventDefault();
@@ -587,11 +582,12 @@ function trailState(campaign: Campaign, from: string, to: string): string {
 
 /**
  * The far view's drawing: each galaxy a cluster of dots in its haze, with its trails and a label (its
- * name and how many of its worlds are lit, or a lock) placed where it covers the least. `k` is the
+ * name and the stars collected there, or a lock) placed where it covers the least. `k` is the
  * screen pixels per map pixel and `fo` where the map's corner lies on screen. Also each galaxy's label
  * box (screen pixels at rest) and its text for screen readers and tooltips.
  */
-function farDrawing(campaign: Campaign, geo: Universe, k: number, fo: Point): { scene: FarScene; labelBoxes: Map<string, { x: number; y: number; w: number; h: number }>; labels: Map<string, string> } {
+function farDrawing(campaign: Campaign, progress: Progress, geo: Universe, k: number, fo: Point, compact: boolean): { scene: FarScene; labelBoxes: Map<string, { x: number; y: number; w: number; h: number }>; labels: Map<string, string> } {
+  const type = labelFont(compact);
   const items: FarItem[] = [];
   const galaxyOf = new Map(campaign.worlds.map((w) => [w.id, w.galaxy]));
   // Bridges first, so the clusters sit on top of their ends.
@@ -608,8 +604,9 @@ function farDrawing(campaign: Campaign, geo: Universe, k: number, fo: Point): { 
     const worlds = campaign.galaxyWorlds(g);
     const hint = galaxyLockedHint(campaign, g);
     const lit = campaign.litCount(g);
-    const progress = open ? t('galaxyProgress', { lit, total: worlds.length }) : t('locked');
-    labels.set(g.id, `${loc(g.name)}: ${progress}. ${loc(g.tagline)}${hint ? ` ${hint}` : ''}`);
+    const stars = open ? starTotal(progress, worlds) : null;
+    const status = stars ? `${t('galaxyProgress', { lit, total: worlds.length })}, ${t('starCount', stars)}` : t('locked');
+    labels.set(g.id, `${loc(g.name)}: ${status}. ${loc(g.tagline)}${hint ? ` ${hint}` : ''}`);
     const rx = (r.bounds.x1 - r.bounds.x0) / 2;
     const ry = (r.bounds.y1 - r.bounds.y0) / 2;
     items.push({ kind: 'haze', cx: r.centre.x, cy: r.centre.y, rx: rx * 1.08, ry: ry * 1.12, colour: g.colour, alpha: open ? 0.85 : 0.4 });
@@ -621,11 +618,11 @@ function farDrawing(campaign: Campaign, geo: Universe, k: number, fo: Point): { 
       const p = geo.centres.get(w.id)!;
       items.push({ kind: 'dot', x: p.x, y: p.y, state: campaign.lit(w) ? 'lit' : campaign.worldOpen(w) ? 'open' : 'locked' });
     }
-    const name = loc(g.name);
-    const count = `${lit}/${worlds.length}`;
-    const size = { w: Math.ceil(Math.max(textWidth(name, LABEL_FONT.name), open ? textWidth(`★ ${count}`, LABEL_FONT.count) : 14)) + 12, h: LABEL_HEIGHT };
+    const name = loc(g.name).toUpperCase();
+    const nameW = textWidth(name, type.name) + type.spacing * name.length;
+    const size = { w: Math.ceil(Math.max(nameW, stars ? textWidth(`★ ${stars.got}/${stars.all}`, type.stars) : 14)) + 12, h: LABEL_HEIGHT };
     sizes.set(g.id, size);
-    labelItems.push({ kind: 'label', x: 0, y: 0, w: size.w, name, count: open ? count : null });
+    labelItems.push({ kind: 'label', x: 0, y: 0, w: size.w, name, colour: g.colour, stars });
   }
   const spots = placeLabels(geo, k, fo, galaxyOf, sizes);
   const labelBoxes = new Map<string, { x: number; y: number; w: number; h: number }>();
@@ -635,17 +632,18 @@ function farDrawing(campaign: Campaign, geo: Universe, k: number, fo: Point): { 
     labelBoxes.set(r.galaxy, { ...at, ...sizes.get(r.galaxy)! });
   });
   // The labels lie over every cluster.
-  return { scene: { items: [...items, ...labelItems], k, fo }, labelBoxes, labels };
+  return { scene: { items: [...items, ...labelItems], k, fo, type }, labelBoxes, labels };
 }
 
 /** The far view's bridges and lit trails, by state. */
 const FAR_BRIDGE: Record<string, string> = { '': 'rgba(190, 200, 255, 0.07)', open: 'rgba(190, 200, 255, 0.3)', lit: 'rgba(255, 220, 160, 0.55)' };
 const FAR_TRAIL_LIT = 'rgba(255, 220, 160, 0.6)';
 
-/** The far labels' type: the galaxy's name, and the count under it (in CSS font shorthand). */
-const LABEL_FONT = { name: '500 20px', count: '13px' };
-/** A far label's height: a line for the name and one for the count. */
+/** A far label's height: a line for the name and one for the stars. */
 const LABEL_HEIGHT = 42;
+
+/** How much nearer a galaxy's label should be to its own dots than to any other's (screen pixels). */
+const NEARER = 14;
 
 let measurer: CanvasRenderingContext2D | null = null;
 /** How wide a text is drawn in the page's font at the given weight and size (`'500 20px'`). */
@@ -657,46 +655,49 @@ function textWidth(text: string, font: string): number {
 }
 
 /**
- * Where each galaxy's label goes in the far view (screen pixels): below its dots if there is room,
- * else above or beside them, away from the screen's edges, other labels, dots and trails.
+ * Where each galaxy's label goes in the far view (screen pixels): the free sky closest to its dots,
+ * by preference in line with their middle, away from the screen's edges, other labels, dots and
+ * trails, and nearer its own galaxy than any other. Tried on a grid of places on and round the galaxy.
  */
 function placeLabels(geo: Universe, k: number, fo: Point, galaxyOf: Map<string, string>, sizes: Map<string, { w: number; h: number }>): Map<string, Point> {
   const screen = (p: Point): Point => ({ x: fo.x + k * p.x, y: fo.y + k * p.y });
-  const dots = [...geo.centres].map(([id, p]) => ({ id, p: screen(p) }));
+  const dots = [...geo.centres].map(([id, p]) => ({ galaxy: galaxyOf.get(id), p: screen(p) }));
   const trailPoints = geo.trails.flatMap((tr) => Array.from({ length: 17 }, (_, i) => screen(bezierAt(tr.curve, i / 16))));
   const bounds = { x0: 6, y0: PAD.top - 40, x1: window.innerWidth - 6, y1: window.innerHeight - 6 };
   const placed: Array<{ x0: number; y0: number; x1: number; y1: number }> = [];
   const spots = new Map<string, Point>();
   const gap = 12;
+  const step = 6;
   for (const r of geo.regions) {
     const { w, h: ht } = sizes.get(r.galaxy)!;
-    const own = dots.filter((d) => galaxyOf.get(d.id) === r.galaxy).map((d) => d.p);
-    const d = { x0: Math.min(...own.map((p) => p.x)), y0: Math.min(...own.map((p) => p.y)), x1: Math.max(...own.map((p) => p.x)), y1: Math.max(...own.map((p) => p.y)) };
-    const cx = (d.x0 + d.x1) / 2;
-    const cy = (d.y0 + d.y1) / 2;
-    // In order of preference: below, above, beside, then below or above towards a side.
-    const candidates: Point[] = [
-      { x: cx - w / 2, y: d.y1 + gap },
-      { x: cx - w / 2, y: d.y0 - gap - ht },
-      { x: d.x1 + gap, y: cy - ht / 2 },
-      { x: d.x0 - gap - w, y: cy - ht / 2 },
-      { x: d.x0, y: d.y1 + gap },
-      { x: d.x1 - w, y: d.y1 + gap },
-      { x: d.x0, y: d.y0 - gap - ht },
-      { x: d.x1 - w, y: d.y0 - gap - ht },
-    ];
-    let best: { at: Point; score: number } | null = null;
-    candidates.forEach((at, i) => {
-      const box = { x0: at.x, y0: at.y, x1: at.x + w, y1: at.y + ht };
-      const inside = (p: Point, pad: number) => p.x > box.x0 - pad && p.x < box.x1 + pad && p.y > box.y0 - pad && p.y < box.y1 + pad;
-      const off = Math.max(0, bounds.x0 - box.x0) + Math.max(0, box.x1 - bounds.x1) + Math.max(0, bounds.y0 - box.y0) + Math.max(0, box.y1 - bounds.y1);
-      const overlaps = placed.filter((b) => b.x0 < box.x1 && box.x0 < b.x1 && b.y0 < box.y1 && box.y0 < b.y1).length;
-      const score = off * 100 + overlaps * 500 + dots.filter((q) => inside(q.p, 8)).length * 40 + trailPoints.filter((p) => inside(p, 2)).length * 4 + i * 3;
-      if (!best || score < best.score) best = { at, score };
-    });
-    const at = best!.at;
-    placed.push({ x0: at.x, y0: at.y, x1: at.x + w, y1: at.y + ht });
-    spots.set(r.galaxy, at);
+    const own = dots.filter((d) => d.galaxy === r.galaxy).map((d) => d.p);
+    const others = dots.filter((d) => d.galaxy !== r.galaxy).map((d) => d.p);
+    const xs = own.map((p) => p.x);
+    const ys = own.map((p) => p.y);
+    const d = { x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys) };
+    const middle = (d.x0 + d.x1) / 2;
+    const below = { x: middle - w / 2, y: d.y1 + gap };
+    let best = { at: below, score: Infinity };
+    // The grid holds the places centred right below and (within a step) right above the dots.
+    const nx = Math.ceil((middle - d.x0 + w / 2 + gap) / step);
+    const ny = Math.ceil((d.y1 - d.y0 + ht + 2 * gap) / step);
+    for (let i = -nx; i <= nx; i++)
+      for (let j = -ny; j <= 0; j++) {
+        const at = { x: below.x + i * step, y: below.y + j * step };
+        const box = { x0: at.x, y0: at.y, x1: at.x + w, y1: at.y + ht };
+        const away = (q: Point) => Math.hypot(Math.max(box.x0 - q.x, 0, q.x - box.x1), Math.max(box.y0 - q.y, 0, q.y - box.y1));
+        const near = Math.min(...own.map(away));
+        const stray = Math.max(0, near + NEARER - Math.min(...others.map(away)));
+        const off = Math.max(0, bounds.x0 - box.x0) + Math.max(0, box.x1 - bounds.x1) + Math.max(0, bounds.y0 - box.y0) + Math.max(0, box.y1 - bounds.y1);
+        const overlaps = placed.filter((b) => b.x0 < box.x1 + 4 && box.x0 < b.x1 + 4 && b.y0 < box.y1 + 4 && box.y0 < b.y1 + 4).length;
+        const covered = dots.filter((q) => away(q.p) < 9).length;
+        let score = off * 100 + overlaps * 500 + covered * 200 + stray * 6 + Math.max(0, near - gap) * 1.5 + Math.abs(i * step) * 0.35 - (j * step) * 0.02;
+        if (score >= best.score) continue;
+        score += trailPoints.filter((q) => away(q) < 3).length * 8;
+        if (score < best.score) best = { at, score };
+      }
+    placed.push({ x0: best.at.x, y0: best.at.y, x1: best.at.x + w, y1: best.at.y + ht });
+    spots.set(r.galaxy, best.at);
   }
   return spots;
 }

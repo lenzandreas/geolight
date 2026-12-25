@@ -26,6 +26,7 @@ export const en = {
   galaxyLockedHint: 'Solve {n} levels in {worlds} to open this galaxy.',
   and: 'and',
   or: 'or',
+  starCount: '{got} of {all} stars',
   galaxyProgress: '{lit} of {total} constellations lit',
   worldComplete: 'Constellation complete!',
   toMap: 'Star map',
