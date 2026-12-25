@@ -134,6 +134,11 @@ export class Progress {
     return true;
   }
 
+  /** Stars collected in these levels together. */
+  stars(ids: string[]): number {
+    return ids.reduce((n, id) => n + (this.level(id)?.stars ?? 0), 0);
+  }
+
   /** Consecutive solved days ending today (or yesterday, if today is still open). */
   streak(today: string, idOf: (key: string) => string, previous: (key: string) => string): number {
     let key = this.level(idOf(today)) ? today : previous(today);

@@ -1,17 +1,18 @@
 /**
  * The universe up close, painted on the universe screen's canvas: each galaxy's title, the trails,
- * and every world's card with its small constellation, name and progress. It is painted from the
+ * and every world's card with its small constellation, name and stars. It is painted from the
  * map's data at the camera's zoom, each frame, and only what is on screen: a few dozen cards, trails
  * and texts, sharp at any zoom, with nothing for the browser to redraw. The nebulae and the cards'
  * halos, all soft haze, are painted once on a backdrop under the canvas that the camera only moves.
  */
 import type { Campaign } from '../game/campaign';
+import type { Progress } from '../game/progress';
 import { loc, t } from '../i18n';
 import type { WorldDef } from '../level/worlds';
 import type { Point } from './constellation';
 import { PATHS } from './dom';
 import { rgba } from './farLayer';
-import { miniSky, type MiniSky } from './mapScreens';
+import { miniSky, starTotal, type MiniSky } from './mapScreens';
 import { nebulaPicture } from './skyBackground';
 import { trailPath, type Rect, type Trail } from './skyGeometry';
 import type { Universe } from './universeGeometry';
@@ -41,7 +42,8 @@ interface Card {
   colour: string;
   sky: MiniSky;
   name: string[];
-  status: string;
+  /** Stars collected, and how many there are; null while the world is locked. */
+  stars: { got: number; all: number } | null;
   moon: boolean;
 }
 
@@ -71,7 +73,7 @@ export interface NearLayer {
   titleBox(galaxy: string): Rect;
 }
 
-export function nearLayer(o: { campaign: Campaign; solved(id: string): boolean; geo: Universe; compact: boolean; screenW: number }): NearLayer {
+export function nearLayer(o: { campaign: Campaign; progress: Progress; geo: Universe; compact: boolean; screenW: number }): NearLayer {
   const { campaign, geo, compact } = o;
   const font = getComputedStyle(document.body).fontFamily;
   const fonts = {
@@ -121,16 +123,14 @@ export function nearLayer(o: { campaign: Campaign; solved(id: string): boolean; 
   const cards: Card[] = campaign.worlds.map((w) => {
     const r = geo.rects.get(w.id)!;
     const open = campaign.worldOpen(w);
-    const done = campaign.solvedCount(w);
-    const total = campaign.total(w);
     return {
       world: w,
       box: r,
-      state: !open ? 'locked' : done === total ? 'complete' : 'open',
+      state: !open ? 'locked' : campaign.solvedCount(w) === campaign.total(w) ? 'complete' : 'open',
       colour: colourOf.get(w.galaxy)!,
-      sky: miniSky(w, o.solved),
+      sky: miniSky(w, (id) => !!o.progress.level(id)),
       name: wrap(loc(w.name).replace(/­/g, ''), geo.nodeW - (compact ? 6 : 12)),
-      status: open ? `${done}/${total}` : '',
+      stars: open ? starTotal(o.progress, [w]) : null,
       moon: campaign.moon(w),
     };
   });
@@ -370,7 +370,7 @@ export function nearLayer(o: { campaign: Campaign; solved(id: string): boolean; 
           ctx.stroke();
         }
 
-        // The contents, stacked in the middle: the small constellation, the name, the progress.
+        // The contents, stacked in the middle: the small constellation, the name, the stars collected.
         ctx.globalAlpha = alpha * (c.state === 'locked' ? 0.45 : 1);
         const skyW = compact ? 56 : 72;
         const skyH = compact ? 34 : 45;
@@ -422,16 +422,21 @@ export function nearLayer(o: { campaign: Campaign; solved(id: string): boolean; 
           top += nameLine;
         }
         top += gap;
-        // Progress, or a lock; a moon once the world's shadow level is solved.
+        // The stars collected (which levels are solved shows in the constellation), all gold once there
+        // are no more to get, or a lock; a moon once the world's shadow level is solved.
         ctx.font = fonts.status;
-        ctx.fillStyle = TEXT_DIM;
         const iconSize = 14;
-        const textW = c.status ? ctx.measureText(c.status).width : 0;
-        const parts = (c.status ? textW : iconSize) + (c.moon ? iconSize + 3 : 0);
+        const count = c.stars ? ` ${c.stars.got}/${c.stars.all}` : '';
+        const signW = ctx.measureText('★').width;
+        const textW = signW + ctx.measureText(count).width;
+        const parts = (c.stars ? textW : iconSize) + (c.moon ? iconSize + 3 : 0);
         let left = x + (w - parts) / 2;
-        if (c.status) {
+        if (c.stars) {
           ctx.textAlign = 'left';
-          ctx.fillText(c.status, left, top + statusH / 2);
+          ctx.fillStyle = WARM;
+          ctx.fillText('★', left, top + statusH / 2);
+          if (c.stars.got < c.stars.all) ctx.fillStyle = TEXT_DIM;
+          ctx.fillText(count, left + signW, top + statusH / 2);
           left += textW + 3;
         } else {
           drawIcon(icons.lock, left, top, iconSize, false);
@@ -457,9 +462,9 @@ export function nearLayer(o: { campaign: Campaign; solved(id: string): boolean; 
 }
 
 /** A world's label for screen readers and tooltips: its name, progress, and what opens it while locked. */
-export function worldLabel(campaign: Campaign, w: WorldDef): string {
+export function worldLabel(campaign: Campaign, progress: Progress, w: WorldDef): string {
   const open = campaign.worldOpen(w);
-  const status = open ? `${campaign.solvedCount(w)}/${campaign.total(w)}` : t('locked');
+  const status = open ? `${campaign.solvedCount(w)}/${campaign.total(w)}, ${t('starCount', starTotal(progress, [w]))}` : t('locked');
   const unlit = w.parents.map((id) => campaign.world(id)!).filter((p) => !campaign.lit(p));
   const parentNames = unlit.map((p) => loc(p.name)).join(', ');
   const galaxyOpen = campaign.galaxyOpen(campaign.galaxy(w.galaxy)!);

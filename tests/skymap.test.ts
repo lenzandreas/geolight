@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { GALAXIES, UNUSED_SKIES, WORLDS } from "../src/levels";
 import { worldLevels } from "../src/level/worlds";
-import { closestStars, LABEL_SIDES, labelRect, pictureSize, placeLabels, worldPicture, type LabelSide, type StarRef } from "../src/ui/constellation";
+import { closestStars, LABEL_SIDES, labelRect, labelsClear, pictureSize, placeLabels, worldPicture, type LabelSide, type StarRef } from "../src/ui/constellation";
 import { bezierAt, TRAIL_CLEARANCE } from "../src/ui/skyGeometry";
 import { galaxyAt, universeGeometry } from "../src/ui/universeGeometry";
 
@@ -114,6 +114,16 @@ describe("label placement", () => {
         const [a, b] = [rects[i], rects[j]];
         expect(a.x1 <= b.x0 || b.x1 <= a.x0 || a.y1 <= b.y0 || b.y1 <= a.y0, `${i} / ${j}`).toBe(true);
       }
+  });
+
+  it("tells when labels found no room", () => {
+    const at = (a: ReturnType<typeof dot>, side: LabelSide) => ({ side, box: box(a, side) });
+    const near = [dot(0, 0), dot(100, 0)];
+    expect(labelsClear(near, [at(near[0], "below"), at(near[1], "below")])).toBe(true);
+    // Beside its star it lies on the next one; two names on one spot cover each other.
+    expect(labelsClear(near, [at(near[0], "right"), at(near[1], "below")])).toBe(false);
+    const tight = [dot(0, 0), dot(50, 0)];
+    expect(labelsClear(tight, [at(tight[0], "below"), at(tight[1], "below")])).toBe(false);
   });
 
   it("moves a label off another star's line", () => {

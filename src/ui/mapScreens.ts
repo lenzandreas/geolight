@@ -7,8 +7,9 @@ import type { Progress } from '../game/progress';
 import { loc, t } from '../i18n';
 import type { LevelDef } from '../level/schema';
 import { worldLevels, type GalaxyDef, type WorldDef } from '../level/worlds';
-import { closestStars, pictureLit, pictureSize, placeLabels, worldPicture, type Point, type Rect, type StarRef } from './constellation';
+import { closestStars, labelsClear, pictureLit, pictureSize, placeLabels, worldPicture, type Point, type Rect, type StarRef } from './constellation';
 import { h, icon, iconButton, svg } from './dom';
+import { zoomPane } from './zoomPane';
 import { PAGES, type NotebookPage } from '../notebook/pages';
 
 /** A world's small constellation, as drawn on its card on the universe map. */
@@ -44,6 +45,12 @@ export function miniSky(world: WorldDef, solved: (id: string) => boolean): MiniS
     }),
     dots: [...pic.stars.map((p, i) => ({ p: at(p), lit: lit.stars[i] })), ...pic.extra.map((p, e) => ({ p: at(p), lit: lit.extra[e], extra: true }))],
   };
+}
+
+/** The stars collected in some worlds, and how many there are (a shadow level gives a moon instead). */
+export function starTotal(progress: Progress, worlds: WorldDef[]): { got: number; all: number } {
+  const ids = worlds.flatMap(worldLevels);
+  return { got: progress.stars(ids), all: 3 * ids.length };
 }
 
 /** While a galaxy is closed, what opens it (null once it is open). */
@@ -139,11 +146,12 @@ export function worldScreen(o: WorldScreenOptions): HTMLElement {
   const size = pictureSize(pic);
   const r = small ? 18 : 22;
   const room = { x: small ? 44 : 64, top: 28, bottom: 56 };
-  // As large as fits, up to a comfortable spacing; taller than the screen if the stars would crowd, never wider.
+  // As large as fits, up to a comfortable spacing; taller than the screen if the stars would crowd, never
+  // wider. The picture keeps its shape: the pane it lies in fits it to the screen and zooms in.
   const fitW = (availW - 2 * room.x) / (size.width || 1);
   const fit = Math.min(fitW, (availH - room.top - room.bottom) / (size.height || 1));
   const closest = closestStars(pic);
-  const k = Math.min(fitW, Math.max(fit, (small ? 62 : 96) / closest), (small ? 120 : 170) / closest);
+  const base = Math.min(fitW, Math.max(fit, (small ? 62 : 96) / closest), (small ? 120 : 170) / closest);
   // The names, wrapped, and how much room they take (not their stars: those are in the dots).
   const font = `${small ? 11.5 : 12.5}px ${getComputedStyle(document.body).fontFamily}`;
   const lineH = small ? 13.5 : 14.5;
@@ -151,26 +159,29 @@ export function worldScreen(o: WorldScreenOptions): HTMLElement {
     const level = o.levels.find((l) => l.id === id)!;
     return labelShapes(loc(level.name), font, small ? 84 : 104).map((m) => ({ w: m.w + 14, h: m.lines * lineH + 4 }));
   });
-  // A wide picture leaves most of the height empty: stretch it, up to twice its height, to fill the
-  // screen (less a name's height above and below), which gives the names more room between the lines.
-  const nameRoom = r + 3 + Math.max(...sizes.map(([s]) => s.h)) + room.top;
-  const ky = k * Math.min(2, Math.max(1, (availH - nameRoom) / ((size.height || 1) * k)));
   const ringed = (i: number) => i === 0 || !!world.bonus?.includes(ids[i]);
-  const dots = [
-    ...pic.stars.map((p, i) => ({ x: p.x * k, y: p.y * ky, r: ringed(i) ? r + RING : r })),
-    ...pic.extra.map((p) => ({ x: p.x * k, y: p.y * ky, r: EXTRA_R })),
-  ];
-  const at = (ref: StarRef) => ('level' in ref ? dots[ref.level] : dots[pic.stars.length + ref.extra]);
-  const segments = pic.lines.map(([a, b]): [Point, Point] => [at(a), at(b)]);
-
-  // Each name goes on the side of its star where it is clear of the other stars, names and lines.
-  // Names may use the whole width of the screen beside the picture, and the height left below the header.
-  const spareX = Math.max(room.x, (availW - size.width * k) / 2);
-  const spareY = Math.max(0, availH - size.height * ky - room.top - room.bottom) / 2;
-  const labels = placeLabels(dots, sizes, segments, {
-    bounds: { x0: -spareX, y0: -room.top - spareY, x1: size.width * k + spareX, y1: size.height * ky + room.bottom + spareY },
-    fixed: ids.map((_, i) => world.sky.names?.[i + 1]),
-  });
+  /** The picture at a scale (pixels a unit), with each name on the side of its star where it is clear of the other stars, names and lines. */
+  const layout = (k: number) => {
+    const dots = [
+      ...pic.stars.map((p, i) => ({ x: p.x * k, y: p.y * k, r: ringed(i) ? r + RING : r })),
+      ...pic.extra.map((p) => ({ x: p.x * k, y: p.y * k, r: EXTRA_R })),
+    ];
+    const at = (ref: StarRef) => ('level' in ref ? dots[ref.level] : dots[pic.stars.length + ref.extra]);
+    const segments = pic.lines.map(([a, b]): [Point, Point] => [at(a), at(b)]);
+    // Names may use the whole width of the screen beside the picture, and the height left below the header.
+    const spareX = Math.max(room.x, (availW - size.width * k) / 2);
+    const spareY = Math.max(0, availH - size.height * k - room.top - room.bottom) / 2;
+    const labels = placeLabels(dots, sizes, segments, {
+      bounds: { x0: -spareX, y0: -room.top - spareY, x1: size.width * k + spareX, y1: size.height * k + room.bottom + spareY },
+      fixed: ids.map((_, i) => world.sky.names?.[i + 1]),
+    });
+    return { dots, segments, labels };
+  };
+  // Where names find no room (a crowded picture on a small phone), the stars go a little further apart,
+  // and the pane shows it all that much smaller.
+  let laid = layout(base);
+  for (const f of [1.08, 1.16, 1.25]) if (!labelsClear(laid.dots, laid.labels)) laid = layout(base * f);
+  const { dots, segments, labels } = laid;
   // Fit the sky round its stars and names.
   const box: Rect = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
   for (const q of [...labels.map((l) => l.box), ...dots.map((d) => ({ x0: d.x - d.r, y0: d.y - d.r, x1: d.x + d.r, y1: d.y + d.r }))]) {
@@ -179,7 +190,7 @@ export function worldScreen(o: WorldScreenOptions): HTMLElement {
     box.x1 = Math.max(box.x1, q.x1);
     box.y1 = Math.max(box.y1, q.y1);
   }
-  // A little padding round it, less at the sides where the screen is tight, so it never scrolls sideways.
+  // A little padding round it, less at the sides where the screen is tight, so that it need not be shown smaller.
   const padX = Math.max(0, Math.min(4, Math.floor((availW - Math.ceil(box.x1 - box.x0)) / 2)));
   const width = Math.ceil(box.x1 - box.x0) + 2 * padX;
   const height = Math.ceil(box.y1 - box.y0) + 8;
@@ -230,6 +241,8 @@ export function worldScreen(o: WorldScreenOptions): HTMLElement {
     sky.append(btn);
   });
 
+  const next = Math.max(0, nextId ? ids.indexOf(nextId) : 0);
+  const stars = starTotal(o.progress, [world]);
   const page = PAGES.find((p) => p.piece === (world.object ?? world.extra));
   const read = page
     ? iconButton('book', t('notebookRead'), () => {
@@ -245,10 +258,10 @@ export function worldScreen(o: WorldScreenOptions): HTMLElement {
       { class: 'page-header' },
       iconButton('back', t('starMap'), o.onBack),
       h('span', { class: 'icon-slot', 'aria-hidden': 'true' }),
-      h('h1', {}, loc(world.name), h('small', {}, `${campaign.solvedCount(world)}/${campaign.total(world)}`)),
+      h('h1', {}, loc(world.name), h('small', {}, `${campaign.solvedCount(world)}/${campaign.total(world)} · `, h('span', { class: stars.got === stars.all ? 'all-stars' : '', role: 'img', 'aria-label': t('starCount', stars) }, `★ ${stars.got}/${stars.all}`))),
       read,
       iconButton('settings', t('settings'), o.onSettings),
     ),
-    h('div', { class: 'world-body' }, shadowButton(o), sky),
+    h('div', { class: 'world-body' }, shadowButton(o), zoomPane(sky, { width, height }, shift(dots[next]))),
   );
 }
