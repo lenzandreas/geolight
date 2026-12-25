@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "id": "spring-tide",
+  "name": { "en": "Spring Tide", "de": "Springflut" },
+  "intro": { "en": "Two stones, two doors, and one mirror fewer than you would like.", "de": "Zwei Steine, zwei Tore und ein Spiegel weniger, als dir lieb wäre." },
+  "grid": { "w": 8, "h": 6 },
+  "rotationStep": 45,
+  "dayNight": true,
+  "entities": [
+    { "type": "laser", "x": 3, "y": 5, "angle": 270 },
+    { "type": "moonstone", "x": 3, "y": 3, "angle": 270 },
+    { "type": "moonstone", "x": 7, "y": 1, "angle": 90 },
+    { "id": "key1", "type": "photocell", "x": 2, "y": 4, "params": { "required": 0.06 } },
+    { "id": "key2", "type": "photocell", "x": 6, "y": 3, "params": { "required": 0.12 } },
+    { "type": "gate", "x": 2, "y": 0, "params": { "by": "key1" } },
+    { "type": "gate", "x": 3, "y": 2, "params": { "by": "key2" } },
+    { "type": "sink", "x": 7, "y": 5, "phase": "day", "params": { "required": 0.23 } },
+    { "type": "sink", "x": 0, "y": 0, "phase": "night", "params": { "required": 0.23 } }
+  ],
+  "inventory": [{ "type": "splitter", "count": 3 }, { "type": "mirror", "count": 2 }],
+  "solution": [
+    { "type": "splitter", "x": 3, "y": 0, "angle": 135 },
+    { "type": "splitter", "x": 3, "y": 4, "angle": 45 },
+    { "type": "mirror", "x": 7, "y": 4, "angle": 45 },
+    { "type": "splitter", "x": 6, "y": 4, "angle": 135 },
+    { "type": "mirror", "x": 6, "y": 5, "angle": 135 }
+  ]
+}

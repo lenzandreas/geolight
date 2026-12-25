@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "closing-time",
+  "name": { "en": "Closing Time", "de": "Ladenschluss" },
+  "intro": { "en": "Behind the door is a sensor that wakes only at night.", "de": "Hinter dem Tor sitzt ein Sensor, der nur nachts wach ist." },
+  "grid": { "w": 8, "h": 6 },
+  "rotationStep": 45,
+  "dayNight": true,
+  "entities": [
+    { "type": "laser", "x": 0, "y": 0, "angle": 0 },
+    { "type": "moonstone", "x": 4, "y": 5, "angle": 270 },
+    { "id": "key1", "type": "photocell", "x": 2, "y": 1, "params": { "required": 0.46 } },
+    { "type": "gate", "x": 4, "y": 2, "params": { "by": "key1" } },
+    { "type": "sink", "x": 0, "y": 3, "phase": "day", "params": { "required": 0.23 } },
+    { "type": "sink", "x": 7, "y": 3, "phase": "night", "params": { "required": 0.12 } },
+    { "type": "sensor", "x": 4, "y": 1, "phase": "night" }
+  ],
+  "inventory": [{ "type": "splitter", "count": 2 }, { "type": "mirror", "count": 1 }],
+  "solution": [
+    { "type": "mirror", "x": 4, "y": 0, "angle": 135 },
+    { "type": "splitter", "x": 4, "y": 3, "angle": 45 },
+    { "type": "splitter", "x": 2, "y": 0, "angle": 135 }
+  ]
+}

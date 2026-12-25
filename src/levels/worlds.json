@@ -462,6 +462,16 @@
     "shadow": "shadow-moonlight"
   },
   {
+    "id": "tides",
+    "galaxy": "eclipse",
+    "map": {"x": -1.3, "y": -0.2},
+    "name": {"en": "Tides", "de": "Gezeiten"},
+    "about": {"en": "Doors with solar cells on a board with a day and a night. Each half has to pay for its own doors, and what is open at noon can be a wall at midnight. The light goes out through a door by day and comes back in through it by night, and sometimes a shut door is just what you want.", "de": "Tore mit Solarzellen auf einem Brett mit Tag und Nacht. Jede Hälfte muss ihre Tore selbst bezahlen, und was mittags offen steht, kann um Mitternacht eine Wand sein. Das Licht geht am Tag durch ein Tor hinaus und kommt nachts durch dasselbe Tor zurück, und manchmal ist ein geschlossenes Tor genau das Richtige."},
+    "parents": ["moonstones"],
+    "levels": ["opening-hours", "one-toll-for-two", "closing-time", "bolted-down", "in-and-out", "doorkeeper", "nobody-asked-for-red", "there-and-back", "spring-tide"],
+    "shadow": "shadow-tides"
+  },
+  {
     "id": "roundabout",
     "galaxy": "loop",
     "map": {"x": 2.5, "y": 0},
