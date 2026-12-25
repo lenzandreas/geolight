@@ -1,6 +1,6 @@
 # Eclipse: a galaxy with a day and a night
 
-Its worlds are **Moonstones**, **Colours of the Night** and **Moonlight** (`src/levels/moonstones/`, `src/levels/nightcolours/`, `src/levels/moonlight/`), six levels and a shadow level each. The galaxy opens from *Colours*.
+Its worlds are **Moonstones**, **Colours of the Night**, **Moonlight** and **Tides** (`src/levels/moonstones/`, `src/levels/nightcolours/`, `src/levels/moonlight/`, `src/levels/tides/`), six levels (Tides: nine) and a shadow level each. The galaxy opens from *Colours*.
 
 ## The rule
 
@@ -25,6 +25,7 @@ What each galaxy asks: Beams, where does the light go? Echo and Loop, what does 
 5. **A colour mirror is only there for its own colour.** By night it can be a mirror, a window, or the place where two colours join.
 
 6. **A moonstone forgets the polarization.** The laser is polarized, the night's light is not, so a polarizing cube is a window or a mirror by day and a splitter by night.
+7. **A door has opening hours.** A solar cell keeps nothing: each half has to pay for its own doors. The same door can be a way out by day and a way in by night, and a shut door is a wall that costs no piece.
 
 Pieces turn in steps of 45° (`"rotationStep": 45`). Every beam can be pictured, there are hardly any odd shortcuts, and the exact search reaches one piece further than with 15° steps.
 
@@ -69,9 +70,27 @@ Pieces turn in steps of 45° (`"rotationStep": 45`). Every beam can be pictured,
 
 "Exact" comes from a search for straight-line boards that is not in the repository. For That Way Round and Round the Clock `check` runs out of time before it has counted the layouts.
 
-Shadow levels: *Night Picture* and *True Colours* show the same picture day and night (screens without a phase). *The Same Window* (Moonlight) has a screen for each half in the same place, each with its own picture.
+Shadow levels: *Night Picture* and *True Colours* show the same picture day and night (screens without a phase). *The Same Window* (Moonlight) has a screen for each half in the same place, each with its own picture. *Ebb and Flow* (Tides) does the same behind a door: one light by day, two by night.
 
 The effort model rates all of them trivial or easy (0 to 32 tries), so none meets the bar of 120. It judges both halves at once, while a player sees one at a time and has to remember the other, so its number says little here. The ratings of the eight prototypes (1 to 3) are too few to teach it that. Players' times and ratings count (Settings → Playtest data).
+
+### Tides (no new piece: doors and solar cells)
+
+`tides`, after *Moonstones*. Mirrors, splitters and a red pane are all the player gets; what is new is that a door may be open in one half and shut in the other. Each level uses the doors for something else.
+
+| # | Level | Twist | Trap | Par | Layouts |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Opening Hours | The door is paid for by day, so that the stone is filled from below and its road is clear at night. | Round the door along the top row: the stone is full, but the splitter that fed it stands in its beam (54 %). | 2 | 2 (exact) |
+| 2 | One Toll for Two | One splitter pays the solar cell in both halves, hit from a different side each time. | Mirror and splitter finish the day at once; nothing is saved and the night is black. | 3 | 1 (exact) |
+| 3 | Closing Time | The door is open by day to feed the stone, and at night the shut door shields the sensor from the stone's other half. | Down a column beside the door: the day is done and the alarm quiet, the night ring stops at 52 %. | 3 | 1 (exact) |
+| 4 | Bolted Down | The red pane stands in the way of the door's light. Turned edge-on it is not there by day, and at night it meets the stone's beam square on. | The pane left as it is: the night is perfect, but a third of the light does not open the door. With the pane turned but both splitters in one column, the night ring stops at 56 %. | 3 + a turn | 1 (exact) |
+| 5 | In and Out | Light goes out through the door by day and comes back in through it at night. | The same three splitters round the door: the day is done, the night ring stops at 52 %. | 3 | 1 (exact) |
+| 6 | The Doorkeeper | One stone holds the door open for the other, and what is left of its light tops up the ring. | The second splitter higher up: everything works but the ring stops at 86 %. | 3 | 1 (exact) |
+| 7 | Nobody Asked for Red | The pane is a dimmer: a third of the day's light still opens the door, a third of the night's does not. | Without it all rings are full, but the door is open at night too and the alarm goes off. | 4 | 1 (exact) |
+| 8 | There and Back | Two doors in a row, paid for and passed in both halves, in opposite directions. | Round the doors through a free column: the day is done, the night ring stops at 52 %. | 4 | 1 (exact) |
+| 9 | Spring Tide | The weaker stone pays both doors for the stronger one, and a splitter has to do a mirror's job. | The mirror where a mirror belongs: the night is perfect, the day ring stops at 54 %. | 5 | 1 (exact) |
+
+The layouts come from `check`, which counts them all for these nine.
 
 ## Designing more levels
 
@@ -82,5 +101,4 @@ The effort model rates all of them trivial or easy (0 to 32 tries), so none meet
 
 ## Ideas for more worlds
 
-- **Tides**: gates and solar cells. A door that is open only by day; light spent on a key in one half only.
 - **Totality**: larger boards with several stones and rings that never sleep.

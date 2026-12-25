@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "one-toll-for-two",
+  "name": { "en": "One Toll for Two", "de": "Ein Zoll für zwei" },
+  "intro": { "en": "The ring never sleeps. Neither does the solar cell: at night the door has to be paid again.", "de": "Der Ring schläft nie. Die Solarzelle auch nicht: In der Nacht muss das Tor noch einmal bezahlt werden." },
+  "grid": { "w": 8, "h": 6 },
+  "rotationStep": 45,
+  "dayNight": true,
+  "entities": [
+    { "type": "laser", "x": 2, "y": 5, "angle": 270 },
+    { "type": "moonstone", "x": 5, "y": 4, "angle": 180 },
+    { "id": "key1", "type": "photocell", "x": 0, "y": 4, "params": { "required": 0.12 } },
+    { "type": "gate", "x": 6, "y": 0, "params": { "by": "key1" } },
+    { "type": "sink", "x": 7, "y": 0, "params": { "required": 0.06 } }
+  ],
+  "inventory": [{ "type": "splitter", "count": 2 }, { "type": "mirror", "count": 1 }],
+  "solution": [
+    { "type": "splitter", "x": 2, "y": 4, "angle": 135 },
+    { "type": "mirror", "x": 2, "y": 0, "angle": 45 },
+    { "type": "splitter", "x": 5, "y": 0, "angle": 135 }
+  ]
+}

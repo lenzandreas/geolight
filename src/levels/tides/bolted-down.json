@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "id": "bolted-down",
+  "name": { "en": "Bolted Down", "de": "Festgeschraubt" },
+  "intro": { "en": "The red pane stays where it is. The night needs it, but a third of the light is not enough for the door.", "de": "Die rote Scheibe bleibt, wo sie ist. Die Nacht braucht sie, aber dem Tor reicht ein Drittel des Lichts nicht." },
+  "grid": { "w": 7, "h": 7 },
+  "rotationStep": 45,
+  "dayNight": true,
+  "entities": [
+    { "type": "laser", "x": 6, "y": 0, "angle": 180 },
+    { "type": "moonstone", "x": 5, "y": 2, "angle": 90 },
+    { "id": "key1", "type": "photocell", "x": 3, "y": 6, "params": { "required": 0.23 } },
+    { "type": "gate", "x": 1, "y": 0, "params": { "by": "key1" } },
+    { "id": "pane", "type": "filter", "x": 3, "y": 5, "angle": 45, "lock": "rotate", "params": { "color": "red" } },
+    { "type": "sink", "x": 0, "y": 0, "phase": "day", "params": { "required": 0.23 } },
+    { "type": "sink", "x": 0, "y": 5, "phase": "night", "params": { "required": 0.15, "color": "red", "strict": true } }
+  ],
+  "inventory": [{ "type": "splitter", "count": 2 }, { "type": "mirror", "count": 1 }],
+  "solution": [
+    { "type": "splitter", "x": 5, "y": 0, "angle": 45 },
+    { "type": "mirror", "x": 5, "y": 5, "angle": 45 },
+    { "type": "splitter", "x": 3, "y": 0, "angle": 45 },
+    { "id": "pane", "x": 3, "y": 5, "angle": 0 }
+  ]
+}

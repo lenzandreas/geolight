@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "doorkeeper",
+  "name": { "en": "The Doorkeeper", "de": "Der Türsteher" },
+  "intro": { "en": "Two stones shine at night, and one of them has a door in its way. Its ring is greedy, too.", "de": "Zwei Steine leuchten in der Nacht, und einem steht ein Tor im Weg. Sein Ring ist obendrein gierig." },
+  "grid": { "w": 7, "h": 6 },
+  "rotationStep": 45,
+  "dayNight": true,
+  "entities": [
+    { "type": "laser", "x": 3, "y": 0, "angle": 90 },
+    { "type": "moonstone", "x": 5, "y": 2, "angle": 90 },
+    { "type": "moonstone", "x": 2, "y": 1, "angle": 0 },
+    { "id": "key1", "type": "photocell", "x": 5, "y": 5, "params": { "required": 0.12 } },
+    { "type": "gate", "x": 4, "y": 1, "params": { "by": "key1" } },
+    { "type": "sink", "x": 6, "y": 4, "phase": "day", "params": { "required": 0.23 } },
+    { "type": "sink", "x": 6, "y": 1, "phase": "night", "params": { "required": 0.29 } }
+  ],
+  "inventory": [{ "type": "splitter", "count": 2 }, { "type": "mirror", "count": 1 }],
+  "solution": [
+    { "type": "mirror", "x": 3, "y": 4, "angle": 135 },
+    { "type": "splitter", "x": 5, "y": 4, "angle": 45 },
+    { "type": "splitter", "x": 3, "y": 1, "angle": 45 }
+  ]
+}

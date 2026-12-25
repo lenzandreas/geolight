@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "id": "in-and-out",
+  "name": { "en": "In and Out", "de": "Rein und raus" },
+  "intro": { "en": "Three beam splitters, one door and not a single mirror.", "de": "Drei Strahlteiler, ein Tor und kein einziger Spiegel." },
+  "grid": { "w": 9, "h": 6 },
+  "rotationStep": 45,
+  "dayNight": true,
+  "entities": [
+    { "type": "laser", "x": 0, "y": 1, "angle": 0 },
+    { "type": "moonstone", "x": 0, "y": 5, "angle": 0 },
+    { "id": "key1", "type": "photocell", "x": 5, "y": 5, "params": { "required": 0.12 } },
+    { "type": "gate", "x": 1, "y": 2, "params": { "by": "key1" } },
+    { "type": "sink", "x": 8, "y": 1, "phase": "day", "params": { "required": 0.23 } },
+    { "type": "sink", "x": 1, "y": 0, "phase": "night", "params": { "required": 0.06 } }
+  ],
+  "inventory": [{ "type": "splitter", "count": 3 }],
+  "solution": [
+    { "type": "splitter", "x": 5, "y": 1, "angle": 135 },
+    { "type": "splitter", "x": 1, "y": 1, "angle": 135 },
+    { "type": "splitter", "x": 1, "y": 5, "angle": 45 }
+  ]
+}

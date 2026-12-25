@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "id": "nobody-asked-for-red",
+  "name": { "en": "Nobody Asked for Red", "de": "Rot hat keiner bestellt" },
+  "intro": { "en": "There is a red pane in the box, though no ring wants red. The sensor behind the door wakes only at night.", "de": "In der Kiste liegt eine rote Scheibe, obwohl kein Ring Rot will. Der Sensor hinter dem Tor ist nur nachts wach." },
+  "grid": { "w": 8, "h": 7 },
+  "rotationStep": 45,
+  "dayNight": true,
+  "entities": [
+    { "type": "laser", "x": 3, "y": 6, "angle": 270 },
+    { "type": "moonstone", "x": 6, "y": 3, "angle": 90 },
+    { "id": "key1", "type": "photocell", "x": 0, "y": 4, "params": { "required": 0.1 } },
+    { "type": "gate", "x": 3, "y": 2, "params": { "by": "key1" } },
+    { "type": "sink", "x": 3, "y": 0, "phase": "day", "params": { "required": 0.23 } },
+    { "type": "sink", "x": 5, "y": 3, "phase": "night", "params": { "required": 0.06 } },
+    { "type": "sensor", "x": 3, "y": 1, "phase": "night" }
+  ],
+  "inventory": [{ "type": "filter", "count": 1, "params": { "color": "red" } }, { "type": "splitter", "count": 2 }, { "type": "mirror", "count": 1 }],
+  "solution": [
+    { "type": "splitter", "x": 3, "y": 3, "angle": 45 },
+    { "type": "mirror", "x": 6, "y": 4, "angle": 45 },
+    { "type": "splitter", "x": 3, "y": 4, "angle": 135 },
+    { "type": "filter", "x": 2, "y": 4, "angle": 45, "params": { "color": "red" } }
+  ]
+}
