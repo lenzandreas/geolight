@@ -1,6 +1,6 @@
 # Eclipse: a galaxy with a day and a night
 
-Its worlds are **Moonstones**, **Colours of the Night**, **Moonlight** and **Tides** (`src/levels/moonstones/`, `src/levels/nightcolours/`, `src/levels/moonlight/`, `src/levels/tides/`), six levels (Tides: nine) and a shadow level each. The galaxy opens from *Colours*.
+Its worlds are **Moonstones**, **Colours of the Night**, **Moonlight** and **Tides** (`src/levels/moonstones/`, `src/levels/nightcolours/`, `src/levels/moonlight/`, `src/levels/tides/`), six levels (Moonlight: seven, Tides: thirteen) and a shadow level each. The galaxy opens from *Colours*.
 
 ## The rule
 
@@ -62,11 +62,12 @@ Pieces turn in steps of 45° (`"rotationStep": 45`). Every beam can be pictured,
 | # | Level | Twist | Trap | Par | Layouts |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Clear by Day | The cube stands in the laser's road, where it isn't there by day and splits by night. One splitter works only at night. | Cube and splitter swapped: all three night rings are full and the day ring is dark. | 3 | 1 (exact) |
-| 2 | Every Last Bit | The night ring is full before the first move and the day's pieces take that light away. It wants three eighths, so two paths have to meet in it again. | A splitter for the day ring: the night ring stops at 72 %. | 4 | 1 (exact) |
-| 3 | Night Porter | One door, two shifts: by day it must stay shut in front of the alarm, by night the stone's light has to pay for it and go through. | Cube and splitter swapped: the night is perfect, the day ring has only half (54 %). | 3 | 1 (exact) |
-| 4 | This Way Round | By day the cube is a window in the stone's row, by night it sends half of the light down to a splitter in an empty corner. | Cube and splitter swapped: the day is done, the night ring stops at 54 %. | 4 | 1 (exact) |
-| 5 | That Way Round | The same board and the same pieces with the laser's swing turned: what was a window is now a mirror, and every piece needs a new job. | The solution of *This Way Round*: the day is still done, the night ring is black. | 4 | 1 (exact) |
-| 6 | Round the Clock | Light passes all five pieces by day and by night, so no piece can be moved for one half alone. | The same picture one cell higher, past the cube's row: everything is full but the night ring (86 %). | 5 | 1 (exact) |
+| 2 | Behind the Mirror | One corner, two jobs: by day the cube is a mirror there, and by night half of the light goes on to a ring behind that mirror. | A mirror in the corner and the cube elsewhere: the day is done and so is one night ring, the ring behind the mirror stays dark. | 3 | 1 (exact) |
+| 3 | Every Last Bit | The night ring is full before the first move and the day's pieces take that light away. It wants three eighths, so two paths have to meet in it again. | A splitter for the day ring: the night ring stops at 72 %. | 4 | 1 (exact) |
+| 4 | Night Porter | One door, two shifts: by day it must stay shut in front of the alarm, by night the stone's light has to pay for it and go through. | Cube and splitter swapped: the night is perfect, the day ring has only half (54 %). | 3 | 1 (exact) |
+| 5 | This Way Round | By day the cube is a window in the stone's row, by night it sends half of the light down to a splitter in an empty corner. | Cube and splitter swapped: the day is done, the night ring stops at 54 %. | 4 | 1 (exact) |
+| 6 | That Way Round | The same board and the same pieces with the laser's swing turned: what was a window is now a mirror, and every piece needs a new job. | The solution of *This Way Round*: the day is still done, the night ring is black. | 4 | 1 (exact) |
+| 7 | Round the Clock | Light passes all five pieces by day and by night, so no piece can be moved for one half alone. | The same picture one cell higher, past the cube's row: everything is full but the night ring (86 %). | 5 | 1 (exact) |
 
 "Exact" comes from a search for straight-line boards that is not in the repository. For That Way Round and Round the Clock `check` runs out of time before it has counted the layouts.
 
@@ -89,8 +90,12 @@ The effort model rates all of them trivial or easy (0 to 32 tries), so none meet
 | 7 | Nobody Asked for Red | The pane is a dimmer: a third of the day's light still opens the door, a third of the night's does not. | Without it all rings are full, but the door is open at night too and the alarm goes off. | 4 | 1 (exact) |
 | 8 | There and Back | Two doors in a row, paid for and passed in both halves, in opposite directions. | Round the doors through a free column: the day is done, the night ring stops at 52 %. | 4 | 1 (exact) |
 | 9 | Spring Tide | The weaker stone pays both doors for the stronger one, and a splitter has to do a mirror's job. | The mirror where a mirror belongs: the night is perfect, the day ring stops at 54 %. | 5 | 1 (exact) |
+| 10 | Red Sky at Night | A splitter turned flat in front of the door throws half of the light back into the solar cell, so the door pays for itself and the stone keeps its full half. | The door's share taken from the stone's light: the day is done, the night ring stops at 54 %. | 4 | 1 (exact) |
+| 11 | Against the Current | A mirror turned flat sends the light back up the row, and only what swims back reaches the solar cell. | One splitter turned the other way: the day is done, both night rings stop at 90 %. | 5 | 1 (exact) |
+| 12 | Canal Lock | One door is open only by day, the other only at night, and the light goes round in the chamber between them until each gets its share. | The day solved some other way: the night ring stops at 83 %. | 5 | 1 (exact) |
+| 13 | Weigh Anchor | The weak stone pays the door for the strong one. Three splitters in a column serve both halves. | Round the day's door through a free column: the day is done, both night rings stop at 54 %. | 6 | 1 (exact, own search) |
 
-The layouts come from `check`, which counts them all for these nine.
+The first nine layouts come from `check`, which counts them all, and so does it for Red Sky at Night and Canal Lock. For Against the Current and Weigh Anchor it runs out of time; there the single layout was counted with a search for straight-line boards that is not in the repository. Levels 10 to 13 are the ring of the anchor, the hard end of the world. An earlier Canal Lock was dropped because its day had only one answer, which solved the night too: check that the day can be solved in ways that leave the night dark.
 
 ## Designing more levels
 

@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "id": "double-negative",
+  "name": { "en": "Double Negative", "de": "Doppelt verneint" },
+  "intro": { "en": "One mute is bolted down already. There is another one in the box.", "de": "Ein Dämpfer ist schon festgeschraubt. Im Kasten liegt noch einer." },
+  "edges": "mirror",
+  "rotationStep": 45,
+  "grid": { "w": 8, "h": 7 },
+  "par": 3,
+  "entities": [
+    { "id": "laser1", "type": "laser", "x": 2, "y": 4, "angle": 0, "params": { "pol": 45 } },
+    { "id": "ring1", "type": "sink", "x": 3, "y": 0, "params": { "required": 0.059 } },
+    { "id": "ring2", "type": "sink", "x": 0, "y": 6, "params": { "required": 0.247 } },
+    { "id": "polarizer1", "type": "polarizer", "x": 5, "y": 4, "angle": 45 }
+  ],
+  "inventory": [
+    { "type": "splitter", "count": 2 },
+    { "type": "polarizer", "count": 1 }
+  ],
+  "solution": [
+    { "type": "splitter", "x": 3, "y": 4, "angle": 135 },
+    { "type": "splitter", "x": 3, "y": 6, "angle": 45 },
+    { "type": "polarizer", "x": 7, "y": 4, "angle": 0 }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "id": "in-one-ear",
+  "name": { "en": "In One Ear", "de": "Zum einen Ohr rein" },
+  "intro": { "en": "In one ear and out the other. A little of it ought to stick, though.", "de": "Zum einen Ohr rein, zum anderen raus. Ein bisschen was sollte aber hängen bleiben." },
+  "edges": "mirror",
+  "rotationStep": 45,
+  "grid": { "w": 8, "h": 6 },
+  "par": 4,
+  "entities": [
+    { "id": "laser1", "type": "laser", "x": 4, "y": 0, "angle": 90, "params": { "pol": 45 } },
+    { "id": "key1", "type": "photocell", "x": 7, "y": 4, "params": { "required": 0.059 } },
+    { "id": "ring1", "type": "sink", "x": 2, "y": 3, "params": { "required": 0.043 } },
+    { "id": "ring2", "type": "sink", "x": 1, "y": 5, "params": { "required": 0.232 } },
+    { "id": "ring3", "type": "sink", "x": 7, "y": 5, "params": { "required": 0.058 } },
+    { "id": "sensor1", "type": "sensor", "x": 1, "y": 4 },
+    { "id": "gate1", "type": "gate", "x": 3, "y": 5, "params": { "w": 1, "h": 1, "by": "key1" } },
+    { "id": "polarizer1", "type": "polarizer", "x": 5, "y": 3, "angle": 135 }
+  ],
+  "inventory": [
+    { "type": "splitter", "count": 3 },
+    { "type": "polarizer", "count": 1 }
+  ],
+  "solution": [
+    { "type": "splitter", "x": 4, "y": 3, "angle": 135 },
+    { "type": "polarizer", "x": 6, "y": 3, "angle": 0 },
+    { "type": "splitter", "x": 4, "y": 5, "angle": 45 },
+    { "type": "splitter", "x": 7, "y": 3, "angle": 45 }
+  ]
+}

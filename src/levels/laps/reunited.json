@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "reunited",
+  "name": { "en": "Reunited", "de": "Wiedervereint" },
+  "intro": { "en": "Both rings want light from both halves of the beam.", "de": "Beide Ringe wollen Licht von beiden Hälften des Strahls." },
+  "grid": { "w": 11, "h": 7 },
+  "edges": "wrap",
+  "entities": [
+    { "type": "laser", "x": 5, "y": 3, "angle": 0, "params": { "color": "yellow" } },
+    { "type": "sink", "x": 8, "y": 6, "params": { "color": "green", "strict": true, "required": 0.062 } },
+    { "type": "sink", "x": 1, "y": 4, "params": { "color": "red", "strict": true, "required": 0.05 } }
+  ],
+  "inventory": [
+    { "type": "splitter", "count": 1 },
+    { "type": "grating", "count": 1 }
+  ],
+  "solution": [
+    { "type": "splitter", "x": 8, "y": 3, "angle": 150 },
+    { "type": "grating", "x": 4, "y": 3, "angle": 165 }
+  ]
+}

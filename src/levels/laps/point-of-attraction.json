@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "point-of-attraction",
+  "name": { "en": "Point of Attraction", "de": "Anziehungspunkt" },
+  "intro": { "en": "Every ring needs a second line of its colour. Edges, grating and gravity all have a say.", "de": "Jeder Ring braucht eine zweite Linie in seiner Farbe. Rand, Gitter und Schwerkraft reden alle mit." },
+  "grid": { "w": 11, "h": 8 },
+  "edges": "wrap",
+  "entities": [
+    { "type": "laser", "x": 2, "y": 3, "angle": 195, "params": { "color": "cyan" } },
+    { "type": "sink", "x": 7, "y": 7, "params": { "color": "green", "strict": true, "required": 0.05 } },
+    { "type": "sink", "x": 3, "y": 2, "params": { "color": "blue", "strict": true, "required": 0.08 } }
+  ],
+  "inventory": [
+    { "type": "blackHole", "count": 1 },
+    { "type": "grating", "count": 1 }
+  ],
+  "solution": [
+    { "type": "blackHole", "x": 6, "y": 5, "angle": 0 },
+    { "type": "grating", "x": 10, "y": 2, "angle": 45 }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "id": "canal-lock",
+  "name": { "en": "Canal Lock", "de": "Schleuse" },
+  "intro": { "en": "Upper gate by day, lower gate by night. In between, the light goes round.", "de": "Am Tag das Obertor, nachts das Untertor. Dazwischen dreht das Licht seine Runden." },
+  "dayNight": true,
+  "rotationStep": 45,
+  "grid": { "w": 8, "h": 6 },
+  "par": 5,
+  "entities": [
+    { "id": "laser1", "type": "laser", "x": 2, "y": 1, "angle": 90 },
+    { "id": "stone1", "type": "moonstone", "x": 3, "y": 0, "angle": 90 },
+    { "id": "key1", "type": "photocell", "x": 4, "y": 1, "params": { "required": 0.077 } },
+    { "id": "key2", "type": "photocell", "x": 5, "y": 2, "params": { "required": 0.27 } },
+    { "id": "ring1", "type": "sink", "x": 1, "y": 3, "phase": "day", "params": { "required": 0.132 } },
+    { "id": "ring2", "type": "sink", "x": 3, "y": 5, "phase": "night", "params": { "required": 0.151 } },
+    { "id": "gate1", "type": "gate", "x": 3, "y": 4, "params": { "w": 1, "h": 1, "by": "key1" } },
+    { "id": "gate2", "type": "gate", "x": 2, "y": 3, "params": { "w": 1, "h": 1, "by": "key2" } }
+  ],
+  "inventory": [
+    { "type": "mirror", "count": 2 },
+    { "type": "splitter", "count": 3 }
+  ],
+  "solution": [
+    { "type": "mirror", "x": 2, "y": 2, "angle": 135 },
+    { "type": "splitter", "x": 3, "y": 2, "angle": 45 },
+    { "type": "splitter", "x": 4, "y": 2, "angle": 135 },
+    { "type": "mirror", "x": 4, "y": 3, "angle": 45 },
+    { "type": "splitter", "x": 3, "y": 3, "angle": 135 }
+  ]
+}

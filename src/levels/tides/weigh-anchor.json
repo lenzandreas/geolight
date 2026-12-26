@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "id": "weigh-anchor",
+  "name": { "en": "Weigh Anchor", "de": "Anker lichten" },
+  "intro": { "en": "The heavy stone can only leave once the light one has paid.", "de": "Der schwere Stein kommt erst los, wenn der leichte bezahlt hat." },
+  "dayNight": true,
+  "rotationStep": 45,
+  "grid": { "w": 8, "h": 7 },
+  "par": 6,
+  "entities": [
+    { "id": "laser1", "type": "laser", "x": 4, "y": 2, "angle": 0 },
+    { "id": "stone1", "type": "moonstone", "x": 3, "y": 3, "angle": 0 },
+    { "id": "stone2", "type": "moonstone", "x": 6, "y": 5, "angle": 180 },
+    { "id": "key1", "type": "photocell", "x": 5, "y": 1, "params": { "required": 0.059 } },
+    { "id": "key2", "type": "photocell", "x": 5, "y": 4, "params": { "required": 0.118 } },
+    { "id": "ring1", "type": "sink", "x": 3, "y": 5, "phase": "day", "params": { "required": 0.058 } },
+    { "id": "ring2", "type": "sink", "x": 2, "y": 5, "phase": "night", "params": { "required": 0.232 } },
+    { "id": "ring3", "type": "sink", "x": 4, "y": 6, "phase": "night", "params": { "required": 0.232 } },
+    { "id": "gate1", "type": "gate", "x": 5, "y": 5, "params": { "w": 1, "h": 1, "by": "key1" } },
+    { "id": "gate2", "type": "gate", "x": 6, "y": 3, "params": { "w": 1, "h": 1, "by": "key2" } }
+  ],
+  "inventory": [
+    { "type": "splitter", "count": 4 },
+    { "type": "mirror", "count": 2 }
+  ],
+  "solution": [
+    { "type": "splitter", "x": 5, "y": 2, "angle": 135 },
+    { "type": "mirror", "x": 6, "y": 2, "angle": 135 },
+    { "type": "mirror", "x": 5, "y": 3, "angle": 45 },
+    { "type": "splitter", "x": 4, "y": 3, "angle": 45 },
+    { "type": "splitter", "x": 4, "y": 4, "angle": 135 },
+    { "type": "splitter", "x": 4, "y": 5, "angle": 45 }
+  ]
+}

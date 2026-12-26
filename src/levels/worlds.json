@@ -396,7 +396,8 @@
     "name": {"en": "Overlap", "de": "Überlagerung"},
     "about": {"en": "Each ring wants more of its colour than one line brings. Gratings, prisms and second lasers send lines of the same colour round the board, and every seam they cross halves them: bring two or three together on the ring.", "de": "Jeder Ring will mehr von seiner Farbe, als eine Linie bringt. Gitter, Prismen und zweite Laser schicken Linien derselben Farbe um das Brett, und jede Naht halbiert sie: Bring zwei oder drei auf dem Ring zusammen."},
     "parents": ["quasar"],
-    "levels": ["both-greens", "green-from-both", "twice-round", "meeting-again", "rainbows-meet", "three-reds", "clear-the-way", "yellow-laps"],
+    "levels": ["both-greens", "green-from-both", "twice-round", "leftovers", "janus", "meeting-again", "rainbows-meet", "reunited", "out-of-thin-air", "three-reds", "clear-the-way", "yellow-laps"],
+    "bonus": ["point-of-attraction", "whole-again"],
     "shadow": "shadow-laps"
   },
   {
@@ -416,7 +417,8 @@
     "name": {"en": "Chain Reaction", "de": "Kettenreaktion"},
     "about": {"en": "Every door waits for a key cell, and the light for that cell often waits behind another door. Pieces turn in steps of 45 degrees, so nothing has to be tried: read the chain backwards from the ring, share the light out and find the one order that works.", "de": "Jede Tür wartet auf eine Schlüsselzelle, und das Licht für diese Zelle wartet oft hinter einer anderen Tür. Die Teile drehen sich in Schritten von 45 Grad, man muss also nichts ausprobieren: Lies die Kette vom Ring aus rückwärts, teile das Licht auf und finde die eine Reihenfolge, die aufgeht."},
     "parents": ["wingsofcolour"],
-    "levels": ["after-you", "the-wrong-door", "better-left-shut", "two-faced", "four-quarters", "spare-colours", "last-things-first", "loose-change", "clockwork"],
+    "levels": ["after-you", "the-wrong-door", "better-left-shut", "two-faced", "four-quarters", "spare-colours", "last-things-first", "loose-change", "clockwork", "once-round-the-house"],
+    "bonus": ["locked-out"],
     "shadow": "shadow-chainreaction"
   },
   {
@@ -458,7 +460,7 @@
     "about": {"en": "The laser swings one way only, so by day the polarizing cube is a clear window or a plain mirror. A moonstone forgets the swing: by night the same cube, in the same place, splits the light.", "de": "Der Laser schwingt nur in eine Richtung, also ist der Polarisationswürfel am Tag ein klares Fenster oder ein einfacher Spiegel. Ein Mondstein vergisst die Schwingung: In der Nacht teilt derselbe Würfel an derselben Stelle das Licht."},
     "object": "polCube",
     "parents": ["nightcolours"],
-    "levels": ["clear-by-day", "every-last-bit", "night-porter", "this-way-round", "that-way-round", "round-the-clock"],
+    "levels": ["clear-by-day", "behind-the-mirror", "every-last-bit", "night-porter", "this-way-round", "that-way-round", "round-the-clock"],
     "shadow": "shadow-moonlight"
   },
   {
@@ -468,7 +470,7 @@
     "name": {"en": "Tides", "de": "Gezeiten"},
     "about": {"en": "Doors with solar cells on a board with a day and a night. Each half has to pay for its own doors, and what is open at noon can be a wall at midnight. The light goes out through a door by day and comes back in through it by night, and sometimes a shut door is just what you want.", "de": "Tore mit Solarzellen auf einem Brett mit Tag und Nacht. Jede Hälfte muss ihre Tore selbst bezahlen, und was mittags offen steht, kann um Mitternacht eine Wand sein. Das Licht geht am Tag durch ein Tor hinaus und kommt nachts durch dasselbe Tor zurück, und manchmal ist ein geschlossenes Tor genau das Richtige."},
     "parents": ["moonstones"],
-    "levels": ["opening-hours", "one-toll-for-two", "closing-time", "bolted-down", "in-and-out", "doorkeeper", "nobody-asked-for-red", "there-and-back", "spring-tide"],
+    "levels": ["opening-hours", "one-toll-for-two", "closing-time", "bolted-down", "in-and-out", "doorkeeper", "nobody-asked-for-red", "there-and-back", "spring-tide", "red-sky-at-night", "against-the-current", "canal-lock", "weigh-anchor"],
     "shadow": "shadow-tides"
   },
   {
@@ -479,7 +481,8 @@
     "about": {"en": "Colour mirrors on a board that wraps round: what a piece lets past goes round the board and meets the same piece from behind, weaker by half. Each colour takes its own exit after its own number of laps.", "de": "Farbspiegel auf einem Brett, das sich schließt: Was ein Teil durchlässt, fährt um das Brett und trifft dasselbe Teil von hinten, nur noch halb so stark. Jede Farbe nimmt ihre eigene Ausfahrt, nach ihrer eigenen Zahl von Runden."},
     "object": "dichroic",
     "parents": ["wraparound"],
-    "levels": ["once-round", "toll-road", "no-entry", "trading-places", "scenic-route", "both-ways-round"],
+    "levels": ["once-round", "toll-road", "no-entry", "trading-places", "scenic-route", "both-ways-round", "small-world"],
+    "bonus": ["dead-end"],
     "shadow": "shadow-roundabout"
   },
   {
@@ -499,7 +502,7 @@
     "name": {"en": "Whispers", "de": "Flüstern"},
     "about": {"en": "A polarizer in front of a mirrored edge is a volume knob for the echo: the light comes back swinging the other way, so the polarizer lets all of it, some of it or none of it out again.", "de": "Ein Polarisator vor dem spiegelnden Rand ist ein Lautstärkeregler für das Echo: Das Licht schwingt nach dem Abprall andersherum, also lässt er alles, etwas oder gar nichts wieder heraus."},
     "parents": ["mirrorbox"],
-    "levels": ["one-way-only", "let-them-sleep", "do-not-disturb", "behind-closed-doors", "second-voice", "pin-drop"],
+    "levels": ["one-way-only", "let-them-sleep", "do-not-disturb", "behind-closed-doors", "double-negative", "second-voice", "pin-drop", "in-one-ear"],
     "shadow": "shadow-whispers"
   },
   {
