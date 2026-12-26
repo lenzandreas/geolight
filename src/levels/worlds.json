@@ -416,7 +416,8 @@
     "name": {"en": "Chain Reaction", "de": "Kettenreaktion"},
     "about": {"en": "Every door waits for a key cell, and the light for that cell often waits behind another door. Pieces turn in steps of 45 degrees, so nothing has to be tried: read the chain backwards from the ring, share the light out and find the one order that works.", "de": "Jede Tür wartet auf eine Schlüsselzelle, und das Licht für diese Zelle wartet oft hinter einer anderen Tür. Die Teile drehen sich in Schritten von 45 Grad, man muss also nichts ausprobieren: Lies die Kette vom Ring aus rückwärts, teile das Licht auf und finde die eine Reihenfolge, die aufgeht."},
     "parents": ["wingsofcolour"],
-    "levels": ["after-you", "the-wrong-door", "better-left-shut", "two-faced", "four-quarters", "spare-colours", "last-things-first", "loose-change", "clockwork"],
+    "levels": ["after-you", "the-wrong-door", "better-left-shut", "two-faced", "four-quarters", "spare-colours", "last-things-first", "loose-change", "clockwork", "once-round-the-house"],
+    "bonus": ["locked-out"],
     "shadow": "shadow-chainreaction"
   },
   {

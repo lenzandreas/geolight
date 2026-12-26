@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "id": "locked-out",
+  "name": { "en": "Locked Out", "de": "Ausgesperrt" },
+  "intro": { "en": "Red is standing at the door, and the key is on the inside.", "de": "Rot steht vor der Tür, und der Schlüssel steckt von innen." },
+  "rotationStep": 45,
+  "grid": { "w": 19, "h": 11 },
+  "entities": [
+    { "id": "wall1", "type": "wall", "x": 6, "y": 0, "params": { "w": 1, "h": 1 } },
+    { "id": "wall2", "type": "wall", "x": 6, "y": 2, "params": { "w": 1, "h": 6 } },
+    { "id": "wall3", "type": "wall", "x": 6, "y": 9, "params": { "w": 1, "h": 2 } },
+    { "id": "wall4", "type": "wall", "x": 12, "y": 0, "params": { "w": 1, "h": 3 } },
+    { "id": "wall5", "type": "wall", "x": 12, "y": 4, "params": { "w": 1, "h": 2 } },
+    { "id": "wall6", "type": "wall", "x": 12, "y": 7, "params": { "w": 1, "h": 4 } },
+    { "id": "wall7", "type": "wall", "x": 0, "y": 5, "params": { "w": 3, "h": 1 } },
+    { "id": "wall8", "type": "wall", "x": 4, "y": 5, "params": { "w": 2, "h": 1 } },
+    { "id": "wall9", "type": "wall", "x": 9, "y": 5, "params": { "w": 3, "h": 1 } },
+    { "id": "wall10", "type": "wall", "x": 14, "y": 5, "params": { "w": 5, "h": 1 } },
+    { "id": "laser1", "type": "laser", "x": 8, "y": 2, "angle": 90, "params": { "color": "red" } },
+    { "id": "laser2", "type": "laser", "x": 7, "y": 2, "angle": 270, "params": { "color": "blue" } },
+    { "id": "key1", "type": "photocell", "x": 3, "y": 10, "params": { "required": 0.22 } },
+    { "id": "key2", "type": "photocell", "x": 7, "y": 7, "params": { "required": 0.11 } },
+    { "id": "ring1", "type": "sink", "x": 2, "y": 1, "params": { "required": 0.45, "color": "blue", "strict": true } },
+    { "id": "ring2", "type": "sink", "x": 7, "y": 10, "params": { "required": 0.05, "color": "blue", "strict": true } },
+    { "id": "ring3", "type": "sink", "x": 8, "y": 7, "params": { "required": 0.9, "color": "red", "strict": true } },
+    { "id": "gate1", "type": "gate", "x": 6, "y": 8, "params": { "by": "key1" } },
+    { "id": "gate2", "type": "gate", "x": 8, "y": 5, "params": { "by": "key2" } }
+  ],
+  "inventory": [
+    { "type": "mirror", "count": 2 },
+    { "type": "splitter", "count": 3 }
+  ],
+  "solution": [
+    { "type": "mirror", "x": 7, "y": 1, "angle": 135 },
+    { "type": "splitter", "x": 3, "y": 1, "angle": 45 },
+    { "type": "splitter", "x": 3, "y": 8, "angle": 135 },
+    { "type": "splitter", "x": 7, "y": 8, "angle": 45 },
+    { "type": "mirror", "x": 8, "y": 8, "angle": 0 }
+  ]
+}
