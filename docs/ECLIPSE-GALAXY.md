@@ -1,6 +1,6 @@
 # Eclipse: a galaxy with a day and a night
 
-Its worlds are **Moonstones**, **Colours of the Night**, **Moonlight** and **Tides** (`src/levels/moonstones/`, `src/levels/nightcolours/`, `src/levels/moonlight/`, `src/levels/tides/`), six levels (Tides: thirteen) and a shadow level each. The galaxy opens from *Colours*.
+Its worlds are **Moonstones**, **Colours of the Night**, **Moonlight** and **Tides** (`src/levels/moonstones/`, `src/levels/nightcolours/`, `src/levels/moonlight/`, `src/levels/tides/`), six levels (Moonlight: seven, Tides: thirteen) and a shadow level each. The galaxy opens from *Colours*.
 
 ## The rule
 
@@ -62,11 +62,12 @@ Pieces turn in steps of 45° (`"rotationStep": 45`). Every beam can be pictured,
 | # | Level | Twist | Trap | Par | Layouts |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Clear by Day | The cube stands in the laser's road, where it isn't there by day and splits by night. One splitter works only at night. | Cube and splitter swapped: all three night rings are full and the day ring is dark. | 3 | 1 (exact) |
-| 2 | Every Last Bit | The night ring is full before the first move and the day's pieces take that light away. It wants three eighths, so two paths have to meet in it again. | A splitter for the day ring: the night ring stops at 72 %. | 4 | 1 (exact) |
-| 3 | Night Porter | One door, two shifts: by day it must stay shut in front of the alarm, by night the stone's light has to pay for it and go through. | Cube and splitter swapped: the night is perfect, the day ring has only half (54 %). | 3 | 1 (exact) |
-| 4 | This Way Round | By day the cube is a window in the stone's row, by night it sends half of the light down to a splitter in an empty corner. | Cube and splitter swapped: the day is done, the night ring stops at 54 %. | 4 | 1 (exact) |
-| 5 | That Way Round | The same board and the same pieces with the laser's swing turned: what was a window is now a mirror, and every piece needs a new job. | The solution of *This Way Round*: the day is still done, the night ring is black. | 4 | 1 (exact) |
-| 6 | Round the Clock | Light passes all five pieces by day and by night, so no piece can be moved for one half alone. | The same picture one cell higher, past the cube's row: everything is full but the night ring (86 %). | 5 | 1 (exact) |
+| 2 | Behind the Mirror | One corner, two jobs: by day the cube is a mirror there, and by night half of the light goes on to a ring behind that mirror. | A mirror in the corner and the cube elsewhere: the day is done and so is one night ring, the ring behind the mirror stays dark. | 3 | 1 (exact) |
+| 3 | Every Last Bit | The night ring is full before the first move and the day's pieces take that light away. It wants three eighths, so two paths have to meet in it again. | A splitter for the day ring: the night ring stops at 72 %. | 4 | 1 (exact) |
+| 4 | Night Porter | One door, two shifts: by day it must stay shut in front of the alarm, by night the stone's light has to pay for it and go through. | Cube and splitter swapped: the night is perfect, the day ring has only half (54 %). | 3 | 1 (exact) |
+| 5 | This Way Round | By day the cube is a window in the stone's row, by night it sends half of the light down to a splitter in an empty corner. | Cube and splitter swapped: the day is done, the night ring stops at 54 %. | 4 | 1 (exact) |
+| 6 | That Way Round | The same board and the same pieces with the laser's swing turned: what was a window is now a mirror, and every piece needs a new job. | The solution of *This Way Round*: the day is still done, the night ring is black. | 4 | 1 (exact) |
+| 7 | Round the Clock | Light passes all five pieces by day and by night, so no piece can be moved for one half alone. | The same picture one cell higher, past the cube's row: everything is full but the night ring (86 %). | 5 | 1 (exact) |
 
 "Exact" comes from a search for straight-line boards that is not in the repository. For That Way Round and Round the Clock `check` runs out of time before it has counted the layouts.
 

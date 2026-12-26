@@ -458,7 +458,7 @@
     "about": {"en": "The laser swings one way only, so by day the polarizing cube is a clear window or a plain mirror. A moonstone forgets the swing: by night the same cube, in the same place, splits the light.", "de": "Der Laser schwingt nur in eine Richtung, also ist der Polarisationswürfel am Tag ein klares Fenster oder ein einfacher Spiegel. Ein Mondstein vergisst die Schwingung: In der Nacht teilt derselbe Würfel an derselben Stelle das Licht."},
     "object": "polCube",
     "parents": ["nightcolours"],
-    "levels": ["clear-by-day", "every-last-bit", "night-porter", "this-way-round", "that-way-round", "round-the-clock"],
+    "levels": ["clear-by-day", "behind-the-mirror", "every-last-bit", "night-porter", "this-way-round", "that-way-round", "round-the-clock"],
     "shadow": "shadow-moonlight"
   },
   {
@@ -500,7 +500,7 @@
     "name": {"en": "Whispers", "de": "Flüstern"},
     "about": {"en": "A polarizer in front of a mirrored edge is a volume knob for the echo: the light comes back swinging the other way, so the polarizer lets all of it, some of it or none of it out again.", "de": "Ein Polarisator vor dem spiegelnden Rand ist ein Lautstärkeregler für das Echo: Das Licht schwingt nach dem Abprall andersherum, also lässt er alles, etwas oder gar nichts wieder heraus."},
     "parents": ["mirrorbox"],
-    "levels": ["one-way-only", "let-them-sleep", "do-not-disturb", "behind-closed-doors", "second-voice", "pin-drop"],
+    "levels": ["one-way-only", "let-them-sleep", "do-not-disturb", "behind-closed-doors", "double-negative", "second-voice", "pin-drop", "in-one-ear"],
     "shadow": "shadow-whispers"
   },
   {
