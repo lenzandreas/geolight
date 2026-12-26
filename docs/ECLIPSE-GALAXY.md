@@ -1,6 +1,6 @@
 # Eclipse: a galaxy with a day and a night
 
-Its worlds are **Moonstones**, **Colours of the Night**, **Moonlight** and **Tides** (`src/levels/moonstones/`, `src/levels/nightcolours/`, `src/levels/moonlight/`, `src/levels/tides/`), six levels (Tides: nine) and a shadow level each. The galaxy opens from *Colours*.
+Its worlds are **Moonstones**, **Colours of the Night**, **Moonlight** and **Tides** (`src/levels/moonstones/`, `src/levels/nightcolours/`, `src/levels/moonlight/`, `src/levels/tides/`), six levels (Tides: thirteen) and a shadow level each. The galaxy opens from *Colours*.
 
 ## The rule
 
@@ -89,8 +89,12 @@ The effort model rates all of them trivial or easy (0 to 32 tries), so none meet
 | 7 | Nobody Asked for Red | The pane is a dimmer: a third of the day's light still opens the door, a third of the night's does not. | Without it all rings are full, but the door is open at night too and the alarm goes off. | 4 | 1 (exact) |
 | 8 | There and Back | Two doors in a row, paid for and passed in both halves, in opposite directions. | Round the doors through a free column: the day is done, the night ring stops at 52 %. | 4 | 1 (exact) |
 | 9 | Spring Tide | The weaker stone pays both doors for the stronger one, and a splitter has to do a mirror's job. | The mirror where a mirror belongs: the night is perfect, the day ring stops at 54 %. | 5 | 1 (exact) |
+| 10 | Red Sky at Night | A splitter turned flat in front of the door throws half of the light back into the solar cell, so the door pays for itself and the stone keeps its full half. | The door's share taken from the stone's light: the day is done, the night ring stops at 54 %. | 4 | 1 (exact) |
+| 11 | Against the Current | A mirror turned flat sends the light back up the row, and only what swims back reaches the solar cell. | One splitter turned the other way: the day is done, both night rings stop at 90 %. | 5 | 1 (exact) |
+| 12 | Canal Lock | One door is open only by day, the other only at night, and the light goes round in the chamber between them until each gets its share. | The day solved some other way: the night ring stops at 83 %. | 5 | 1 (exact) |
+| 13 | Weigh Anchor | The weak stone pays the door for the strong one. Three splitters in a column serve both halves. | Round the day's door through a free column: the day is done, both night rings stop at 54 %. | 6 | 1 (exact, own search) |
 
-The layouts come from `check`, which counts them all for these nine.
+The first nine layouts come from `check`, which counts them all, and so does it for Red Sky at Night and Canal Lock. For Against the Current and Weigh Anchor it runs out of time; there the single layout was counted with a search for straight-line boards that is not in the repository. Levels 10 to 13 are the ring of the anchor, the hard end of the world. An earlier Canal Lock was dropped because its day had only one answer, which solved the night too: check that the day can be solved in ways that leave the night dark.
 
 ## Designing more levels
 
