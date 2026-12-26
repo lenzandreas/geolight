@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { Fingers, middle, Play } from './play';
 
 /*
@@ -335,5 +335,41 @@ test.describe('on a dense screen', () => {
     await page.mouse.click(p.x, p.y);
     await expect.poll(() => page.evaluate(() => (window as unknown as { __coarse?: boolean }).__coarse)).toBe(true);
     await expect.poll(sharpness).toEqual([2, 2]);
+  });
+});
+
+test.describe('redrawing', () => {
+  /** Counts how often the pieces are drawn. */
+  const count = (page: Page) =>
+    page.addInitScript(() => {
+      const w = window as unknown as { __drawn: number };
+      w.__drawn = 0;
+      const clear = CanvasRenderingContext2D.prototype.clearRect;
+      CanvasRenderingContext2D.prototype.clearRect = function (...area) {
+        if ((this.canvas as HTMLCanvasElement).className === 'board-canvas') w.__drawn++;
+        clear.apply(this, area);
+      };
+    });
+  const drawn = (page: Page) => page.evaluate(() => (window as unknown as { __drawn: number }).__drawn);
+
+  test('a board where nothing moves by itself comes to rest soon after a change', async ({ page }) => {
+    await count(page);
+    await g.open('around-the-corner', { motion: true });
+    await g.tray.click();
+    await g.expectPieces('mirror@4,3:45');
+    await page.waitForTimeout(800);
+    const before = await drawn(page);
+    await page.waitForTimeout(700);
+    expect(await drawn(page)).toBe(before);
+  });
+
+  test('a lit ring goes on breathing for a while', async ({ page }) => {
+    await count(page);
+    // One of its three rings is lit from the start; the mirror goes down beside the light.
+    await g.open('the-east-wing', { motion: true });
+    await g.put(1, 2, 3, 45);
+    await page.waitForTimeout(800);
+    const before = await drawn(page);
+    await expect.poll(() => drawn(page), { timeout: 1000 }).toBeGreaterThan(before + 3);
   });
 });

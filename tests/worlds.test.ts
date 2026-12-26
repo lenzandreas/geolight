@@ -181,6 +181,30 @@ describe('shadow levels', () => {
   });
 });
 
+describe('a snapshot of the campaign', () => {
+  it('agrees with the campaign about every world', () => {
+    const all = WORLDS.flatMap((w) => worldLevels(w));
+    for (const share of [0, 0.1, 0.4, 0.8, 1]) {
+      const live = new Campaign(WORLDS, LEVELS, (id) => all.indexOf(id) < share * all.length, false, GALAXIES);
+      const still = live.snapshot();
+      expect(still.openWorldIds()).toEqual(live.openWorldIds());
+      expect(still.openGalaxyIds()).toEqual(live.openGalaxyIds());
+      expect(WORLDS.filter((w) => still.lit(w))).toEqual(WORLDS.filter((w) => live.lit(w)));
+    }
+  });
+
+  it('keeps what it knows, while the campaign itself follows progress', () => {
+    const solved = new Set<string>();
+    const live = new Campaign(WORLDS, LEVELS, (id) => solved.has(id));
+    const still = live.snapshot();
+    const child = WORLDS.find((w) => w.parents.length === 1 && w.parents[0] === WORLDS[0].id)!;
+    expect(still.worldOpen(child)).toBe(false);
+    for (const id of worldLevels(WORLDS[0])) solved.add(id);
+    expect(live.worldOpen(child)).toBe(true);
+    expect(still.worldOpen(child)).toBe(false);
+  });
+});
+
 describe('galaxies', () => {
   const make = (solved: string[]) => new Campaign(WORLDS, LEVELS, (id) => solved.includes(id), false, GALAXIES);
   const lit = (worlds: typeof WORLDS) => worlds.flatMap((w) => worldLevels(w).slice(0, UNLOCK_AFTER));

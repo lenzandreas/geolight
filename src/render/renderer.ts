@@ -156,6 +156,8 @@ export class Renderer {
   private cssW = 1;
   private cssH = 1;
   quality: Quality = 'high';
+  /** A piece in the last picture moves with the time (a glow that breathes, a black hole's ring), so drawing it again shows something new. */
+  moving = false;
 
   /** `layered`: show the layers as canvases stacked under `canvas` (which must be positioned in its parent). */
   constructor(
@@ -831,7 +833,11 @@ export class Renderer {
     }
     if (!this.layered) for (const layer of [this.base, this.beams]) ctx.drawImage(layer, 0, 0);
     this.view.apply(ctx, this.dpr);
-    const time = s.time;
+    this.moving = false;
+    const time = () => {
+      this.moving = true;
+      return s.time;
+    };
 
     // The drop-cell highlight and the carried piece's tile go with it from cell to cell, so they are drawn
     // here rather than on the base, which would have to be redrawn for each cell.
@@ -847,7 +853,7 @@ export class Renderer {
     if (s.other) this.drawOther(s.other, s.pieces);
 
     if (s.hint) {
-      ctx.globalAlpha = 0.35 + 0.15 * Math.sin(time * 3);
+      ctx.globalAlpha = 0.35 + 0.15 * Math.sin(s.time * 3);
       getDrawer(s.hint.type)?.(s.hint, { ctx, theme: t, time });
       ctx.globalAlpha = 1;
       const c = centre(s.hint);
@@ -1025,7 +1031,7 @@ export class Renderer {
       const b = s.pieces.find((p) => p.type === 'fibre' && p.id === a.params.to);
       if (b && a.id < b.id) drawFibreCable(ctx, a, b, t);
     }
-    for (const e of s.pieces) if (drawLayer(e.type) === 'base') getDrawer(e.type)?.(e, { ctx, theme: t, time: s.time, open: s.trace.open?.has(e.id) });
+    for (const e of s.pieces) if (drawLayer(e.type) === 'base') getDrawer(e.type)?.(e, { ctx, theme: t, time: () => s.time, open: s.trace.open?.has(e.id) });
   }
 
   /** The tile under a piece the player may move. */

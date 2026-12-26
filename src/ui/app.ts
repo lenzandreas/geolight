@@ -210,7 +210,7 @@ export class App {
     const build = () => {
       ui?.destroy();
       ui = universeScreen({
-        campaign: this.campaign(),
+        campaign: this.campaign().snapshot(),
         progress: this.progress,
         view: this.universeView(this.route),
         onMenu: () => this.go({ name: 'menu' }),

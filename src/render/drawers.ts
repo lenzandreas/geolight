@@ -13,8 +13,11 @@ import { lightColor, maskColor, rgba, type Theme } from './theme';
 export interface DrawContext {
   ctx: CanvasRenderingContext2D;
   theme: Theme;
-  /** Seconds, for gentle idle animation (0 when motion is reduced). */
-  time: number;
+  /**
+   * Seconds, for gentle idle animation (0 when motion is reduced). Call it only where the picture moves
+   * with it: the board goes on redrawing after a change only if a piece on it asked for the time.
+   */
+  time: () => number;
   status?: TargetStatus;
   /**
    * Sinks: this sink's requirement as a share of the largest one on the board
@@ -286,7 +289,7 @@ registerDrawer('laser', (e, { ctx, theme, off }) => {
 registerDrawer('bulb', (e, { ctx, theme, time }) => {
   const col = lightColor(theme, resolveColor(param(e, getType('bulb'), 'color')));
   const c = centre(e);
-  const pulse = 1 + Math.sin(time * 1.6) * 0.04;
+  const pulse = 1 + Math.sin(time() * 1.6) * 0.04;
   softGlow(ctx, c.x, c.y, 0.75 * pulse, col, 0.35);
   softGlow(ctx, c.x, c.y, 0.3, [255, 255, 255], 0.6);
   ctx.beginPath();
@@ -351,7 +354,7 @@ registerDrawer('screen', (e, { ctx, theme, time, status }) => {
     // Light below the limit counts as shadow, so it is drawn as shadow.
     const lit = brightest > limit;
     const wrong = !!p && !p.ok && lit && (!wantsLight || level >= 1);
-    if (lit && p?.ok) softGlow(ctx, px, py, 0.5 * (1 + Math.sin(time * 2.2 + i) * 0.04), lightColor(theme, got), 0.35);
+    if (lit && p?.ok) softGlow(ctx, px, py, 0.5 * (1 + Math.sin(time() * 2.2 + i) * 0.04), lightColor(theme, got), 0.35);
     roundRect(ctx, px - h, py - h, SCREEN_PIXEL, SCREEN_PIXEL, 0.07);
     ctx.fillStyle = theme.sinkWell;
     ctx.fill();
@@ -385,7 +388,7 @@ registerDrawer('sink', (e, { ctx, theme, time, status, demand }) => {
   const tinted = !(mask[0] && mask[1] && mask[2]);
   const progress = status?.progress ?? 0;
   const ok = status?.ok ?? false;
-  if (ok) softGlow(ctx, c.x, c.y, r * 2.6 * (1 + Math.sin(time * 2.2) * 0.05), col, 0.55);
+  if (ok) softGlow(ctx, c.x, c.y, r * 2.6 * (1 + Math.sin(time() * 2.2) * 0.05), col, 0.55);
   else softGlow(ctx, c.x, c.y, r * 2, col, 0.08 + 0.25 * progress);
   // Well.
   ctx.beginPath();
@@ -483,7 +486,7 @@ registerDrawer('sensor', (e, { ctx, theme, time, status }) => {
   const c = centre(e);
   const alarm = status ? !status.ok : false;
   const col: [number, number, number] = alarm ? [255, 111, 145] : [150, 130, 185];
-  if (alarm) softGlow(ctx, c.x, c.y, 0.8 * (1 + Math.sin(time * 9) * 0.08), col, 0.5);
+  if (alarm) softGlow(ctx, c.x, c.y, 0.8 * (1 + Math.sin(time() * 9) * 0.08), col, 0.5);
   // Almond eye.
   ctx.beginPath();
   ctx.moveTo(c.x - 0.34, c.y);
@@ -636,7 +639,7 @@ registerDrawer('phosphor', (e, { ctx, theme, time, caught }) => {
   const type = getType('phosphor');
   const lit = caught && type.glowFrom ? type.glowFrom(e, [caught[0], caught[1], caught[2]]) : null;
   const on = lit ? Math.min(1, Math.sqrt((lit[0] + lit[1] + lit[2]) * 10)) : 0;
-  if (on > 0) softGlow(ctx, c.x, c.y, 0.6 * (1 + Math.sin(time * 1.2) * 0.03), col, 0.3 * on);
+  if (on > 0) softGlow(ctx, c.x, c.y, 0.6 * (1 + Math.sin(time() * 1.2) * 0.03), col, 0.3 * on);
   const sides = 7;
   const pts = Array.from({ length: sides }, (_, i) => {
     const a = (i / sides) * Math.PI * 2 + 0.3;
@@ -662,7 +665,7 @@ registerDrawer('moonstone', (e, { ctx, theme, time, caught }) => {
   const col = held > 0 ? lightColor(theme, [caught![0], caught![1], caught![2]]) : theme.moon;
   const on = Math.min(1, Math.sqrt(held));
   const c = centre(e);
-  if (on > 0) softGlow(ctx, c.x, c.y, 0.55 * (1 + Math.sin(time * 1.1) * 0.03), col, 0.45 * on);
+  if (on > 0) softGlow(ctx, c.x, c.y, 0.55 * (1 + Math.sin(time() * 1.1) * 0.03), col, 0.45 * on);
   local(e, ctx, () => {
     ctx.beginPath();
     ctx.arc(0, 0, 0.28, 0, Math.PI * 2);
@@ -923,7 +926,7 @@ registerDrawer('blackHole', (e, { ctx, time }) => {
   ctx.lineCap = 'butt';
   // Glowing photon ring, brighter on one slowly turning side (like a spinning disc).
   softGlow(ctx, c.x, c.y, shadow * 1.7, [255, 190, 130], 0.35);
-  const spin = time * 0.6;
+  const spin = time() * 0.6;
   for (let i = 0; i < 24; i++) {
     const a0 = spin + (i / 24) * Math.PI * 2;
     const bright = 0.35 + 0.55 * (0.5 + 0.5 * Math.cos(a0 - spin - 0.6));
