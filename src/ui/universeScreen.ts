@@ -624,7 +624,7 @@ function farDrawing(campaign: Campaign, progress: Progress, geo: Universe, k: nu
     sizes.set(g.id, size);
     labelItems.push({ kind: 'label', x: 0, y: 0, w: size.w, name, colour: g.colour, stars });
   }
-  const spots = placeLabels(geo, k, fo, galaxyOf, sizes);
+  const spots = labelSpots(geo, k, fo, galaxyOf, sizes);
   const labelBoxes = new Map<string, { x: number; y: number; w: number; h: number }>();
   geo.regions.forEach((r, i) => {
     const at = spots.get(r.galaxy)!;
@@ -652,6 +652,18 @@ function textWidth(text: string, font: string): number {
   if (!measurer) return text.length * 11;
   measurer.font = `${font} ${getComputedStyle(document.body).fontFamily}`;
   return measurer.measureText(text).width * 1.06;
+}
+
+/** Where the labels went last, per map layout, and what for: the map is rebuilt each time it opens, the places rarely change. */
+const lastSpots = new WeakMap<Universe, { key: string; spots: Map<string, Point> }>();
+
+function labelSpots(geo: Universe, k: number, fo: Point, galaxyOf: Map<string, string>, sizes: Map<string, { w: number; h: number }>): Map<string, Point> {
+  const key = JSON.stringify([k, fo, window.innerWidth, window.innerHeight, [...sizes]]);
+  const last = lastSpots.get(geo);
+  if (last?.key === key) return last.spots;
+  const spots = placeLabels(geo, k, fo, galaxyOf, sizes);
+  lastSpots.set(geo, { key, spots });
+  return spots;
 }
 
 /**
@@ -685,11 +697,13 @@ function placeLabels(geo: Universe, k: number, fo: Point, galaxyOf: Map<string, 
       for (let j = -ny; j <= 0; j++) {
         const at = { x: below.x + i * step, y: below.y + j * step };
         const box = { x0: at.x, y0: at.y, x1: at.x + w, y1: at.y + ht };
+        const off = Math.max(0, bounds.x0 - box.x0) + Math.max(0, box.x1 - bounds.x1) + Math.max(0, bounds.y0 - box.y0) + Math.max(0, box.y1 - bounds.y1);
+        const overlaps = placed.filter((b) => b.x0 < box.x1 + 4 && box.x0 < b.x1 + 4 && b.y0 < box.y1 + 4 && box.y0 < b.y1 + 4).length;
+        // Most places lose already by what is cheap to know: the rest only adds to a score.
+        if (off * 100 + overlaps * 500 + Math.abs(i * step) * 0.35 - (j * step) * 0.02 > best.score + 1e-6) continue;
         const away = (q: Point) => Math.hypot(Math.max(box.x0 - q.x, 0, q.x - box.x1), Math.max(box.y0 - q.y, 0, q.y - box.y1));
         const near = Math.min(...own.map(away));
         const stray = Math.max(0, near + NEARER - Math.min(...others.map(away)));
-        const off = Math.max(0, bounds.x0 - box.x0) + Math.max(0, box.x1 - bounds.x1) + Math.max(0, bounds.y0 - box.y0) + Math.max(0, box.y1 - bounds.y1);
-        const overlaps = placed.filter((b) => b.x0 < box.x1 + 4 && box.x0 < b.x1 + 4 && b.y0 < box.y1 + 4 && box.y0 < b.y1 + 4).length;
         const covered = dots.filter((q) => away(q.p) < 9).length;
         let score = off * 100 + overlaps * 500 + covered * 200 + stray * 6 + Math.max(0, near - gap) * 1.5 + Math.abs(i * step) * 0.35 - (j * step) * 0.02;
         if (score >= best.score) continue;

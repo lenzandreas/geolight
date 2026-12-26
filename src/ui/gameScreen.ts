@@ -83,6 +83,7 @@ export class GameScreen implements BoardControl {
   private prevStatus = new Map<string, boolean>();
 
   private raf = 0;
+  /** Time of the last frame (0: the loop has been at rest since). */
   private lastFrame = 0;
   /** Time of the last visible change; idle animations run briefly after it. */
   private lastChange = 0;
@@ -226,7 +227,8 @@ export class GameScreen implements BoardControl {
 
   private frame = (now: number): void => {
     this.raf = 0;
-    const dt = Math.min(0.05, (now - (this.lastFrame || now)) / 1000);
+    // The first frame after a rest counts as an ordinary one, so what eases starts gently.
+    const dt = this.lastFrame ? Math.min(0.05, (now - this.lastFrame) / 1000) : 1 / 60;
     this.lastFrame = now;
     const still = this.reducedMotion;
     /** The share of the way something eases in this frame, at `rate` per second. */
@@ -240,15 +242,17 @@ export class GameScreen implements BoardControl {
     const { shown, moving } = this.display.stepMeters(ease(9));
 
     const wonFor = this.wonAt === null ? -1 : (now - this.wonAt) / 1000;
-    // Animations: the win, a hint's pulse, and alarms and glowing bulbs, but those only briefly after a change.
-    const animated = !still && ((wonFor >= 0 && wonFor < 4) || (!!this.hint && now < this.hint.until) || now - this.lastChange < 2500);
+    // Animations: the win and a hint's pulse; pieces that move by themselves (alarms, glowing bulbs) only briefly after a change.
+    const animated = !still && ((wonFor >= 0 && wonFor < 4) || (!!this.hint && now < this.hint.until));
+    const lively = !still && now - this.lastChange < 2500;
 
     // Each ring holds its note at the level its meter shows, so sweeping a beam across it is heard.
     const pieces = this.phase ? inPhase(optics, this.phase) : optics;
     sound.sustain(voicesFor(pieces, shown));
     this.draw(now, optics, pieces, floating, shown, turning || (!!this.gestures.carriedId && now - this.lastChange < CARRY_REST_MS), still && wonFor >= 0 ? 0.6 : wonFor);
     // `settling`: the lower layers follow a camera move by a CSS transform, and changing light is drawn coarser, until things rest.
-    if (gliding || scrolling || turning || moving || animated || this.renderer.settling) this.requestFrame();
+    if (gliding || scrolling || turning || moving || animated || (lively && this.renderer.moving) || this.renderer.settling) this.requestFrame();
+    if (!this.raf) this.lastFrame = 0;
   };
 
   /** Draw the board. `optics`: all pieces as shown; `pieces`: those of the half on screen. */

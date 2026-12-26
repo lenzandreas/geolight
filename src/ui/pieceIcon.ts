@@ -17,7 +17,7 @@ export function pieceIcon(type: string, params: Record<string, unknown>, theme: 
   const s = size * dpr * 0.82;
   ctx.setTransform(s, 0, 0, s, (size * dpr - s) / 2, (size * dpr - s) / 2);
   const e: Entity = { id: 'icon', type, x: 0, y: 0, angle: DEFAULT_ANGLE[type] ?? 0, params };
-  getDrawer(type)?.(e, { ctx, theme, time: 0 });
+  getDrawer(type)?.(e, { ctx, theme, time: () => 0 });
   return c;
 }
 

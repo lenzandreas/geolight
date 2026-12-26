@@ -49,6 +49,19 @@ export class Campaign {
     }
   }
 
+  /** Which worlds are open, once asked for; kept only by a snapshot. */
+  private openCache: Map<WorldDef, boolean> | null = null;
+
+  /**
+   * The campaign as it stands now, for a screen that asks about every world many times over: each world is
+   * looked at once, together with the worlds that lead to it. It doesn't see levels solved later.
+   */
+  snapshot(): Campaign {
+    const copy: Campaign = Object.assign(Object.create(Campaign.prototype), this);
+    copy.openCache = new Map();
+    return copy;
+  }
+
   world(id: string): WorldDef | undefined {
     return this.byWorld.get(id);
   }
@@ -73,7 +86,11 @@ export class Campaign {
 
   worldOpen(world: WorldDef): boolean {
     if (this.unlockAll) return true;
-    return world.parents.every((p) => this.lit(this.byWorld.get(p)!));
+    const known = this.openCache?.get(world);
+    if (known !== undefined) return known;
+    const open = world.parents.every((p) => this.lit(this.byWorld.get(p)!));
+    this.openCache?.set(world, open);
+    return open;
   }
 
   /** A world is lit once it is open and has enough levels solved to open its children. */
