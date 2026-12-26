@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "leftovers",
+  "name": { "en": "Leftovers", "de": "Resteverwertung" },
+  "intro": { "en": "All three rings are nearly full before you know it. Nearly.", "de": "Alle drei Ringe sind schnell fast voll. Fast." },
+  "grid": { "w": 10, "h": 6 },
+  "edges": "wrap",
+  "entities": [
+    { "type": "laser", "x": 4, "y": 0, "angle": 0, "params": { "color": "magenta" } },
+    { "type": "sink", "x": 6, "y": 1, "params": { "color": "red", "strict": true, "required": 0.046 } },
+    { "type": "sink", "x": 7, "y": 3, "params": { "color": "blue", "strict": true, "required": 0.053 } },
+    { "type": "sink", "x": 8, "y": 5, "params": { "color": "red", "strict": true, "required": 0.093 } }
+  ],
+  "inventory": [
+    { "type": "mirror", "count": 1 },
+    { "type": "grating", "count": 1 }
+  ],
+  "solution": [
+    { "type": "mirror", "x": 3, "y": 0, "angle": 0 },
+    { "type": "grating", "x": 2, "y": 0, "angle": 15 }
+  ]
+}

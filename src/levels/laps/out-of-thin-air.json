@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "out-of-thin-air",
+  "name": { "en": "Out of Thin Air", "de": "Aus dem Nichts" },
+  "intro": { "en": "The white ring wants red, green and blue in equal shares. No white light ever comes near it.", "de": "Der weiße Ring will Rot, Grün und Blau zu gleichen Teilen. Weißes Licht kommt nie in seine Nähe." },
+  "grid": { "w": 11, "h": 7 },
+  "edges": "wrap",
+  "entities": [
+    { "type": "laser", "x": 2, "y": 0, "angle": 180 },
+    { "type": "sink", "x": 9, "y": 3, "params": { "color": "white", "strict": true, "required": 0.06, "each": true } },
+    { "type": "sink", "x": 1, "y": 5, "params": { "color": "green", "strict": true, "required": 0.067 } }
+  ],
+  "inventory": [
+    { "type": "prism", "count": 1 },
+    { "type": "grating", "count": 1 }
+  ],
+  "solution": [
+    { "type": "prism", "x": 6, "y": 0, "angle": 15 },
+    { "type": "grating", "x": 2, "y": 3, "angle": 135 }
+  ]
+}

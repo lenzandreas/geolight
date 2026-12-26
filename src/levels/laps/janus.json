@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "janus",
+  "name": { "en": "Janus", "de": "Janus" },
+  "intro": { "en": "Cyan is green and blue. The blue ring wants a little more than one line of blue brings.", "de": "Cyan ist Grün und Blau. Der blaue Ring will etwas mehr, als eine blaue Linie bringt." },
+  "grid": { "w": 9, "h": 8 },
+  "edges": "wrap",
+  "entities": [
+    { "type": "laser", "x": 5, "y": 3, "angle": 180, "params": { "color": "cyan" } },
+    { "type": "sink", "x": 5, "y": 4, "params": { "color": "green", "strict": true, "required": 0.12 } },
+    { "type": "sink", "x": 0, "y": 4, "params": { "color": "blue", "strict": true, "required": 0.075 } },
+    { "type": "sink", "x": 1, "y": 6, "params": { "color": "green", "strict": true, "required": 0.06 } }
+  ],
+  "inventory": [
+    { "type": "mirror", "count": 1 },
+    { "type": "prism", "count": 1 }
+  ],
+  "solution": [
+    { "type": "mirror", "x": 3, "y": 6, "angle": 135 },
+    { "type": "prism", "x": 7, "y": 3, "angle": 0 }
+  ]
+}

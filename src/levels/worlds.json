@@ -396,7 +396,8 @@
     "name": {"en": "Overlap", "de": "Überlagerung"},
     "about": {"en": "Each ring wants more of its colour than one line brings. Gratings, prisms and second lasers send lines of the same colour round the board, and every seam they cross halves them: bring two or three together on the ring.", "de": "Jeder Ring will mehr von seiner Farbe, als eine Linie bringt. Gitter, Prismen und zweite Laser schicken Linien derselben Farbe um das Brett, und jede Naht halbiert sie: Bring zwei oder drei auf dem Ring zusammen."},
     "parents": ["quasar"],
-    "levels": ["both-greens", "green-from-both", "twice-round", "meeting-again", "rainbows-meet", "three-reds", "clear-the-way", "yellow-laps"],
+    "levels": ["both-greens", "green-from-both", "twice-round", "leftovers", "janus", "meeting-again", "rainbows-meet", "reunited", "out-of-thin-air", "three-reds", "clear-the-way", "yellow-laps"],
+    "bonus": ["point-of-attraction", "whole-again"],
     "shadow": "shadow-laps"
   },
   {

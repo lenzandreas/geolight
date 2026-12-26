@@ -122,12 +122,20 @@ Ordered from easy to hard (effort from `npm run level -- check --deep`; all have
 | 1 | Both Greens | Tutorial: a cyan laser and a grating. The ring needs both green side lines, one of them over a seam (1/6 + 1/12). | 1 | 46 |
 | 2 | Green from Both | A yellow and a cyan laser cross; the grating at the crossing serves both (point 3), and the green ring needs a line from each laser. | 1 | 82 |
 | 3 | Twice Round | A magenta laser, a mirror to turn and a prism: each ring takes its colour once from a short lap and once from a long one (¼ + ⅛). | 1 | 208 |
-| 4 | Meeting Again | White light and a grating: the green ring needs two lines (1/9 + 1/18), and the blue ring two that have crossed a different number of seams (1/9 + 1/36). | 1 | 42 |
-| 5 | Where Rainbows Meet | A prism splits the beam into an upper and a lower fan; over the top and under the bottom edge the two blues, and the two reds, meet again. | 1 | 211 |
-| 6 | Three Reds | Yellow light: the green ring needs two lines, the red ring three. | 1 | 185 |
-| 7 | Clear the Way | A white laser, a grating and a mirror. The two greens meet on the far row; the blue ring sits in the white beam, so the mirror has to send the white away, and its light then adds blue laps (point 9). | 2 | 232 |
-| 8 | Yellow Laps | A yellow laser and a grating: two red laps have to cross on the red ring (1/6 + 1/12), while the same grating puts one green line on the green ring. Added later; easier than its place at the end suggests. | 1 | 51 |
+| 4 | Leftovers | Twist: a mirror turned flat behind the grating, looking away from every ring, sends what went straight through back for a second helping, and all three rings gain on lines they already have (1/12 + 1/72). Trap: the grating alone fills them to 91, 90 and 79 %. Points 5, 6 and 8. | 2 | 125 |
+| 5 | Janus | Twist: the mirror works with both faces, green in front and blue behind (point 3). Trap: a cell away it steers green onto the empty ring just as well; both green rings are full and blue stops at 83 %. | 2 | 158 |
+| 6 | Meeting Again | White light and a grating: the green ring needs two lines (1/9 + 1/18), and the blue ring two that have crossed a different number of seams (1/9 + 1/36). | 1 | 42 |
+| 7 | Where Rainbows Meet | A prism splits the beam into an upper and a lower fan; over the top and under the bottom edge the two blues, and the two reds, meet again. | 1 | 211 |
+| 8 | Reunited | Twist: a splitter's two halves meet again in one grating, each over its own edge and from its own side, and each ring adds a line from each half (points 1 and 3). Trap: the grating straight in the beam fills the green ring and leaves red at 42 %. | 2 | 196 |
+| 9 | Out of Thin Air | Twist: a white ring that white light never reaches; red, green and blue come from three sides (point 2). The grating stands in the prism's green line alone. Trap: the prism alone brings all the red and blue, only green is missing. | 2 | 247 |
+| 10 | Three Reds | Yellow light: the green ring needs two lines, the red ring three. | 1 | 185 |
+| 11 | Clear the Way | A white laser, a grating and a mirror. The two greens meet on the far row; the blue ring sits in the white beam, so the mirror has to send the white away, and its light then adds blue laps (point 9). | 2 | 232 |
+| 12 | Yellow Laps | A yellow laser and a grating: two red laps have to cross on the red ring (1/6 + 1/12), while the same grating puts one green line on the green ring. Added later; easier than its place at the end suggests. | 1 | 51 |
+| bonus | Point of Attraction | Twist: one hole bends three lines at once: two blue ones that pass it in opposite directions and reach their ring from above and from below, and a late lap of the beam that lands on the green ring. Trap: the grating alone brings green to 83 % and no blue at all; another spot for the hole, with the grating turned a step, fills blue and leaves green at 94 %. Points 1, 2 and 8. | 2 | 414 |
+| bonus | Whole Again | Twist: the second grating undoes the first. Turned the same way, it brings red and green back side by side, just beside the beam they came from, onto a ring that wants equal shares (points 1, 2 and 11). Trap: the second grating turned a step further fills the yellow ring as well, but green stops at 52 %. | 2 | 777 |
 | ☾ | Side by Side (shadow) | A green and a blue dot next to each other, far from where the beam starts. | 1 | 32 |
+
+Later additions: Leftovers, Janus, Reunited, Out of Thin Air and the two bonus levels were found by a search over random boards that asks for the twist first (which light has to feed which ring) and for a single layout second; it is not in the repository. Lines that only graze a ring were ruled out for Janus. Point of Attraction and Whole Again are dead ends of the constellation, beside the start: they lead nowhere and may be much harder than what surrounds them.
 
 Sums of splitter laps (½ + ⅛ + …) make weak levels here: they are easy to picture, and placements that ignore the lap usually win. That is why the sums come from gratings and prisms.
 
