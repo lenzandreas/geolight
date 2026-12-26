@@ -479,7 +479,8 @@
     "about": {"en": "Colour mirrors on a board that wraps round: what a piece lets past goes round the board and meets the same piece from behind, weaker by half. Each colour takes its own exit after its own number of laps.", "de": "Farbspiegel auf einem Brett, das sich schließt: Was ein Teil durchlässt, fährt um das Brett und trifft dasselbe Teil von hinten, nur noch halb so stark. Jede Farbe nimmt ihre eigene Ausfahrt, nach ihrer eigenen Zahl von Runden."},
     "object": "dichroic",
     "parents": ["wraparound"],
-    "levels": ["once-round", "toll-road", "no-entry", "trading-places", "scenic-route", "both-ways-round"],
+    "levels": ["once-round", "toll-road", "no-entry", "trading-places", "scenic-route", "both-ways-round", "small-world"],
+    "bonus": ["dead-end"],
     "shadow": "shadow-roundabout"
   },
   {
