@@ -12,8 +12,6 @@ export interface WinCard {
   news?: string;
   nextLabel: string;
   next(): void;
-  /** The result as a text to pass on (daily puzzles), given the stars of this solve. */
-  share?(stars: number): string;
 }
 
 export interface WinCardOptions {
@@ -47,21 +45,9 @@ export function winCard({ session, progress, stars, moon, info, onReplay, onView
     info.news ? h('p', { class: 'win-news' }, info.news) : null,
     progress.data.settings.askDifficulty ? ratingRow(session.level.id, progress) : null,
     h('div', { class: 'card-actions' }, h('button', { class: 'btn', type: 'button', onclick: () => onReplay() }, t('replay')), next),
-    h('div', { class: 'win-links' }, info.share ? shareButton(info.share(stars)) : null, h('button', { class: 'text-btn', type: 'button', onclick: () => onView() }, t('viewBoard'))),
+    h('button', { class: 'text-btn', type: 'button', onclick: () => onView() }, t('viewBoard')),
   );
   return { card, next };
-}
-
-/** Copies the result; the button itself says how that went. */
-function shareButton(text: string): HTMLElement {
-  const b = h('button', { class: 'text-btn', type: 'button', 'aria-live': 'polite' }, t('shareResult'));
-  const say = (label: string) => () => (b.textContent = label);
-  b.addEventListener('click', () => {
-    // Browsers have no clipboard on pages that are not served securely.
-    const copied = navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject(new Error('no clipboard'));
-    copied.then(say(t('resultCopied')), say(t('copyFailed')));
-  });
-  return b;
 }
 
 /** "How hard did that feel?" with five answers; a second tap changes the answer. */

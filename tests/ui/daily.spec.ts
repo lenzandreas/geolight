@@ -55,16 +55,6 @@ test("today's puzzle counts for its day", async ({ page }) => {
   expect(save.dailyLate).toEqual([]);
 });
 
-test('the result can be copied to share', async ({ page, context }) => {
-  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-  await open(page, '#/daily');
-  await solve(page);
-  await page.getByRole('button', { name: 'Share result' }).click();
-  await expect(page.getByRole('button', { name: 'Copied, ready to paste' })).toBeVisible();
-  const text = await page.evaluate(() => navigator.clipboard.readText());
-  expect(text).toMatch(/^Geolight · Wednesday 6 January\n★★★\nhttp.*\/#\/daily\/2027-01-06$/);
-});
-
 test("today's puzzle is made in the background while the menu shows", async ({ page }) => {
   const worker = page.waitForEvent('worker');
   await open(page);

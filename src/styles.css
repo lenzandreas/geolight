@@ -890,11 +890,6 @@ button {
   color: var(--warm);
   text-shadow: 0 0 20px rgba(255, 216, 143, 0.5);
 }
-.win-links {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-}
 .win-card p {
   color: var(--text-dim);
 }

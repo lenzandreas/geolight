@@ -20,7 +20,6 @@ import type { WinCard } from './play/winCard';
 import { universeScreen, type UniverseScreen, type UniverseView } from './universeScreen';
 import { hasNewPage, notebookScreen, pageCard, pageId, pagesBeside, type AnyPage, type NotebookTab } from './notebookScreen';
 import { settingsOverlay } from './settings';
-import { shareText } from './shareDaily';
 import { statisticsScreen } from './statisticsScreen';
 
 type Route =
@@ -489,7 +488,7 @@ export class App {
     return this.play({
       level,
       kicker: t('daily'),
-      winCard: () => ({ text: t(past ? 'dailyPastDone' : 'dailyDone'), nextLabel: t(past ? 'dailyArchive' : 'back'), next: leave, share: (stars) => this.dailyResult(key, stars) }),
+      winCard: () => ({ text: t(past ? 'dailyPastDone' : 'dailyDone'), nextLabel: t(past ? 'dailyArchive' : 'back'), next: leave }),
       // A puzzle begun on its day still counts for that day when it is solved after midnight.
       onFirstSolve: (session) => {
         if (dailyKey(new Date(session.stats.startedAt)) !== key) this.progress.markLate(key);
@@ -514,12 +513,6 @@ export class App {
       if (this.current === screen) this.go(this.route, false);
     });
     return screen;
-  }
-
-  /** What a player can pass on about a daily puzzle; the streak only if the day belongs to it. */
-  private dailyResult(key: string, stars: number): string {
-    const late = this.progress.data.dailyLate.includes(key);
-    return shareText(key, stars, late ? 0 : this.progress.streak(key, dailyId, previousKey), location.href.split(/[?#]/)[0]);
   }
 
   private statistics(): Screen {
