@@ -562,14 +562,14 @@ button {
 
 /* ---------- Waiting for a daily puzzle ---------- */
 
-.waiting-screen .page-header h1 {
-  padding-right: 42px;
+.waiting-screen .tray-item {
+  width: 0;
+  visibility: hidden;
 }
-.waiting-screen > p {
-  margin: auto;
-  color: var(--text-dim);
+.waiting-screen .tray-empty {
+  align-self: center;
   /* Mostly it is over before there is anything to read. */
-  animation: fade-in 0.4s 0.3s ease-out backwards;
+  animation: fade-in 0.4s 0.6s ease-out backwards;
 }
 
 /* ---------- Statistics ---------- */

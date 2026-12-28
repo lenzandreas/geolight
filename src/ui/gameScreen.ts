@@ -21,20 +21,17 @@ import { Camera } from './play/camera';
 import type { BoardControl } from './play/control';
 import { Display } from './play/display';
 import { Gestures, TRAY_PIECE, type Listen } from './play/gestures';
+import { gameHeader, type HeaderOptions } from './play/header';
 import { handleKey } from './play/keys';
 import { PhaseSwitch } from './play/phaseSwitch';
 import { Toast } from './play/toast';
 import { Tray } from './play/tray';
 import { winCard, type WinCard } from './play/winCard';
 
-export interface GameScreenOptions {
+export interface GameScreenOptions extends HeaderOptions {
   level: LevelDef;
   /** Resume an existing session (e.g. after switching language). */
   session?: Session;
-  /** Small label above the level name, e.g. "Level 3" or "Daily puzzle". */
-  kicker: string;
-  /** A labelled button in the header that leads elsewhere, e.g. from today's puzzle to earlier ones. */
-  link?: { label: string; open(): void };
   /** A shadow level: solving it earns a moon instead of stars. */
   moon?: boolean;
   /** Trying out an own level: nothing is recorded. */
@@ -44,9 +41,7 @@ export interface GameScreenOptions {
   winCard(): WinCard;
   /** The level was solved for the first time (already recorded). */
   onFirstSolve?(session: Session): void;
-  onExit(): void;
   onReplay(): void;
-  onSettings(): void;
 }
 
 /** The light of a board is drawn sharp again once the piece being dragged has not moved for this long (ms). */
@@ -119,15 +114,7 @@ export class GameScreen implements BoardControl {
     this.undoBtn = iconButton('undo', t('undo'), () => this.session.undo());
     this.redoBtn = iconButton('redo', t('redo'), () => this.session.redo());
     this.hintBtn = iconButton('hint', t('hint'), () => this.showHint());
-    const { link } = opts;
-    const header = h(
-      'header',
-      { class: `game-header ${link ? 'with-link' : ''}` },
-      iconButton('back', t('back'), () => opts.onExit()),
-      h('div', { class: 'level-title' }, h('span', { class: 'level-num' }, opts.kicker), h('span', { class: 'level-name' }, loc(level.name))),
-      link && h('button', { class: 'text-btn header-link', type: 'button', onclick: () => link.open() }, link.label),
-      h('div', { class: 'header-actions' }, this.undoBtn, this.redoBtn, iconButton('reset', t('reset'), () => this.reset()), this.hintBtn, iconButton('settings', t('settings'), () => opts.onSettings())),
-    );
+    const header = gameHeader(opts, loc(level.name), [this.undoBtn, this.redoBtn, iconButton('reset', t('reset'), () => this.reset()), this.hintBtn]);
     this.phaseSwitch = this.phase ? new PhaseSwitch({ flip: () => this.flipPhase(), otherLight: () => this.requestFrame() }) : null;
     this.tray = new Tray(this.session, this.phaseSwitch?.el ?? null, {
       onDown: (ev, key) => this.gestures.onTrayDown(ev, key),
@@ -166,7 +153,12 @@ export class GameScreen implements BoardControl {
       listen,
     );
     listen(window, 'keydown', (ev) => this.onKey(ev));
-    this.ro = new ResizeObserver(() => this.resize());
+    this.ro = new ResizeObserver(() => {
+      this.resize();
+      // Resizing empties the canvases: draw at once, or the board is missing for one frame.
+      cancelAnimationFrame(this.raf);
+      this.frame(Number(document.timeline.currentTime));
+    });
     this.ro.observe(this.board);
 
     for (const s of this.session.result().evaluation.targets) this.prevStatus.set(s.id, s.ok);

@@ -102,6 +102,32 @@ test('leaving while a puzzle is being made stays on the screen gone to', async (
   await expect(page.locator('.menu-screen')).toBeVisible();
 });
 
+for (const [name, width, height] of [['wide', 1000, 720], ['phone', 390, 760]] as const)
+  test(`the puzzle takes the place of an empty board without moving anything (${name})`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    let release!: () => void;
+    const held = new Promise<void>((resolve) => (release = resolve));
+    await page.route(/dailyWorker/, async (route) => {
+      await held;
+      await route.continue();
+    });
+    await open(page, '#/daily');
+    const layout = () =>
+      page.evaluate(() =>
+        ['.game-header', '.level-num', '.level-name', '.header-link', '.header-actions', '.board', '.board-canvas', '.tray'].map((q) => {
+          const el = document.querySelector(q)!;
+          const { x, y, width, height } = el.getBoundingClientRect();
+          return [q, x, y, width, height, q.startsWith('.level') ? el.textContent : ''];
+        }),
+      );
+    await expect(page.locator('.waiting-screen')).toBeVisible();
+    await expect(page.locator('.level-name')).toHaveText(/Wednesday 6 January/);
+    const before = await layout();
+    release();
+    await expect(page.locator('.game-screen')).toBeVisible();
+    expect(await layout()).toEqual(before);
+  });
+
 test('the statistics open from the menu', async ({ page }) => {
   await open(page, '#/daily');
   await solve(page);
