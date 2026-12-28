@@ -2,20 +2,17 @@
  * The notebook, in two tabs: a page per piece met so far, and a page per galaxy reached; and the page card.
  * Each page's drawing is a tiny board traced and drawn once by the game's own engine.
  */
-import { evaluate } from '../core/rules';
-import { trace } from '../core/tracer';
-import { inPhase, PHASES, type Entity, type Phase } from '../core/types';
 import type { Campaign } from '../game/campaign';
 import type { Progress } from '../game/progress';
 import { loc, t } from '../i18n';
 import { GALAXY_PAGES, openGalaxyPages, type GalaxyPage } from '../notebook/galaxyPages';
-import { openPages, PAGES, type NotebookPage, type SceneDef } from '../notebook/pages';
-import { Renderer } from '../render/renderer';
-import { DAY, NIGHT } from '../render/theme';
+import { openPages, PAGES, type NotebookPage } from '../notebook/pages';
+import { NIGHT } from '../render/theme';
 import { h, icon, iconButton } from './dom';
 import { galaxyPicture } from './galaxyPicture';
 import { galaxyLockedHint } from './mapScreens';
 import { nameKey, pieceIcon } from './pieceIcon';
+import { scenePicture } from './scenePicture';
 
 export type NotebookTab = 'pieces' | 'galaxies';
 export type AnyPage = NotebookPage | GalaxyPage;
@@ -46,41 +43,6 @@ const hasNewIn = (campaign: Campaign, progress: Progress, tab: NotebookTab): boo
 
 /** Is there a readable page the player has not opened yet? */
 export const hasNewPage = (campaign: Campaign, progress: Progress): boolean => TABS.some((tab) => hasNewIn(campaign, progress, tab.id));
-
-/** A still picture of a scene, or of its day and its night: traced once, drawn once, then left alone. */
-function scenePicture(scene: SceneDef, cssW: number, label: string): HTMLElement {
-  const entities: Entity[] = scene.entities.map((e, i) => ({ id: `e${i}`, type: e.type, x: e.x, y: e.y, angle: e.angle ?? 0, params: e.params ?? {}, ...(e.phase ? { phase: e.phase } : {}) }));
-  const light = trace(entities, { width: scene.w, height: scene.h, edges: scene.edges, dayNight: scene.dayNight });
-  const result = evaluate(entities, light);
-  const draw = (phase?: Phase): HTMLCanvasElement => {
-    const canvas = h('canvas', { class: 'page-scene', role: 'img', 'aria-label': phase ? `${label}: ${t(phase)}` : label });
-    const renderer = new Renderer(canvas, phase === 'day' ? DAY : NIGHT);
-    renderer.resize(cssW, Math.round((cssW * scene.h) / scene.w), scene.w, scene.h, scene.edges);
-    // A scroll bar in the card leaves less room than `cssW`: the picture then shrinks with it.
-    Object.assign(canvas.style, { maxWidth: '100%', height: 'auto' });
-    const other = phase === 'day' ? 'night' : 'day';
-    renderer.draw({
-      gridW: scene.w,
-      gridH: scene.h,
-      pieces: phase ? inPhase(entities, phase) : entities,
-      ...(phase ? { other: { phase: other, entities: entities.filter((e) => e.phase === other), trace: null } } : {}),
-      trace: (phase && light.phases?.[phase]) || light,
-      swings: scene.entities.some((e) => e.type === 'polCube'),
-      statuses: new Map(((phase && result.phases?.[phase]) || result.targets).map((s) => [s.id, s])),
-      lockOf: () => 'fixed',
-      selectedId: null,
-      hoverId: null,
-      floating: null,
-      hint: null,
-      dropCell: null,
-      time: 0,
-      wonFor: -1,
-    });
-    return canvas;
-  };
-  if (!scene.dayNight) return draw();
-  return h('div', { class: 'page-scenes' }, ...PHASES.map((phase) => h('figure', {}, draw(phase), h('figcaption', {}, icon(phase === 'day' ? 'sun' : 'moon'), t(phase)))));
-}
 
 export interface NotebookScreenOptions {
   campaign: Campaign;

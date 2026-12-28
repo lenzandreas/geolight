@@ -139,7 +139,7 @@ export class Gestures {
     let best: Piece | undefined;
     let bestD = 0.62;
     for (const p of this.parts.control.session.pieces) {
-      if (p.type === 'wall' || p.lock === 'fixed') continue;
+      if (p.lock === 'fixed') continue;
       const c = centre(p);
       const d = Math.hypot(w.x - c.x, w.y - c.y);
       if (d < bestD) {
@@ -382,7 +382,8 @@ export class Gestures {
     const g: Gesture = { kind: 'tray', key, pointerId: ev.pointerId, sx: ev.clientX, sy: ev.clientY, moved: false };
     this.gesture = g;
     // A mostly sideways swipe scrolls an overflowing tray instead of picking the piece up
-    // (touch can't scroll it natively, since the items take every gesture).
+    // (touch can't scroll it natively, since the items take every gesture). Once such a swipe
+    // leaves the tray upwards, it was a slanted drag after all.
     const { list } = tray;
     const startScroll = list.scrollLeft;
     let scrolling = false;
@@ -390,9 +391,14 @@ export class Gestures {
       if (this.gesture !== g || e.pointerId !== g.pointerId) return;
       const dx = e.clientX - g.sx;
       const dy = e.clientY - g.sy;
-      if (scrolling) {
+      if (scrolling && e.clientY > list.getBoundingClientRect().top - 12) {
         list.scrollLeft = startScroll - dx;
         return;
+      }
+      if (scrolling) {
+        scrolling = false;
+        g.moved = true;
+        sound.play('pick');
       }
       if (!g.moved && Math.hypot(dx, dy) > dragThreshold(e)) {
         if (Math.abs(dx) > Math.abs(dy) && list.scrollWidth > list.clientWidth + 1) {

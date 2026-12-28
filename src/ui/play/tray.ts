@@ -29,14 +29,18 @@ export class Tray {
     /** Day/night boards: the switch, at the right end. */
     phaseSwitch: HTMLElement | null,
     private on: TrayActions,
+    /** What taking a piece off the board is called, and its icon. */
+    takeOff = { label: t('removePiece'), icon: 'tray' },
   ) {
     this.list = h('div', { class: 'tray-list', role: 'toolbar', 'aria-label': t('tray') });
     this.list.addEventListener('scroll', () => this.updateFade(), { passive: true });
+    // A plain mouse wheel moves the row too.
+    this.list.addEventListener('wheel', (e) => Math.abs(e.deltaY) > Math.abs(e.deltaX) && !e.ctrlKey && (this.list.scrollLeft += e.deltaY), { passive: true });
     this.left = iconButton('rotl', t('rotateLeft'), () => on.turn(-1));
     this.right = iconButton('rotr', t('rotateRight'), () => on.turn(1));
-    this.remove = iconButton('tray', t('removePiece'), () => on.remove(), 'put-back');
+    this.remove = iconButton(takeOff.icon, takeOff.label, () => on.remove(), 'put-back');
     this.selBar = h('div', { class: 'sel-bar' }, this.left, this.right, this.remove);
-    const dropLabel = h('div', { class: 'tray-drop-label', 'aria-hidden': 'true' }, icon('tray'), h('span', {}, t('removePiece')));
+    const dropLabel = h('div', { class: 'tray-drop-label', 'aria-hidden': 'true' }, icon(takeOff.icon), h('span', {}, takeOff.label));
     this.el = h('footer', { class: 'tray' }, this.list, this.selBar, phaseSwitch, dropLabel);
     this.build();
   }

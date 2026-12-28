@@ -12,10 +12,15 @@ import { ActiveClock } from './activeClock';
 
 export type PieceLock = LockMode | 'tray';
 
+/** The level editor: what the player will do with a piece: place it, turn it, or leave it alone. */
+export type PieceRole = 'tray' | 'turn' | 'fixed';
+
 export interface Piece extends Entity {
   lock: PieceLock;
   /** Inventory slot this piece came from (tray pieces only). */
   slot?: string;
+  /** Only in the level editor (see draft.ts). */
+  role?: PieceRole;
 }
 
 export interface Slot {
@@ -344,14 +349,14 @@ export class Session {
     }
   }
 
-  private checkpoint(): void {
+  protected checkpoint(): void {
     this.stats.changes++;
     this.undoStack.push(this.pieces.map(clonePiece));
     if (this.undoStack.length > 200) this.undoStack.shift();
     this.redoStack = [];
   }
 
-  private changed(): void {
+  protected changed(): void {
     this.cache = null;
     for (const fn of this.listeners) fn();
   }
