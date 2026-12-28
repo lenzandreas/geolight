@@ -33,6 +33,8 @@ export interface GameScreenOptions {
   session?: Session;
   /** Small label above the level name, e.g. "Level 3" or "Daily puzzle". */
   kicker: string;
+  /** A labelled button in the header that leads elsewhere, e.g. from today's puzzle to earlier ones. */
+  link?: { label: string; open(): void };
   /** A shadow level: solving it earns a moon instead of stars. */
   moon?: boolean;
   /** Trying out an own level: nothing is recorded. */
@@ -117,11 +119,13 @@ export class GameScreen implements BoardControl {
     this.undoBtn = iconButton('undo', t('undo'), () => this.session.undo());
     this.redoBtn = iconButton('redo', t('redo'), () => this.session.redo());
     this.hintBtn = iconButton('hint', t('hint'), () => this.showHint());
+    const { link } = opts;
     const header = h(
       'header',
-      { class: 'game-header' },
+      { class: `game-header ${link ? 'with-link' : ''}` },
       iconButton('back', t('back'), () => opts.onExit()),
       h('div', { class: 'level-title' }, h('span', { class: 'level-num' }, opts.kicker), h('span', { class: 'level-name' }, loc(level.name))),
+      link && h('button', { class: 'text-btn header-link', type: 'button', onclick: () => link.open() }, link.label),
       h('div', { class: 'header-actions' }, this.undoBtn, this.redoBtn, iconButton('reset', t('reset'), () => this.reset()), this.hintBtn, iconButton('settings', t('settings'), () => opts.onSettings())),
     );
     this.phaseSwitch = this.phase ? new PhaseSwitch({ flip: () => this.flipPhase(), otherLight: () => this.requestFrame() }) : null;
