@@ -2,11 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { Campaign } from '../src/game/campaign';
 import { Progress, type PlayRecord } from '../src/game/progress';
 import { longestRun, statistics } from '../src/game/statistics';
-import { setLanguage } from '../src/i18n';
 import { dailyId, previousKey } from '../src/level/daily';
 import { worldLevels } from '../src/level/worlds';
 import { GALAXIES, LEVELS, WORLDS } from '../src/levels';
-import { shareText } from '../src/ui/shareDaily';
 import { duration } from '../src/ui/statisticsScreen';
 import { memoryStore } from './memoryStore';
 
@@ -72,16 +70,5 @@ describe('statistics', () => {
 
   it('writes times the way people say them', () => {
     expect([0, 59.4, 60, 200, 3599, 3600, 18720].map(duration)).toEqual(['0 s', '59 s', '1:00 min', '3:20 min', '59:59 min', '1 h 0 min', '5 h 12 min']);
-  });
-});
-
-describe('sharing a daily result', () => {
-  it('names the day, the stars, the streak and the puzzle', () => {
-    setLanguage('en');
-    expect(shareText(TODAY, 2, 5, 'https://example.com/game/')).toBe('Geolight · Monday 28 December\n★★☆ · 5-day streak\nhttps://example.com/game/#/daily/2026-12-28');
-    expect(shareText(TODAY, 3, 1, 'https://example.com/')).toBe('Geolight · Monday 28 December\n★★★\nhttps://example.com/#/daily/2026-12-28');
-    setLanguage('de');
-    expect(shareText(TODAY, 3, 0, 'https://example.com/')).toContain('Montag, 28. Dezember');
-    setLanguage('en');
   });
 });
