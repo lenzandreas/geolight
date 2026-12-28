@@ -1,0 +1,122 @@
+{
+  "schema": 1,
+  "id": "front-and-back",
+  "name": {
+    "en": "Front and Back",
+    "de": "Vorder- und Rückseite"
+  },
+  "intro": {
+    "en": "A colour mirror has two faces, and there are two lasers.",
+    "de": "Ein Farbspiegel hat zwei Seiten, und es gibt zwei Laser."
+  },
+  "grid": {
+    "w": 9,
+    "h": 7
+  },
+  "rotationStep": 45,
+  "entities": [
+    {
+      "type": "laser",
+      "x": 2,
+      "y": 6,
+      "angle": 270,
+      "params": {
+        "color": "cyan",
+        "pol": 0
+      }
+    },
+    {
+      "type": "laser",
+      "x": 2,
+      "y": 0,
+      "angle": 90
+    },
+    {
+      "type": "sink",
+      "x": 8,
+      "y": 5,
+      "params": {
+        "required": 0.158,
+        "color": "red",
+        "strict": true,
+        "pol": 90
+      }
+    },
+    {
+      "type": "sink",
+      "x": 5,
+      "y": 1,
+      "params": {
+        "required": 0.475,
+        "color": "blue",
+        "strict": true,
+        "pol": 0
+      }
+    },
+    {
+      "id": "k",
+      "type": "photocell",
+      "x": 1,
+      "y": 1,
+      "params": {
+        "required": 0.633
+      }
+    },
+    {
+      "type": "gate",
+      "x": 4,
+      "y": 1,
+      "params": {
+        "w": 1,
+        "h": 1,
+        "by": "k"
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "polCube",
+      "count": 1
+    },
+    {
+      "type": "dichroic",
+      "count": 1,
+      "params": {
+        "color": "green"
+      }
+    },
+    {
+      "type": "dichroic",
+      "count": 1,
+      "params": {
+        "color": "cyan"
+      }
+    }
+  ],
+  "solution": [
+    {
+      "type": "polCube",
+      "x": 2,
+      "y": 5,
+      "angle": 135
+    },
+    {
+      "type": "dichroic",
+      "params": {
+        "color": "green"
+      },
+      "x": 2,
+      "y": 2,
+      "angle": 135
+    },
+    {
+      "type": "dichroic",
+      "params": {
+        "color": "cyan"
+      },
+      "x": 2,
+      "y": 1,
+      "angle": 45
+    }
+  ]
+}

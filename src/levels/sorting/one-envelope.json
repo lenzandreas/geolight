@@ -1,0 +1,120 @@
+{
+  "schema": 1,
+  "id": "one-envelope",
+  "name": {
+    "en": "One Envelope",
+    "de": "Ein Umschlag"
+  },
+  "intro": {
+    "en": "Two beams can share one path without getting mixed up for good.",
+    "de": "Zwei Strahlen können sich einen Weg teilen, ohne sich für immer zu vermischen."
+  },
+  "grid": {
+    "w": 8,
+    "h": 7
+  },
+  "rotationStep": 45,
+  "entities": [
+    {
+      "type": "laser",
+      "x": 3,
+      "y": 6,
+      "angle": 270,
+      "params": {
+        "color": "blue",
+        "pol": 45
+      }
+    },
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 2,
+      "angle": 0,
+      "params": {
+        "color": "green"
+      }
+    },
+    {
+      "type": "sink",
+      "x": 3,
+      "y": 0,
+      "params": {
+        "required": 0.475,
+        "color": "cyan",
+        "strict": true
+      }
+    },
+    {
+      "type": "sink",
+      "x": 7,
+      "y": 1,
+      "params": {
+        "required": 0.475,
+        "color": "cyan",
+        "strict": true
+      }
+    },
+    {
+      "type": "sink",
+      "x": 7,
+      "y": 2,
+      "params": {
+        "required": 0.475,
+        "color": "green",
+        "strict": true,
+        "pol": 0
+      }
+    },
+    {
+      "type": "sink",
+      "x": 5,
+      "y": 0,
+      "params": {
+        "required": 0.474,
+        "color": "blue",
+        "strict": true,
+        "pol": 90
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "splitter",
+      "count": 1
+    },
+    {
+      "type": "polCube",
+      "count": 1
+    },
+    {
+      "type": "dichroic",
+      "count": 1,
+      "params": {
+        "color": "blue"
+      }
+    }
+  ],
+  "solution": [
+    {
+      "type": "splitter",
+      "x": 3,
+      "y": 1,
+      "angle": 225
+    },
+    {
+      "type": "polCube",
+      "x": 3,
+      "y": 2,
+      "angle": 225
+    },
+    {
+      "type": "dichroic",
+      "params": {
+        "color": "blue"
+      },
+      "x": 5,
+      "y": 2,
+      "angle": 45
+    }
+  ]
+}

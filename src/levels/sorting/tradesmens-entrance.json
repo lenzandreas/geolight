@@ -1,0 +1,125 @@
+{
+  "schema": 1,
+  "id": "tradesmens-entrance",
+  "name": {
+    "en": "Tradesmen’s Entrance",
+    "de": "Lieferanteneingang"
+  },
+  "intro": {
+    "en": "Red comes in from behind. What suits red need not suit the white beam.",
+    "de": "Rot kommt von hinten. Was Rot recht ist, muss dem weißen Strahl nicht passen."
+  },
+  "grid": {
+    "w": 10,
+    "h": 6
+  },
+  "par": 2,
+  "entities": [
+    {
+      "type": "laser",
+      "x": 8,
+      "y": 0,
+      "angle": 90,
+      "params": {
+        "color": "magenta",
+        "pol": 45
+      }
+    },
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 4,
+      "angle": 0,
+      "params": {
+        "pol": 45
+      }
+    },
+    {
+      "type": "sink",
+      "x": 1,
+      "y": 2,
+      "params": {
+        "required": 0.158,
+        "color": "red",
+        "strict": true,
+        "pol": 135
+      }
+    },
+    {
+      "type": "sink",
+      "x": 9,
+      "y": 4,
+      "params": {
+        "required": 0.211,
+        "color": "cyan",
+        "strict": true,
+        "pol": 0
+      }
+    },
+    {
+      "type": "sink",
+      "x": 3,
+      "y": 2,
+      "params": {
+        "required": 0.158,
+        "color": "red",
+        "strict": true,
+        "pol": 90
+      }
+    },
+    {
+      "type": "sink",
+      "x": 4,
+      "y": 5,
+      "params": {
+        "required": 0.158,
+        "strict": true,
+        "pol": 0
+      }
+    },
+    {
+      "id": "q",
+      "type": "grating",
+      "x": 3,
+      "y": 4,
+      "angle": 120,
+      "lock": "rotate"
+    }
+  ],
+  "inventory": [
+    {
+      "type": "dichroic",
+      "count": 1,
+      "params": {
+        "color": "red"
+      }
+    },
+    {
+      "type": "polCube",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "dichroic",
+      "params": {
+        "color": "red"
+      },
+      "x": 8,
+      "y": 4,
+      "angle": 45
+    },
+    {
+      "type": "polCube",
+      "x": 2,
+      "y": 4,
+      "angle": 150
+    },
+    {
+      "id": "q",
+      "x": 3,
+      "y": 4,
+      "angle": 60
+    }
+  ]
+}

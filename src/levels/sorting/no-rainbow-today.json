@@ -1,0 +1,104 @@
+{
+  "schema": 1,
+  "id": "no-rainbow-today",
+  "name": {
+    "en": "No Rainbow Today",
+    "de": "Heute kein Regenbogen"
+  },
+  "intro": {
+    "en": "One ring wants half of the white beam, uncoloured. The prism can do that too.",
+    "de": "Ein Ring will die Hälfte des weißen Strahls, und zwar ungefärbt. Auch das kann das Prisma."
+  },
+  "grid": {
+    "w": 9,
+    "h": 8
+  },
+  "par": 2,
+  "entities": [
+    {
+      "type": "laser",
+      "x": 8,
+      "y": 3,
+      "angle": 180,
+      "params": {
+        "pol": 60
+      }
+    },
+    {
+      "type": "sink",
+      "x": 2,
+      "y": 0,
+      "params": {
+        "required": 0.237,
+        "color": "magenta",
+        "strict": true,
+        "pol": 90
+      }
+    },
+    {
+      "type": "sink",
+      "x": 4,
+      "y": 0,
+      "params": {
+        "required": 0.475,
+        "strict": true,
+        "pol": 120
+      }
+    },
+    {
+      "type": "sink",
+      "x": 1,
+      "y": 1,
+      "params": {
+        "required": 0.118,
+        "color": "green",
+        "strict": true,
+        "pol": 90
+      }
+    },
+    {
+      "id": "q",
+      "type": "prism",
+      "x": 6,
+      "y": 3,
+      "angle": 120,
+      "lock": "rotate"
+    }
+  ],
+  "inventory": [
+    {
+      "type": "polCube",
+      "count": 1
+    },
+    {
+      "type": "dichroic",
+      "count": 1,
+      "params": {
+        "color": "magenta"
+      }
+    }
+  ],
+  "solution": [
+    {
+      "type": "polCube",
+      "x": 4,
+      "y": 6,
+      "angle": 270
+    },
+    {
+      "type": "dichroic",
+      "params": {
+        "color": "magenta"
+      },
+      "x": 2,
+      "y": 3,
+      "angle": 165
+    },
+    {
+      "id": "q",
+      "x": 6,
+      "y": 3,
+      "angle": 60
+    }
+  ]
+}
