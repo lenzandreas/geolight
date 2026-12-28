@@ -8,7 +8,7 @@ import { h, icon, iconButton } from '../dom';
 import { pieceName } from '../pieceIcon';
 import { scenePicture } from '../scenePicture';
 
-const cardHead = (id: string, title: string, onClose: () => void) => h('div', { class: 'card-head' }, h('h2', { id }, title), iconButton('close', t('close'), onClose));
+export const cardHead = (id: string, title: string, onClose: () => void) => h('div', { class: 'card-head' }, h('h2', { id }, title), iconButton('close', t('close'), onClose));
 
 export interface OptionsCardOptions {
   draft: Draft;
@@ -103,6 +103,7 @@ export interface CheckCardOptions {
   draft: Draft;
   onClose(): void;
   onTry(): void;
+  onShare(): void;
 }
 
 /** What could still be better about a level that works; it can be tried at once. `stop` ends the search. */
@@ -135,6 +136,7 @@ export function checkCard(o: CheckCardOptions): { card: HTMLElement; start: HTML
     list,
     picture,
     h('div', { class: 'card-actions' }, h('button', { type: 'button', class: 'btn', onclick: () => o.onClose() }, t('keepBuilding')), start),
+    h('div', { class: 'card-actions share-row' }, h('button', { type: 'button', class: 'text-btn', onclick: () => o.onShare() }, t('shareCode'))),
   );
   list.setAttribute('aria-live', 'polite');
   return { card, start, stop };

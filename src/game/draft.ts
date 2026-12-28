@@ -26,12 +26,15 @@ export interface Draft {
   grid: { w: number; h: number };
   edges?: 'mirror' | 'wrap';
   pieces: DraftPiece[];
+  /** Came as a code from someone else: its solution is not shown until the player asks to edit it. */
+  received?: boolean;
 }
 
 /** Board sizes to choose from (kept below the size of a rooms level). */
 export const GRID = { w: { min: 5, max: 13 }, h: { min: 4, max: 9 } };
 export const MAX_NAME = 40;
-const MAX_PIECES = 60;
+/** One in every cell. */
+const MAX_PIECES = GRID.w.max * GRID.h.max;
 const STEP = 15;
 
 /** Colours a type can have, the usual one first; `white` stands for no colour of its own (rings: any light). */
@@ -126,7 +129,7 @@ export function newDraft(id: string, name: string): Draft {
   return { id, name, grid: { w: 9, h: 6 }, pieces: [{ type: 'laser', x: 0, y: 3, angle: 0, params: {} }, { type: 'sink', x: 6, y: 0, angle: 0, params: cleanParams('sink', {}) }] };
 }
 
-/** A draft from stored (or, one day, shared) data: only what the editor itself could have made; null if it is none. */
+/** A draft from stored or shared data: only what the editor itself could have made; null if it is none. */
 export function readDraft(raw: unknown): Draft | null {
   const d = raw as Partial<Draft> | null;
   if (!d || typeof d !== 'object' || typeof d.id !== 'string' || !/^own-[a-z0-9]+$/.test(d.id) || !d.grid || !Array.isArray(d.pieces)) return null;
@@ -145,7 +148,7 @@ export function readDraft(raw: unknown): Draft | null {
     pieces.push({ type: p.type, x: p.x, y: p.y, angle, params: cleanParams(p.type, p.params && typeof p.params === 'object' ? p.params : {}), ...(role ? { role } : {}) });
   }
   const edges = d.edges === 'mirror' || d.edges === 'wrap' ? d.edges : undefined;
-  return { id: d.id, name: typeof d.name === 'string' ? d.name.slice(0, MAX_NAME) : '', grid: { w, h }, ...(edges ? { edges } : {}), pieces };
+  return { id: d.id, name: typeof d.name === 'string' ? d.name.slice(0, MAX_NAME) : '', grid: { w, h }, ...(edges ? { edges } : {}), pieces, ...(d.received === true ? { received: true } : {}) };
 }
 
 /** How a piece the player has to turn stands at the start: as far from right as it can be. */

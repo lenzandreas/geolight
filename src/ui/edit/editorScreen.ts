@@ -22,6 +22,7 @@ import { handleKey } from '../play/keys';
 import { Toast } from '../play/toast';
 import { Tray } from '../play/tray';
 import { checkCard, optionsCard } from './cards';
+import { shareCard } from './codeCards';
 import { Inspector, problemText } from './inspector';
 
 export interface EditorScreenOptions {
@@ -318,6 +319,12 @@ export class EditorScreen implements BoardControl {
       onTry: () => {
         close();
         this.opts.onTry();
+      },
+      onShare: () => {
+        close();
+        const closeShare = () => this.card?.close();
+        const share = shareCard(this.draft, closeShare);
+        this.open(share.card, closeShare, share.focus);
       },
     });
     this.open(card, close, start);

@@ -452,9 +452,21 @@ button {
   width: min(760px, 100%);
   margin: 0 auto;
 }
-.own-new {
-  display: block;
-  margin: 0 auto 18px;
+.own-start {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.share-row {
+  margin-top: 6px;
+}
+.code-field {
+  width: 100%;
+  resize: none;
+  font-family: ui-monospace, monospace;
+  overflow-wrap: anywhere;
 }
 .own-list {
   display: grid;
@@ -508,7 +520,10 @@ button {
 .own-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
+}
+.own-actions .btn {
+  padding: 8px 11px;
 }
 .own-actions .icon-btn {
   margin-left: auto;

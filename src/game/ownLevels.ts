@@ -1,6 +1,7 @@
-/** The levels a player has made, kept apart from the main save: resetting the progress leaves them alone. */
+/** The levels a player has made or been sent, kept apart from the main save: resetting the progress leaves them alone. */
 import { store, type KeyValueStore } from '../platform/storage';
-import { newDraft, readDraft, type Draft } from './draft';
+import { buildLevel, newDraft, problemOf, readDraft, type Draft } from './draft';
+import { decodeLevel, encodeLevel, type CodeError } from './levelCode';
 
 const KEY = 'geolight.own';
 
@@ -28,13 +29,29 @@ export class OwnLevels {
   }
 
   create(name: string): Draft {
-    let id: string;
-    do id = `own-${Math.random().toString(36).slice(2, 10)}`;
-    while (id === 'own-' || this.get(id));
-    const draft = newDraft(id, name);
+    return this.add(newDraft(this.freshId(), name));
+  }
+
+  /** Take in a level from a code, or say what is wrong with it. One that came before is found again. */
+  receive(code: string): Draft | CodeError | 'unplayable' {
+    const draft = decodeLevel(code, this.freshId());
+    if (typeof draft === 'string') return draft;
+    if (problemOf(buildLevel(draft))) return 'unplayable';
+    const same = encodeLevel(draft);
+    return this.drafts.find((d) => d.received && encodeLevel(d) === same) ?? this.add({ ...draft, received: true });
+  }
+
+  private add(draft: Draft): Draft {
     this.drafts.push(draft);
     this.write();
     return draft;
+  }
+
+  private freshId(): string {
+    let id: string;
+    do id = `own-${Math.random().toString(36).slice(2, 10)}`;
+    while (id === 'own-' || this.get(id));
+    return id;
   }
 
   /** Keep a changed draft. One that has been deleted meanwhile stays deleted. */
