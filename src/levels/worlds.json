@@ -515,5 +515,15 @@
     "extra": "dichroic",
     "levels": ["cold-shoulder", "swapped-labels", "odd-shares", "white-corner", "points", "turned-away", "all-white", "clear-sorting"],
     "shadow": "shadow-wrongtools"
+  },
+  {
+    "id": "sorting",
+    "galaxy": "beam",
+    "map": {"x": 7.1, "y": 0.9},
+    "name": {"en": "Sorting Office", "de": "Briefzentrum"},
+    "about": {"en": "A colour mirror is a door for one colour, a polarizing cube a door for one swing. The same light can be sorted either way, and often only one of them will do.", "de": "Ein Farbspiegel ist eine Tür für eine Farbe, ein Polarisationswürfel eine Tür für eine Schwingung. Dasselbe Licht lässt sich so oder so sortieren, und oft taugt nur eines von beiden."},
+    "parents": ["wrongtools", "crystal"],
+    "levels": ["two-clerks", "front-and-back", "delivery-refused", "return-post", "opposite-ways", "one-envelope", "misdelivered", "no-rainbow-today", "tradesmens-entrance"],
+    "shadow": "shadow-sorting"
   }
 ]

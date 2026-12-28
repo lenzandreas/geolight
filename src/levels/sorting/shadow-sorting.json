@@ -1,0 +1,100 @@
+{
+  "schema": 1,
+  "id": "shadow-sorting",
+  "name": {
+    "en": "Bundled",
+    "de": "Gebündelt"
+  },
+  "intro": {
+    "en": "Two of the rows come in dimmed. Each of them alone is too faint for the lone white pixel.",
+    "de": "Zwei der Reihen kommen gedimmt an. Jede für sich ist zu schwach für den einzelnen weißen Bildpunkt."
+  },
+  "grid": {
+    "w": 7,
+    "h": 5
+  },
+  "rotationStep": 45,
+  "entities": [
+    {
+      "type": "sun",
+      "x": 0,
+      "y": 3,
+      "angle": 0,
+      "params": {
+        "width": 3,
+        "power": 3,
+        "rays": 45
+      }
+    },
+    {
+      "type": "polarizer",
+      "x": 1,
+      "y": 2,
+      "angle": 90
+    },
+    {
+      "type": "polarizer",
+      "x": 1,
+      "y": 3,
+      "angle": 0
+    },
+    {
+      "type": "screen",
+      "x": 6,
+      "y": 2,
+      "angle": 180,
+      "params": {
+        "pattern": ".by"
+      }
+    },
+    {
+      "type": "screen",
+      "x": 2,
+      "y": 0,
+      "angle": 90,
+      "params": {
+        "pattern": "w..."
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "polCube",
+      "count": 1
+    },
+    {
+      "type": "dichroic",
+      "count": 1,
+      "params": {
+        "color": "blue"
+      }
+    },
+    {
+      "type": "mirror",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "polCube",
+      "x": 2,
+      "y": 2,
+      "angle": 45
+    },
+    {
+      "type": "dichroic",
+      "params": {
+        "color": "blue"
+      },
+      "x": 2,
+      "y": 4,
+      "angle": 45
+    },
+    {
+      "type": "mirror",
+      "x": 2,
+      "y": 3,
+      "angle": 45
+    }
+  ]
+}

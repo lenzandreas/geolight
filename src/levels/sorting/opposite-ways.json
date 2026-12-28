@@ -1,0 +1,107 @@
+{
+  "schema": 1,
+  "id": "opposite-ways",
+  "name": {
+    "en": "Opposite Ways",
+    "de": "Gegenverkehr"
+  },
+  "intro": {
+    "en": "Blue and green part at the start. They can meet again without ever sharing a way there.",
+    "de": "Blau und Grün trennen sich gleich am Anfang. Sie können sich wieder treffen, ohne je denselben Weg zu nehmen."
+  },
+  "grid": {
+    "w": 7,
+    "h": 6
+  },
+  "rotationStep": 45,
+  "entities": [
+    {
+      "type": "laser",
+      "x": 4,
+      "y": 5,
+      "angle": 270,
+      "params": {
+        "color": "cyan"
+      }
+    },
+    {
+      "type": "sink",
+      "x": 6,
+      "y": 1,
+      "params": {
+        "required": 0.475,
+        "color": "cyan",
+        "strict": true,
+        "pol": 90
+      }
+    },
+    {
+      "type": "sink",
+      "x": 2,
+      "y": 5,
+      "params": {
+        "required": 0.237,
+        "color": "green",
+        "strict": true,
+        "pol": 0
+      }
+    },
+    {
+      "type": "sink",
+      "x": 1,
+      "y": 1,
+      "params": {
+        "required": 0.237,
+        "color": "blue",
+        "strict": true,
+        "pol": 0
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "mirror",
+      "count": 2
+    },
+    {
+      "type": "dichroic",
+      "count": 1,
+      "params": {
+        "color": "blue"
+      }
+    },
+    {
+      "type": "polCube",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "mirror",
+      "x": 4,
+      "y": 0,
+      "angle": 135
+    },
+    {
+      "type": "mirror",
+      "x": 2,
+      "y": 0,
+      "angle": 225
+    },
+    {
+      "type": "dichroic",
+      "params": {
+        "color": "blue"
+      },
+      "x": 4,
+      "y": 1,
+      "angle": 135
+    },
+    {
+      "type": "polCube",
+      "x": 2,
+      "y": 1,
+      "angle": 315
+    }
+  ]
+}

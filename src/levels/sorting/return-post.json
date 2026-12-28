@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "id": "return-post",
+  "name": {
+    "en": "Return Post",
+    "de": "Retoure"
+  },
+  "intro": {
+    "en": "The yellow ring accepts one swing only. Green and red come to it from opposite sides.",
+    "de": "Der gelbe Ring nimmt nur eine Schwingung an. Grün und Rot kommen von entgegengesetzten Seiten zu ihm."
+  },
+  "grid": {
+    "w": 9,
+    "h": 7
+  },
+  "rotationStep": 45,
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 5,
+      "angle": 0,
+      "params": {
+        "pol": 90
+      }
+    },
+    {
+      "type": "laser",
+      "x": 5,
+      "y": 6,
+      "angle": 270,
+      "params": {
+        "color": "red"
+      }
+    },
+    {
+      "type": "sink",
+      "x": 3,
+      "y": 6,
+      "params": {
+        "required": 0.277,
+        "color": "yellow",
+        "strict": true,
+        "pol": 90
+      }
+    },
+    {
+      "type": "sink",
+      "x": 3,
+      "y": 2,
+      "params": {
+        "required": 0.237,
+        "color": "red",
+        "strict": true,
+        "pol": 90
+      }
+    },
+    {
+      "type": "sink",
+      "x": 5,
+      "y": 0,
+      "params": {
+        "required": 0.475,
+        "color": "red",
+        "strict": true,
+        "pol": 0
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "polCube",
+      "count": 1
+    },
+    {
+      "type": "dichroic",
+      "count": 1,
+      "params": {
+        "color": "magenta"
+      }
+    },
+    {
+      "type": "splitter",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "polCube",
+      "x": 5,
+      "y": 5,
+      "angle": 135
+    },
+    {
+      "type": "dichroic",
+      "params": {
+        "color": "magenta"
+      },
+      "x": 2,
+      "y": 5,
+      "angle": 0
+    },
+    {
+      "type": "splitter",
+      "x": 3,
+      "y": 5,
+      "angle": 135
+    }
+  ]
+}

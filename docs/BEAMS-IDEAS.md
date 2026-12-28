@@ -52,3 +52,28 @@ What the pieces can do that nobody expects of them (all of it follows from the o
 | ☾ | No Shade in the Box (shadow) | Two panes of different colours in a row are a shade, and each pane colours a point on both screens. | — | 3 | 1 | 10 |
 
 None of them meets the bar of 120 tries (All White comes closest), on purpose: the model counts moves, and here the difficulty is to think of the move at all. Where two layouts win, they are the same idea with the pane turned by 15° or 30°, except in All White, whose second one starts a cell further right. For the shadow level `check` runs out of time; the single layout follows from the two pictures: each dark point needs two panes of different colours in its line, and with three panes they have to share one.
+
+## Sorting Office
+
+World `sorting`, after **The Wrong Tools** and **Crystals**: it is the first to put the colour mirror and the polarizing cube on one board. Its idea in one sentence: a colour mirror is a door for one colour, a cube a door for one swing, and the same light can be sorted either way (points 2 and 3, in most levels with 6: two or three beams on one piece). Every level uses both pieces. No level has a wall.
+
+What the two can do together:
+
+- **Either one joins two beams on one path without loss**, as long as they differ in colour (colour mirror) or in swing (cube). What was joined by swing can still be parted by colour later, and the other way round.
+- **Lying flat they send light back.** A colour mirror square to the beam returns its colour the way it came, a cube square to the beam returns one swing. A splitter on the way back turns that light into something useful.
+- **Both work on both faces**, so one piece can sort two beams that meet it from opposite sides.
+
+| # | Level | Twist | Trap | Par | Layouts | Effort |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | Two Clerks | At the left crossing both pieces do the same job, at the right one only the cube does all of it. | The cube on the left: the yellow ring stops at 79 %. | 2 | 1 | 18 |
+| 2 | Front and Back | One colour mirror serves two lasers, one on each face. | Without the green mirror the gate opens and the blue ring is full, but green has come along. | 3 | 2 | 5 |
+| 3 | Delivery Refused | The cube lies flat, and the half it sends back fills the top ring. The colour mirror behind it must not lie flat. | Both flat: the top ring is full, but has green in it. Or the colour mirror left out: the last ring is full and has green in it. | 3 | 1 | 2 |
+| 4 | Return Post | A flat colour mirror is a window in front and a wall behind: green comes in through it, and red from the other side turns round at it. | Without it the lower ring is full, but white: red and blue came along with the green. | 3 | 1 | 7 |
+| 5 | Opposite Ways | Blue and green run round the same loop in opposite directions and share its one cube. | The cube turned the other way: both small rings are full, each with the other colour in it as well. | 4 | 2 | 7 |
+| 6 | One Envelope | The cube puts two beams on one path, the splitter copies both at once, and the colour mirror still takes them apart. | The splitter on the crossing: the two cyan rings are full, and the other two get what they must not have. | 3 | 1 | 40 |
+| 7 | Misdelivered | The red has to go, but every other ring stands where it is likely to be thrown. | The colour mirror at 45°, 30° or square to the beam: each time all four rings are full and a different one is spoiled. | 3 | 1 | 140 |
+| 8 | No Rainbow Today | The prism halves the white beam without a rainbow, and the cube under it throws one half back up. | The prism at 15°: two rings are full, the one for half the beam stops at 70 %. | 2 | 1 | 165 |
+| 9 | Tradesmen’s Entrance | The colour mirror sends red into the grating from behind, and the cube sorts white on one face and red on the other. | The cube at 60° does the same for red as at 150°, but throws white onto the red ring: all four rings full, one spoiled. | 2 | 1 | 228 |
+| ☾ | Bundled (shadow) | Two dimmed rows join in the cube and make one bright point; the blue that is thrown out takes over the row they left. | Mirror and cube alone: the ceiling is right, but only one of the three points on the wall is. | 3 | 1 | 21 |
+
+The last three meet the bar of 120 tries. The first six stay below it on purpose: pieces turn in steps of 45° there and light runs along rows and columns, so they can be solved by thinking. The boards were found with a search over random ones that asked for the twist first (light meeting a piece twice, a flat piece, two beams on one piece) and a single layout second. Finer steps were tried for them; they let in more solutions and added no thought. The second layout of Front and Back puts the green mirror flat in front of the gate instead of below the other one; that of Opposite Ways swaps the cube and the colour mirror. For the shadow level `check` runs out of time on the sunlight; with one laser per row in its place, which gives the same picture, the exact search covers everything and finds one layout.

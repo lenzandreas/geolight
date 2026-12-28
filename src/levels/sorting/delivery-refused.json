@@ -1,0 +1,99 @@
+{
+  "schema": 1,
+  "id": "delivery-refused",
+  "name": {
+    "en": "Delivery Refused",
+    "de": "Annahme verweigert"
+  },
+  "intro": {
+    "en": "One laser, three rings, and one of them lives off light that was turned back.",
+    "de": "Ein Laser, drei Ringe, und einer davon lebt von Licht, das umkehren musste."
+  },
+  "grid": {
+    "w": 9,
+    "h": 6
+  },
+  "rotationStep": 45,
+  "entities": [
+    {
+      "type": "laser",
+      "x": 8,
+      "y": 4,
+      "angle": 180,
+      "params": {
+        "pol": 45
+      }
+    },
+    {
+      "type": "sink",
+      "x": 7,
+      "y": 5,
+      "params": {
+        "required": 0.475,
+        "strict": true,
+        "pol": 135
+      }
+    },
+    {
+      "type": "sink",
+      "x": 7,
+      "y": 0,
+      "params": {
+        "required": 0.118,
+        "strict": true,
+        "pol": 90
+      }
+    },
+    {
+      "type": "sink",
+      "x": 1,
+      "y": 4,
+      "params": {
+        "required": 0.158,
+        "color": "magenta",
+        "strict": true,
+        "pol": 0
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "dichroic",
+      "count": 1,
+      "params": {
+        "color": "green"
+      }
+    },
+    {
+      "type": "splitter",
+      "count": 1
+    },
+    {
+      "type": "polCube",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "dichroic",
+      "params": {
+        "color": "green"
+      },
+      "x": 5,
+      "y": 4,
+      "angle": 45
+    },
+    {
+      "type": "splitter",
+      "x": 7,
+      "y": 4,
+      "angle": 45
+    },
+    {
+      "type": "polCube",
+      "x": 6,
+      "y": 4,
+      "angle": 0
+    }
+  ]
+}

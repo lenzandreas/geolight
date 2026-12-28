@@ -1,0 +1,118 @@
+{
+  "schema": 1,
+  "id": "misdelivered",
+  "name": {
+    "en": "Misdelivered",
+    "de": "Falsch zugestellt"
+  },
+  "intro": {
+    "en": "The blue ring wants no red, and none of the others will take it either.",
+    "de": "Der blaue Ring will kein Rot, und auch keiner der anderen nimmt es."
+  },
+  "grid": {
+    "w": 8,
+    "h": 6
+  },
+  "entities": [
+    {
+      "type": "laser",
+      "x": 4,
+      "y": 0,
+      "angle": 90,
+      "params": {
+        "pol": 60
+      }
+    },
+    {
+      "type": "laser",
+      "x": 7,
+      "y": 1,
+      "angle": 180,
+      "params": {
+        "color": "magenta"
+      }
+    },
+    {
+      "type": "sink",
+      "x": 5,
+      "y": 5,
+      "params": {
+        "required": 0.475,
+        "color": "magenta",
+        "strict": true,
+        "pol": 90
+      }
+    },
+    {
+      "type": "sink",
+      "x": 0,
+      "y": 1,
+      "params": {
+        "required": 0.237,
+        "color": "blue",
+        "strict": true,
+        "pol": 0
+      }
+    },
+    {
+      "type": "sink",
+      "x": 3,
+      "y": 3,
+      "params": {
+        "required": 0.712,
+        "strict": true,
+        "pol": 90
+      }
+    },
+    {
+      "type": "sink",
+      "x": 4,
+      "y": 5,
+      "params": {
+        "required": 0.237,
+        "strict": true,
+        "pol": 0
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "dichroic",
+      "count": 1,
+      "params": {
+        "color": "red"
+      }
+    },
+    {
+      "type": "polCube",
+      "count": 1
+    },
+    {
+      "type": "prism",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "dichroic",
+      "params": {
+        "color": "red"
+      },
+      "x": 3,
+      "y": 1,
+      "angle": 165
+    },
+    {
+      "type": "polCube",
+      "x": 4,
+      "y": 1,
+      "angle": 15
+    },
+    {
+      "type": "prism",
+      "x": 5,
+      "y": 2,
+      "angle": 30
+    }
+  ]
+}

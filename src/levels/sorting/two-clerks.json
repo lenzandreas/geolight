@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "id": "two-clerks",
+  "name": {
+    "en": "Two Clerks",
+    "de": "Zwei Schalter"
+  },
+  "intro": {
+    "en": "At one crossing either piece will do. At the other, only one of them does the whole job.",
+    "de": "An der einen Kreuzung ist jedes der beiden Teile recht. An der anderen schafft nur eines die ganze Arbeit."
+  },
+  "grid": {
+    "w": 9,
+    "h": 7
+  },
+  "rotationStep": 45,
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 2,
+      "angle": 0,
+      "params": {
+        "color": "red",
+        "pol": 90,
+        "power": 0.5
+      }
+    },
+    {
+      "type": "laser",
+      "x": 2,
+      "y": 6,
+      "angle": 270,
+      "params": {
+        "color": "cyan",
+        "pol": 0
+      }
+    },
+    {
+      "type": "laser",
+      "x": 8,
+      "y": 4,
+      "angle": 180,
+      "params": {
+        "color": "yellow",
+        "pol": 90
+      }
+    },
+    {
+      "type": "laser",
+      "x": 6,
+      "y": 6,
+      "angle": 270,
+      "params": {
+        "color": "green",
+        "pol": 0
+      }
+    },
+    {
+      "type": "sink",
+      "x": 2,
+      "y": 0,
+      "params": {
+        "required": 1.42,
+        "color": "white",
+        "each": true
+      }
+    },
+    {
+      "type": "sink",
+      "x": 6,
+      "y": 0,
+      "params": {
+        "required": 1.9,
+        "color": "yellow",
+        "strict": true
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "polCube",
+      "count": 1
+    },
+    {
+      "type": "dichroic",
+      "count": 1,
+      "params": {
+        "color": "red"
+      }
+    }
+  ],
+  "solution": [
+    {
+      "type": "dichroic",
+      "params": {
+        "color": "red"
+      },
+      "x": 2,
+      "y": 2,
+      "angle": 45
+    },
+    {
+      "type": "polCube",
+      "x": 6,
+      "y": 4,
+      "angle": 135
+    }
+  ]
+}
