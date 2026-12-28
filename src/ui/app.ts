@@ -209,7 +209,6 @@ export class App {
         { class: 'menu-actions' },
         play,
         this.dailyButton(),
-        h('button', { class: 'text-btn', type: 'button', onclick: () => this.go({ name: 'archive' }) }, t('dailyArchive')),
         h('button', { class: 'btn', type: 'button', onclick: () => this.go({ name: 'map' }) }, t('starMap')),
         h('button', { class: 'btn', type: 'button', onclick: () => this.go({ name: 'own' }) }, t('ownLevels')),
         h(
@@ -271,7 +270,7 @@ export class App {
           sound.play('click');
           this.openDay(key);
         },
-        onBack: () => this.go({ name: 'menu' }),
+        onBack: () => this.openDay(dailyKey()),
         onSettings: () => this.openSettings(),
       });
     const screen: Screen = { el: build() };
@@ -521,6 +520,8 @@ export class App {
     return this.play({
       level,
       kicker: t('daily'),
+      // From a past day, back leads to the calendar anyway.
+      link: past ? undefined : { label: t('dailyArchive'), open: () => this.go({ name: 'archive' }) },
       winCard: () => ({ text: t(past ? 'dailyPastDone' : 'dailyDone'), nextLabel: t(past ? 'dailyArchive' : 'back'), next: leave }),
       // A puzzle begun on its day still counts for that day when it is solved after midnight.
       onFirstSolve: (session) => {
@@ -642,7 +643,7 @@ export class App {
   }
 
   /** The game screen for a level; `replay` is the route that starts it afresh. */
-  private play({ replay, ...opts }: Pick<GameScreenOptions, 'level' | 'kicker' | 'winCard' | 'onExit'> & Partial<Pick<GameScreenOptions, 'moon' | 'onFirstSolve' | 'practice'>> & { replay: Route }): Screen {
+  private play({ replay, ...opts }: Pick<GameScreenOptions, 'level' | 'kicker' | 'winCard' | 'onExit'> & Partial<Pick<GameScreenOptions, 'link' | 'moon' | 'onFirstSolve' | 'practice'>> & { replay: Route }): Screen {
     const screen = new GameScreen({
       ...opts,
       session: this.sessionFor(opts.level),

@@ -178,9 +178,6 @@ button {
 .daily-btn.solved small {
   color: var(--warm);
 }
-.menu-actions .text-btn {
-  margin-top: 0;
-}
 /* A phone held sideways: the title beside the buttons, so that all of them fit. */
 @media (max-height: 560px) and (orientation: landscape) {
   .menu-screen {
@@ -205,10 +202,6 @@ button {
   .menu-actions .btn {
     padding-top: 8px;
     padding-bottom: 8px;
-  }
-  .menu-actions .text-btn {
-    padding-top: 2px;
-    padding-bottom: 2px;
   }
 }
 
@@ -811,6 +804,27 @@ button {
 }
 .header-actions {
   display: flex;
+}
+.game-header .header-link {
+  flex: none;
+  margin: 0 8px 0 0;
+  min-height: 40px;
+}
+/* Too narrow for the title, the link and the buttons side by side: the link gets a line of its own. */
+@media (max-width: 559px) {
+  .game-header.with-link {
+    flex-wrap: wrap;
+    padding-bottom: 0;
+  }
+  .with-link .header-link {
+    order: 1;
+    margin: 0 auto;
+    padding: 0 16px;
+  }
+  .with-link::after {
+    content: '';
+    flex-basis: 100%;
+  }
 }
 .board {
   position: relative;

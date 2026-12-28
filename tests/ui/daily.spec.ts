@@ -1,4 +1,4 @@
-/** The daily puzzles: today's from the menu, earlier ones from the calendar. */
+/** The daily puzzles: today's from the menu, earlier ones from the calendar behind it. */
 import { expect, test, type Page } from '@playwright/test';
 import type { Session } from '../../src/game/session';
 
@@ -21,6 +21,8 @@ async function solve(page: Page): Promise<void> {
 
 test('the calendar shows the month and opens only days that have come', async ({ page }) => {
   await open(page);
+  await expect(page.getByRole('button', { name: 'Earlier puzzles' })).toHaveCount(0);
+  await page.locator('.daily-btn').click();
   await page.getByRole('button', { name: 'Earlier puzzles' }).click();
   await expect(page).toHaveURL(/#\/daily\/archive$/);
   await expect(page.getByRole('heading', { name: 'January 2027' })).toBeVisible();
@@ -30,18 +32,24 @@ test('the calendar shows the month and opens only days that have come', async ({
   await page.getByRole('button', { name: 'Previous month' }).click();
   await expect(page.getByRole('heading', { name: 'December 2026' })).toBeVisible();
   await expect(page.locator('.calendar-day:enabled')).toHaveCount(31);
+  await page.getByRole('button', { name: 'Back' }).click();
+  await expect(page).toHaveURL(/#\/daily$/);
+  await page.getByRole('button', { name: 'Back' }).click();
+  await expect(page.locator('.daily-btn')).toBeVisible();
 });
 
 test('a past day is solved from the calendar, without counting towards the streak', async ({ page }) => {
   await open(page, '#/daily/archive');
   await page.getByRole('button', { name: 'Tuesday 5 January' }).click();
   await expect(page).toHaveURL(/#\/daily\/2027-01-05$/);
+  await expect(page.locator('.game-screen')).toBeVisible();
+  await expect(page.locator('.header-link')).toHaveCount(0);
   await solve(page);
   await expect(page.getByText('One more day solved.')).toBeVisible();
   await page.locator('.btn.primary', { hasText: 'Earlier puzzles' }).click();
   await expect(page.getByRole('button', { name: /^Tuesday 5 January, / })).toHaveClass(/solved/);
   await page.getByRole('button', { name: 'Back' }).click();
-  await expect(page.locator('.daily-btn')).toBeVisible();
+  await expect(page).toHaveURL(/#\/daily$/);
   const save = await page.evaluate(() => JSON.parse(localStorage.getItem('geolight.save')!));
   expect(save.dailyLate).toEqual(['2027-01-05']);
 });
