@@ -31,8 +31,8 @@ export function handleKey(ev: KeyboardEvent, control: BoardControl, camera: Came
   const { session } = control;
   const k = ev.key.toLowerCase();
   const mod = ev.ctrlKey || ev.metaKey;
-  // Once won, the board stays as it is while the win card is on its way.
-  if (control.won && ev.key !== 'Escape') return;
+  // Once won, the board stays as it is; it can only be looked at.
+  if (control.won && ev.key !== 'Escape' && k !== 'n') return;
   if (mod && (k === 'z' || k === 'y')) {
     ev.preventDefault();
     if (k === 'y' || ev.shiftKey) session.redo();

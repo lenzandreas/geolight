@@ -21,7 +21,7 @@
  * Repainting the light is the dearest part of a frame, so on the game board new light is first drawn at
  * half the resolution on dense screens (`DRAFT`), and sharp once it has stayed the same for `SETTLE_MS`.
  */
-import { power, resolveColor } from '../core/color';
+import { power, resolveColor, type RGB } from '../core/color';
 import { centre } from '../core/entities/shapes';
 import type { TargetStatus } from '../core/targets';
 import type { BeamSegment, BoardEdges, TraceResult } from '../core/tracer';
@@ -29,6 +29,7 @@ import { footprint, getType } from '../core/registry';
 import { param, type Entity, type Phase } from '../core/types';
 import { drawFibreCable, drawLayer, drawWire, getDrawer, roundRect } from './drawers';
 import { gateInputs } from '../core/entities';
+import { channelsIn, colourMarks, drawColourMark } from './colourMarks';
 import { lightColor, rgba, type Theme } from './theme';
 import { View, type CameraRect } from './view';
 import { BandsGL } from './bands-gl';
@@ -114,6 +115,8 @@ interface WidePicture extends Content {
  * `filter` blur on the full-size layer costs about 50 ms per change of the light at 1920×1080, which
  * makes turning a piece stutter.
  */
+/** Spacing of the colour marks along a coloured beam (cells). */
+const COLOUR_GAP = 1.8;
 /** Half-length of the marks on polarized beams, and their spacing along the beam (cells). */
 const SWING_MARK = 0.095;
 const SWING_GAP = 0.42;
@@ -452,6 +455,10 @@ export class Renderer {
     // Where the last marked piece of beam ended, and how far beyond it the next mark is due.
     let markedTo: BeamSegment | null = null;
     let due = 0;
+    // Colour marks along coloured beams, spaced the same way.
+    const colours: { x: number; y: number; c: RGB }[] = [];
+    let colouredTo: BeamSegment | null = null;
+    let colourDue = 0;
     const strips: { quad: NonNullable<BeamSegment['quad']>; col: readonly number[]; a: number }[] = [];
     for (const s of trace.segments) {
       const p = power(s.c);
@@ -508,6 +515,17 @@ export class Renderer {
       }
       b.path.moveTo(s.a.x, s.a.y);
       b.path.lineTo(s.b.x, s.b.y);
+      // Light on its way through a prism or a glass block ends on the piece it started from.
+      const inside = s.hit !== undefined && s.parent !== undefined && trace.segments[s.parent]?.hit === s.hit;
+      if (colourMarks.on && !inside && channelsIn(s.c).length < 3) {
+        const len = Math.hypot(s.b.x - s.a.x, s.b.y - s.a.y);
+        const goesOn = colouredTo && colouredTo.root === s.root && Math.hypot(colouredTo.b.x - s.a.x, colouredTo.b.y - s.a.y) < 1e-6;
+        // A short stretch between two pieces gets its mark in the middle.
+        if (!goesOn || colouredTo!.hit !== undefined) colourDue = len < 0.5 ? COLOUR_GAP / 2 : Math.min(COLOUR_GAP / 2, len / 2);
+        for (; colourDue < len; colourDue += COLOUR_GAP) colours.push({ x: s.a.x + ((s.b.x - s.a.x) * colourDue) / len, y: s.a.y + ((s.b.y - s.a.y) * colourDue) / len, c: s.c });
+        colourDue -= len;
+        colouredTo = s;
+      }
       if (swings && s.pol !== null) {
         // Marks along the swing, as a polarizer's stripes show its axis: parallel to the stripes passes.
         const len = Math.hypot(s.b.x - s.a.x, s.b.y - s.a.y);
@@ -592,6 +610,7 @@ export class Renderer {
       ctx.stroke(marks);
     }
     ctx.globalCompositeOperation = 'source-over';
+    for (const { x, y, c } of colours) drawColourMark(ctx, x, y, 0.26, c);
   }
 
   /** Draw the strips of strong bands of light onto the beams layer on the GPU; false if it can't. */
@@ -945,7 +964,7 @@ export class Renderer {
       ctx.translate(e.x + (small ? 0.86 : 0.5), e.y + (small ? 0.14 : 0.5));
       if (small) ctx.scale(0.62, 0.62);
       const colour = e.type === 'sink' ? resolveColor((e.params.color as string | undefined) ?? 'white') : null;
-      this.drawSymbol(e, rgba(tint, 0.85), colour && colour.some((v) => v === 0) ? rgba(lightColor(this.theme, colour), 0.9) : null);
+      this.drawSymbol(e, rgba(tint, 0.85), colour && colour.some((v) => v === 0) ? rgba(lightColor(this.theme, colour), 0.9) : null, colour);
       drawBadge(ctx, 0.27, -0.27, 0.1, o.phase, rgba(tint, 0.95));
       ctx.restore();
     }
@@ -953,7 +972,7 @@ export class Renderer {
   }
 
   /** A flat symbol for a target, drawn round the origin: a ring, or a sensor's eye. `light`: its colour, if not white. */
-  private drawSymbol(e: Entity, line: string, light: string | null): void {
+  private drawSymbol(e: Entity, line: string, light: string | null, mask: RGB | null): void {
     const ctx = this.ctx;
     ctx.strokeStyle = line;
     ctx.lineWidth = 0.045;
@@ -967,7 +986,7 @@ export class Renderer {
       ctx.arc(0, 0, 0.05, 0, Math.PI * 2);
     }
     ctx.stroke();
-    if (light) {
+    if (light && !drawColourMark(ctx, 0, 0, 0.24, mask!)) {
       ctx.beginPath();
       ctx.arc(0, 0, 0.065, 0, Math.PI * 2);
       ctx.fillStyle = light;

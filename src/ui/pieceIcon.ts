@@ -1,6 +1,8 @@
 import type { Entity } from '../core/types';
-import type { StringKey } from '../i18n';
+import { NAMED_COLORS, resolveColor } from '../core/color';
+import { t, type StringKey } from '../i18n';
 import { pieceKind } from '../level/worlds';
+import { drawColourMark, withoutMarks } from '../render/colourMarks';
 import { getDrawer } from '../render/drawers';
 import type { Theme } from '../render/theme';
 
@@ -17,7 +19,9 @@ export function pieceIcon(type: string, params: Record<string, unknown>, theme: 
   const s = size * dpr * 0.82;
   ctx.setTransform(s, 0, 0, s, (size * dpr - s) / 2, (size * dpr - s) / 2);
   const e: Entity = { id: 'icon', type, x: 0, y: 0, angle: DEFAULT_ANGLE[type] ?? 0, params };
-  getDrawer(type)?.(e, { ctx, theme, time: () => 0 });
+  withoutMarks(() => getDrawer(type)?.(e, { ctx, theme, time: () => 0 }));
+  // The mark goes beside so small a piece, and larger.
+  if (typeof params.color === 'string') drawColourMark(ctx, 0.14, 0.14, 0.4, resolveColor(params.color));
   return c;
 }
 
@@ -27,4 +31,11 @@ export const nameKey = (kind: string): StringKey => `piece_${kind}` as StringKey
 /** Translation key for a piece's name: a diverging lens is named as a piece of its own. */
 export function pieceNameKey(type: string, params: Record<string, unknown>): StringKey {
   return nameKey(pieceKind(type, params) ?? type);
+}
+
+/** A piece's name with its colour, where it has one ("Colour filter, red"). */
+export function pieceName(type: string, params: Record<string, unknown>): string {
+  const name = t(pieceNameKey(type, params));
+  const colour = params.color;
+  return typeof colour === 'string' && colour in NAMED_COLORS && colour !== 'white' ? `${name}, ${t(`colour_${colour}` as StringKey)}` : name;
 }

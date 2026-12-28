@@ -639,6 +639,26 @@ button {
 .win-card p {
   color: var(--text-dim);
 }
+.text-btn {
+  margin-top: 12px;
+  padding: 6px 12px;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+.text-btn:hover {
+  color: var(--accent-strong);
+}
+/* While the solved board is looked at: the way back to the win card, in the tray, clear of the board. */
+.win-back {
+  flex: none;
+}
+.win-back[hidden] {
+  display: none;
+}
 .stars {
   display: flex;
   justify-content: center;
@@ -704,6 +724,52 @@ button {
   color: var(--text-dim);
   font-size: 0.82rem;
   line-height: 1.5;
+}
+/* A line of explanation that belongs to the setting above it (unlike .help, also on touch screens). */
+.setting-note {
+  margin: 8px 0;
+  color: var(--text-dim);
+  font-size: 0.82rem;
+}
+.slider {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 0 1 180px;
+  min-width: 0;
+  height: 32px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.slider::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(to right, var(--accent) var(--at, 0%), rgba(160, 170, 255, 0.18) var(--at, 0%));
+}
+.slider::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(to right, var(--accent) var(--at, 0%), rgba(160, 170, 255, 0.18) var(--at, 0%));
+}
+.slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 20px;
+  height: 20px;
+  margin-top: -7px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent-strong);
+}
+.slider::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent-strong);
+}
+.slider:disabled {
+  opacity: 0.35;
+  cursor: default;
 }
 /* The build the game runs (Settings, last line): small and quiet. */
 .build-id {
@@ -1348,7 +1414,7 @@ button {
   text-transform: uppercase;
 }
 
-/* Playtest: "How hard did that feel?" on the win card (temporary, see src/game/playtest.ts). */
+/* Playtest: "How hard did that feel?" on the win card, if switched on in the settings. */
 .rate {
   margin-top: 6px;
 }

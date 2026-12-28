@@ -2,20 +2,16 @@
  * Playtest data: how hard players found levels, to calibrate the difficulty model
  * (src/level/effort.ts, docs/DIFFICULTY.md).
  *
- * After a solve the win card asks how hard the level felt, and every solve is
- * logged (time, changes, undos, hints). Settings → Playtest data → Export saves it
- * all as one JSON file to hand to a person or an AI agent. This is temporary:
- * set ASK_DIFFICULTY to false once there are enough ratings.
+ * Every solve is logged (time, changes, undos, hints), and with Settings → "Ask how hard
+ * levels feel" on, the win card asks for a rating. Settings → Playtest data → Export saves it
+ * all as one JSON file to hand to a person or an AI agent.
  */
 import type { LevelDef } from '../level/schema';
 import { worldLevels, type WorldDef } from '../level/worlds';
 import type { PlayRecord, Progress } from './progress';
 import { starsFor, type Session } from './session';
 
-/** Ask "How hard did that feel?" on the win card. */
-export const ASK_DIFFICULTY = true;
-
-/** The answers, 1 to 5. */
+/** The answers to "How hard did that feel?", 1 to 5. */
 export const DIFFICULTY_SCALE = [1, 2, 3, 4, 5] as const;
 
 /** The solve that just happened, for the log. */

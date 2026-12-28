@@ -7,6 +7,7 @@ A calm, glowing puzzle game about light. Place and turn mirrors, lenses, prisms 
 - **A daily puzzle**, the same for everyone, with a streak counter.
 - **Light as music:** every lit ring holds a soft note, so a solved level sounds like a chord.
 - **A notebook** with the real physics behind each piece, and what makes each galaxy different.
+- **Colour symbols** for colour-blind players, in the settings.
 - Works with mouse, touch and keyboard, in English and German, and offline once installed.
 
 ## How to play

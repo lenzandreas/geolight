@@ -67,6 +67,7 @@ export class GameScreen implements BoardControl {
   private readonly toast = new Toast();
   private readonly undoBtn: HTMLButtonElement;
   private readonly redoBtn: HTMLButtonElement;
+  private readonly hintBtn: HTMLButtonElement;
   /** Day/night boards: the half on screen (null: an ordinary board), and the switch. */
   private phase: Phase | null = null;
   private readonly phaseSwitch: PhaseSwitch | null;
@@ -78,6 +79,8 @@ export class GameScreen implements BoardControl {
   private tipShown = false;
   private wonAt: number | null = null;
   private winOverlay: HTMLElement | null = null;
+  /** Brings the win card back while the player looks at the solved board. */
+  private readonly winBack: HTMLButtonElement;
   private winTimer = 0;
   /** Whether each target was right after the last change. */
   private prevStatus = new Map<string, boolean>();
@@ -101,6 +104,7 @@ export class GameScreen implements BoardControl {
     this.renderer = new Renderer(this.canvas, this.phase === 'day' ? DAY : NIGHT, true);
     this.renderer.quality = progress.data.settings.quality;
     this.camera = new Camera(level, this.renderer, { moved: () => this.touch(), gliding: () => this.requestFrame(), reducedMotion: () => this.reducedMotion });
+    this.winBack = h('button', { class: 'btn primary win-back', type: 'button', hidden: true, onclick: () => this.showWinCard() }, t('continue'));
     this.board = h('div', { class: 'board' }, this.canvas, this.toast.el, this.camera.overviewBtn);
     this.display = new Display(this.session);
     // Dev aid for the browser tests (tests/ui).
@@ -108,12 +112,13 @@ export class GameScreen implements BoardControl {
 
     this.undoBtn = iconButton('undo', t('undo'), () => this.session.undo());
     this.redoBtn = iconButton('redo', t('redo'), () => this.session.redo());
+    this.hintBtn = iconButton('hint', t('hint'), () => this.showHint());
     const header = h(
       'header',
       { class: 'game-header' },
       iconButton('back', t('back'), () => opts.onExit()),
       h('div', { class: 'level-title' }, h('span', { class: 'level-num' }, opts.kicker), h('span', { class: 'level-name' }, loc(level.name))),
-      h('div', { class: 'header-actions' }, this.undoBtn, this.redoBtn, iconButton('reset', t('reset'), () => !this.won && this.session.reset()), iconButton('hint', t('hint'), () => this.showHint()), iconButton('settings', t('settings'), () => opts.onSettings())),
+      h('div', { class: 'header-actions' }, this.undoBtn, this.redoBtn, iconButton('reset', t('reset'), () => this.reset()), this.hintBtn, iconButton('settings', t('settings'), () => opts.onSettings())),
     );
     this.phaseSwitch = this.phase ? new PhaseSwitch({ flip: () => this.flipPhase(), otherLight: () => this.requestFrame() }) : null;
     this.tray = new Tray(this.session, this.phaseSwitch?.el ?? null, {
@@ -126,6 +131,7 @@ export class GameScreen implements BoardControl {
       turn: (steps) => this.selectedId && this.turn(this.selectedId, steps),
       remove: () => this.removeSelected(),
     });
+    this.tray.list.after(this.winBack);
     this.el = h('section', { class: 'screen game-screen' }, header, this.board, this.tray.el);
     // Rooms levels need the height: on short landscape screens the tray moves to a side column (styles.css).
     if (this.camera.rooms) this.el.classList.add('rooms-level');
@@ -165,7 +171,10 @@ export class GameScreen implements BoardControl {
   /** Re-read settings that affect rendering. */
   applySettings(): void {
     this.renderer.quality = this.opts.progress.data.settings.quality;
+    this.tray.redraw(this.won);
+    // Redraws every layer of the board.
     this.resize();
+    this.requestFrame();
   }
 
   destroy(): void {
@@ -324,10 +333,26 @@ export class GameScreen implements BoardControl {
 
   private showWinCard(): void {
     const { opts, session } = this;
-    const { card, next } = winCard({ session, progress: opts.progress, stars: starsFor(session), moon: !!opts.moon, info: opts.winCard(), onReplay: () => opts.onReplay() });
-    this.winOverlay = overlay(card);
+    const { card, next } = winCard({ session, progress: opts.progress, stars: starsFor(session), moon: !!opts.moon, info: opts.winCard(), onReplay: () => opts.onReplay(), onView: () => this.viewBoard() });
+    this.winBack.hidden = true;
+    this.winOverlay = overlay(card, () => this.viewBoard());
     this.el.append(this.winOverlay);
     next.focus();
+  }
+
+  /** Put the win card away, to look at the solved board; a button brings it back. */
+  private viewBoard(): void {
+    this.winOverlay?.remove();
+    this.winOverlay = null;
+    this.winBack.hidden = false;
+    this.winBack.focus();
+    this.updateHud();
+  }
+
+  private reset(): void {
+    if (!this.won) this.session.reset();
+    // Looking at the solved board, reset starts the level again; before the win card it does nothing.
+    else if (!this.winBack.hidden) this.opts.onReplay();
   }
 
   /* ---------- HUD ---------- */
@@ -337,6 +362,7 @@ export class GameScreen implements BoardControl {
     const { session, won } = this;
     this.undoBtn.disabled = !session.canUndo || won;
     this.redoBtn.disabled = !session.canRedo || won;
+    this.hintBtn.disabled = won;
     this.tray.refresh(won);
     this.tray.showSelection((this.selectedId && session.get(this.selectedId)) || null);
     const halves = session.result().evaluation.phases;

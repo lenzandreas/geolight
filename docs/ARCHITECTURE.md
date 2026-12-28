@@ -48,6 +48,7 @@ Versioned JSON (`schema: 1`, format in `LEVELS.md`), validated by `parseLevel`; 
 - The play screen (`gameScreen.ts`) connects its parts, which are in `ui/play/`: `camera.ts` (zoom, pan, rooms), `gestures.ts` (pointer and touch), `keys.ts`, `tray.ts`, `display.ts` (what is on screen while it eases after the session), `winCard.ts`, `phaseSwitch.ts` and `toast.ts`. Pointer and keyboard act through `BoardControl` (`control.ts`). `tests/ui` drives the screen in a real browser.
 - While nothing turns or is dragged, the game screen reuses the session's trace.
 - `drawers.ts` holds one drawer per entity type, each saying whether it draws under the light (walls, gates) or over it; `theme.ts` holds board and interface colours (a piece's own artwork keeps its colours in its drawer).
+- Colour marks (`colourMarks.ts`, a setting): one shape per colour of light, drawn by the drawers on whatever has a colour and by the renderer along coloured beams, always upright. Glow (lamps, sunlight, frosted glass) has none, only the pieces in it. A new piece with a colour should call `drawColourMark`.
 - Portrait screens rotate the board 90°; input uses the same view transform.
 - Screens are plain DOM/SVG: the universe (every galaxy on one map, painted on one canvas through one camera: world cards up close (`nearLayer.ts`), dots from afar (`farLayer.ts`), one seamless zoom between them; clicks are found on the canvas, and hidden buttons serve the keyboard and screen readers; see the header of `universeScreen.ts`), a world's constellation (its picture from `skies.json`, undistorted, shown whole in a pane that zooms and moves (`zoomPane.ts`), with each level's name on one of eight sides of its star, clear of the other stars, names and lines, by `placeLabels` in `constellation.ts`, and a solved level's stars inside its dot; the card on the map draws the same picture, with the stars collected in the world under its name), the notebook (two tabs: one page per piece and one per galaxy, each with a scene drawn by the real tracer) and settings. `universeGeometry.ts` places the galaxies and `skyGeometry.ts` routes trails around worlds; both are tested.
 - Audio is synthesised (Web Audio): each lit ring holds a pentatonic note (`harmony.ts`). Strings in `i18n/en.ts` and `de.ts` (`en` is the fallback).
@@ -70,4 +71,4 @@ The build writes the service worker's file list and a version hashed from the fi
 
 ## Roadmap ideas
 
-Timed mirrors, a level editor with share codes, richer daily puzzles, colour-blind patterns, a light theme, tracing in a Web Worker, a full WebGL renderer.
+Timed mirrors, a level editor with share codes, richer daily puzzles, a light theme, tracing in a Web Worker, a full WebGL renderer.

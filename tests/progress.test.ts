@@ -70,6 +70,19 @@ describe('progress', () => {
     expect(p.data.settings.sound).toBe(false);
   });
 
+  it("takes over the old switch for the rings' notes, and drops volumes it can't use", () => {
+    const settings = (raw: object) => {
+      const kv = memoryStore();
+      kv.set('geolight.save', JSON.stringify({ version: 1, settings: raw }));
+      return new Progress(kv).data.settings;
+    };
+    expect(settings({ music: false })).toMatchObject({ notesVolume: 0, effectsVolume: 70, colourMarks: false, askDifficulty: false });
+    expect(settings({ music: true }).notesVolume).toBe(70);
+    expect(settings({ music: false })).not.toHaveProperty('music');
+    expect(settings({ notesVolume: 30, effectsVolume: 0 })).toMatchObject({ notesVolume: 30, effectsVolume: 0 });
+    expect(settings({ notesVolume: 'loud', effectsVolume: 900 })).toMatchObject({ notesVolume: 70, effectsVolume: 70 });
+  });
+
   it('makes no backup of a good save', () => {
     const kv = memoryStore();
     new Progress(kv).complete('a', 3, 1);

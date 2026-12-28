@@ -7,6 +7,7 @@ import { isRoomsLevel } from '../level/rooms';
 import { detectLanguage, isLanguage, loc, onLanguageChange, setLanguage, t } from '../i18n';
 import { dailyId, dailyKey, generateDaily, previousKey } from '../level/daily';
 import type { LevelDef } from '../level/schema';
+import { colourMarks } from '../render/colourMarks';
 import { GALAXIES, LEVELS, WORLDS } from '../levels';
 import { h, overlay } from './dom';
 import { GameScreen, type GameScreenOptions } from './gameScreen';
@@ -52,7 +53,8 @@ export class App {
     const s = this.progress.data.settings;
     setLanguage(isLanguage(s.lang) ? s.lang : detectLanguage());
     sound.enabled = s.sound;
-    sound.music = s.music;
+    sound.setVolumes(s.effectsVolume, s.notesVolume);
+    colourMarks.on = s.colourMarks;
     document.documentElement.classList.toggle('reduce-motion', s.reducedMotion);
     root.append(this.modalRoot);
     // Hints and play time change without a board change: keep them when the page goes away.
@@ -134,7 +136,7 @@ export class App {
               : this.menu();
     this.current = screen;
     this.root.insertBefore(screen.el, this.modalRoot);
-    const focusable = screen.el.querySelector<HTMLElement>('[autofocus], .btn.primary');
+    const focusable = screen.el.querySelector<HTMLElement>('[autofocus], .btn.primary:not([hidden])');
     focusable?.focus({ preventScroll: true });
   }
 

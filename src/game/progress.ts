@@ -9,11 +9,17 @@ export interface LevelProgress {
 export interface Settings {
   /** Id of the chosen language (null: the browser's). */
   lang: string | null;
+  /** All sound on or off; how loud its two parts are, 0 (off) to 100. */
   sound: boolean;
-  /** Rings hold a note while lit (needs sound on). */
-  music: boolean;
+  effectsVolume: number;
+  /** The notes rings hold while lit. */
+  notesVolume: number;
   reducedMotion: boolean;
   quality: 'high' | 'low';
+  /** Shapes on coloured light and pieces, for colour-blind players (see render/colourMarks.ts). */
+  colourMarks: boolean;
+  /** Ask "How hard did that feel?" on the win card (playtests, see playtest.ts). */
+  askDifficulty: boolean;
 }
 
 /** How hard a level felt, asked after solving it (see playtest.ts). */
@@ -63,7 +69,23 @@ const BACKUP_KEY = 'geolight.save.backup';
 
 function defaults(): SaveData {
   const prefersReduced = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  return { version: 1, levels: {}, notebookSeen: [], ratings: {}, plays: [], settings: { lang: null, sound: true, music: true, reducedMotion: prefersReduced, quality: 'high' } };
+  return {
+    version: 1,
+    levels: {},
+    notebookSeen: [],
+    ratings: {},
+    plays: [],
+    settings: { lang: null, sound: true, effectsVolume: 70, notesVolume: 70, reducedMotion: prefersReduced, quality: 'high', colourMarks: false, askDifficulty: false },
+  };
+}
+
+/** The stored settings that can be used. */
+function readSettings(raw: Record<string, unknown>): Partial<Settings> {
+  // Saves from before the volume sliders had a switch for the rings' notes.
+  const { music, ...s } = raw;
+  if (music === false && s.notesVolume === undefined) s.notesVolume = 0;
+  for (const k of ['effectsVolume', 'notesVolume']) if (k in s && !(Number.isFinite(s[k]) && (s[k] as number) >= 0 && (s[k] as number) <= 100)) delete s[k];
+  return s;
 }
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -98,7 +120,7 @@ function readSave(raw: string): { data: SaveData; whole: boolean } {
   data.ratings = table(parsed.ratings, (v) => Number.isFinite(v.rating));
   data.notebookSeen = list(parsed.notebookSeen, (v) => typeof v === 'string');
   data.plays = list(parsed.plays, isRecord);
-  if (isRecord(parsed.settings)) Object.assign(data.settings, parsed.settings);
+  if (isRecord(parsed.settings)) Object.assign(data.settings, readSettings(parsed.settings));
   else if (parsed.settings !== undefined) whole = false;
   return { data, whole };
 }

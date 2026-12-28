@@ -2,7 +2,7 @@ import type { Piece, Session } from '../../game/session';
 import { t } from '../../i18n';
 import { NIGHT } from '../../render/theme';
 import { h, icon, iconButton } from '../dom';
-import { pieceIcon, pieceNameKey } from '../pieceIcon';
+import { pieceIcon, pieceName } from '../pieceIcon';
 
 export interface TrayActions {
   /** A pointer goes down on a piece in the tray. */
@@ -41,6 +41,13 @@ export class Tray {
     this.build();
   }
 
+  /** Draw the pieces' pictures again (a setting that changes their look). */
+  redraw(won: boolean): void {
+    this.list.replaceChildren();
+    this.build();
+    this.refresh(won);
+  }
+
   private build(): void {
     if (!this.session.slots.length) {
       const free = this.session.pieces.some((p) => p.lock === 'free');
@@ -48,7 +55,7 @@ export class Tray {
       return;
     }
     for (const slot of this.session.slots) {
-      const name = t(pieceNameKey(slot.type, slot.params));
+      const name = pieceName(slot.type, slot.params);
       const btn = h('button', { class: 'tray-item', type: 'button', 'data-key': slot.key, 'aria-label': name, title: name });
       btn.append(pieceIcon(slot.type, slot.params, NIGHT), h('span', { class: 'count' }));
       btn.addEventListener('pointerdown', (ev) => this.on.onDown(ev, slot.key));
