@@ -31,13 +31,14 @@ Versioned JSON (`schema: 1`, format in `LEVELS.md`), validated by `parseLevel`; 
 - **Shared search parts** (`search.ts`): the trace and time budget, trying a piece on a set of cells, and following light from placed pieces; used by the solver and the rooms search (`rooms.ts`).
 - **Design tools** (`design.ts`, `npm run level`): text picture of a board and a `check` that rates a level (`LEVEL-DESIGN.md`).
 - **Effort** (`effort.ts`): a simulated player's tries (`DIFFICULTY.md`).
-- **Daily** (`daily.ts`): a date-seeded generator. It builds the solved board by following the traced light, piece by piece, and takes it apart again. Each weekday has its piece and a target difficulty (`WEEK`); every candidate is verified with the solver, and of a few good ones the day keeps the one whose player effort fits best. Changing the generator changes the puzzles of past days too, which players can open from the archive (`ui/archiveScreen.ts`, from `FIRST_DAY` on). A puzzle solved after its day is noted in the save (`dailyLate`) and doesn't count towards the streak.
+- **Daily** (`daily.ts`): a date-seeded generator. It builds the solved board by following the traced light, piece by piece, and takes it apart again. Each weekday has its piece and a target difficulty (`WEEK`); every candidate is verified with the solver, and of a few good ones the day keeps the one whose player effort fits best. Changing the generator changes the puzzles of past days too, which players can open from the archive (`ui/archiveScreen.ts`, from `FIRST_DAY` on). A puzzle solved after its day is noted in the save (`dailyLate`) and doesn't count towards the streak. The game makes puzzles in a web worker (`dailyWorker.ts`, asked by `ui/dailyLoader.ts`, today's as soon as the menu shows), and on the page itself where workers fail.
 
 ## Game (`src/game`)
 
 - **Session**: headless state of one attempt: pieces, tray, snapshot undo/redo, hints from the reference solution, stars. UI, solver and tests share it.
 - **Campaign**: progression over "is this level solved?": a world is lit after `UNLOCK_AFTER` (4) solves, opens when its parents are lit; a galaxy only groups worlds and counts as open once one of its worlds is; inside a world the first level (the start of its constellation) is open, and any other once a level joined to it by a line of the constellation is solved (`levelNeighbours`).
 - **Progress**: the save, behind `KeyValueStore` (localStorage; what it refuses is held in memory). Damaged parts of a save are left out, and a save that can't be read in full is kept under `geolight.save.backup`.
+- **Statistics** (`statistics.ts`): what the statistics page shows, counted from the save. Resetting the progress keeps the play log for playtests; `playsFrom` marks where the statistics start again.
 - **Board saves** (`boardSaves.ts`): rooms levels left half done (`ROOMS-GALAXY.md`).
 
 ## Rendering and UI

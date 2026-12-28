@@ -54,3 +54,68 @@ test("today's puzzle counts for its day", async ({ page }) => {
   expect(save.levels['daily-2027-01-06'].stars).toBe(3);
   expect(save.dailyLate).toEqual([]);
 });
+
+test('the result can be copied to share', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await open(page, '#/daily');
+  await solve(page);
+  await page.getByRole('button', { name: 'Share result' }).click();
+  await expect(page.getByRole('button', { name: 'Copied, ready to paste' })).toBeVisible();
+  const text = await page.evaluate(() => navigator.clipboard.readText());
+  expect(text).toMatch(/^Geolight · Wednesday 6 January\n★★★\nhttp.*\/#\/daily\/2027-01-06$/);
+});
+
+test("today's puzzle is made in the background while the menu shows", async ({ page }) => {
+  const worker = page.waitForEvent('worker');
+  await open(page);
+  expect((await worker).url()).toContain('dailyWorker');
+  await page.locator('.daily-btn').click();
+  await expect(page.locator('.game-screen')).toBeVisible();
+});
+
+test('a puzzle still comes where there are no workers', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.Worker = class {
+      constructor() {
+        throw new Error('no workers here');
+      }
+    } as unknown as typeof Worker;
+  });
+  await open(page, '#/daily');
+  await expect(page.locator('.game-screen')).toBeVisible();
+});
+
+test('a puzzle still comes when the worker breaks', async ({ page }) => {
+  await page.route(/dailyWorker/, (route) => route.abort());
+  await open(page, '#/daily');
+  await expect(page.locator('.game-screen')).toBeVisible();
+});
+
+test('leaving while a puzzle is being made stays on the screen gone to', async ({ page }) => {
+  // A worker that never answers.
+  await page.addInitScript(() => {
+    window.Worker = class {
+      postMessage(): void {}
+    } as unknown as typeof Worker;
+  });
+  await open(page, '#/daily');
+  await expect(page.getByText('Preparing the puzzle…')).toBeVisible();
+  await page.getByRole('button', { name: 'Back' }).click();
+  await expect(page.locator('.menu-screen')).toBeVisible();
+});
+
+test('the statistics open from the menu', async ({ page }) => {
+  await open(page, '#/daily');
+  await solve(page);
+  await page.locator('.btn.primary', { hasText: 'Back' }).click();
+  await page.getByRole('button', { name: 'Statistics' }).click();
+  await expect(page).toHaveURL(/#\/statistics$/);
+  await expect(page.locator('.stat-tile', { hasText: 'Longest streak' })).toContainText('1');
+  await expect(page.locator('.stat-galaxies li')).toHaveCount(6);
+});
+
+test('the whole menu fits on a phone held sideways', async ({ page }) => {
+  await page.setViewportSize({ width: 640, height: 340 });
+  await open(page);
+  for (const b of await page.locator('.menu-screen button').all()) await expect(b).toBeInViewport({ ratio: 1 });
+});

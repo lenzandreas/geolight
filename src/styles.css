@@ -134,7 +134,8 @@ button {
 
 .menu-screen {
   align-items: center;
-  justify-content: center;
+  justify-content: safe center;
+  overflow-y: auto;
   gap: 10px;
   text-align: center;
   padding: 24px;
@@ -179,6 +180,36 @@ button {
 }
 .menu-actions .text-btn {
   margin-top: 0;
+}
+/* A phone held sideways: the title beside the buttons, so that all of them fit. */
+@media (max-height: 560px) and (orientation: landscape) {
+  .menu-screen {
+    display: grid;
+    grid-template: 1fr auto auto 1fr / auto auto;
+    align-content: safe center;
+    gap: 0 min(8vw, 64px);
+    padding: 8px 24px;
+  }
+  .menu-screen > .logo {
+    align-self: end;
+    justify-self: center;
+  }
+  .menu-screen > .title {
+    font-size: min(3.4rem, 9vw);
+  }
+  .menu-actions {
+    grid-area: 1 / 2 / -1 / 3;
+    align-self: center;
+    gap: 7px;
+  }
+  .menu-actions .btn {
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+  .menu-actions .text-btn {
+    padding-top: 2px;
+    padding-bottom: 2px;
+  }
 }
 
 /* ---------- Earlier daily puzzles ---------- */
@@ -255,6 +286,145 @@ button {
 .calendar-day .mini-stars span {
   margin: 0;
   font-size: 0.72rem;
+}
+/* ---------- Waiting for a daily puzzle ---------- */
+
+.waiting-screen .page-header h1 {
+  padding-right: 42px;
+}
+.waiting-screen > p {
+  margin: auto;
+  color: var(--text-dim);
+  /* Mostly it is over before there is anything to read. */
+  animation: fade-in 0.4s 0.3s ease-out backwards;
+}
+
+/* ---------- Statistics ---------- */
+
+.statistics-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 4px 16px 24px;
+  width: min(680px, 100%);
+  margin: 0 auto;
+}
+.stat-part {
+  margin-bottom: 22px;
+}
+.stat-part h2 {
+  margin: 0 0 8px;
+  font-size: 1.05rem;
+  font-weight: 400;
+  color: var(--text-dim);
+}
+.stat-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+.stat-tiles.four {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.stat-tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 1px solid var(--panel-edge);
+  border-radius: 14px;
+  background: rgba(150, 160, 255, 0.08);
+}
+.stat-tile dt {
+  font-size: 0.8rem;
+  color: var(--text-dim);
+}
+.stat-tile dd {
+  margin: 0;
+  font-size: 1.3rem;
+}
+.stat-tile small {
+  font-size: 0.8rem;
+  color: var(--text-dim);
+}
+.stat-galaxies,
+.stat-longest {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.stat-galaxies li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 0;
+}
+.stat-galaxies li.locked {
+  opacity: 0.55;
+}
+.stat-galaxy {
+  flex: 1;
+  min-width: 0;
+}
+.stat-galaxy-name {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.stat-galaxy-name small,
+.stat-longest small {
+  color: var(--text-dim);
+}
+/* The track is the stars' own colour, unlit. */
+.stat-bar {
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(255, 216, 143, 0.16);
+  overflow: hidden;
+}
+.stat-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--warm);
+}
+.stat-stars {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+  min-width: 92px;
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+}
+.stat-stars .icon {
+  width: 15px;
+  height: 15px;
+  color: var(--warm);
+}
+.stat-longest li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--panel-edge);
+}
+.stat-longest small {
+  display: block;
+}
+.stat-time {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 480px) {
+  .stat-tiles,
+  .stat-tiles.four {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 .archive-note {
   margin: 14px 4px 0;
@@ -719,6 +889,11 @@ button {
   font-size: 1.8rem;
   color: var(--warm);
   text-shadow: 0 0 20px rgba(255, 216, 143, 0.5);
+}
+.win-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
 }
 .win-card p {
   color: var(--text-dim);
