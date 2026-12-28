@@ -1,27 +1,21 @@
 /**
- * Room-aware analysis for large levels whose walls divide the board into rooms joined by
- * doorways (docs/ROOMS-GALAXY.md). The exact solver (`solver.ts`) can't reach their par of 6
- * or more; this search works room by room instead.
+ * Analysis of large levels whose walls divide the board into rooms (docs/GALAXIES.md), which the exact solver
+ * (`solver.ts`) can't reach.
  *
- * - **Floor plan.** A doorway is a gap of at most three cells in a wall line (walls, or the
- *   board edge, on both ends of the gap). Gates and slits are doorways too. The rooms are what
- *   is left between them. A piece in a doorway belongs to both rooms next to it.
- * - **Rooms one at a time.** The search takes the first room the light has reached and not yet
- *   decided, and tries every way to put up to the remaining tray pieces in it (only where the
- *   light is, each set of placements once). Ways that send the same light out of the room and
- *   fill its rings alike are one choice: the rest of the board can't tell them apart. Then the
- *   room is closed and the search goes on with the next room the light reaches.
- * - **The light budget.** Light is only ever lost, never gained. Light whose whole way from the
- *   source lies outside the cells still open for pieces is fixed: if it ends on a wall, leaves
- *   the board, or overfills a ring, it is lost for good. A branch is cut as soon as what is left
- *   can't add up to what the rings need.
+ * - **Floor plan.** A doorway is a gap of at most three cells in a wall line (walls, or the board edge), a gate or a
+ *   slit. The rooms are what is left. A piece in a doorway belongs to both rooms next to it.
+ * - **Rooms one at a time.** The search takes the first room the light has reached and tries every way to put tray
+ *   pieces in it. Ways that send the same light out of the room and fill its rings alike are one choice. Then the
+ *   room is closed.
+ * - **The light budget.** Light is never gained. Light whose whole way lies outside the cells still open is fixed; a
+ *   branch is cut once what is left can't add up to what the rings need.
  *
- * Every solution it reports wins with the real tracer. It is not a proof: a room gets at most
- * `perRoom` pieces (3 by default), and it is decided once, so a solution in which light enters a closed room again from another side and needs
- * one more piece there is missed. Rooms galaxy levels are built so that this is rare.
+ * Every solution it reports wins with the real tracer, but it proves only this: no win with at most `perRoom` pieces
+ * a room (3 by default), each room decided once. A solution in which light enters a closed room again and needs one
+ * more piece there is missed.
  *
- * A **plan** is what the player decides: how much light of which colour crosses which doorway,
- * which way. Solutions that differ only inside rooms have the same plan.
+ * A **plan** is what the player decides: how much light of which colour crosses which doorway, which way. Solutions
+ * that differ only inside rooms have the same plan.
  */
 import { power, type RGB } from '../core/color';
 import { footprint, getType, occupiedCells } from '../core/registry';
@@ -33,7 +27,7 @@ import { boardOf, rotationStepOf, type LevelDef, type SolutionStep } from './sch
 import { endsOfPlacedLight, followBest, isTurnable, ownStep, SearchBudget, trayPieces, trayStep, tryPlacements, type Placement, type TrayPiece } from './search';
 import { anglesFor, cellsCrossed, litCells, progressOf } from './solver';
 
-export interface Port {
+interface Port {
   id: number;
   cells: number[];
   /** Rooms on either side (usually two). */
@@ -45,7 +39,7 @@ export interface Port {
   ends?: { cell: number; angle: number }[];
 }
 
-export interface Room {
+interface Room {
   id: number;
   /** A, B, C, … in reading order. */
   name: string;
@@ -195,8 +189,8 @@ export function floorPlan(level: LevelDef): FloorPlan {
 }
 
 /** A board this large, with at least two rooms of ROOM_MIN_CELLS, is a rooms level (the Rooms galaxy); walls in smaller levels only make nooks. */
-export const ROOMS_MIN_BOARD = 140;
-export const ROOM_MIN_CELLS = 25;
+const ROOMS_MIN_BOARD = 140;
+const ROOM_MIN_CELLS = 25;
 
 /** Is this a rooms level: a large board divided into real rooms? */
 export function isRoomsLevel(level: LevelDef, plan: FloorPlan = floorPlan(level)): boolean {
@@ -204,7 +198,7 @@ export function isRoomsLevel(level: LevelDef, plan: FloorPlan = floorPlan(level)
 }
 
 /** The floor plan as text: rooms by letter, doorways by number, walls as ##. */
-export function drawPlan(plan: FloorPlan): string {
+function drawPlan(plan: FloorPlan): string {
   const lines: string[] = [];
   const head = Array.from({ length: plan.w }, (_, x) => String(x).padStart(3)).join('');
   lines.push(`    x${head}`);
@@ -266,7 +260,7 @@ export function planOf(plan: FloorPlan, t: TraceResult): Map<string, [number, nu
 const COLOUR_NAMES: Record<string, string> = { '111': 'white', '100': 'red', '010': 'green', '001': 'blue', '110': 'yellow', '011': 'cyan', '101': 'magenta' };
 
 /** Light as a fraction with a small power-of-two denominator where it is one (½, ¼, ⅛ of a source), else a decimal. */
-export function amount(v: number): string {
+function amount(v: number): string {
   for (const d of [1, 2, 4, 8, 16, 32, 64]) {
     const n = Math.round(v * d);
     if (n > 0 && Math.abs(v * d - n) < 1e-6) return d === 1 ? `${n}` : `${n}/${d}`;
@@ -295,7 +289,7 @@ export function describePlan(plan: FloorPlan, flows: Map<string, [number, number
   return { key, lines };
 }
 
-export interface RoomSolution {
+interface RoomSolution {
   steps: SolutionStep[];
   /** Tray pieces used. */
   pieces: number;
@@ -311,11 +305,7 @@ export interface RoomSearchOptions {
   perRoom?: number;
   /** Only angles that are multiples of 45°: light turns by right angles or runs diagonally. */
   rightAngles?: boolean;
-  /**
-   * Allow placed pieces to throw light away: into a wall, off the board (default false). When
-   * false, a room is only closed if no light that went through a placed piece ends on a wall in a
-   * closed room or leaves the board, which cuts the search down a lot.
-   */
+  /** Allow placed pieces to throw light away: into a wall, off the board (default false, which cuts the search down a lot). */
   allowWaste?: boolean;
 }
 
@@ -329,8 +319,8 @@ export interface RoomSearchResult {
 }
 
 /**
- * The board as the searches trace it: light below a thousandth is dropped. It can't fill a ring, and two
- * pieces that trap light between them would otherwise be traced until it fades. Wins are checked exactly.
+ * The board as the searches trace it: light below a thousandth is dropped, or two pieces that trap light would be
+ * traced until it fades. Wins are checked exactly.
  */
 const searchBoard = (level: LevelDef) => ({ ...boardOf(level), minPower: 1e-3, maxSegments: 4000 });
 
@@ -616,8 +606,7 @@ export function roomReport(level: LevelDef, ms: number, perRoom = 3): string {
   out.push('');
   out.push(`The reference solution's plan (par ${par}${evaluate(ents, t, level.goal).won ? '' : ', BUT IT DOES NOT WIN'}):`);
   for (const l of ref.lines) out.push(`  ${l}`);
-  // Shortcuts first, with a growing piece limit (each step costs about 50 times the one before),
-  // then the plans at par in the time that is left.
+  // Shortcuts first, with a growing piece limit, then the plans at par in the time that is left.
   const deadline = Date.now() + ms;
   // The shortcut search gets at most 40 % of the time, the plan hunt the rest.
   const shortcutEnd = Date.now() + ms * 0.4;
@@ -653,8 +642,7 @@ export function roomReport(level: LevelDef, ms: number, perRoom = 3): string {
     out.push(`SHORTCUT: ${shortcuts.length} win(s) with fewer pieces than par, e.g.:`);
     for (const x of shortcuts.slice(0, 3)) out.push(`  ${fmtSteps(x.steps)}`);
   } else out.push(`No shortcut ${provenUpTo === par - 1 ? 'at all' : `with up to ${provenUpTo} piece(s); more pieces were not finished`}${provenUpTo ? ' (under the room search rules below)' : ''}.`);
-  // Other plans: a beam search with the time that is left (it also finds shortcuts the room search
-  // had no time for, or that need more pieces in one room).
+  // Other plans: a beam search (it also finds shortcuts the room search had no time for).
   const left = Math.max(5000, deadline - Date.now());
   const started = Date.now();
   const hunt = planHunt(level, { maxMs: left });
@@ -695,7 +683,7 @@ function traceSteps(level: LevelDef, steps: SolutionStep[]): TraceResult {
   return trace(session.pieces as Entity[], boardOf(level));
 }
 
-export interface PlanHuntOptions {
+interface PlanHuntOptions {
   /** Boards kept after each added piece (default 400). */
   width?: number;
   maxMs?: number;
@@ -706,13 +694,10 @@ export interface PlanHuntOptions {
 }
 
 /**
- * A beam search for wins with different plans: it adds one piece at a time to every kept board,
- * anywhere the light is, and keeps the most promising `width` boards (fuller rings, more rooms
- * lit, less light thrown away). Boards with the same light count once. It finds many plans
- * quickly but proves nothing.
+ * A beam search for wins with different plans: it adds one piece at a time to every kept board, anywhere the light
+ * is, and keeps the most promising `width` boards. It finds many plans quickly but proves nothing.
  */
-
-export function planHunt(level: LevelDef, opts: PlanHuntOptions = {}): { solutions: RoomSolution[]; boards: number } {
+function planHunt(level: LevelDef, opts: PlanHuntOptions = {}): { solutions: RoomSolution[]; boards: number } {
   const plan = floorPlan(level);
   const { w, h } = level.grid;
   const exact = boardOf(level);

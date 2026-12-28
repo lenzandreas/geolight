@@ -1,8 +1,6 @@
 /**
- * The universe from afar, painted on the universe screen's canvas: each galaxy a cluster of dots
- * (gold once lit, blue-white while open, dim while locked) in its haze, joined by its trails, with a
- * label (its name in the galaxy's colour and the stars collected there, or a lock). It is painted at the camera's zoom
- * and fades out as the camera comes close, where the near layer (nearLayer.ts) takes over.
+ * The universe from afar, painted on the universe screen's canvas: each galaxy a cluster of dots in its haze, its
+ * trails and a label. It fades out as the camera comes close (nearLayer.ts takes over).
  */
 import type { Point } from './constellation';
 import { PATHS } from './dom';
@@ -24,7 +22,7 @@ export interface FarScene {
 }
 
 /** The camera: a point p of the far view at rest is at `b + a·p` on screen. */
-export interface FarCamera {
+interface FarCamera {
   a: number;
   b: Point;
 }
@@ -37,10 +35,7 @@ const DOTS = {
 } as const;
 /** How much finer than the screen the dot pictures are drawn, so they stay smooth while zooming in. */
 const DOT_DETAIL = 4;
-/**
- * The same for the labels' pictures: drawn once rather than every frame, as their text shadow is slow
- * to draw (most on canvases drawn on the CPU). Coarser than the dots: they fade out as the camera nears.
- */
+/** The same for the labels, drawn once as their text shadow is slow. Coarser: they fade out as the camera nears. */
 const LABEL_DETAIL = 2;
 /** A label's height (screen pixels at rest), and the room its text shadow takes around it. */
 const LABEL_H = 44;

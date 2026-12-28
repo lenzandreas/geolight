@@ -5,7 +5,7 @@ export interface Vec {
   y: number;
 }
 
-export const DEG = Math.PI / 180;
+const DEG = Math.PI / 180;
 
 export const add = (a: Vec, b: Vec): Vec => ({ x: a.x + b.x, y: a.y + b.y });
 export const sub = (a: Vec, b: Vec): Vec => ({ x: a.x - b.x, y: a.y - b.y });

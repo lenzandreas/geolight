@@ -1,6 +1,6 @@
 import { cross, dot, sub, type Vec } from './math';
 
-export const EPS = 1e-7;
+const EPS = 1e-7;
 
 export type Shape =
   | { kind: 'segment'; a: Vec; b: Vec }

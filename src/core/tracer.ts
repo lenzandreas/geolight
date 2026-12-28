@@ -32,7 +32,7 @@ export interface BeamSegment {
 }
 
 /** One packet of light absorbed by a receiver. */
-export interface Reception {
+interface Reception {
   c: RGB;
   /** Polarization axis in degrees, or null for unpolarized light. */
   pol: number | null;
@@ -96,24 +96,22 @@ const WARM_STEP = 0.05;
 /** A ray caught in orbit is given up after this many steps. */
 const MAX_FIELD_STEPS = 3000;
 
-/*
- * Tubes of diffuse light: bulbs, sunlight and frosted glass (see Ray.tube). How a piece changes a tube is found by asking the piece what it
- * does with a ray shifted a hair across the tube, so every piece, present or future, carries tubes
- * without code of its own. A tube is split in two where its straight-line model stops holding: its edges
- * meet a different piece, the end of a piece lies inside it, or a piece sends its edges somewhere other
- * than the model says (a lens's rim, total internal reflection, the pull of a black hole).
+/**
+ * Tubes of diffuse light (see Ray.tube). How a piece changes a tube is found by sending it a ray shifted a hair
+ * across the tube, so no piece needs code of its own for tubes. A tube is split in two where its straight-line model
+ * stops holding: its edges meet a different piece, a piece ends inside it, or a piece bends its edges otherwise than
+ * the model says.
  */
 /** How far (in radians of the fan) the probe ray is shifted across a tube. */
 const PROBE = 1e-6;
 /** Tubes are not split below this width (radians of the fan they came from). */
-export const MIN_TUBE = 0.0012;
+const MIN_TUBE = 0.0012;
 /** How far a tube's edge may stray from the straight-line model before the tube is split (radians, cells). */
 const EDGE_TURN_TOL = 1.5e-3;
 const EDGE_SHIFT_TOL = 4e-3;
 /**
- * A tube is split while it is wider (each side) than this share of a black hole's reach as it heads into
- * it, and than this share of its distance from the centre within it. Splitting is exact in straight
- * flight but only nearly so on a curving path, so tubes are made narrow before the pull takes them.
+ * A tube is split while it is wider (each side) than this share of a black hole's reach on the way in, and of its
+ * distance from the centre within: splitting is exact only in straight flight.
  */
 const TUBE_INTO_GRAVITY = 0.01;
 const TUBE_IN_GRAVITY = 0.1;
@@ -123,18 +121,17 @@ const PROBE_JUMP = 1e4;
 export type BoardEdges = 'absorb' | 'mirror' | 'wrap';
 
 /** A mirrored edge keeps half the light at each bounce, so players can count bounces and stray light fades. */
-export const EDGE_REFLECTANCE = 0.5;
+const EDGE_REFLECTANCE = 0.5;
 const edgeMirror = mirror(EDGE_REFLECTANCE);
 
 /** A wrapped edge passes on the same share as a mirrored one, so light that goes round and round fades. */
-export const WRAP_TRANSMITTANCE = 0.5;
+const WRAP_TRANSMITTANCE = 0.5;
 /** A hit this close to an edge counts as being on it (for light that leaves through a corner). */
 const WRAP_EPS = 1e-6;
 
 /**
- * A wrapped edge: the board is a torus. Light that leaves through one side comes back in at the same
- * place on the opposite side, still going the same way, with half its power. Light that leaves through
- * a corner comes back through the opposite corner.
+ * A wrapped edge: the board is a torus. Light comes back in at the same place on the opposite side (a corner: the
+ * opposite corner), going the same way, with half its power.
  */
 function edgeWrap(w: number, h: number): Interaction {
   return (ray, hit, ctx) => {
@@ -163,7 +160,7 @@ function boundary(w: number, h: number, edges: BoardEdges = 'absorb'): Surface[]
   }));
 }
 
-export function collectSurfaces(entities: Entity[], width: number, height: number, open: Set<string> = new Set(), edges: BoardEdges = 'absorb'): Surface[] {
+function collectSurfaces(entities: Entity[], width: number, height: number, open: Set<string> = new Set(), edges: BoardEdges = 'absorb'): Surface[] {
   const out = boundary(width, height, edges);
   let byId: Map<string, Entity> | null = null;
   const find = (id: string) => (byId ??= new Map(entities.map((x) => [x.id, x]))).get(id);
@@ -172,15 +169,11 @@ export function collectSurfaces(entities: Entity[], width: number, height: numbe
 }
 
 /**
- * Trace all light in the scene. Pure function of its inputs, so it can run in a
- * worker, in tests, or in a solver.
+ * Trace all light on the board (a pure function).
  *
- * Gates open while their receivers are powered. Opening a gate only ever adds
- * light, so starting with every gate shut and opening the powered ones until
- * nothing changes finds the one consistent state (a gate can't hold itself open
- * with light that only gets through once it is open).
- *
- * Glow stones work the same way: each pass lights them with what they caught in the pass before.
+ * Gates: start with every gate shut and open the powered ones until nothing changes. Opening only adds light, so this
+ * ends in the one consistent state (no gate holds itself open). Glow stones: each pass lights them with what they
+ * caught in the pass before, until the glow settles.
  */
 export function trace(entities: Entity[], opts: TraceOptions): TraceResult {
   if (!opts.dayNight) return traceHalf(entities, opts);
@@ -327,10 +320,9 @@ function warmLength(f: WarmField, o: Vec, d: Vec, t: number): number {
 }
 
 /**
- * Direction after a step of length t: gravity pulls towards its centre (judged at the step's midpoint),
- * warm air pushes away from its plate. Warm air turns the ray only for the part of the step inside it,
- * so the turn changes smoothly with where the ray runs: that lets a tube of light (see Ray.tube) spread
- * as its edges leave the warm air at different places. Diffuse light is pulled the same way by gravity.
+ * Direction after a step of length t: gravity pulls towards its centre (judged at the step's midpoint), warm air
+ * pushes away from its plate, for the part of the step inside it, so the turn changes smoothly with where the ray
+ * runs.
  */
 function bend(ray: Ray, t: number, fields: Field[]): Vec {
   return bendAt(ray.o, ray.d, !!ray.tube, t, fields);
@@ -523,11 +515,10 @@ interface ChildTube {
 }
 
 /**
- * Diffuse light passes round receivers (rings, sensors), leaving each the share of the tube it covers,
- * so a ring's light, and the glow around it, change smoothly as pieces turn instead of jumping as single
- * rays sweep past. The share is measured as an angle from the point the tube spreads from (its apex),
- * as light out of a bulb or frosted glass spreads evenly by angle (a band of sunlight: by width). Returns where along the ray each share was
- * taken, nearest first. `next` is the direction of the step that follows (for a ray bending in steps).
+ * Diffuse light passes round receivers, leaving each the share of the tube it covers, so a ring's light changes
+ * smoothly as pieces turn. The share is measured as an angle from the point the tube spreads from (sunlight: by
+ * width). Returns where along the ray each share was taken, nearest first. `next`: the direction of the step that
+ * follows (for a ray bending in steps).
  */
 function catchTube(ray: Ray, t: number, catchers: Surface[], ctx: TraceContext, touched: Set<string>, next?: Vec): { at: number; share: number }[] {
   const { dp, dd, gap } = ray.tube!;
@@ -797,10 +788,9 @@ function traceOnce(entities: Entity[], opts: TraceOptions, open: Set<string>, da
         }
         let edges: Ray['edges'];
         if (tube && tube.gap / 2 >= MIN_TUBE) {
-          // Follow the tube's two edges alongside the ray. Split where they meet something within the step,
-          // are swallowed unlike the ray, or have strayed from where the tube's model puts them. They are
-          // compared only where no edge of a field lies between them and the ray: while a tube straddles the
-          // edge of warm air, one side turns before the other, which evens out once all of it is inside.
+          // Follow the tube's two edges alongside the ray. Split where they meet something within the step, are
+          // swallowed unlike the ray, or stray from the model. While a field's edge lies between them and the ray
+          // they are not compared: one side turns before the other, which evens out.
           let ok = true;
           // Near a black hole the pull changes fast across a wide tube: keep tubes narrow next to its distance.
           for (const f of fields) {

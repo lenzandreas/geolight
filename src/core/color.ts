@@ -1,10 +1,6 @@
 /**
- * Light colour is modelled as power per spectral channel (R, G, B).
- * The total power of a ray is the sum of its channels. A white source of power 1
- * is [1/3, 1/3, 1/3]; a red source of power 1 is [1, 0, 0].
- *
- * Three channels keep the engine cheap. Should finer spectra be needed later, only
- * this module and the dispersive interactions have to change.
+ * Light colour is power per channel (R, G, B); their sum is the power of a ray. A white source of power 1 is [1/3,
+ * 1/3, 1/3], a red one [1, 0, 0].
  */
 export type RGB = [number, number, number];
 

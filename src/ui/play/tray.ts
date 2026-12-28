@@ -26,8 +26,6 @@ export class Tray {
 
   constructor(
     private session: Session,
-    /** Day/night boards: the switch, at the right end. */
-    phaseSwitch: HTMLElement | null,
     private on: TrayActions,
     /** What taking a piece off the board is called, and its icon. */
     takeOff = { label: t('removePiece'), icon: 'tray' },
@@ -41,8 +39,13 @@ export class Tray {
     this.remove = iconButton(takeOff.icon, takeOff.label, () => on.remove(), 'put-back');
     this.selBar = h('div', { class: 'sel-bar' }, this.left, this.right, this.remove);
     const dropLabel = h('div', { class: 'tray-drop-label', 'aria-hidden': 'true' }, icon(takeOff.icon), h('span', {}, takeOff.label));
-    this.el = h('footer', { class: 'tray' }, this.list, this.selBar, phaseSwitch, dropLabel);
+    this.el = h('footer', { class: 'tray' }, this.list, this.selBar, dropLabel);
     this.build();
+  }
+
+  /** Put something at the right end. */
+  append(el: HTMLElement): void {
+    this.selBar.after(el);
   }
 
   /** Draw the pieces' pictures again (a setting that changes their look). */

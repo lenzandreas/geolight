@@ -10,7 +10,7 @@ import { wrapAngle } from '../core/math';
 import { boardOf, rotationStepOf, type LevelDef, type LockMode, type SolutionStep } from '../level/schema';
 import { ActiveClock } from './activeClock';
 
-export type PieceLock = LockMode | 'tray';
+type PieceLock = LockMode | 'tray';
 
 /** The level editor: what the player will do with a piece: place it, turn it, or leave it alone. */
 export type PieceRole = 'tray' | 'turn' | 'fixed';

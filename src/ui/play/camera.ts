@@ -1,7 +1,4 @@
-/**
- * The camera over the board (docs/ROOMS-GALAXY.md, "Display"): it zooms, pans and glides. In rooms
- * levels a tap on a room in the overview glides into it.
- */
+/** The camera over the board: it zooms, pans and glides. In rooms levels a tap on a room in the overview glides into it. */
 import { sound } from '../../audio/sound';
 import type { Vec } from '../../core/math';
 import { t } from '../../i18n';

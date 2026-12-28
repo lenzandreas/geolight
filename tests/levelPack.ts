@@ -9,9 +9,8 @@ import { setUp } from '../src/level/design';
 import { boardOf } from '../src/level/schema';
 
 /**
- * The checks every level of the pack must pass. They take most of the test run (the one-piece
- * search above all), and Vitest runs test files side by side, so they are split over several
- * files (`levels-<n>.test.ts`): `shard` of `shards` takes every `shards`-th level.
+ * The checks every level of the pack must pass, split over several files (`levels-<n>.test.ts`) that Vitest runs side
+ * by side: `shard` of `shards` takes every `shards`-th level.
  */
 export function levelPackTests(shard: number, shards: number): void {
 describe(`level pack (${shard + 1}/${shards})`, () => {

@@ -22,7 +22,7 @@ for (let i = 0; i < rest.length; i++) {
 const usage = `Usage:
   npm run level -- show  <id | file.json> [--solve] [--place type@x,y@angle]... [--turn id@angle]... [--move id@x,y]...
   npm run level -- check <id | file.json> [--deep]
-  npm run level -- rooms <id | file.json> [--ms N] [--per-room K]   floor plan, plans and shortcuts of a level made of rooms (docs/ROOMS-GALAXY.md)
+  npm run level -- rooms <id | file.json> [--ms N] [--per-room K]   floor plan, plans and shortcuts of a level made of rooms (docs/GALAXIES.md)
   npm run level -- pieces <world>      which pieces a world's levels may and must use
   npm run level -- list                worlds and their levels
 Examples:

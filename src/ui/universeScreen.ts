@@ -1,13 +1,10 @@
 /**
- * The universe: every galaxy on one map, drawn on one canvas through one camera. Up close it shows
- * each world's card (nearLayer.ts); from afar, each galaxy as a cluster of dots with a label
- * (farLayer.ts); in between, one fades into the other. A wheel, a pinch, a drag and + and - move the
- * camera; the views the app asks for (a galaxy, or all of them) are camera moves too.
+ * The universe: every galaxy on one map, drawn on one canvas through one camera. Up close it shows each world's card
+ * (nearLayer.ts), from afar each galaxy as a cluster of dots (farLayer.ts), fading from one to the other. The views
+ * the app asks for are camera moves too.
  *
- * Drawing it all on a canvas, each frame, only what is on screen, keeps zooming smooth on a phone:
- * a page of cards would have to be redrawn by the browser at every new zoom. Clicks are found on the
- * canvas, and a list of buttons hidden from sight gives the keyboard and screen readers the same
- * worlds and galaxies. The stars behind stay still.
+ * A canvas keeps zooming smooth on phones: DOM cards would be redrawn at every zoom. Clicks are found on it, and
+ * visually hidden buttons serve the keyboard and screen readers.
  */
 import type { Campaign } from '../game/campaign';
 import type { Progress } from '../game/progress';
@@ -478,9 +475,8 @@ export function universeScreen(o: UniverseOptions): UniverseScreen {
     }
     rest();
   };
-  // A tap opens what it is on only at its click, not at pointerup: the click that follows a touch
-  // would otherwise land on the screen just opened and press whatever lies under the finger there (a
-  // level's star). If no click comes (a browser that sends none), the tap goes through a little later.
+  // A tap opens what it is on only at its click: after opening at pointerup, the click that follows a touch would
+  // press whatever the new screen has there. If no click comes, the tap goes through a little later.
   let tap: { p: Point; timer: number } | null = null;
   const tapped = (p: Point) => {
     if (tap) clearTimeout(tap.timer);
@@ -581,10 +577,8 @@ function trailState(campaign: Campaign, from: string, to: string): string {
 }
 
 /**
- * The far view's drawing: each galaxy a cluster of dots in its haze, with its trails and a label (its
- * name and the stars collected there, or a lock) placed where it covers the least. `k` is the
- * screen pixels per map pixel and `fo` where the map's corner lies on screen. Also each galaxy's label
- * box (screen pixels at rest) and its text for screen readers and tooltips.
+ * The far view's drawing, each galaxy's label box (screen pixels at rest) and its text for screen readers. `k`:
+ * screen pixels per map pixel; `fo`: where the map's corner lies on screen.
  */
 function farDrawing(campaign: Campaign, progress: Progress, geo: Universe, k: number, fo: Point, compact: boolean): { scene: FarScene; labelBoxes: Map<string, { x: number; y: number; w: number; h: number }>; labels: Map<string, string> } {
   const type = labelFont(compact);
@@ -667,9 +661,8 @@ function labelSpots(geo: Universe, k: number, fo: Point, galaxyOf: Map<string, s
 }
 
 /**
- * Where each galaxy's label goes in the far view (screen pixels): the free sky closest to its dots,
- * by preference in line with their middle, away from the screen's edges, other labels, dots and
- * trails, and nearer its own galaxy than any other. Tried on a grid of places on and round the galaxy.
+ * Where each galaxy's label goes in the far view (screen pixels): the free sky closest to its dots, clear of the
+ * screen's edges, other labels, dots and trails, and nearer its own galaxy than any other.
  */
 function placeLabels(geo: Universe, k: number, fo: Point, galaxyOf: Map<string, string>, sizes: Map<string, { w: number; h: number }>): Map<string, Point> {
   const screen = (p: Point): Point => ({ x: fo.x + k * p.x, y: fo.y + k * p.y });

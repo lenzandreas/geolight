@@ -1,14 +1,12 @@
 /**
- * Geometry of the universe, the one map that holds every galaxy, free of the DOM so it can be
- * tested. Each galaxy's worlds keep their own `map` layout, shifted by the galaxy's origin; one
- * star-map layout then places every card and every trail, those between galaxies (bridges) included.
- * The galaxy view shows it at full size, the universe view shrinks the same picture to fit the screen.
+ * Geometry of the universe, free of the DOM: every galaxy's worlds, shifted by its origin, in one star-map layout.
+ * The galaxy view shows it at full size, the universe view shrunk to the screen.
  */
 import type { GalaxyDef, WorldDef } from '../level/worlds';
 import type { Point } from './constellation';
 import { mapGeometry, type MapGeometry, type Rect } from './skyGeometry';
 
-export interface Region {
+interface Region {
   galaxy: string;
   /** Round the galaxy's cards, with room for its haze. */
   bounds: Rect;
@@ -20,7 +18,7 @@ export interface Universe extends MapGeometry {
 }
 
 /** Room round a galaxy's outermost cards that still belongs to it. */
-export function regionPad(compact: boolean): number {
+function regionPad(compact: boolean): number {
   return compact ? 44 : 64;
 }
 

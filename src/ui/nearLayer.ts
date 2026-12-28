@@ -1,9 +1,7 @@
 /**
- * The universe up close, painted on the universe screen's canvas: each galaxy's title, the trails,
- * and every world's card with its small constellation, name and stars. It is painted from the
- * map's data at the camera's zoom, each frame, and only what is on screen: a few dozen cards, trails
- * and texts, sharp at any zoom, with nothing for the browser to redraw. The nebulae and the cards'
- * halos, all soft haze, are painted once on a backdrop under the canvas that the camera only moves.
+ * The universe up close, painted on the universe screen's canvas each frame, only what is on screen: galaxy titles,
+ * trails, and every world's card. The nebulae and the cards' halos are painted once, on a backdrop the camera only
+ * moves.
  */
 import type { Campaign } from '../game/campaign';
 import type { Progress } from '../game/progress';
@@ -56,11 +54,7 @@ interface Line {
 }
 
 export interface NearLayer {
-  /**
-   * The nebulae and the cards' halos, painted once on a canvas of their own that goes under the map's
-   * canvas: `place` moves it with the camera as a whole, so the browser's compositor moves it, and
-   * none of that haze is painted again on any frame.
-   */
+  /** The nebulae and the cards' halos, on a canvas of their own under the map's; `place` moves it with the camera. */
   backdrop: HTMLCanvasElement;
   /** Puts the backdrop where the camera shows it, at the near view's opacity. */
   place(cam: Camera, alpha: number): void;

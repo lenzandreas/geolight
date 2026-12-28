@@ -12,7 +12,7 @@ export interface Count {
   all: number;
 }
 
-export interface GalaxyStatistics {
+interface GalaxyStatistics {
   galaxy: GalaxyDef;
   open: boolean;
   levels: Count;

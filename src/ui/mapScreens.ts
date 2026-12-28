@@ -94,8 +94,8 @@ function shadowButton(o: WorldScreenOptions): HTMLElement | null {
 }
 
 /**
- * The shapes a star's name can take on the world screen: wrapped to at most `max` pixels, and with one
- * line more. Each is as narrow as its lines allow ("The Long / Way Up", not "The Long Way / Up").
+ * The shapes a star's name can take on the world screen: wrapped to at most `max` pixels, and with one line more,
+ * each as narrow as its lines allow.
  */
 function labelShapes(text: string, font: string, max: number): Array<{ w: number; lines: number }> {
   const shapes = [wrapLabel(text, font, max)];

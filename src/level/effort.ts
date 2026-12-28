@@ -1,14 +1,6 @@
 /**
- * How long a person needs to solve a level, estimated by simulating one.
- *
- * The simulated player builds the reference solution one move at a time. Before
- * each move they look at every move they could make now (a tray piece on a cell the
- * light reaches, a pre-placed piece turned) and try them, the most promising first,
- * until they make the right one. The level's effort is the number of tries this
- * takes, added up over the whole solution.
- *
- * The rules (which moves a player foresees, which they must try to see) and how they were
- * fitted to players' ratings are in docs/DIFFICULTY.md.
+ * How long a person needs to solve a level, in tries, estimated by simulating one. The model and how it was fitted
+ * are in docs/DIFFICULTY.md.
  */
 import { evaluate, type Evaluation } from '../core/rules';
 import { getType, occupiedCells } from '../core/registry';
@@ -25,10 +17,8 @@ import { anglesFor, litCells } from './solver';
 const TRACE_OF_LIGHT = 5e-4;
 
 /**
- * How good a board looks to a player before they count amounts: more rings with their light on them are
- * better, and for a ring that gets nothing yet, light passing closer to it is better. A ring with too
- * little light looks as good as a full one: players see that light will reach a ring, not how much of it.
- * A tripped sensor looks bad. On a day/night board every target counts once for each half it is in.
+ * How good a board looks to a player who has not counted amounts: rings with light on them, and light passing close
+ * to those without. A ring with too little light looks as good as a full one; a tripped sensor looks bad.
  */
 function looksGood(entities: Entity[], t: TraceResult, ev: Evaluation, w: number, h: number): number {
   let sum = 0;
@@ -91,7 +81,7 @@ const MODEL = {
 };
 
 /** The grades and the effort (in tries) at which each begins. */
-export const GRADES: ReadonlyArray<{ grade: number; from: number; name: string }> = [
+const GRADES: ReadonlyArray<{ grade: number; from: number; name: string }> = [
   { grade: 1, from: 0, name: 'trivial' },
   { grade: 2, from: 10, name: 'easy' },
   { grade: 3, from: 50, name: 'medium' },
@@ -101,7 +91,7 @@ export const GRADES: ReadonlyArray<{ grade: number; from: number; name: string }
 /** Effort a level needs to count as hard. */
 export const EFFORT_BAR = 120;
 
-export function gradeOf(tries: number): { grade: number; name: string } {
+function gradeOf(tries: number): { grade: number; name: string } {
   return [...GRADES].reverse().find((g) => tries >= g.from)!;
 }
 
@@ -257,7 +247,7 @@ function triesUntil(moves: Move[], goals: Set<Move>, seed: string, lure?: number
   return sum / MODEL.samples;
 }
 
-export interface EffortStep {
+interface EffortStep {
   step: SolutionStep;
   /** Expected tries for this move. */
   tries: number;

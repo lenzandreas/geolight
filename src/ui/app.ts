@@ -10,23 +10,25 @@ import { statistics } from '../game/statistics';
 import { isRoomsLevel } from '../level/rooms';
 import { detectLanguage, isLanguage, language, loc, onLanguageChange, setLanguage, t } from '../i18n';
 import { openPages } from '../notebook/pages';
-import { dailyId, dailyKey, dayName, isPlayableDay, previousKey } from '../level/daily';
+import { dailyId, dailyKey, dayName, isPlayableDay, previousKey, WEEK, weekdayOf } from '../level/daily';
 import type { LevelDef } from '../level/schema';
 import { colourMarks } from '../render/colourMarks';
 import { GALAXIES, LEVELS, WORLDS } from '../levels';
 import { archiveScreen, monthOf } from './archiveScreen';
 import { loadDaily, readyDaily } from './dailyLoader';
 import { restoreOverlay } from './backupCard';
-import { h, iconButton, overlay } from './dom';
+import { h, overlay } from './dom';
 import { EditorScreen } from './edit/editorScreen';
 import { ownLevelsScreen } from './edit/ownLevelsScreen';
 import { GameScreen, type GameScreenOptions } from './gameScreen';
 import { worldScreen } from './mapScreens';
+import type { HeaderOptions } from './play/header';
 import type { WinCard } from './play/winCard';
 import { universeScreen, type UniverseScreen, type UniverseView } from './universeScreen';
 import { hasNewPage, notebookScreen, pageCard, pageId, pagesBeside, type AnyPage, type NotebookTab } from './notebookScreen';
 import { settingsOverlay } from './settings';
 import { statisticsScreen } from './statisticsScreen';
+import { waitingScreen } from './waitingScreen';
 
 type Route =
   | { name: 'menu' }
@@ -56,7 +58,7 @@ export class App {
   private current: Screen | null = null;
   /** The level in progress, kept across screen rebuilds (language switch). */
   private live: { id: string; session: Session; stop?: () => void } | null = null;
-  /** Rooms levels left half done (docs/ROOMS-GALAXY.md). */
+  /** Rooms levels left half done. */
   private boards = new BoardSaves();
   private own = new OwnLevels();
   private route: Route = { name: 'menu' };
@@ -508,43 +510,49 @@ export class App {
   }
 
   private daily(key: string): Screen {
+    const past = key !== dailyKey();
+    const leave = () => this.go({ name: past ? 'archive' : 'menu' });
+    if (past) this.archiveMonth = monthOf(key);
+    const header = {
+      kicker: t('daily'),
+      // From a past day, back leads to the calendar anyway.
+      link: past ? undefined : { label: t('dailyArchive'), open: () => this.go({ name: 'archive' }) },
+      onExit: leave,
+    };
     const puzzle = readyDaily(key);
-    if (!puzzle) return this.waitForDaily(key);
+    if (!puzzle) return this.waitForDaily(key, header);
     // The day's tip explains its piece: show it at once to players who haven't met that piece yet.
     const campaign = this.campaign();
     const met = new Set<string>(openPages(WORLDS, (w) => campaign.worldOpen(w)).map((p) => p.piece));
     const level = { ...puzzle, introOnStart: (puzzle.solution ?? []).some((s) => s.type && !met.has(s.type)) };
-    const past = key !== dailyKey();
-    const leave = () => this.go({ name: past ? 'archive' : 'menu' });
-    if (past) this.archiveMonth = monthOf(key);
     return this.play({
+      ...header,
       level,
-      kicker: t('daily'),
-      // From a past day, back leads to the calendar anyway.
-      link: past ? undefined : { label: t('dailyArchive'), open: () => this.go({ name: 'archive' }) },
       winCard: () => ({ text: t(past ? 'dailyPastDone' : 'dailyDone'), nextLabel: t(past ? 'dailyArchive' : 'back'), next: leave }),
       // A puzzle begun on its day still counts for that day when it is solved after midnight.
       onFirstSolve: (session) => {
         if (dailyKey(new Date(session.stats.startedAt)) !== key) this.progress.markLate(key);
       },
-      onExit: leave,
       replay: { name: 'daily', key },
     });
   }
 
-  /** While a day's puzzle is being made (a moment, mostly too short to see). */
-  private waitForDaily(key: string): Screen {
-    const back = () => this.go({ name: key === dailyKey() ? 'menu' : 'archive' });
-    const screen: Screen = {
-      el: h(
-        'section',
-        { class: 'screen waiting-screen' },
-        h('header', { class: 'page-header' }, iconButton('back', t('back'), back), h('h1', {}, dayName(key, language()), h('small', {}, t('daily')))),
-        h('p', { role: 'status' }, t('dailyLoading')),
-      ),
-    };
+  /** While a day's puzzle is being made (a moment, mostly too short to see): its board, still empty. */
+  private waitForDaily(key: string, header: Omit<HeaderOptions, 'onSettings'>): Screen {
+    const screen: Screen = waitingScreen({
+      ...header,
+      name: dayName(key, language()),
+      grid: WEEK[weekdayOf(key)],
+      quality: this.progress.data.settings.quality,
+      message: t('dailyLoading'),
+      onSettings: () => this.openSettings(),
+    });
+    const since = performance.now();
     void loadDaily(key).then(() => {
-      if (this.current === screen) this.go(this.route, false);
+      if (this.current !== screen) return;
+      this.go(this.route, false);
+      // The puzzle takes the empty board's place: it goes on with the fade-in instead of starting it again.
+      this.current.el.style.animationDelay = `${since - performance.now()}ms`;
     });
     return screen;
   }
@@ -608,7 +616,7 @@ export class App {
       draft: this.own.get(id)!,
       palette: offered(met, galaxyOpen('glow')),
       edges: [...(galaxyOpen('echo') ? (['mirror'] as const) : []), ...(galaxyOpen('loop') ? (['wrap'] as const) : [])],
-      settings: this.progress.data.settings,
+      settings: () => this.progress.data.settings,
       onSave: (draft) => this.own.save(draft),
       onRebuild: () => this.go({ name: 'edit', id }, false),
       onTry: () => this.startTry(id),

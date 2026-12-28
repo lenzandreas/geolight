@@ -53,8 +53,8 @@ export class Campaign {
   private openCache: Map<WorldDef, boolean> | null = null;
 
   /**
-   * The campaign as it stands now, for a screen that asks about every world many times over: each world is
-   * looked at once, together with the worlds that lead to it. It doesn't see levels solved later.
+   * The campaign as it stands now, for a screen that asks about every world many times: it caches, and does not see
+   * levels solved later.
    */
   snapshot(): Campaign {
     const copy: Campaign = Object.assign(Object.create(Campaign.prototype), this);
