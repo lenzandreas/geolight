@@ -33,7 +33,7 @@ import { boardOf, rotationStepOf, type LevelDef, type SolutionStep } from './sch
 import { endsOfPlacedLight, followBest, isTurnable, ownStep, SearchBudget, trayPieces, trayStep, tryPlacements, type Placement, type TrayPiece } from './search';
 import { anglesFor, cellsCrossed, litCells, progressOf } from './solver';
 
-export interface Port {
+interface Port {
   id: number;
   cells: number[];
   /** Rooms on either side (usually two). */
@@ -45,7 +45,7 @@ export interface Port {
   ends?: { cell: number; angle: number }[];
 }
 
-export interface Room {
+interface Room {
   id: number;
   /** A, B, C, … in reading order. */
   name: string;
@@ -195,8 +195,8 @@ export function floorPlan(level: LevelDef): FloorPlan {
 }
 
 /** A board this large, with at least two rooms of ROOM_MIN_CELLS, is a rooms level (the Rooms galaxy); walls in smaller levels only make nooks. */
-export const ROOMS_MIN_BOARD = 140;
-export const ROOM_MIN_CELLS = 25;
+const ROOMS_MIN_BOARD = 140;
+const ROOM_MIN_CELLS = 25;
 
 /** Is this a rooms level: a large board divided into real rooms? */
 export function isRoomsLevel(level: LevelDef, plan: FloorPlan = floorPlan(level)): boolean {
@@ -204,7 +204,7 @@ export function isRoomsLevel(level: LevelDef, plan: FloorPlan = floorPlan(level)
 }
 
 /** The floor plan as text: rooms by letter, doorways by number, walls as ##. */
-export function drawPlan(plan: FloorPlan): string {
+function drawPlan(plan: FloorPlan): string {
   const lines: string[] = [];
   const head = Array.from({ length: plan.w }, (_, x) => String(x).padStart(3)).join('');
   lines.push(`    x${head}`);
@@ -266,7 +266,7 @@ export function planOf(plan: FloorPlan, t: TraceResult): Map<string, [number, nu
 const COLOUR_NAMES: Record<string, string> = { '111': 'white', '100': 'red', '010': 'green', '001': 'blue', '110': 'yellow', '011': 'cyan', '101': 'magenta' };
 
 /** Light as a fraction with a small power-of-two denominator where it is one (½, ¼, ⅛ of a source), else a decimal. */
-export function amount(v: number): string {
+function amount(v: number): string {
   for (const d of [1, 2, 4, 8, 16, 32, 64]) {
     const n = Math.round(v * d);
     if (n > 0 && Math.abs(v * d - n) < 1e-6) return d === 1 ? `${n}` : `${n}/${d}`;
@@ -295,7 +295,7 @@ export function describePlan(plan: FloorPlan, flows: Map<string, [number, number
   return { key, lines };
 }
 
-export interface RoomSolution {
+interface RoomSolution {
   steps: SolutionStep[];
   /** Tray pieces used. */
   pieces: number;
@@ -695,7 +695,7 @@ function traceSteps(level: LevelDef, steps: SolutionStep[]): TraceResult {
   return trace(session.pieces as Entity[], boardOf(level));
 }
 
-export interface PlanHuntOptions {
+interface PlanHuntOptions {
   /** Boards kept after each added piece (default 400). */
   width?: number;
   maxMs?: number;
@@ -712,7 +712,7 @@ export interface PlanHuntOptions {
  * quickly but proves nothing.
  */
 
-export function planHunt(level: LevelDef, opts: PlanHuntOptions = {}): { solutions: RoomSolution[]; boards: number } {
+function planHunt(level: LevelDef, opts: PlanHuntOptions = {}): { solutions: RoomSolution[]; boards: number } {
   const plan = floorPlan(level);
   const { w, h } = level.grid;
   const exact = boardOf(level);

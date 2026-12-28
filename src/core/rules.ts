@@ -19,7 +19,7 @@ export interface GoalDef {
   [key: string]: unknown;
 }
 
-export type GoalRule = (targets: TargetStatus[], goal: GoalDef) => boolean;
+type GoalRule = (targets: TargetStatus[], goal: GoalDef) => boolean;
 
 const goals = new Map<string, GoalRule>();
 export function registerGoal(type: string, rule: GoalRule): void {

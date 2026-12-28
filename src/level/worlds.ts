@@ -39,7 +39,7 @@ export function levelRoutes(world: Pick<WorldDef, 'levels' | 'bonus'>): Map<stri
 /** A star in a constellation's `lines`: a level number from 1, or a letter for an extra star. */
 export type StarRef = { level: number } | { extra: number };
 
-export function parseStarRef(token: string): StarRef {
+function parseStarRef(token: string): StarRef {
   if (/^[1-9][0-9]*$/.test(token)) return { level: Number(token) - 1 };
   if (/^[a-z]$/.test(token)) return { extra: token.charCodeAt(0) - 97 };
   throw new Error(`Bad star "${token}" in a constellation's lines`);

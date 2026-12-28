@@ -91,7 +91,7 @@ const MODEL = {
 };
 
 /** The grades and the effort (in tries) at which each begins. */
-export const GRADES: ReadonlyArray<{ grade: number; from: number; name: string }> = [
+const GRADES: ReadonlyArray<{ grade: number; from: number; name: string }> = [
   { grade: 1, from: 0, name: 'trivial' },
   { grade: 2, from: 10, name: 'easy' },
   { grade: 3, from: 50, name: 'medium' },
@@ -101,7 +101,7 @@ export const GRADES: ReadonlyArray<{ grade: number; from: number; name: string }
 /** Effort a level needs to count as hard. */
 export const EFFORT_BAR = 120;
 
-export function gradeOf(tries: number): { grade: number; name: string } {
+function gradeOf(tries: number): { grade: number; name: string } {
   return [...GRADES].reverse().find((g) => tries >= g.from)!;
 }
 
@@ -257,7 +257,7 @@ function triesUntil(moves: Move[], goals: Set<Move>, seed: string, lure?: number
   return sum / MODEL.samples;
 }
 
-export interface EffortStep {
+interface EffortStep {
   step: SolutionStep;
   /** Expected tries for this move. */
   tries: number;

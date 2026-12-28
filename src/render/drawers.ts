@@ -11,7 +11,7 @@ import { param, type Entity } from '../core/types';
 import { drawColourMark } from './colourMarks';
 import { lightColor, maskColor, rgba, type Theme } from './theme';
 
-export interface DrawContext {
+interface DrawContext {
   ctx: CanvasRenderingContext2D;
   theme: Theme;
   /**

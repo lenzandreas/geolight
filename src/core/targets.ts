@@ -31,7 +31,7 @@ export interface TargetStatus {
   pixels?: PixelStatus[];
 }
 
-export interface PixelStatus {
+interface PixelStatus {
   /** Colours the pixel should show; all zero for a pixel that must stay dark. */
   want: RGB;
   got: RGB;

@@ -12,7 +12,7 @@ export const absorb: Interaction = () => {};
  * beam's frame over, so an axis at α leaves at −α (0° and 90° stay). Exact for a mirror; total internal
  * reflection really leaves light slightly elliptical between those angles, which this does not model.
  */
-export const reflectedPol = (pol: number | null | undefined): number | null => (pol === null || pol === undefined ? null : (180 - pol) % 180);
+const reflectedPol = (pol: number | null | undefined): number | null => (pol === null || pol === undefined ? null : (180 - pol) % 180);
 
 /** Unit normal of a segment surface (precomputed when available). */
 export function surfaceNormal(s: Surface): Vec {
@@ -118,7 +118,7 @@ function refractOne(ray: Ray, hit: Hit, ctx: TraceContext, outward: Vec, index: 
 }
 
 /** Share of light a polarizer with axis `axis` lets through (Malus's law; half for unpolarized light). */
-export function malus(pol: number | null | undefined, axis: number): number {
+function malus(pol: number | null | undefined, axis: number): number {
   if (pol === null || pol === undefined) return 0.5;
   const d = ((pol - axis) * Math.PI) / 180;
   return Math.cos(d) ** 2;
@@ -158,7 +158,7 @@ export function polarizingSplitter(axis = 0): Interaction {
 }
 
 /** Wavelength in nanometres that stands for each light channel (red, green, blue). */
-export const WAVELENGTH: RGB = [650, 530, 450];
+const WAVELENGTH: RGB = [650, 530, 450];
 
 /**
  * Transmission diffraction grating with `spacing` nanometres between lines. Light

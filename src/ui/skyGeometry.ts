@@ -55,7 +55,7 @@ function rectDistance(p: Point, r: Rect): number {
 }
 
 /** Smallest distance between a curve and a set of rectangles, sampled finely. */
-export function curveClearance(c: Trail['curve'], obstacles: Rect[], samples = 120): number {
+function curveClearance(c: Trail['curve'], obstacles: Rect[], samples = 120): number {
   const pts = Array.from({ length: samples + 1 }, (_, i) => bezierAt(c, i / samples));
   const box = boundsOf(pts);
   let best = Infinity;

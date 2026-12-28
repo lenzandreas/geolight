@@ -37,7 +37,7 @@ export function shareCard(draft: Draft, onClose: () => void): { card: HTMLElemen
   return { card, focus: copy };
 }
 
-export type EnterError = 'broken' | 'newer' | 'unplayable';
+type EnterError = 'broken' | 'newer' | 'unplayable';
 
 export interface EnterCardOptions {
   /** Open the level in a code, or say what is wrong with it. */

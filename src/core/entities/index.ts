@@ -14,12 +14,12 @@ import { param, type Entity, type EntityType, type Interaction, type Ray, type S
 import { centre, pushPolygon, regularPolygon, rotatedRect, thinSegment } from './shapes';
 
 export const THIN_LEN = 0.9;
-export const SINK_RADIUS = 0.32;
-export const SENSOR_RADIUS = 0.28;
+const SINK_RADIUS = 0.32;
+const SENSOR_RADIUS = 0.28;
 
 /* ---------- Sources ---------- */
 
-export const Laser: EntityType = {
+const Laser: EntityType = {
   id: 'laser',
   category: 'source',
   /** pol: polarization axis in degrees, or null for unpolarized light. */
@@ -48,7 +48,7 @@ function emitAround(e: Entity, n: number, r: number, c: RGB, out: Ray[]): void {
   }
 }
 
-export const Bulb: EntityType = {
+const Bulb: EntityType = {
   id: 'bulb',
   category: 'source',
   defaults: { color: 'white', power: 1, rays: 90 },
@@ -63,7 +63,7 @@ export const Bulb: EntityType = {
 };
 
 /** A window of sunlight: a wide band of parallel rays. */
-export const Sun: EntityType = {
+const Sun: EntityType = {
   id: 'sun',
   category: 'source',
   defaults: { color: 'white', power: 1, width: 3, rays: 90 },
@@ -91,7 +91,7 @@ export const Sun: EntityType = {
 
 /* ---------- Targets ---------- */
 
-export const Sink: EntityType = {
+const Sink: EntityType = {
   id: 'sink',
   category: 'target',
   /**
@@ -108,7 +108,7 @@ export const Sink: EntityType = {
 };
 
 /** Must stay dark: lighting it above `limit` fails the level. */
-export const Sensor: EntityType = {
+const Sensor: EntityType = {
   id: 'sensor',
   category: 'target',
   defaults: { limit: 0.02 },
@@ -137,7 +137,7 @@ export function screenRun(e: Entity): Vec {
  * need: light a white pixel needs (each wanted colour must bring a third of it).
  * limit: the most light a colour that is not wanted may bring.
  */
-export const Screen: EntityType = {
+const Screen: EntityType = {
   id: 'screen',
   category: 'target',
   defaults: { pattern: 'w', need: 0.3, limit: 0.02 },
@@ -170,7 +170,7 @@ function thin(e: Entity, interact: Interaction, out: Surface[]): void {
   out.push({ shape: { kind: 'segment', a: s.a, b: s.b }, entity: e, interact, normal: s.n });
 }
 
-export const Mirror: EntityType = {
+const Mirror: EntityType = {
   id: 'mirror',
   category: 'optic',
   defaults: { reflectance: 1 },
@@ -180,7 +180,7 @@ export const Mirror: EntityType = {
   },
 };
 
-export const Splitter: EntityType = {
+const Splitter: EntityType = {
   id: 'splitter',
   category: 'optic',
   defaults: { ratio: 0.5 },
@@ -190,7 +190,7 @@ export const Splitter: EntityType = {
   },
 };
 
-export const Filter: EntityType = {
+const Filter: EntityType = {
   id: 'filter',
   category: 'optic',
   defaults: { color: 'red' },
@@ -201,7 +201,7 @@ export const Filter: EntityType = {
 };
 
 /** Colour mirror: reflects its colour, lets every other colour pass. */
-export const Dichroic: EntityType = {
+const Dichroic: EntityType = {
   id: 'dichroic',
   category: 'optic',
   defaults: { color: 'red' },
@@ -212,7 +212,7 @@ export const Dichroic: EntityType = {
 };
 
 /** Transmission diffraction grating; `spacing` is the line spacing in nanometres (1000 = 1000 lines per mm). */
-export const Grating: EntityType = {
+const Grating: EntityType = {
   id: 'grating',
   category: 'optic',
   defaults: { spacing: 1000 },
@@ -223,7 +223,7 @@ export const Grating: EntityType = {
 };
 
 /** Ideal thin lens. f > 0 converges, f < 0 diverges. Focal length in cells. */
-export const Lens: EntityType = {
+const Lens: EntityType = {
   id: 'lens',
   category: 'optic',
   defaults: { f: 2 },
@@ -235,7 +235,7 @@ export const Lens: EntityType = {
 };
 
 /** Ideal concave mirror (f > 0) with an absorbing back. */
-export const CurvedMirror: EntityType = {
+const CurvedMirror: EntityType = {
   id: 'curvedMirror',
   category: 'optic',
   defaults: { f: 1.5 },
@@ -246,7 +246,7 @@ export const CurvedMirror: EntityType = {
 };
 
 /** Triangular prism; per-channel refractive index gives dispersion. */
-export const Prism: EntityType = {
+const Prism: EntityType = {
   id: 'prism',
   category: 'optic',
   defaults: { n: [1.38, 1.5, 1.64], radius: 0.46 },
@@ -258,7 +258,7 @@ export const Prism: EntityType = {
 };
 
 /** Square glass block, no dispersion: shifts and bends beams. */
-export const GlassBlock: EntityType = {
+const GlassBlock: EntityType = {
   id: 'block',
   category: 'optic',
   defaults: { n: 1.5, size: 0.8 },
@@ -275,7 +275,7 @@ export const GlassBlock: EntityType = {
  * degrees, centred on the way the pane faces on its far side; the beam's own angle doesn't
  * matter, only where it hits. Scattered light is unpolarized.
  */
-export const Diffuser: EntityType = {
+const Diffuser: EntityType = {
   id: 'diffuser',
   category: 'optic',
   defaults: { rays: 24, spread: 40 },
@@ -288,7 +288,7 @@ export const Diffuser: EntityType = {
 export const POLARIZER_RADIUS = 0.34;
 
 /** Polarizing disc. Its axis is the entity angle (mod 180); light crosses it from any side. */
-export const Polarizer: EntityType = {
+const Polarizer: EntityType = {
   id: 'polarizer',
   category: 'optic',
   defaults: {},
@@ -306,7 +306,7 @@ export const CUBE_AXIS = 0;
  * mirror. Which polarization passes is fixed by the coating (CUBE_AXIS), not by how the cube
  * is turned: turning it only changes where the mirrored part goes.
  */
-export const PolCube: EntityType = {
+const PolCube: EntityType = {
   id: 'polCube',
   category: 'optic',
   defaults: {},
@@ -324,7 +324,7 @@ export const SHADOW_FACTOR = (3 * Math.sqrt(3)) / 2;
  * closer it passes) and light that comes within its shadow is swallowed.
  * rs: Schwarzschild radius in cells. reach: how far its pull is counted.
  */
-export const BlackHole: EntityType = {
+const BlackHole: EntityType = {
   id: 'blackHole',
   category: 'optic',
   defaults: { rs: 0.2, reach: 2 },
@@ -341,13 +341,13 @@ export const HEATER_DEPTH = 0.22;
 /** Warm air reaches across the whole cell in front of the plate. */
 export const WARM_FAR = 1.5;
 /** A beam passing along the plate turns by this much per cell: 15° across one plate. */
-export const WARM_TURN = Math.PI / 12;
+const WARM_TURN = Math.PI / 12;
 
 /**
  * A hot plate. It faces `angle`, and the air in front of it is warm: light passing through that
  * air curves away from the plate, as it does over a hot road. The plate itself absorbs.
  */
-export const Heater: EntityType = {
+const Heater: EntityType = {
   id: 'heater',
   category: 'optic',
   defaults: {},
@@ -363,7 +363,7 @@ export const Heater: EntityType = {
 };
 
 /** A small absorbing block the player can place to shade things. */
-export const Blocker: EntityType = {
+const Blocker: EntityType = {
   id: 'blocker',
   category: 'optic',
   defaults: { size: 0.56 },
@@ -382,7 +382,7 @@ export const SLIT_THICKNESS = 0.18;
  * A one-cell barrier with a narrow opening. It faces `angle` (light passes along it);
  * `gap` is the opening width and `offset` shifts it sideways (in cells).
  */
-export const Slit: EntityType = {
+const Slit: EntityType = {
   id: 'slit',
   category: 'structure',
   defaults: { gap: 0.2, offset: 0 },
@@ -420,7 +420,7 @@ function blockSurfaces(e: Entity, w: number, h: number, out: Surface[]): void {
 }
 
 /** Axis-aligned absorbing wall covering w×h cells from its anchor cell. */
-export const Wall: EntityType = {
+const Wall: EntityType = {
   id: 'wall',
   category: 'structure',
   defaults: { w: 1, h: 1 },
@@ -436,7 +436,7 @@ export const Wall: EntityType = {
 export const PHOTOCELL_SIZE = 0.5;
 
 /** A small solar panel. It is powered once it receives `required`; gates listen to it. */
-export const Photocell: EntityType = {
+const Photocell: EntityType = {
   id: 'photocell',
   category: 'structure',
   defaults: { required: 0.1 },
@@ -454,7 +454,7 @@ export function gateInputs(e: Entity): string[] {
 }
 
 /** A wall section (w×h cells) that opens while every receiver in `by` is powered. */
-export const Gate: EntityType = {
+const Gate: EntityType = {
   id: 'gate',
   category: 'structure',
   defaults: { w: 1, h: 1, by: [] },
@@ -471,14 +471,14 @@ export const Gate: EntityType = {
   },
 };
 
-export const PHOSPHOR_RADIUS = 0.3;
+const PHOSPHOR_RADIUS = 0.3;
 
 /**
  * Which channels a glow stone turns into its own colour: only light bluer than its glow
  * (blue for a green stone; blue and green for a red one). Light of its own colour or redder
  * is caught and lost.
  */
-export function phosphorFeeds(glow: RGB): RGB {
+function phosphorFeeds(glow: RGB): RGB {
   // The reddest channel of the glow colour sets the line: everything strictly bluer feeds it.
   const reddest = glow[0] > 0 ? 0 : glow[1] > 0 ? 1 : 2;
   return [0, 1, 2].map((ch) => (ch > reddest ? 1 : 0)) as RGB;
@@ -490,7 +490,7 @@ export function phosphorFeeds(glow: RGB): RGB {
  * brightly each stone shines by tracing again with the stones lit (see `trace`); it passes the
  * result in as the `glow` parameter, power per channel.
  */
-export const Phosphor: EntityType = {
+const Phosphor: EntityType = {
   id: 'phosphor',
   category: 'optic',
   defaults: { color: 'green', eff: 1, rays: 90, glow: null },
@@ -512,14 +512,14 @@ export const Phosphor: EntityType = {
   },
 };
 
-export const MOONSTONE_RADIUS = 0.3;
+const MOONSTONE_RADIUS = 0.3;
 
 /**
  * A moonstone, a fixed part of a board with a day and a night. By day it catches all light that falls on it, from any
  * side; by night it sends that light, colours and all, out as one beam along its angle. The tracer
  * passes what it caught in as the `glow` parameter, power per channel. The beam is unpolarized.
  */
-export const Moonstone: EntityType = {
+const Moonstone: EntityType = {
   id: 'moonstone',
   category: 'structure',
   defaults: { glow: null },
@@ -540,7 +540,7 @@ export const Moonstone: EntityType = {
 export const FIBRE_SIZE = 0.5;
 
 /** The partner of a fibre end, if the board has it. */
-export function fibrePartner(e: Entity, find: (id: string) => Entity | undefined): Entity | undefined {
+function fibrePartner(e: Entity, find: (id: string) => Entity | undefined): Entity | undefined {
   const to = param<string>(e, Fibre, 'to');
   const p = to ? find(to) : undefined;
   return p && p.type === 'fibre' && p.id !== e.id ? p : undefined;
@@ -552,7 +552,7 @@ export function fibrePartner(e: Entity, find: (id: string) => Entity | undefined
  * behind is lost. The fibre mixes the light's polarisation, as long fibres do, and diffuse light comes
  * out as a beam.
  */
-export const Fibre: EntityType = {
+const Fibre: EntityType = {
   id: 'fibre',
   category: 'optic',
   defaults: { to: '' },

@@ -32,7 +32,7 @@ export interface BeamSegment {
 }
 
 /** One packet of light absorbed by a receiver. */
-export interface Reception {
+interface Reception {
   c: RGB;
   /** Polarization axis in degrees, or null for unpolarized light. */
   pol: number | null;
@@ -106,7 +106,7 @@ const MAX_FIELD_STEPS = 3000;
 /** How far (in radians of the fan) the probe ray is shifted across a tube. */
 const PROBE = 1e-6;
 /** Tubes are not split below this width (radians of the fan they came from). */
-export const MIN_TUBE = 0.0012;
+const MIN_TUBE = 0.0012;
 /** How far a tube's edge may stray from the straight-line model before the tube is split (radians, cells). */
 const EDGE_TURN_TOL = 1.5e-3;
 const EDGE_SHIFT_TOL = 4e-3;
@@ -123,11 +123,11 @@ const PROBE_JUMP = 1e4;
 export type BoardEdges = 'absorb' | 'mirror' | 'wrap';
 
 /** A mirrored edge keeps half the light at each bounce, so players can count bounces and stray light fades. */
-export const EDGE_REFLECTANCE = 0.5;
+const EDGE_REFLECTANCE = 0.5;
 const edgeMirror = mirror(EDGE_REFLECTANCE);
 
 /** A wrapped edge passes on the same share as a mirrored one, so light that goes round and round fades. */
-export const WRAP_TRANSMITTANCE = 0.5;
+const WRAP_TRANSMITTANCE = 0.5;
 /** A hit this close to an edge counts as being on it (for light that leaves through a corner). */
 const WRAP_EPS = 1e-6;
 
@@ -163,7 +163,7 @@ function boundary(w: number, h: number, edges: BoardEdges = 'absorb'): Surface[]
   }));
 }
 
-export function collectSurfaces(entities: Entity[], width: number, height: number, open: Set<string> = new Set(), edges: BoardEdges = 'absorb'): Surface[] {
+function collectSurfaces(entities: Entity[], width: number, height: number, open: Set<string> = new Set(), edges: BoardEdges = 'absorb'): Surface[] {
   const out = boundary(width, height, edges);
   let byId: Map<string, Entity> | null = null;
   const find = (id: string) => (byId ??= new Map(entities.map((x) => [x.id, x]))).get(id);

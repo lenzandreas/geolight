@@ -616,7 +616,7 @@ export class App {
       draft: this.own.get(id)!,
       palette: offered(met, galaxyOpen('glow')),
       edges: [...(galaxyOpen('echo') ? (['mirror'] as const) : []), ...(galaxyOpen('loop') ? (['wrap'] as const) : [])],
-      settings: this.progress.data.settings,
+      settings: () => this.progress.data.settings,
       onSave: (draft) => this.own.save(draft),
       onRebuild: () => this.go({ name: 'edit', id }, false),
       onTry: () => this.startTry(id),

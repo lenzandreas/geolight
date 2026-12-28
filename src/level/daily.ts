@@ -385,7 +385,7 @@ export function generateDaily(key: string): LevelDef {
   return best;
 }
 
-export function isGoodPuzzle(level: LevelDef): boolean {
+function isGoodPuzzle(level: LevelDef): boolean {
   if (new Session(level).won) return false;
   const steps = level.solution!;
   const wonWith = (list: SolutionStep[]) => {

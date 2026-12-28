@@ -24,7 +24,7 @@ export interface FarScene {
 }
 
 /** The camera: a point p of the far view at rest is at `b + a·p` on screen. */
-export interface FarCamera {
+interface FarCamera {
   a: number;
   b: Point;
 }

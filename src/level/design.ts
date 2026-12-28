@@ -117,7 +117,7 @@ function code(e: Entity, ev: Evaluation, t: TraceResult): string {
 }
 
 /** The board as text: one two-letter code per cell, light drawn where it passes through empty cells. */
-export function picture(level: LevelDef, entities: Entity[], t: TraceResult, ev: Evaluation): string {
+function picture(level: LevelDef, entities: Entity[], t: TraceResult, ev: Evaluation): string {
   const { w, h } = level.grid;
   const grid: string[][] = Array.from({ length: h }, () => Array.from({ length: w }, () => '. '));
   const dirs: Set<string>[] = Array.from({ length: w * h }, () => new Set<string>());

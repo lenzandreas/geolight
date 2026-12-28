@@ -5,7 +5,7 @@ import type { Entity, Interaction, Surface } from '../types';
 export const centre = (e: Entity): Vec => ({ x: e.x + 0.5, y: e.y + 0.5 });
 
 /** Facing direction (normal) of a thin optic. */
-export const facing = (e: Entity): Vec => fromAngle(e.angle);
+const facing = (e: Entity): Vec => fromAngle(e.angle);
 
 /** Endpoints of a thin element of `len` cells, centred on the entity, perpendicular to its facing. */
 export function thinSegment(e: Entity, len: number): { a: Vec; b: Vec; c: Vec; t: Vec; n: Vec } {

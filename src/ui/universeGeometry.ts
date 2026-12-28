@@ -8,7 +8,7 @@ import type { GalaxyDef, WorldDef } from '../level/worlds';
 import type { Point } from './constellation';
 import { mapGeometry, type MapGeometry, type Rect } from './skyGeometry';
 
-export interface Region {
+interface Region {
   galaxy: string;
   /** Round the galaxy's cards, with room for its haze. */
   bounds: Rect;
@@ -20,7 +20,7 @@ export interface Universe extends MapGeometry {
 }
 
 /** Room round a galaxy's outermost cards that still belongs to it. */
-export function regionPad(compact: boolean): number {
+function regionPad(compact: boolean): number {
   return compact ? 44 : 64;
 }
 

@@ -76,7 +76,7 @@ export interface Ray {
  * A ray passing at distance b is turned towards the centre by 2·rs/b in total
  * (the general-relativity deflection), counted only within `reach`.
  */
-export interface GravityField {
+interface GravityField {
   kind: 'gravity';
   c: Vec;
   /** Schwarzschild radius in cells. */
@@ -150,7 +150,7 @@ export interface Surface {
   wraps?: boolean;
 }
 
-export type EntityCategory = 'source' | 'target' | 'optic' | 'structure';
+type EntityCategory = 'source' | 'target' | 'optic' | 'structure';
 
 export interface EntityType {
   id: string;

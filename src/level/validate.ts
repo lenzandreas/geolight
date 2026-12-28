@@ -1,7 +1,7 @@
 import { getType, hasType } from '../core/registry';
 import { LEVEL_SCHEMA, type LevelDef } from './schema';
 
-export class LevelError extends Error {}
+class LevelError extends Error {}
 
 /** Check a parsed level file, migrating older schema versions when they appear. */
 export function parseLevel(raw: unknown): LevelDef {
