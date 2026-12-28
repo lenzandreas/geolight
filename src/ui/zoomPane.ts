@@ -1,7 +1,6 @@
 /**
- * A pane that shows its content whole, in the middle, and lets the player zoom in and move it about:
- * a pinch, a wheel, a drag, + and - and the arrow keys, as on the universe map. The content is plain
- * DOM that the camera scales and moves; what can be clicked in it stays so, except by a drag.
+ * A pane that shows its content (plain DOM) whole and lets the player zoom and move it: pinch, wheel, drag, + and -,
+ * arrow keys. What can be clicked in it stays so, except by a drag.
  */
 import type { Point } from './constellation';
 import { h } from './dom';

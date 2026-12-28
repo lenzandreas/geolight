@@ -1,9 +1,6 @@
 /**
- * Level-design tools: a text picture of a board with its light, and a check that
- * says whether a level is sound, how hard it is and what to change. They exist so
- * that an author who cannot see the canvas or do optics in their head (a script,
- * a language model) can still design by experiment. `scripts/level.mjs` is the
- * command line for them; see docs/LEVEL-DESIGN.md.
+ * Level-design tools for authors who cannot see the canvas: a text picture of a board with its light, and a check
+ * that rates a level. Command line: `scripts/level.mjs`; see docs/LEVEL-DESIGN.md.
  */
 import { evaluate, type Evaluation } from '../core/rules';
 import { footprint, getType, hasType, occupiedCells } from '../core/registry';
@@ -441,9 +438,8 @@ export function check(raw: unknown, opts: CheckOptions = {}): CheckResult {
   const shortcut = errors.length > 0;
   let par1 = shortcut ? { solutions: [], nodes: 0, exhausted: true, nearMisses: 0, traps: new Map<string, number>() } : solve(level, { maxPieces: par, maxSolutions: 40, maxNodes: Infinity, maxMs: ms });
   let counted = par1.exhausted ? 'exact' : 'partial';
-  // The exact search stops early when it runs out of time or when it reaches 40 solutions. The cap is
-  // often reached by one layout alone (a filter wins at almost every angle), so try the hunt, which
-  // keeps one of the placements that leave the same light, and use it when it covers its whole space.
+  // The exact search stops at its time limit or at 40 solutions, a cap one layout alone often reaches (a filter wins
+  // at almost every angle). So try the hunt too, and use it when it covers its whole space.
   if (!par1.exhausted) {
     const hunted = solve(level, { maxPieces: par, maxSolutions: 40, maxNodes: Infinity, maxMs: ms, hunt: true });
     if (hunted.exhausted || hunted.solutions.length >= par1.solutions.length) {

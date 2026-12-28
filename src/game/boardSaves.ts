@@ -1,7 +1,4 @@
-/**
- * Boards left half done, kept across visits and reloads (rooms levels, docs/ROOMS-GALAXY.md):
- * a large level takes longer than one sitting. Kept apart from the main save, at most MAX boards.
- */
+/** Boards of rooms levels left half done, kept across reloads, at most MAX, apart from the main save. */
 import { store, type KeyValueStore } from '../platform/storage';
 import type { BoardSave } from './session';
 

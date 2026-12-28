@@ -54,16 +54,9 @@ export interface LevelDef {
   /** Show the intro as soon as the level starts (for tutorial levels that explain the controls). */
   introOnStart?: boolean;
   grid: { w: number; h: number };
-  /**
-   * What the board's border does with light (absorbs it if absent). `mirror`: it reflects half (the Echo
-   * galaxy's rule). `wrap`: light leaving one side comes back in on the other at half power (Loop's).
-   */
+  /** What the border does with light (absorbs it if absent; see `BoardEdges`). */
   edges?: 'mirror' | 'wrap';
-  /**
-   * The board has a day and a night (the Eclipse galaxy's rule). Lasers shine by day; by night the only
-   * light is what moonstones caught. Targets with a `phase` are there in one half only, everything else
-   * in both. The level is won when both halves are right.
-   */
+  /** The board has a day and a night (see `Phase`). Targets with a `phase` are there in one half only; both halves must be right. */
   dayNight?: boolean;
   /** Rotation snap in degrees (default 15). */
   rotationStep?: number;

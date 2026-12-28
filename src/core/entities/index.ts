@@ -1,9 +1,7 @@
 /**
- * Built-in entity types. Each type is pure data + physics; visuals live in
- * src/render/drawers.ts so the core stays headless and testable.
- *
- * Angle convention: for every type `angle` is the facing direction —
- * the beam direction for emitters, the surface normal for thin optics.
+ * Built-in entity types: data and physics only (drawings are in src/render/drawers.ts). `angle` is the way a piece
+ * faces: the beam direction for emitters, the surface normal for thin optics. Players' view of each piece:
+ * docs/LEVELS.md.
  */
 import { resolveColor, spectrum, type RGB } from '../color';
 import { absorb, dichroic, diffuse, filter, grating, mirror, polarize, polarizingSplitter, receiver, refract, splitter, thinOptic } from '../interactions';
@@ -473,11 +471,7 @@ const Gate: EntityType = {
 
 const PHOSPHOR_RADIUS = 0.3;
 
-/**
- * Which channels a glow stone turns into its own colour: only light bluer than its glow
- * (blue for a green stone; blue and green for a red one). Light of its own colour or redder
- * is caught and lost.
- */
+/** Which channels feed a glow stone: only light bluer than its glow. */
 function phosphorFeeds(glow: RGB): RGB {
   // The reddest channel of the glow colour sets the line: everything strictly bluer feeds it.
   const reddest = glow[0] > 0 ? 0 : glow[1] > 0 ? 1 : 2;
@@ -485,10 +479,8 @@ function phosphorFeeds(glow: RGB): RGB {
 }
 
 /**
- * A glow stone (phosphor). It catches light like a ring, and then shines like a bulb in its own
- * colour with the light it caught that is bluer than that colour (times `eff`, 1 by default). The tracer finds how
- * brightly each stone shines by tracing again with the stones lit (see `trace`); it passes the
- * result in as the `glow` parameter, power per channel.
+ * A glow stone (phosphor): catches light like a ring and shines like a bulb in its own colour, with the caught light
+ * bluer than that colour (times `eff`). The tracer passes the glow in as the `glow` parameter, power per channel.
  */
 const Phosphor: EntityType = {
   id: 'phosphor',
@@ -515,9 +507,8 @@ const Phosphor: EntityType = {
 const MOONSTONE_RADIUS = 0.3;
 
 /**
- * A moonstone, a fixed part of a board with a day and a night. By day it catches all light that falls on it, from any
- * side; by night it sends that light, colours and all, out as one beam along its angle. The tracer
- * passes what it caught in as the `glow` parameter, power per channel. The beam is unpolarized.
+ * A moonstone: by day it catches light from any side; by night it sends it out, unpolarized, as one beam along its
+ * angle. The tracer passes what it caught in as the `glow` parameter, power per channel.
  */
 const Moonstone: EntityType = {
   id: 'moonstone',

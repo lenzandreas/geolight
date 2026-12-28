@@ -1,17 +1,12 @@
 /**
  * Draws strips of light on the GPU, each pixel lit by exactly the part of the strip that covers it.
  *
- * Filled on a 2D canvas one by one, two strips that share an edge each round that edge's coverage on
- * their own, which leaves a faint line along it (about 1–2 % too bright): a board lit by many rays
- * would show fine stripes. Here each strip is drawn a little enlarged and every pixel works out the exact
- * area of the strip inside it (from the strip's four edges, the way font rasterizers sum signed areas),
- * and the strips are added up. Along a shared edge the two parts add up to the whole pixel, edges a hair
- * apart leave a hair's worth of difference, and where light overlaps (light and its own reflection in
- * front of a mirror) it adds up. (Plain multisampling would turn hair-wide gaps between strips into
- * dotted lines.)
+ * On a 2D canvas, strips that share an edge each round its coverage, which leaves fine stripes on boards lit by many
+ * rays. Here every pixel works out the exact area of each strip inside it (from signed areas of its four edges, as
+ * font rasterizers do) and adds them up, so shared edges leave no line and overlapping light adds.
  *
- * One WebGL context serves every renderer (browsers allow only a few): it draws, and the caller copies
- * the result onto its own canvas straight away.
+ * One WebGL context serves every renderer (browsers allow only a few); the caller copies the result onto its own
+ * canvas straight away.
  */
 
 /** Floats per vertex: position, premultiplied colour, the strip's four edges (x0, y0, x1, y1 each). */

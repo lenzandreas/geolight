@@ -1,10 +1,7 @@
 /**
- * Playtest data: how hard players found levels, to calibrate the difficulty model
- * (src/level/effort.ts, docs/DIFFICULTY.md).
- *
- * Every solve is logged (time, changes, undos, hints), and with Settings → "Ask how hard
- * levels feel" on, the win card asks for a rating. Settings → Backup → Save file saves it all as one
- * JSON file (with the rest of the backup, see backup.ts) to hand to a person or an AI agent.
+ * Playtest data, to calibrate the difficulty model (docs/DIFFICULTY.md): every solve is logged, and with Settings →
+ * "Ask how hard levels feel" on, the win card asks for a rating. It leaves the device only as part of a backup file
+ * (backup.ts).
  */
 import type { LevelDef } from '../level/schema';
 import { worldLevels, type WorldDef } from '../level/worlds';

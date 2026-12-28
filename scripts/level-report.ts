@@ -1,9 +1,6 @@
 /**
- * Level report: how loose is each level? Runs the solver on every level and
- * prints how many perfect (par) solutions it has, how few pieces any solution
- * needs, how long the search took to find one and how many tries a simulated
- * player needs (see docs/DIFFICULTY.md). Solutions with spare pieces
- * (for example using decoys from the tray) are not counted: they only earn 2 stars. Run it with `npm run report`.
+ * Level report (`npm run report`): how many par solutions each level has, the fewest pieces any solution needs, how
+ * long the search took and the player effort (docs/DIFFICULTY.md). Solutions with spare pieces are not counted.
  *
  * Environment variables:
  *   REPORT_LEVELS  comma-separated level ids (default: all)
@@ -12,15 +9,11 @@
  *   REPORT_DIFFUSE 1 = also search levels with bulbs or sunlight (slow)
  *
  * Flags:
- *   BEATS-PAR  a solution uses fewer tray pieces than par: the level is easier than intended
- *              ("fewest" is the smallest such count; otherwise par, once any solution is found)
- *   LOOSE      many par layouts (≥ 10): almost any reasonable try works. Two solutions are the
- *              same layout when the light travels along the same lines: sliding a filter along
- *              its beam or turning it a little is not a different idea
+ *   BEATS-PAR  a solution uses fewer tray pieces than par
+ *   LOOSE      10 or more par layouts (the same layout: the light travels along the same lines)
  *   PARTIAL    the budget ran out, so the counts are lower bounds
- *   HUNT       too big for the exact search within the budget: the approximate hunt was used, so
- *              "no shorter solution" is strong evidence and not proof
- *   UNSOLVED   no solution found within the budget (the reference solution is checked by the tests)
+ *   HUNT       too big for the exact search: the hunt was used, so "no shorter solution" is no proof
+ *   UNSOLVED   no solution found within the budget
  */
 import { test } from 'vitest';
 import { ideaKey } from '../src/level/design';

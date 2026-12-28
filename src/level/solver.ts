@@ -1,22 +1,14 @@
 /**
- * Level solver used by tests, the level report, the level-design tools and the daily puzzle.
+ * Exhaustive level solver, for the tests, the level tools and the daily puzzle. It tries placements only where they
+ * can matter:
  *
- * It searches placements exhaustively, but only where they can matter:
+ * - A tray piece only goes where light already is, and must touch it. Every solution can be built in such an order,
+ *   so nothing is lost.
+ * - A piece that can only be turned waits until light reaches its cell.
+ * - Each set of placements is visited once: an explored placement is banned for the later branches of its node.
  *
- * - A tray piece is only tried where the light it would meet already is, and the
- *   branch is dropped unless the light really touches the piece once it is there.
- *   Every solution can be built in an order in which each new piece is touched
- *   (the piece the light reaches first goes first), so nothing is lost.
- * - A piece that can only be turned is left alone until light reaches its cell.
- *   Until then its angle makes no difference, so the angles of unreached pieces
- *   are never multiplied into the search.
- * - Each set of placements is visited once. After a placement has been explored,
- *   it is banned for the later branches of the same node (and everything below
- *   them): any solution containing it was already found.
- *
- * Pre-placed `free` pieces may stay where they are (and are then treated like
- * `rotate` pieces) or be picked up and used like tray pieces that don't count
- * towards par.
+ * Pre-placed `free` pieces may stay (and are then like `rotate` pieces) or be picked up and used like tray pieces
+ * that don't count towards par.
  */
 import { evaluate, type Evaluation } from '../core/rules';
 import { getType, occupiedCells, turnStep } from '../core/registry';
@@ -37,11 +29,8 @@ export interface SolveOptions {
   /** Also report solutions that contain a tray piece they don't need (default: skip them). */
   allowSpare?: boolean;
   /**
-   * Shortcut hunt: an approximate search that reaches deeper. Of the placements of one
-   * piece that leave the same light on the board (a filter at another angle, a polarizer
-   * one cell further along the beam) only the first is followed, and the most promising
-   * placements are tried first. Every solution it returns is real, but it can miss some,
-   * so "none found" is evidence and not proof.
+   * An approximate search that reaches deeper: of the placements of a piece that leave the same light only the first
+   * is followed, the most promising first. Its solutions are real, but finding none is no proof.
    */
   hunt?: boolean;
   /** Turn off the last-piece bound (only for testing that it changes nothing). */
@@ -212,8 +201,7 @@ export function solve(level: LevelDef, opts: SolveOptions = {}): SolveResult {
   const initial = new Session(level).pieces as Entity[];
   const lockOf = (i: number) => level.entities[i].lock;
   const free = initial.filter((_, i) => lockOf(i) === 'free');
-  // A gate can let through light that never crossed the new piece, and a glow stone or a moonstone shines
-  // with light that crossed other cells, so for these the last-piece bound is off.
+  // Gates and glowing stones make light the new piece's cell never saw, so for these the last-piece bound is off.
   const relays = (type: string) => !!(getType(type).glowFrom || getType(type).keepsLight);
   const gated = initial.some((e) => getType(e.type).isOpen || relays(e.type)) || level.inventory.some((i) => relays(i.type));
 

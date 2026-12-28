@@ -1,15 +1,9 @@
 #!/usr/bin/env node
 /**
- * Compare the difficulty ratings in a player-data export (Settings → Playtest data
- * → Export in the app) with the model's player effort. Nothing is stored: the
- * export is for understanding where the model is wrong. See docs/DIFFICULTY.md.
+ * Compare the ratings in a backup file (Settings → Backup) with the model's player effort: one row per rated campaign
+ * level, then the rank agreement of effort with ratings and with time. See docs/DIFFICULTY.md.
  *
  *   npm run ratings -- <geolight-player-data-….json>
- *
- * Prints one row per rated campaign level (rating, first solve's active time, board
- * changes, hints, effort and grade), sorted by rating, then the rank agreement
- * (Spearman) of effort with ratings and with time. Daily puzzles and unknown ids are
- * listed apart. A level whose rating and effort disagree is worth a look.
  */
 import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';

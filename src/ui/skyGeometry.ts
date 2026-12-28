@@ -1,7 +1,6 @@
 /**
- * Geometry of the star map, kept free of the DOM so it can be tested: where each world's card
- * sits, and the trail drawn from every parent to its child. Trails are cubic curves chosen so
- * that they keep clear of every card they do not connect.
+ * Geometry of the star map, free of the DOM: where each world's card sits, and a trail from every parent to its
+ * child, a cubic curve that keeps clear of the other cards.
  */
 import type { WorldDef } from '../level/worlds';
 import type { Point } from './constellation';
@@ -131,12 +130,9 @@ function curve(a: Point, b: Point, s1: number, s2: number): Trail['curve'] {
 }
 
 /**
- * Card positions and trails for the given worlds. `compact` is the narrow-screen layout.
- * Trails inside a galaxy are placed first, so they get the calmest shapes; trails between galaxies
- * (bridges) then find their way round them.
- * Each trail prefers a gentle S (its side picked from the world ids, so it never changes), and
- * bends further, or into an arc, only where it would otherwise pass over or near another world or
- * leave the map.
+ * Card positions and trails for the given worlds. `compact`: the narrow-screen layout. Trails inside a galaxy come
+ * first, then the bridges between galaxies. Each prefers a gentle S and bends further only where it would come near
+ * another world or leave the map.
  */
 export function mapGeometry(worlds: Array<Pick<WorldDef, 'id' | 'map' | 'parents'> & { galaxy?: string }>, compact: boolean): MapGeometry {
   const unit = compact ? { x: 136, y: 136 } : { x: 200, y: 172 };

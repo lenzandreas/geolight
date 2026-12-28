@@ -9,11 +9,8 @@ export interface CameraRect {
 }
 
 /**
- * Maps world (cell) coordinates to canvas pixels. In portrait viewports a
- * landscape board is rotated by 90° so cells stay large on phones. A camera
- * rectangle fits that part of the board to the viewport instead of all of it
- * (rooms levels zoom into one room); the mapping keeps its form, only the
- * offsets change, so everything drawn through the view follows.
+ * Maps world (cell) coordinates to canvas pixels. In portrait viewports a landscape board is turned by 90° so cells
+ * stay large. A camera rectangle fits that part of the board to the viewport instead of all of it.
  */
 export class View {
   scale = 1;

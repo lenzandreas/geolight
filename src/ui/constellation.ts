@@ -129,10 +129,8 @@ export interface LabelPlace {
 const RESHAPE = 140;
 
 /**
- * Picks a side of its star for every label, and one of the shapes it can take (the first where that
- * is as good), so that labels keep off the dots, each other and the lines (a line grazing a label's
- * edge is let pass) and read as their own star's; below the star where that is clear. `dots` may hold
- * more dots than labels (extra stars come after the labelled ones).
+ * Picks a side of its star for every label, and one of the shapes it can take, so that labels keep off the dots, each
+ * other and the lines and read as their own star's. `dots` may hold more dots than labels (extra stars come last).
  */
 export function placeLabels(dots: LabelDot[], shapes: Array<Array<{ w: number; h: number }>>, lines: Array<[Point, Point]>, { bounds, fixed }: LabelOptions = {}): LabelPlace[] {
   /** What a label costs in a place by itself, whatever the other labels do. */

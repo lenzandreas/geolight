@@ -1,25 +1,16 @@
 /**
- * Canvas 2D renderer. Draws only on request (no idle loop) and caches the static
- * background and the beam layer, so a still board costs nothing.
+ * Canvas 2D renderer. Draws only on request, in three layers, each redrawn only when it changes: the base (board,
+ * tiles, walls, gates, wires), the light, and the pieces.
  *
- * The board is three layers: the base (the board itself, and what lies under the light: tiles,
- * walls, gates, wires), the light, and the pieces on top. Each is redrawn only when it changes. On
- * the game board (`layered`) they are three canvases stacked in the page, so a frame where only a
- * piece turns redraws just the top one; copying full-screen layers onto one canvas every frame cost
- * more than drawing the pieces (most in Firefox, which may draw canvases on the CPU). Elsewhere (a
- * still picture) they are put together on the one canvas.
+ * On the game board (`layered`) these are three canvases stacked in the page: copying full-screen layers onto one
+ * canvas every frame costs more than drawing the pieces. A still picture puts them together on one.
  *
- * While the camera moves on the game board, the lower two layers are not redrawn: their canvases are
- * slid and scaled with a CSS transform (the compositor's work) and redrawn sharp once the camera has
- * rested for `SETTLE_MS`. Redrawing them every frame made a pan cost as much as turning a piece.
- * They were drawn for the view they were drawn at, so a pan or a zoom out uncovers parts of the board
- * they don't hold. There a second picture of both, with the whole board on it, shows through from
- * underneath (`wide`): one more canvas, moved the same way, with a hole where the sharp layers lie. It is
- * kept only while the camera is zoomed in, and shown only while something is uncovered. (Copying strips
- * of it onto the top canvas instead made browsers that draw on the CPU miss half the frames of a zoom.)
+ * While the camera moves, the lower two layers are only moved by a CSS transform; they are redrawn once it has rested
+ * for `SETTLE_MS`. What the move uncovers shows a picture of the whole board on one more canvas underneath (`wide`),
+ * kept only while zoomed in. (Copying strips of it onto the top canvas is too slow where canvases are drawn on the
+ * CPU.)
  *
- * Repainting the light is the dearest part of a frame, so on the game board new light is first drawn at
- * half the resolution on dense screens (`DRAFT`), and sharp once it has stayed the same for `SETTLE_MS`.
+ * New light is first drawn at half the resolution on dense screens (`DRAFT`), and sharp once it rests.
  */
 import { power, resolveColor, type RGB } from '../core/color';
 import { centre } from '../core/entities/shapes';
@@ -109,11 +100,9 @@ interface WidePicture extends Content {
   /** Its clip path: all of it but the hole. */
   clip: string;
 }
-/*
- * The glow layer is softened before it is scaled up, so halos fade out instead of showing the
- * creases of a 5× upscale. It is blurred at its own low resolution, in script (see `soften`): a canvas
- * `filter` blur on the full-size layer costs about 50 ms per change of the light at 1920×1080, which
- * makes turning a piece stutter.
+/**
+ * The glow layer is softened at its own low resolution, in script (see `soften`), so its upscale shows no creases. A
+ * canvas `filter` blur at full size takes about 50 ms at 1920×1080.
  */
 /** Spacing of the colour marks along a coloured beam (cells). */
 const COLOUR_GAP = 1.8;
@@ -159,7 +148,7 @@ export class Renderer {
   private cssW = 1;
   private cssH = 1;
   quality: Quality = 'high';
-  /** A piece in the last picture moves with the time (a glow that breathes, a black hole's ring), so drawing it again shows something new. */
+  /** A piece in the last picture moves with the time, so drawing it again shows something new. */
   moving = false;
 
   /** `layered`: show the layers as canvases stacked under `canvas` (which must be positioned in its parent). */
@@ -440,13 +429,9 @@ export class Renderer {
 
   /** Draw the light onto its layer, with `dpr` canvas pixels per CSS pixel. */
   private drawBeams(trace: TraceResult, swings: boolean, dpr = this.dpr): void {
-    // Strong beams (lasers) are batched into a handful of paths by quantised colour and
-    // brightness. Weak rays (diffuse sources: hundreds of them) are added up in floating point
-    // and turned into a glow image in one go: stroking them one by one into an 8-bit canvas
-    // rounds every faint stroke differently depending on how it sits on the pixel grid,
-    // which showed up as spikes, dark bars and moiré.
-    // A path's look is decided by how its source emitted it (a few strong rays vs. many weak
-    // ones), so a beam keeps its style after filters or splitters dim it.
+    // Strong beams are batched into a few paths by quantised colour and brightness. Weak rays (hundreds, from diffuse
+    // sources) are added up in floating point into one glow image: stroked one by one, their rounding shows as moiré.
+    // Which of the two is decided at the source, so a beam keeps its style once filters or splitters dim it.
     type Bucket = { col: [number, number, number]; a: number; path: Path2D };
     const buckets = new Map<string, Bucket>();
     const bands = new Map<string, Bucket>();
@@ -463,15 +448,14 @@ export class Renderer {
     for (const s of trace.segments) {
       const p = power(s.c);
       if (p <= 0) continue;
-      // Light spreading from a point (a lamp) is always a glow: a bright lamp drawn as crisp bands showed
-      // one flat wedge per ray, with seams between them and no fall-off with distance.
+      // Light spreading from a point (a lamp) is always a glow: as crisp bands it would show one wedge per ray.
       if ((trace.rootPower[s.root] ?? 0) < STRONG_RAY || trace.rootSpreads[s.root] || s.scattered) {
         weak.push(s);
         continue;
       }
       if (s.quad) {
-        // A strip of a strong band of light (sunlight as a floodlight): fill it, as bright as the light
-        // is dense across it, so the band is one even area with sharp edges and shadows.
+        // A strip of a strong band of light (sunlight as a floodlight): filled, as bright as the light is dense
+        // across it.
         const [a0, a1, b1, b0] = s.quad;
         // Its width square to the light (its ends may lie slanted along a piece).
         const len = Math.hypot(s.b.x - s.a.x, s.b.y - s.a.y) || 1;
@@ -479,15 +463,11 @@ export class Renderer {
         const uy = (s.b.y - s.a.y) / len;
         const w = (Math.abs((a1.x - a0.x) * uy - (a1.y - a0.y) * ux) + Math.abs((b1.x - b0.x) * uy - (b1.y - b0.y) * ux)) / 2;
         const density = p / Math.max(w, 1e-5);
-        // Crisp on the beams layer: drawn by the GPU with exact coverage per pixel (see `BandsGL`), so
-        // strips that share an edge leave no line along it and wherever light overlaps (light and its own reflection in front of a
-        // mirror) it brightens.
+        // Crisp on the beams layer, with exact coverage per pixel (see `BandsGL`).
         const col = lightColor(this.theme, s.c);
         strips.push({ quad: s.quad, col, a: Math.min(1, BAND_ALPHA * Math.sqrt(density)) });
-        // The halo on the glow layer: strips of one emitted ray between the same two pieces are filled as
-        // one shape (all turned the same way round), everything else is added ('lighter'). Shapes filled
-        // one by one leave faint lines along shared edges, but this layer is blurred. The crisp bands are
-        // drawn that way too where WebGL is missing.
+        // The halo on the glow layer: strips of one ray between the same two pieces are filled as one shape,
+        // everything else is added ('lighter'). Without WebGL the crisp bands are drawn this way too.
         const qc = col.map((v) => Math.round(v / 16) * 16) as [number, number, number];
         const qa = Math.max(1, Math.round(Math.min(1, BAND_ALPHA * Math.sqrt(density)) * 64));
         const key = `${s.root},${s.depth},${qc[0]},${qc[1]},${qc[2]},${qa}`;
@@ -662,8 +642,7 @@ export class Renderer {
       x1 = Math.max(x1, last);
     }
     if (x1 < 0) return;
-    // Two pixels of blur, and two more of empty margin, so the blur clamped to this rectangle reads
-    // the same zeros it would read beyond it.
+    // Two pixels of blur, and two more of empty margin, so clamping to this rectangle reads the right zeros.
     const rect = { x0: Math.max(0, x0 - 4), x1: Math.min(W - 1, x1 + 4), y0: Math.max(0, y0 - 4), y1: Math.min(H - 1, y1 + 4) };
     if (this.glowBuf.length !== W * H * 4) {
       this.glowBuf = new Float32Array(W * H * 4);
@@ -697,9 +676,8 @@ export class Renderer {
   }
 
   /**
-   * Diffuse light as an image at glow resolution: every ray deposits its power along its
-   * length into a float buffer (bilinear splats), the buffer is smeared to the ray width,
-   * and a soft curve maps the sum to pixels, so crowded rays brighten smoothly.
+   * Diffuse light as an image at glow resolution: every ray deposits its power into a float buffer, which is smeared
+   * to the ray width and mapped to pixels by a soft curve, so crowded rays brighten smoothly.
    */
   private diffuse(segments: BeamSegment[]): ImageData {
     const W = this.glow.width;
@@ -858,8 +836,7 @@ export class Renderer {
       return s.time;
     };
 
-    // The drop-cell highlight and the carried piece's tile go with it from cell to cell, so they are drawn
-    // here rather than on the base, which would have to be redrawn for each cell.
+    // Drawn here rather than on the base, which would have to be redrawn for each cell the piece is carried over.
     if (s.dropCell) {
       ctx.fillStyle = rgba(s.dropCell.valid ? t.tile : t.invalid, 0.1);
       roundRect(ctx, s.dropCell.x + 0.06, s.dropCell.y + 0.06, 0.88, 0.88, 0.16);
@@ -919,9 +896,9 @@ export class Renderer {
   }
 
   /**
-   * The other half of a day/night board: flat outline symbols in that half's colour with its badge (never
-   * a faded picture of the piece, which players could not tell from the real ones), and its beams as thin
-   * dashed lines. A symbol whose cell is in use in this half shrinks into the cell's corner.
+   * The other half of a day/night board: flat outline symbols in that half's colour (a faded picture of the piece
+   * would be taken for a real one) and its beams as thin dashed lines. A symbol whose cell is in use in this half
+   * shrinks into the cell's corner.
    */
   private drawOther(o: NonNullable<RenderState['other']>, pieces: Entity[]): void {
     const ctx = this.ctx;
@@ -1218,9 +1195,8 @@ function blurRun(buf: Float32Array, tmp: Float32Array, o: number, step: number, 
 }
 
 /**
- * Blur an interleaved RGBA float image in place with the 5-tap kernel (1 2 3 2 1)/9 along rows,
- * then along columns (two box blurs of radius 1), within a rectangle whose edges it clamps to (the
- * caller leaves an empty margin inside it where it is not the image's edge). Both passes read memory in order.
+ * Blur an interleaved RGBA float image in place with the 5-tap kernel (1 2 3 2 1)/9 along rows, then columns, within
+ * a rectangle whose edges it clamps to. Both passes read memory in order.
  */
 function soften(buf: Float32Array, tmp: Float32Array, W: number, rect: { x0: number; x1: number; y0: number; y1: number }): void {
   const k1 = 1 / 9;

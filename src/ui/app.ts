@@ -58,7 +58,7 @@ export class App {
   private current: Screen | null = null;
   /** The level in progress, kept across screen rebuilds (language switch). */
   private live: { id: string; session: Session; stop?: () => void } | null = null;
-  /** Rooms levels left half done (docs/ROOMS-GALAXY.md). */
+  /** Rooms levels left half done. */
   private boards = new BoardSaves();
   private own = new OwnLevels();
   private route: Route = { name: 'menu' };

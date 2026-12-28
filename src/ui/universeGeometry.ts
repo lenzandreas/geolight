@@ -1,8 +1,6 @@
 /**
- * Geometry of the universe, the one map that holds every galaxy, free of the DOM so it can be
- * tested. Each galaxy's worlds keep their own `map` layout, shifted by the galaxy's origin; one
- * star-map layout then places every card and every trail, those between galaxies (bridges) included.
- * The galaxy view shows it at full size, the universe view shrinks the same picture to fit the screen.
+ * Geometry of the universe, free of the DOM: every galaxy's worlds, shifted by its origin, in one star-map layout.
+ * The galaxy view shows it at full size, the universe view shrunk to the screen.
  */
 import type { GalaxyDef, WorldDef } from '../level/worlds';
 import type { Point } from './constellation';

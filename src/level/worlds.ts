@@ -1,8 +1,4 @@
-/**
- * Worlds group levels, mostly around one newly introduced piece, and form a tree:
- * a world opens once its parent worlds are mostly solved. The kinds of world and
- * their rules are in docs/LEVELS.md.
- */
+/** The world tree: worlds, galaxies and constellations. The kinds of world and their rules are in docs/LEVELS.md. */
 import type { LevelDef, Localized } from './schema';
 
 /** Every regular level of a world (not its shadow level), path by path: before a split, then each of its paths in turn, then its bonus levels. */
@@ -116,39 +112,21 @@ export const PIECES = ['mirror', 'splitter', 'lens', 'curvedMirror', 'filter', '
 /** A path of level ids, which may end in a split into several paths. */
 export type LevelPath = Array<string | LevelPath[]>;
 
-/**
- * A galaxy is a star map of its own, with one idea that sets it apart (Beams: lasers; Glow: diffuse
- * light). It only groups worlds and has no say in progress: worlds open from their parents alone,
- * which may sit in any galaxy.
- */
+/** A galaxy groups worlds by one idea and has no say in progress. */
 export interface GalaxyDef {
   id: string;
   name: Localized;
   /** One line on what the galaxy is about, shown on its map. */
   tagline: Localized;
-  /**
-   * Entity types that carry the galaxy's idea (Glow: `bulb`, `sun`). A world that bridges into this
-   * galaxy uses one of them, or a piece introduced in this galaxy, in every level.
-   */
+  /** Entity types that carry the galaxy's idea (Glow: `bulb`, `sun`); see "Bridge worlds" in docs/LEVELS.md. */
   signature?: string[];
-  /**
-   * A rule of the board itself that every level of the galaxy follows, instead of a piece or a light
-   * (Echo: `mirror`, the border reflects; Loop: `wrap`, light leaving one side comes back in on the other). Each level file says it too (`edges`), so it stays
-   * self-contained for the tools; a test keeps the two in step.
-   */
+  /** What the border does in every level of the galaxy. Each level file says it too, so it stays self-contained for the tools. */
   edges?: 'mirror' | 'wrap';
-  /**
-   * A rule of the board for the Rooms galaxy: every level is a large house divided into rooms
-   * (`isRoomsLevel` in rooms.ts), and no level outside the galaxy is. The idea is planning the light's
-   * way from room to room, so the galaxy's bridge world needs no piece of its own.
-   */
+  /** Every level is a large house divided into rooms (`isRoomsLevel` in rooms.ts). */
   rooms?: boolean;
-  /** A rule of the board for the Eclipse galaxy: every level has a day, a night and moonstones (`dayNight`), and no level outside the galaxy has. */
+  /** Every level has a day, a night and moonstones (`dayNight`). */
   dayNight?: boolean;
-  /**
-   * Where the galaxy sits in the universe, the one map that holds every galaxy: its worlds' `map`
-   * positions are shifted by this, in the same units.
-   */
+  /** Where the galaxy sits in the universe: its worlds' `map` positions are shifted by this. */
   origin: { x: number; y: number };
   /** Its colour: the nebula it sits in, its trails and its worlds' glow. */
   colour: string;
@@ -159,43 +137,21 @@ export interface WorldDef {
   name: Localized;
   /** The galaxy (star map) the world belongs to. */
   galaxy: string;
-  /** For a combining world whose parents' pieces don't say it all: what it is about. A design note for level makers; the game does not show it. */
+  /** What holds the world together. A design note; the game does not show it. */
   about?: Localized;
-  /**
-   * The one new piece this world is about: every level uses it. Its parents must not know it yet, but
-   * another branch of the tree may have introduced it already (the world brings it in again for players
-   * who come this way). Absent for a world that combines its parents' pieces or has another common aspect.
-   */
+  /** The piece this world is about: every level uses it. Its parents must not know it; another branch may. */
   object?: PieceKind;
-  /**
-   * For a world without an `object`: one more piece its levels may use that its parents don't know,
-   * without being its theme (not every level has to use it). Usually a piece from another branch,
-   * brought in instead of a second parent.
-   */
+  /** One more piece its levels may use that its parents do not know, without being its theme. */
   extra?: PieceKind;
   /** A world may use the union of the pieces its parents know, plus its `object` or `extra`. */
   parents: string[];
-  /**
-   * Where the world sits on the star map, in map units (about one world box apart; x grows to
-   * the right, y downwards). The map is a 2D sky the player pans around, so place children
-   * near their parents and keep trails from crossing.
-   */
+  /** Where the world sits in its galaxy, in map units (about one world box; x to the right, y down). */
   map: { x: number; y: number };
-  /**
-   * The world's path of levels, in play order. Its last entry may be a split instead of a level id:
-   * a list of equal paths that all continue from the level before it (and may split again).
-   */
+  /** The levels in play order. The last entry may be a split: a list of equal paths that all continue from the level before it. */
   levels: LevelPath;
-  /**
-   * Optional bonus levels: harder than their place on the map suggests, they hang off the
-   * constellation as stars of their own near the start (a balance's feet, a palm's horizon) and lead
-   * nowhere. They open like any other level and count for the world.
-   */
+  /** Harder levels that hang off the constellation near its start and lead nowhere. They count for the world. */
   bonus?: string[];
-  /**
-   * An optional extra level where a given silhouette has to be cast on a screen. It opens once
-   * the world's children would, earns a moon instead of stars and never counts towards unlocking.
-   */
+  /** The shadow level: a silhouette cast on a screen. It earns a moon and never counts towards unlocking. */
   shadow?: string;
   /** The world's constellation, from skies.json (see `SkyPicture`). */
   sky: SkyPicture;
@@ -204,27 +160,17 @@ export interface WorldDef {
 /** The side of its star a level's name goes on, on the world screen. */
 export type LabelSide = 'below' | 'above' | 'right' | 'left' | 'below-right' | 'below-left' | 'above-right' | 'above-left';
 
-/**
- * A world's constellation: a picture drawn in stars that fits the world, shown on its card on the
- * universe map and, scaled up, on the world screen. Kept in `src/levels/skies.json` by world id.
- */
+/** A world's constellation, kept in `src/levels/skies.json` by world id. How to draw one is in docs/LEVELS.md. */
 export interface SkyPicture {
   /** What it shows, for level makers (the game does not show it). */
   picture: string;
-  /**
-   * One star per regular level, in the order of `worldLevels`; any units, y grows downwards. The first
-   * is the world's start; the levels are ordered easy to hard, so their stars lie no nearer the start
-   * than those of the levels before them on their path.
-   */
+  /** One star per regular level, in the order of `worldLevels`; any units, y down. The first is the start. */
   stars: Array<[number, number]>;
   /** Stars that are no level and only finish the picture, named a, b, c… in `lines`. */
   extra?: Array<[number, number]>;
   /** The picture's lines, each a chain of stars: level numbers from 1, extra stars by letter, e.g. "1-2-3-a-4". */
   lines: string[];
-  /**
-   * Sides for single names, by level number from 1 (`{ "4": "left" }`), where the place the world
-   * screen picks by itself looks wrong. They hold on every screen size and in every language.
-   */
+  /** The side of single names, by level number from 1 (`{ "4": "left" }`), where the automatic place looks wrong. */
   names?: Record<string, LabelSide>;
 }
 
@@ -245,11 +191,7 @@ export function piecesUsed(level: LevelDef): Set<PieceKind> {
   return out;
 }
 
-/**
- * The pieces a world is about: its own, or for a world without one, each parent's (a single parent's
- * piece for a world that deepens it). A world that reaches
- * into another galaxy for parents (a bridge) is about its galaxy's idea instead, so it features nothing.
- */
+/** The pieces every level of a world has to use: its own, or else each parent's. None for a bridge, which is about its galaxy's idea. */
 export function featuredPieces(worlds: WorldDef[], world: WorldDef): PieceKind[] {
   if (world.object) return [world.object];
   if (isBridge(worlds, world)) return [];

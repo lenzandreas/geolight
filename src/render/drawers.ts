@@ -712,9 +712,8 @@ registerDrawer('moonstone', (e, { ctx, theme, time, caught }) => {
 });
 
 /**
- * Pieces of one kind can differ in strength (lens and mirror focal lengths, grating spacing).
- * Their drawings exaggerate the difference across the range levels use, so two strengths
- * never look alike: the shape follows the optical power 1/|f|.
+ * Drawings exaggerate how strong a lens, mirror or grating is, so that two strengths never look alike: the shape
+ * follows the optical power 1/|f|.
  */
 const power1 = (f: number): number => 1 / Math.max(0.5, Math.abs(f));
 
@@ -885,8 +884,7 @@ registerDrawer('heater', (e, { ctx, theme }) => {
     haze.addColorStop(1, 'rgba(255, 150, 95, 0)');
     ctx.fillStyle = haze;
     ctx.fillRect(d, -0.5, WARM_FAR - d, 1);
-    // Shimmer: a few still wavy lines, fading away from the plate (not animated: on phones moving
-    // lines over the haze flickered more than they shimmered).
+    // Shimmer: a few wavy lines, fading away from the plate. Still ones: moving, they flicker on phones.
     ctx.lineWidth = 0.018;
     ctx.lineCap = 'round';
     for (let i = 0; i < 4; i++) {

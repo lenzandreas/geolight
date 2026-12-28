@@ -8,9 +8,8 @@ import type { Entity, Hit, Interaction, Ray, Surface, TraceContext } from './typ
 export const absorb: Interaction = () => {};
 
 /**
- * Polarization after a reflection. The axis is an angle round the beam, and a reflection turns the
- * beam's frame over, so an axis at α leaves at −α (0° and 90° stay). Exact for a mirror; total internal
- * reflection really leaves light slightly elliptical between those angles, which this does not model.
+ * Polarization after a reflection: an axis at α leaves at −α. Exact for a mirror; the slight ellipticity after total
+ * internal reflection is not modelled.
  */
 const reflectedPol = (pol: number | null | undefined): number | null => (pol === null || pol === undefined ? null : (180 - pol) % 180);
 

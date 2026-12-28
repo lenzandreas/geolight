@@ -1,7 +1,6 @@
 /**
- * Marks for colour-blind players: one shape per colour of light, drawn on everything whose colour matters
- * (rings, panes, colour mirrors, sources, glow stones, screens) and along coloured beams. A mixed colour
- * shows the shapes of the colours in it, so yellow is red's and green's side by side; white has none.
+ * Marks for colour-blind players: one shape per colour of light, on everything whose colour matters and along
+ * coloured beams. A mixed colour shows its colours' shapes side by side; white has none.
  */
 import type { RGB } from '../core/color';
 

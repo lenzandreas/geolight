@@ -3,21 +3,14 @@ import type { Shape } from './geometry';
 import type { Vec } from './math';
 import type { Light, TargetStatus } from './targets';
 
-/**
- * The two halves of a day/night board (`dayNight` levels). Lasers shine by day only; the night's light is
- * what moonstones caught by day. All pieces stand in both.
- */
+/** The two halves of a day/night board. Lasers and lamps shine by day only; the night's light is what moonstones caught by day. */
 export type Phase = 'day' | 'night';
 export const PHASES: readonly Phase[] = ['day', 'night'];
 
 /** The entities that are on the board in one half of the day. */
 export const inPhase = <E extends { phase?: Phase }>(entities: readonly E[], phase: Phase): E[] => entities.filter((e) => !e.phase || e.phase === phase);
 
-/**
- * Everything on the board is an Entity: sources, targets, optics, walls.
- * Behaviour comes from its EntityType (looked up by `type`), so new objects are
- * added by registering a new type without touching the tracer.
- */
+/** Everything on the board. Behaviour comes from its EntityType, so new pieces need no change to the tracer. */
 export interface Entity {
   /** Boards with a day and a night: the half this target belongs to (absent: it must come right in both). */
   phase?: Phase;
@@ -57,12 +50,10 @@ export interface Ray {
   /** Light scattered by frosted glass (or descended from it): drawn as glow, not as a beam. */
   scattered?: boolean;
   /**
-   * Diffuse light (bulbs, sunlight, frosted glass) stands for a thin tube of light, not a line. Its
-   * edges are the rays half the tube's `gap` to either side: one starts at o + dp·gap/2 and heads along
-   * d + dd·gap/2, the other the opposite way. `gap` is in radians of the fan the ray came from (a bulb,
-   * frosted glass) or in cells across a band of sunlight; `dp` and `dd` are how the ray's start and
-   * direction change per unit of it. The tracer carries them through every piece, splitting the tube
-   * where its edges part ways, so the light reads (and counts) the same at any number of rays.
+   * Diffuse light (bulbs, sunlight, frosted glass) stands for a thin tube, not a line. Its edges are the rays half
+   * the tube's `gap` to either side: one starts at o + dp·gap/2 and heads along d + dd·gap/2, the other the opposite
+   * way. `gap` is in radians of the fan (sunlight: cells across the band); `dp` and `dd` are how start and direction
+   * change per unit of it. So the light counts the same at any number of rays.
    */
   tube?: Tube;
   /** The two edges of `tube`, followed alongside the ray while it bends in steps (set by the tracer). */
@@ -71,11 +62,7 @@ export interface Ray {
   steps?: number;
 }
 
-/**
- * A region that bends light continuously, like the gravity of a black hole.
- * A ray passing at distance b is turned towards the centre by 2·rs/b in total
- * (the general-relativity deflection), counted only within `reach`.
- */
+/** A black hole: a ray passing at distance b turns towards it by 2·rs/b in total, counted only within `reach`. */
 interface GravityField {
   kind: 'gravity';
   c: Vec;
@@ -87,11 +74,7 @@ interface GravityField {
   capture: number;
 }
 
-/**
- * Warm air over a hot plate: a rectangle in which light curves steadily away from the plate,
- * towards the cooler, denser air (the bend behind a mirage). A ray turns by `turn` radians
- * for every cell it travels along the plate, whatever its direction on the way in.
- */
+/** Warm air over a hot plate: a rectangle in which a ray turns away from the plate by `turn` radians for every cell it travels along it. */
 export interface WarmField {
   kind: 'warm';
   /** Centre of the plate. */

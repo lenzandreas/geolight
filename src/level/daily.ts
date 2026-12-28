@@ -1,11 +1,10 @@
 /**
- * Daily puzzle: a level generated from the date, identical for every player.
+ * Daily puzzle: a level generated from the date, identical for every player. Changing the generator changes past days
+ * too, which stay playable.
  *
- * Every weekday has its piece (`WEEK`), and the week gets harder towards Sunday, which mixes them.
- * The generator builds the solved board: it follows the light of a laser and puts piece after piece
- * into it, then a ring where each beam ends up. Taking the pieces off again (or turning those that are
- * bolted down) gives the puzzle. A board is good only if every piece is needed and fewer won't do; of
- * several good ones the day keeps the one whose difficulty, for a simulated player, fits the weekday best.
+ * The generator builds the solved board, piece after piece into the light of a laser and a ring where each beam ends
+ * up, then takes it apart. A board is good only if every piece is needed and fewer won't do; of several good ones the
+ * day keeps the one whose effort fits the weekday best (`WEEK`).
  */
 import { NAMED_COLORS, power, type RGB } from '../core/color';
 import { pointSegmentDistance } from '../core/geometry';

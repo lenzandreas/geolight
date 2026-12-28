@@ -1,12 +1,7 @@
 /**
- * The star map's sky: soft nebula clouds, a faint Milky Way band and a field of stars, painted
- * once onto canvases behind the worlds (so it costs nothing at rest), plus a few brighter stars
- * that twinkle for a little while after the map opens. Seeded, so the sky never changes.
- *
- * The clouds and the band are nothing but soft gradients, so they are painted at half resolution
- * and then stretched under the stars: at full resolution their overlapping gradients cost hundreds
- * of megapixels of fill. Stars and clouds end up on one canvas, so a moving screen over the sky has
- * one layer less to blend on every frame.
+ * The star map's sky: nebula clouds, a Milky Way band and stars, painted once, plus a few stars that twinkle for a
+ * while after the map opens. Seeded, so it never changes. The clouds are painted at half resolution (soft gradients
+ * cost a lot of fill), then put on one canvas with the stars.
  */
 import { seeded } from '../core/random';
 import { h } from './dom';
@@ -196,9 +191,8 @@ function paintNebula(ctx: Ctx, n: Nebula): void {
 }
 
 /**
- * A canvas covering `width` × `height` CSS pixels at `scale` canvas pixels each. Drawn on (in CSS
- * pixels) through `ctx`, then `done()` makes it a still image where the browser can, so it is not
- * copied again on every frame while the screens around it animate.
+ * A canvas covering `width` × `height` CSS pixels at `scale` canvas pixels each, drawn on (in CSS pixels) through
+ * `ctx`. `done()` makes it a still image where the browser can, so it is not copied again on every frame.
  */
 function canvasFor(width: number, height: number, scale: number): { canvas: HTMLCanvasElement; ctx: Ctx | null; done(): void } {
   const canvas = document.createElement('canvas');

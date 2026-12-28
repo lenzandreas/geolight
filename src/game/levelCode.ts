@@ -1,10 +1,10 @@
 /**
- * An own level as a code to pass on: letters and digits that hold the whole level, so it needs no server and
- * works in every copy of the game. Codes stay around in chats, so what a released version means must never
- * change: only add to the ends of the tables here, and give a new layout a new number (`GEO2`).
+ * An own level as a code of letters and digits that holds the whole level, so sharing needs no server. Codes live on
+ * in chats, so what a released version means must never change: only add to the ends of the tables here, and give a
+ * new layout a new number (`GEO2`).
  *
- * The code is `GEO1`, four characters of checksum, then the level's bits, five to a character. The alphabet
- * (Crockford's) has no letters that look like digits; case, spaces and dashes don't matter.
+ * The code is `GEO1`, four characters of checksum, then the level's bits, five to a character of Crockford's alphabet
+ * (no letters that look like digits; case, spaces and dashes don't matter).
  */
 import { readDraft, roleOf, type Draft, type DraftPiece } from './draft';
 import type { PieceRole } from './session';
