@@ -3,6 +3,7 @@ import { Campaign } from '../game/campaign';
 import { Progress } from '../game/progress';
 import { Session } from '../game/session';
 import { BoardSaves } from '../game/boardSaves';
+import { makeBackup, restoreBackup, type Kept } from '../game/backup';
 import { buildLevel, offered, problemOf } from '../game/draft';
 import { OwnLevels } from '../game/ownLevels';
 import { statistics } from '../game/statistics';
@@ -15,6 +16,7 @@ import { colourMarks } from '../render/colourMarks';
 import { GALAXIES, LEVELS, WORLDS } from '../levels';
 import { archiveScreen, monthOf } from './archiveScreen';
 import { loadDaily, readyDaily } from './dailyLoader';
+import { restoreOverlay } from './backupCard';
 import { h, iconButton, overlay } from './dom';
 import { EditorScreen } from './edit/editorScreen';
 import { ownLevelsScreen } from './edit/ownLevelsScreen';
@@ -67,12 +69,7 @@ export class App {
   private modalRoot = h('div', { class: 'modal-root' });
 
   constructor(private root: HTMLElement) {
-    const s = this.progress.data.settings;
-    setLanguage(isLanguage(s.lang) ? s.lang : detectLanguage());
-    sound.enabled = s.sound;
-    sound.setVolumes(s.effectsVolume, s.notesVolume);
-    colourMarks.on = s.colourMarks;
-    document.documentElement.classList.toggle('reduce-motion', s.reducedMotion);
+    this.applySettings();
     root.append(this.modalRoot);
     // Hints and play time change without a board change: keep them when the page goes away.
     document.addEventListener('visibilitychange', () => {
@@ -81,6 +78,15 @@ export class App {
     onLanguageChange(() => this.go(this.route, false));
     window.addEventListener('popstate', () => this.go(this.routeFromHash(), false));
     this.go(this.routeFromHash(), false);
+  }
+
+  private applySettings(): void {
+    const s = this.progress.data.settings;
+    setLanguage(isLanguage(s.lang) ? s.lang : detectLanguage());
+    sound.enabled = s.sound;
+    sound.setVolumes(s.effectsVolume, s.notesVolume);
+    colourMarks.on = s.colourMarks;
+    document.documentElement.classList.toggle('reduce-motion', s.reducedMotion);
   }
 
   /** Progression over the current save. Dev builds can open everything with ?unlock. */
@@ -652,6 +658,28 @@ export class App {
 
   /* ---------- Settings ---------- */
 
+  private kept(): Kept {
+    return { progress: this.progress, own: this.own, boards: this.boards };
+  }
+
+  private openRestore(): void {
+    const dialog = restoreOverlay({
+      onRestore: (backup) => {
+        this.dropLive();
+        restoreBackup(this.kept(), backup, dailyId);
+        // Whatever screen was open may show what has just changed.
+        this.go({ name: 'menu' });
+        this.applySettings();
+      },
+      onClose: () => {
+        dialog.remove();
+        this.current?.refresh?.();
+      },
+    });
+    this.modalRoot.append(dialog);
+    dialog.querySelector<HTMLElement>('.card-actions button')?.focus();
+  }
+
   private openSettings(): void {
     const dialog = settingsOverlay({
       progress: this.progress,
@@ -671,6 +699,14 @@ export class App {
         this.boards.clear();
         dialog.remove();
         this.go({ name: 'menu' });
+      },
+      backup: () => {
+        this.saveBoard();
+        return JSON.stringify(makeBackup(this.kept(), WORLDS, LEVELS), null, 1);
+      },
+      onRestore: () => {
+        dialog.remove();
+        this.openRestore();
       },
     });
     this.modalRoot.append(dialog);

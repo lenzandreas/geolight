@@ -65,7 +65,7 @@ Of the 20 levels rated 4 or more, 12 meet the bar; so do 6 of the 79 rated 2 or 
 
 With **Settings → Ask how hard levels feel** on (it is off by default), the win card asks "How hard did that feel?" after a solve, with answers 1 (trivial) to 5 (very hard); tapping another answer later changes it. Every solve is logged either way: active playing time, board changes, undos, resets, hints, pieces and stars. The time (`seconds`) runs only while the level is on screen and the page is visible, and a stretch without any input counts as at most two minutes, so breaks and a minimized browser don't count; `wallSeconds` is the plain clock time from first opening the level. Everything is kept in the browser's local storage (`geolight.save`), not in cookies, and is never sent anywhere. Resetting progress keeps it.
 
-To get the data out, open Settings → Playtest data → **Export**, which saves `geolight-player-data-<date>.json`; **Copy** puts the same JSON on the clipboard instead. The file explains itself (`about`): `save.ratings`, `save.plays`, `save.levels` (best results), and `levels`, which says which world each level is in and where.
+To get the data out, open Settings → Backup → **Save file**, which saves `geolight-player-data-<date>.json`; **Copy** puts the same JSON on the clipboard instead. The file explains itself (`about`): `save.ratings`, `save.plays`, `save.levels` (best results), and `levels`, which says which world each level is in and where.
 
 To compare an export with the model:
 

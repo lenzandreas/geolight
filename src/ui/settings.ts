@@ -1,13 +1,12 @@
 /**
- * The settings dialog: language, sound, motion, quality, the playtest data export and resetting
+ * The settings dialog: language, sound, motion, quality, backups and resetting
  * progress. What a choice does beyond the save (rebuilding screens, leaving a level) is up to the caller.
  */
 import { sound } from '../audio/sound';
-import { exportPlayerData } from '../game/playtest';
 import type { Progress } from '../game/progress';
 import { LANGUAGES, language, t, type Lang } from '../i18n';
-import { LEVELS, WORLDS } from '../levels';
 import { colourMarks } from '../render/colourMarks';
+import { backupButtons } from './backupCard';
 import { h, iconButton, overlay } from './dom';
 
 export interface SettingsOptions {
@@ -18,6 +17,10 @@ export interface SettingsOptions {
   onLanguage(lang: Lang): void;
   /** The player confirmed resetting their progress (not reset yet). */
   onReset(): void;
+  /** Everything the game keeps, as the text of a file. */
+  backup(): string;
+  /** The player wants to bring a backup back. */
+  onRestore(): void;
 }
 
 /** The dialog over a dimmed backdrop, ready to append to the page. */
@@ -74,24 +77,7 @@ export function settingsOverlay(o: SettingsOptions): HTMLElement {
   reset.addEventListener('click', () => {
     if (confirm(t('resetConfirm'))) o.onReset();
   });
-  const exportData = () => JSON.stringify(exportPlayerData(progress, WORLDS, LEVELS), null, 1);
-  const download = h('button', { class: 'btn', type: 'button' }, t('exportData'));
-  download.addEventListener('click', () => {
-    const url = URL.createObjectURL(new Blob([exportData()], { type: 'application/json' }));
-    const a = h('a', { href: url, download: `geolight-player-data-${new Date().toISOString().slice(0, 10)}.json` });
-    document.body.append(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  });
-  // For browsers that won't save a file (some in-app browsers): paste it wherever it is needed.
-  const copy = h('button', { class: 'btn', type: 'button' }, t('copyData'));
-  copy.addEventListener('click', () => {
-    navigator.clipboard?.writeText(exportData()).then(
-      () => (copy.textContent = t('copied')),
-      () => undefined,
-    );
-  });
+  const restore = h('button', { class: 'btn', type: 'button', onclick: () => o.onRestore() }, t('restore'));
   // Which build is running: the commit it was made from (tap to copy it).
   const build = h('button', { class: 'build-id', type: 'button', title: t('copyData') }, `${t('build')} ${__BUILD__.id}${__BUILD__.date ? ` · ${__BUILD__.date}` : ''}`);
   build.addEventListener('click', () => {
@@ -124,7 +110,7 @@ export function settingsOverlay(o: SettingsOptions): HTMLElement {
     }),
     h('div', { class: 'setting' }, h('span', {}, t('quality')), quality),
     h('p', { class: 'help' }, t('keyboardHelp')),
-    h('div', { class: 'setting' }, h('span', {}, t('playtest')), h('div', { class: 'setting-buttons' }, download, copy)),
+    h('div', { class: 'setting backup-setting' }, h('span', {}, t('backup')), h('div', { class: 'setting-buttons' }, ...backupButtons(o.backup), restore)),
     h('p', { class: 'help' }, t('exportHelp')),
     toggle(t('askDifficulty'), () => s().askDifficulty, (v) => progress.updateSettings({ askDifficulty: v })),
     reset,

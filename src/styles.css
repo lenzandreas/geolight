@@ -459,6 +459,17 @@ button {
   gap: 10px;
   margin-bottom: 18px;
 }
+.restore-note {
+  min-height: 2.6em;
+  margin: 10px 0 0;
+  font-size: 0.92rem;
+}
+.restore-note + .card-actions {
+  margin-top: 6px;
+}
+.card-actions + .code-field {
+  margin-top: 14px;
+}
 .share-row {
   margin-top: 6px;
 }
@@ -1980,7 +1991,16 @@ button {
 }
 .setting-buttons {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
+}
+/* Three buttons: on a phone they stand below their label. */
+.backup-setting {
+  flex-wrap: wrap;
+}
+.backup-setting .btn {
+  padding: 8px 14px;
+  font-size: 0.92rem;
 }
 
 /* ---------- Galaxies ---------- */

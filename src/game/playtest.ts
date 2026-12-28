@@ -3,8 +3,8 @@
  * (src/level/effort.ts, docs/DIFFICULTY.md).
  *
  * Every solve is logged (time, changes, undos, hints), and with Settings → "Ask how hard
- * levels feel" on, the win card asks for a rating. Settings → Playtest data → Export saves it
- * all as one JSON file to hand to a person or an AI agent.
+ * levels feel" on, the win card asks for a rating. Settings → Backup → Save file saves it all as one
+ * JSON file (with the rest of the backup, see backup.ts) to hand to a person or an AI agent.
  */
 import type { LevelDef } from '../level/schema';
 import { worldLevels, type WorldDef } from '../level/worlds';
@@ -32,8 +32,10 @@ export function playRecord(session: Session, first: boolean, now = Date.now()): 
   };
 }
 
+export const PLAYER_DATA = 'geolight-player-data';
+
 export interface PlayerDataExport {
-  format: 'geolight-player-data';
+  format: typeof PLAYER_DATA;
   version: 1;
   exportedAt: string;
   about: string;
@@ -51,7 +53,7 @@ export function exportPlayerData(progress: Progress, worlds: WorldDef[], levels:
     if (w.shadow) where[w.shadow] = { world: w.id, index: 0, name: byId.get(w.shadow)?.name.en ?? w.shadow };
   }
   return {
-    format: 'geolight-player-data',
+    format: PLAYER_DATA,
     version: 1,
     exportedAt: now.toISOString(),
     about:

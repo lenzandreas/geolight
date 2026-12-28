@@ -41,6 +41,18 @@ export class OwnLevels {
     return this.drafts.find((d) => d.received && encodeLevel(d) === same) ?? this.add({ ...draft, received: true });
   }
 
+  /** Add levels from a backup. One that has been changed since is kept both ways; the very same one is not doubled. */
+  merge(drafts: Draft[]): void {
+    const known = new Set(this.drafts.map(encodeLevel));
+    for (const d of drafts) {
+      const code = encodeLevel(d);
+      if (known.has(code)) continue;
+      known.add(code);
+      this.drafts.push(this.get(d.id) ? { ...d, id: this.freshId() } : d);
+    }
+    this.write();
+  }
+
   private add(draft: Draft): Draft {
     this.drafts.push(draft);
     this.write();
