@@ -565,8 +565,19 @@ export class App {
           while (names.has(t('ownDefaultName', { n }))) n++;
           this.go({ name: 'edit', id: this.own.create(t('ownDefaultName', { n })).id });
         },
-        onEdit: (id) => this.go({ name: 'edit', id }),
+        onEdit: (id) => {
+          // Someone else's level becomes the player's own once they look inside.
+          const { received: _, ...draft } = this.own.get(id)!;
+          this.own.save(draft);
+          this.go({ name: 'edit', id });
+        },
         onTry: (id) => this.startTry(id),
+        onEnter: (code) => {
+          const draft = this.own.receive(code);
+          if (typeof draft === 'string') return draft;
+          this.startTry(draft.id);
+          return null;
+        },
         onDelete: (id) => {
           this.own.remove(id);
           const fresh = build();
@@ -606,7 +617,8 @@ export class App {
   }
 
   private tryOwn(id: string): Screen {
-    const level = buildLevel(this.own.get(id)!);
+    const draft = this.own.get(id)!;
+    const level = buildLevel(draft);
     // An address can lead to a level that is not finished: that one can only be built.
     if (problemOf(level)) {
       this.route = { name: 'edit', id };
@@ -615,6 +627,10 @@ export class App {
     }
     // Changed since it was last tried (the browser's Forward button can lead here): start afresh.
     if (this.live?.id === id && JSON.stringify(this.live.session.level) !== JSON.stringify(level)) this.dropLive();
+    if (draft.received) {
+      const list = () => this.go({ name: 'own' });
+      return this.play({ level, kicker: t('receivedLevel'), practice: true, winCard: () => ({ text: t('receivedSolved'), nextLabel: t('ownLevels'), next: list }), onExit: list, replay: { name: 'try', id } });
+    }
     const back = () => this.go({ name: 'edit', id });
     return this.play({ level, kicker: t('ownLevel'), practice: true, winCard: () => ({ text: t('ownSolved'), nextLabel: t('backToEditor'), next: back }), onExit: back, replay: { name: 'try', id } });
   }

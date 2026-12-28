@@ -123,7 +123,8 @@ test('a new player builds with the pieces met so far', async ({ page }) => {
 test('deleting asks first, and an unknown address leads to the list', async ({ page }) => {
   await open(page, '#/own/edit/own-gone', [level('Corner', laser, ring)]);
   await expect(page.getByRole('heading', { name: 'Own levels' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Try it' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Play it' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Share' })).toBeDisabled();
   const bin = page.getByRole('button', { name: 'Delete: Corner' });
   page.once('dialog', (d) => void d.dismiss());
   await bin.click();
@@ -131,4 +132,43 @@ test('deleting asks first, and an unknown address leads to the list', async ({ p
   page.once('dialog', (d) => void d.accept());
   await bin.click();
   await expect(page.locator('.own-list li')).toHaveCount(0);
+});
+
+test('a level travels as a code, and its solution stays hidden', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  const play = await open(page, '#/own', [level('Corner', laser, mirror(6, 3, 45), ring)]);
+  await page.getByRole('button', { name: 'Share' }).click();
+  await page.getByRole('button', { name: 'Copy code' }).click();
+  await expect(page.getByText('Copied.')).toBeVisible();
+  const code = await page.evaluate(() => navigator.clipboard.readText());
+  expect(code).toMatch(/^GEO1-/);
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: 'Share' })).toBeFocused();
+
+  // On another device: a damaged code is refused, the whole one is played at once.
+  await page.evaluate(() => localStorage.removeItem('geolight.own'));
+  await page.reload();
+  await page.getByRole('button', { name: 'Enter a code' }).click();
+  const field = page.getByRole('textbox', { name: 'Enter a code' });
+  await field.fill(code.slice(0, -3));
+  await page.getByRole('button', { name: 'Play it' }).click();
+  await expect(page.getByRole('alert')).toContainText('not a complete code');
+  await field.fill(code);
+  await page.getByRole('button', { name: 'Play it' }).click();
+  await play.ready();
+  await play.expectPieces();
+  await play.put(0, 6, 3, 45);
+  await expect(play.winCard).toContainText('someone sent you');
+  await play.winCard.getByRole('button', { name: 'Own levels' }).click();
+  await expect(page.getByText('From a code')).toBeVisible();
+
+  // Editing shows the solution, so it asks first.
+  page.once('dialog', (d) => void d.dismiss());
+  await page.getByRole('button', { name: 'Edit' }).click();
+  await expect(page).toHaveURL(/#\/own$/);
+  page.once('dialog', (d) => void d.accept());
+  await page.getByRole('button', { name: 'Edit' }).click();
+  await play.ready();
+  await play.expectPieces('laser@0,3:0', 'mirror@6,3:45', 'sink@6,0:0');
+  expect(play.errors).toEqual([]);
 });

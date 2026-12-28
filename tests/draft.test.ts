@@ -2,10 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { registerBuiltins } from '../src/core/entities';
 import { hasType } from '../src/core/registry';
 import { buildLevel, cleanParams, needlessSteps, newDraft, offered, problemOf, readDraft, smallestGrid, type Draft, type DraftPiece } from '../src/game/draft';
+import { decodeLevel, encodeLevel } from '../src/game/levelCode';
 import { EditorSession } from '../src/game/editorSession';
 import { OwnLevels } from '../src/game/ownLevels';
 import { Session, starsFor } from '../src/game/session';
-import type { PieceKind } from '../src/level/worlds';
+import { pieceKind, PIECES, type PieceKind } from '../src/level/worlds';
 import { findShortcut } from '../src/level/shortcut';
 import { parseLevel } from '../src/level/validate';
 import { memoryStore } from './memoryStore';
@@ -130,5 +131,56 @@ describe('own levels: storage', () => {
     const kv = memoryStore();
     kv.set('geolight.own', '[{"id":1}, not json');
     expect(new OwnLevels(kv).all()).toEqual([]);
+  });
+});
+
+describe('own levels: codes', () => {
+  const everything = (): Draft => {
+    const d = draft(
+      ...offered(new Set(PIECES), true).map(({ type, params }, i) => piece(type, i % 9, Math.floor(i / 9), type === 'heater' ? 90 : 345, { params, ...(pieceKind(type, params) ? { role: (['tray', 'turn', 'fixed'] as const)[i % 3] } : {}) })),
+      piece('sink', 0, 5, 0, { params: { color: 'magenta', required: 0.33 } }),
+      piece('slit', 1, 5, 90, { params: { offset: -0.35 } }),
+      piece('lens', 2, 5, 0, { params: { f: -1.5 }, role: 'fixed' }),
+      piece('sink', 3, 5, 0, { params: { required: 2 } }),
+    );
+    return { ...d, name: 'Grüße an 🌈', edges: 'wrap' };
+  };
+
+  it('carry a whole level', () => {
+    const back = decodeLevel(encodeLevel(everything()), 'own-b') as Draft;
+    expect(back.name).toBe('Grüße an 🌈');
+    expect(buildLevel({ ...back, id: 'own-a' })).toEqual(buildLevel(everything()));
+    const full = { ...draft(), grid: { w: 13, h: 9 }, pieces: Array.from({ length: 117 }, (_, i) => piece('wall', i % 13, Math.floor(i / 13))) };
+    expect((decodeLevel(encodeLevel(full), 'own-b') as Draft).pieces).toHaveLength(117);
+  });
+
+  // Codes live on in chats: if this fails, old ones can no longer be read. Don't change the code here; keep
+  // the old layout readable instead.
+  it('of version 1 stay readable', () => {
+    const code = 'GEO1-4N6YJ-R0R01-G00K3-385G0-05M12-DD5Q6-A';
+    expect(buildLevel(decodeLevel(code, 'own-a') as Draft)).toEqual(buildLevel(corner()));
+    expect(encodeLevel(corner())).toBe(code);
+  });
+
+  it('survive being typed, and notice slips', () => {
+    const code = encodeLevel(corner());
+    expect(decodeLevel(`  ${code.toLowerCase().replace(/-/g, ' ').replace(/0/g, 'o').replace(/1(?=.*1)/g, (c, i: number) => (i > 4 ? 'l' : c))}\n`, 'own-a')).toEqual(decodeLevel(code, 'own-a'));
+    for (let i = 5; i < code.length; i++) {
+      if (code[i] === '-') continue;
+      const wrong = code.slice(0, i) + (code[i] === '7' ? '8' : '7') + code.slice(i + 1);
+      expect(decodeLevel(wrong, 'own-a')).toBe('broken');
+    }
+    for (const text of ['', 'hello', 'GEO1', code.slice(0, -1), `${code}7`, code.replace('GEO1', 'GEO0')]) expect(decodeLevel(text, 'own-a')).toBe('broken');
+    expect(decodeLevel(code.replace('GEO1', 'GEO2'), 'own-a')).toBe('newer');
+  });
+
+  it('are taken in once, and only if the level works', () => {
+    const own = new OwnLevels(memoryStore());
+    const got = own.receive(encodeLevel(corner())) as Draft;
+    expect(got).toMatchObject({ name: 'Mine', received: true });
+    expect(own.receive(encodeLevel(corner()))).toBe(got);
+    expect(own.receive(encodeLevel(newDraft('own-a', 'x')))).toBe('unplayable');
+    expect(own.receive('hello')).toBe('broken');
+    expect(own.all()).toHaveLength(1);
   });
 });

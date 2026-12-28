@@ -39,7 +39,7 @@ Versioned JSON (`schema: 1`, format in `LEVELS.md`), validated by `parseLevel`; 
 - **Campaign**: progression over "is this level solved?": a world is lit after `UNLOCK_AFTER` (4) solves, opens when its parents are lit; a galaxy only groups worlds and counts as open once one of its worlds is; inside a world the first level (the start of its constellation) is open, and any other once a level joined to it by a line of the constellation is solved (`levelNeighbours`).
 - **Progress**: the save, behind `KeyValueStore` (localStorage; what it refuses is held in memory). Damaged parts of a save are left out, and a save that can't be read in full is kept under `geolight.save.backup`.
 - **Statistics** (`statistics.ts`): what the statistics page shows, counted from the save. Resetting the progress keeps the play log for playtests; `playsFrom` marks where the statistics start again.
-- **Own levels** (`draft.ts`, `editorSession.ts`, `ownLevels.ts`): a draft is the solved board, each piece with the role it will have (placed by the player, turned by them, or fixed). `buildLevel` takes it apart into an ordinary level, so whatever is lit can be solved; `problemOf` says what keeps it from being played. `readDraft` lets in only what the editor could have made. Kept apart from the main save, and playing one records nothing. `level/shortcut.ts` looks for a solution with fewer pieces, in a web worker with a time limit; finding none is no proof.
+- **Own levels** (`draft.ts`, `editorSession.ts`, `ownLevels.ts`): a draft is the solved board, each piece with the role it will have (placed by the player, turned by them, or fixed). `buildLevel` takes it apart into an ordinary level, so whatever is lit can be solved; `problemOf` says what keeps it from being played. `readDraft` lets in only what the editor could have made. Kept apart from the main save, and playing one records nothing. `level/shortcut.ts` looks for a solution with fewer pieces, in a web worker with a time limit; finding none is no proof. `levelCode.ts` turns a draft into a code of letters and digits that holds the whole level, so sharing needs no server or address; codes of released versions must stay readable, so its tables only grow at the end. A draft that came as a code is `received`: its solution stays hidden until the player opens it in the editor.
 - **Board saves** (`boardSaves.ts`): rooms levels left half done (`ROOMS-GALAXY.md`).
 
 ## Rendering and UI
@@ -73,4 +73,4 @@ The build writes the service worker's file list and a version hashed from the fi
 
 ## Roadmap ideas
 
-Timed mirrors, sharing own levels by link, a light theme, tracing in a Web Worker, a full WebGL renderer.
+Timed mirrors, a light theme, tracing in a Web Worker, a full WebGL renderer.
