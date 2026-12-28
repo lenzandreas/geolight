@@ -287,6 +287,260 @@ button {
   margin: 0;
   font-size: 0.72rem;
 }
+/* ---------- Level editor ---------- */
+
+.btn.small {
+  padding: 8px 14px;
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+.btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.menu-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.menu-pair .btn {
+  padding-left: 6px;
+  padding-right: 6px;
+}
+.editor-screen .header-actions {
+  align-items: center;
+}
+.editor-screen .tray-item .count {
+  display: none;
+}
+/* Always the same height: the board must not move when a piece is selected. */
+.edit-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  align-items: center;
+  gap: 6px 28px;
+  height: 92px;
+  padding: 0 14px;
+  overflow: hidden;
+}
+.edit-standing p {
+  margin: 0 0 2px;
+}
+.edit-standing .ready,
+.own-name .ready {
+  color: var(--warm);
+}
+.edit-standing small {
+  color: var(--text-dim);
+}
+.edit-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+}
+.edit-label {
+  min-width: 56px;
+  font-size: 0.85rem;
+  color: var(--text-dim);
+}
+.edit-match {
+  display: grid;
+  justify-items: center;
+  padding: 1px 14px;
+  line-height: 1.2;
+}
+.edit-match small {
+  color: var(--text-dim);
+  font-size: 0.72rem;
+}
+.edit-match:disabled {
+  opacity: 0.7;
+}
+.edit-row .segmented button {
+  padding: 7px 12px;
+  white-space: nowrap;
+}
+.swatches {
+  display: flex;
+  gap: 2px;
+}
+.swatches button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+.swatches button[aria-checked='true'] {
+  border-color: var(--accent-strong);
+}
+.swatch {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--c);
+}
+.stepper {
+  display: flex;
+  align-items: center;
+}
+.stepper output {
+  min-width: 52px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.step {
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--panel-edge);
+  border-radius: 50%;
+  background: var(--panel);
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.step:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.text-input {
+  flex: 0 1 220px;
+  min-width: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--panel-edge);
+  border-radius: 12px;
+  background: rgba(10, 13, 38, 0.6);
+  color: var(--text);
+  /* Smaller text makes phones zoom in on the field. */
+  font: inherit;
+  font-size: 1rem;
+}
+.check-list {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.check-list li {
+  display: flex;
+  gap: 10px;
+  padding: 6px 0;
+}
+.check-mark {
+  flex: none;
+  width: 1.2em;
+  text-align: center;
+  color: var(--accent);
+}
+.check-list .mind .check-mark {
+  color: var(--warm);
+  font-weight: 700;
+}
+.check-picture {
+  display: grid;
+  place-items: center;
+}
+.own-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 4px 16px 24px;
+  width: min(760px, 100%);
+  margin: 0 auto;
+}
+.own-new {
+  display: block;
+  margin: 0 auto 18px;
+}
+.own-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.own-list li {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--panel-edge);
+  border-radius: 16px;
+  background: rgba(150, 160, 255, 0.08);
+}
+.own-picture {
+  display: grid;
+  place-items: center;
+  flex: 1;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.own-name {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+.own-name span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.own-name small {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-dim);
+}
+.own-name .icon {
+  width: 13px;
+  height: 13px;
+}
+.own-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.own-actions .icon-btn {
+  margin-left: auto;
+}
+
+/* A phone held sideways: one line of settings (it can be swiped), and the board gets the height. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .editor-screen .edit-panel {
+    flex-wrap: nowrap;
+    height: 46px;
+    overflow-x: auto;
+  }
+  .edit-row,
+  .edit-standing {
+    flex: none;
+  }
+  .edit-standing {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+  }
+  .editor-screen .game-header {
+    min-height: 44px;
+    padding-top: 2px;
+    padding-bottom: 2px;
+  }
+  .editor-screen .tray {
+    padding-top: 0;
+    padding-bottom: 6px;
+  }
+}
+
 /* ---------- Waiting for a daily puzzle ---------- */
 
 .waiting-screen .page-header h1 {

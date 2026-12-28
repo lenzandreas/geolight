@@ -35,6 +35,8 @@ export interface GameScreenOptions {
   kicker: string;
   /** A shadow level: solving it earns a moon instead of stars. */
   moon?: boolean;
+  /** Trying out an own level: nothing is recorded. */
+  practice?: boolean;
   progress: Progress;
   /** Win card contents, asked for after the solve has been recorded (so unlocks are known). */
   winCard(): WinCard;
@@ -326,17 +328,19 @@ export class GameScreen implements BoardControl {
     this.selectedId = null;
     this.hint = null;
     this.updateHud();
-    const first = !progress.level(session.level.id);
-    progress.complete(session.level.id, starsFor(session), session.placedCount);
-    progress.logPlay(playRecord(session, first));
-    if (first) this.opts.onFirstSolve?.(session);
+    if (!this.opts.practice) {
+      const first = !progress.level(session.level.id);
+      progress.complete(session.level.id, starsFor(session), session.placedCount);
+      progress.logPlay(playRecord(session, first));
+      if (first) this.opts.onFirstSolve?.(session);
+    }
     setTimeout(() => sound.play('win'), 250);
     this.winTimer = window.setTimeout(() => this.showWinCard(), this.reducedMotion ? 300 : 1300);
   }
 
   private showWinCard(): void {
     const { opts, session } = this;
-    const { card, next } = winCard({ session, progress: opts.progress, stars: starsFor(session), moon: !!opts.moon, info: opts.winCard(), onReplay: () => opts.onReplay(), onView: () => this.viewBoard() });
+    const { card, next } = winCard({ session, progress: opts.progress, stars: starsFor(session), moon: !!opts.moon, ask: !opts.practice, info: opts.winCard(), onReplay: () => opts.onReplay(), onView: () => this.viewBoard() });
     this.winBack.hidden = true;
     this.winOverlay = overlay(card, () => this.viewBoard());
     this.el.append(this.winOverlay);

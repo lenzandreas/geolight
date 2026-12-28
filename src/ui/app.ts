@@ -3,6 +3,8 @@ import { Campaign } from '../game/campaign';
 import { Progress } from '../game/progress';
 import { Session } from '../game/session';
 import { BoardSaves } from '../game/boardSaves';
+import { buildLevel, offered, problemOf } from '../game/draft';
+import { OwnLevels } from '../game/ownLevels';
 import { statistics } from '../game/statistics';
 import { isRoomsLevel } from '../level/rooms';
 import { detectLanguage, isLanguage, language, loc, onLanguageChange, setLanguage, t } from '../i18n';
@@ -14,6 +16,8 @@ import { GALAXIES, LEVELS, WORLDS } from '../levels';
 import { archiveScreen, monthOf } from './archiveScreen';
 import { loadDaily, readyDaily } from './dailyLoader';
 import { h, iconButton, overlay } from './dom';
+import { EditorScreen } from './edit/editorScreen';
+import { ownLevelsScreen } from './edit/ownLevelsScreen';
 import { GameScreen, type GameScreenOptions } from './gameScreen';
 import { worldScreen } from './mapScreens';
 import type { WinCard } from './play/winCard';
@@ -31,7 +35,10 @@ type Route =
   | { name: 'game'; id: string }
   | { name: 'daily'; key: string }
   | { name: 'archive' }
-  | { name: 'statistics' };
+  | { name: 'statistics' }
+  | { name: 'own' }
+  | { name: 'edit'; id: string }
+  | { name: 'try'; id: string };
 
 type Screen = {
   el: HTMLElement;
@@ -49,6 +56,7 @@ export class App {
   private live: { id: string; session: Session; stop?: () => void } | null = null;
   /** Rooms levels left half done (docs/ROOMS-GALAXY.md). */
   private boards = new BoardSaves();
+  private own = new OwnLevels();
   private route: Route = { name: 'menu' };
   /** The world last opened, so the star map can centre on it. */
   private lastWorld: string | undefined;
@@ -96,6 +104,9 @@ export class App {
     const galaxy = hash.match(/^#\/map\/(.+)$/);
     if (galaxy && this.campaign().galaxy(galaxy[1])) return { name: 'map', galaxy: galaxy[1] };
     if (hash === '#/notebook') return { name: 'notebook' };
+    if (hash === '#/own') return { name: 'own' };
+    const own = hash.match(/^#\/own\/(edit|try)\/(.+)$/);
+    if (own) return this.own.get(own[2]) ? { name: own[1] as 'edit' | 'try', id: own[2] } : { name: 'own' };
     if (hash === '#/statistics') return { name: 'statistics' };
     if (hash === '#/daily') return { name: 'daily', key: dailyKey() };
     if (hash === '#/daily/archive') return { name: 'archive' };
@@ -121,6 +132,11 @@ export class App {
         return route.key === dailyKey() ? '#/daily' : `#/daily/${route.key}`;
       case 'archive':
         return '#/daily/archive';
+      case 'own':
+        return '#/own';
+      case 'edit':
+      case 'try':
+        return `#/own/${route.name}/${route.id}`;
       case 'statistics':
         return '#/statistics';
       default:
@@ -152,10 +168,16 @@ export class App {
                 ? this.archive()
                 : route.name === 'statistics'
                   ? this.statistics()
-                  : this.menu();
+                  : route.name === 'own'
+                    ? this.ownLevels()
+                    : route.name === 'edit'
+                      ? this.edit(route.id)
+                      : route.name === 'try'
+                        ? this.tryOwn(route.id)
+                        : this.menu();
     this.current = screen;
     this.root.insertBefore(screen.el, this.modalRoot);
-    const focusable = screen.el.querySelector<HTMLElement>('[autofocus], .btn.primary:not([hidden])');
+    const focusable = screen.el.querySelector<HTMLElement>('[autofocus]') ?? screen.el.querySelector<HTMLElement>('.btn.primary:not([hidden])');
     focusable?.focus({ preventScroll: true });
   }
 
@@ -183,8 +205,13 @@ export class App {
         this.dailyButton(),
         h('button', { class: 'text-btn', type: 'button', onclick: () => this.go({ name: 'archive' }) }, t('dailyArchive')),
         h('button', { class: 'btn', type: 'button', onclick: () => this.go({ name: 'map' }) }, t('starMap')),
-        h('button', { class: 'btn', type: 'button', onclick: () => this.go({ name: 'statistics' }) }, t('statistics')),
-        h('button', { class: 'btn', type: 'button', onclick: () => this.openSettings() }, t('settings')),
+        h('button', { class: 'btn', type: 'button', onclick: () => this.go({ name: 'own' }) }, t('ownLevels')),
+        h(
+          'div',
+          { class: 'menu-pair' },
+          h('button', { class: 'btn', type: 'button', onclick: () => this.go({ name: 'statistics' }) }, t('statistics')),
+          h('button', { class: 'btn', type: 'button', onclick: () => this.openSettings() }, t('settings')),
+        ),
       ),
     );
     return { el };
@@ -526,8 +553,74 @@ export class App {
     return { el };
   }
 
+  /* ---------- Own levels ---------- */
+
+  private ownLevels(): Screen {
+    const build = () =>
+      ownLevelsScreen({
+        drafts: this.own.all(),
+        onNew: () => {
+          const names = new Set(this.own.all().map((d) => d.name));
+          let n = 1;
+          while (names.has(t('ownDefaultName', { n }))) n++;
+          this.go({ name: 'edit', id: this.own.create(t('ownDefaultName', { n })).id });
+        },
+        onEdit: (id) => this.go({ name: 'edit', id }),
+        onTry: (id) => this.startTry(id),
+        onDelete: (id) => {
+          this.own.remove(id);
+          const fresh = build();
+          screen.el.replaceWith(fresh);
+          screen.el = fresh;
+          fresh.querySelector<HTMLElement>('.own-new')?.focus();
+        },
+        onBack: () => this.go({ name: 'menu' }),
+        onSettings: () => this.openSettings(),
+      });
+    const screen: Screen = { el: build() };
+    return screen;
+  }
+
+  private edit(id: string): Screen {
+    const campaign = this.campaign();
+    const met = new Set(openPages(WORLDS, (w) => campaign.worldOpen(w)).map((p) => p.piece));
+    // Lights and borders that belong to a galaxy come with it.
+    const galaxyOpen = (g: string) => campaign.galaxyOpen(campaign.galaxy(g)!);
+    const screen = new EditorScreen({
+      draft: this.own.get(id)!,
+      palette: offered(met, galaxyOpen('glow')),
+      edges: [...(galaxyOpen('echo') ? (['mirror'] as const) : []), ...(galaxyOpen('loop') ? (['wrap'] as const) : [])],
+      settings: this.progress.data.settings,
+      onSave: (draft) => this.own.save(draft),
+      onRebuild: () => this.go({ name: 'edit', id }, false),
+      onTry: () => this.startTry(id),
+      onExit: () => this.go({ name: 'own' }),
+    });
+    return { el: screen.el, destroy: () => screen.destroy() };
+  }
+
+  /** Try an own level from its start, as it is now. */
+  private startTry(id: string): void {
+    if (this.live?.id === id) this.dropLive();
+    this.go({ name: 'try', id });
+  }
+
+  private tryOwn(id: string): Screen {
+    const level = buildLevel(this.own.get(id)!);
+    // An address can lead to a level that is not finished: that one can only be built.
+    if (problemOf(level)) {
+      this.route = { name: 'edit', id };
+      history.replaceState(null, '', this.hashFor(this.route));
+      return this.edit(id);
+    }
+    // Changed since it was last tried (the browser's Forward button can lead here): start afresh.
+    if (this.live?.id === id && JSON.stringify(this.live.session.level) !== JSON.stringify(level)) this.dropLive();
+    const back = () => this.go({ name: 'edit', id });
+    return this.play({ level, kicker: t('ownLevel'), practice: true, winCard: () => ({ text: t('ownSolved'), nextLabel: t('backToEditor'), next: back }), onExit: back, replay: { name: 'try', id } });
+  }
+
   /** The game screen for a level; `replay` is the route that starts it afresh. */
-  private play({ replay, ...opts }: Pick<GameScreenOptions, 'level' | 'kicker' | 'winCard' | 'onExit'> & Partial<Pick<GameScreenOptions, 'moon' | 'onFirstSolve'>> & { replay: Route }): Screen {
+  private play({ replay, ...opts }: Pick<GameScreenOptions, 'level' | 'kicker' | 'winCard' | 'onExit'> & Partial<Pick<GameScreenOptions, 'moon' | 'onFirstSolve' | 'practice'>> & { replay: Route }): Screen {
     const screen = new GameScreen({
       ...opts,
       session: this.sessionFor(opts.level),
