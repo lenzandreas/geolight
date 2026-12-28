@@ -4,7 +4,8 @@ A calm, glowing puzzle game about light. Place and turn mirrors, lenses, prisms 
 
 - **Worlds on star maps** you explore. Almost every world brings a new piece: mirrors, beam splitters, lenses, colour filters, prisms, polarizers, polarizing cubes, black holes, hot plates and more. The later worlds combine them in hard puzzles.
 - **A shadow level per world,** where you sculpt light into a picture on a screen.
-- **A daily puzzle**, the same for everyone, with a streak counter. Every weekday has its piece, from mirrors on Monday to prisms on Saturday and a mix on Sunday; earlier days stay playable.
+- **A daily puzzle**, the same for everyone, with a streak counter. Every weekday has its piece, from mirrors on Monday to prisms on Saturday and a mix on Sunday; earlier days stay playable, and a result can be copied to share.
+- **Statistics**: stars per galaxy, solve times and daily streaks.
 - **Light as music:** every lit ring holds a soft note, so a solved level sounds like a chord.
 - **A notebook** with the real physics behind each piece, and what makes each galaxy different.
 - **Colour symbols** for colour-blind players, in the settings.

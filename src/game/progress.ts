@@ -61,6 +61,8 @@ export interface SaveData {
   dailyLate: string[];
   /** Most recent solves, oldest first (at most MAX_PLAYS). */
   plays: PlayRecord[];
+  /** When the progress was last reset (ISO time): the statistics leave out older plays, which stay for playtests. */
+  playsFrom?: string;
 }
 
 const MAX_PLAYS = 2000;
@@ -124,6 +126,7 @@ function readSave(raw: string): { data: SaveData; whole: boolean } {
   data.notebookSeen = list(parsed.notebookSeen, (v) => typeof v === 'string');
   data.dailyLate = list(parsed.dailyLate, (v) => typeof v === 'string');
   data.plays = list(parsed.plays, isRecord);
+  if (typeof parsed.playsFrom === 'string' && Number.isFinite(Date.parse(parsed.playsFrom))) data.playsFrom = parsed.playsFrom;
   if (isRecord(parsed.settings)) Object.assign(data.settings, readSettings(parsed.settings));
   else if (parsed.settings !== undefined) whole = false;
   return { data, whole };
@@ -214,10 +217,11 @@ export class Progress {
     this.save();
   }
 
-  resetLevels(): void {
+  resetLevels(now = new Date()): void {
     this.data.levels = {};
     this.data.notebookSeen = [];
     this.data.dailyLate = [];
+    this.data.playsFrom = now.toISOString();
     this.save();
   }
 }

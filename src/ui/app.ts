@@ -3,21 +3,25 @@ import { Campaign } from '../game/campaign';
 import { Progress } from '../game/progress';
 import { Session } from '../game/session';
 import { BoardSaves } from '../game/boardSaves';
+import { statistics } from '../game/statistics';
 import { isRoomsLevel } from '../level/rooms';
-import { detectLanguage, isLanguage, loc, onLanguageChange, setLanguage, t } from '../i18n';
+import { detectLanguage, isLanguage, language, loc, onLanguageChange, setLanguage, t } from '../i18n';
 import { openPages } from '../notebook/pages';
-import { dailyId, dailyKey, generateDaily, isPlayableDay, previousKey } from '../level/daily';
+import { dailyId, dailyKey, dayName, isPlayableDay, previousKey } from '../level/daily';
 import type { LevelDef } from '../level/schema';
 import { colourMarks } from '../render/colourMarks';
 import { GALAXIES, LEVELS, WORLDS } from '../levels';
 import { archiveScreen, monthOf } from './archiveScreen';
-import { h, overlay } from './dom';
+import { loadDaily, readyDaily } from './dailyLoader';
+import { h, iconButton, overlay } from './dom';
 import { GameScreen, type GameScreenOptions } from './gameScreen';
 import { worldScreen } from './mapScreens';
 import type { WinCard } from './play/winCard';
 import { universeScreen, type UniverseScreen, type UniverseView } from './universeScreen';
 import { hasNewPage, notebookScreen, pageCard, pageId, pagesBeside, type AnyPage, type NotebookTab } from './notebookScreen';
 import { settingsOverlay } from './settings';
+import { shareText } from './shareDaily';
+import { statisticsScreen } from './statisticsScreen';
 
 type Route =
   | { name: 'menu' }
@@ -27,7 +31,8 @@ type Route =
   | { name: 'world'; id: string }
   | { name: 'game'; id: string }
   | { name: 'daily'; key: string }
-  | { name: 'archive' };
+  | { name: 'archive' }
+  | { name: 'statistics' };
 
 type Screen = {
   el: HTMLElement;
@@ -92,6 +97,7 @@ export class App {
     const galaxy = hash.match(/^#\/map\/(.+)$/);
     if (galaxy && this.campaign().galaxy(galaxy[1])) return { name: 'map', galaxy: galaxy[1] };
     if (hash === '#/notebook') return { name: 'notebook' };
+    if (hash === '#/statistics') return { name: 'statistics' };
     if (hash === '#/daily') return { name: 'daily', key: dailyKey() };
     if (hash === '#/daily/archive') return { name: 'archive' };
     // Dev builds can open any day's puzzle, also those to come.
@@ -116,6 +122,8 @@ export class App {
         return route.key === dailyKey() ? '#/daily' : `#/daily/${route.key}`;
       case 'archive':
         return '#/daily/archive';
+      case 'statistics':
+        return '#/statistics';
       default:
         return '#/';
     }
@@ -143,7 +151,9 @@ export class App {
               ? this.daily(route.key)
               : route.name === 'archive'
                 ? this.archive()
-                : this.menu();
+                : route.name === 'statistics'
+                  ? this.statistics()
+                  : this.menu();
     this.current = screen;
     this.root.insertBefore(screen.el, this.modalRoot);
     const focusable = screen.el.querySelector<HTMLElement>('[autofocus], .btn.primary:not([hidden])');
@@ -174,6 +184,7 @@ export class App {
         this.dailyButton(),
         h('button', { class: 'text-btn', type: 'button', onclick: () => this.go({ name: 'archive' }) }, t('dailyArchive')),
         h('button', { class: 'btn', type: 'button', onclick: () => this.go({ name: 'map' }) }, t('starMap')),
+        h('button', { class: 'btn', type: 'button', onclick: () => this.go({ name: 'statistics' }) }, t('statistics')),
         h('button', { class: 'btn', type: 'button', onclick: () => this.openSettings() }, t('settings')),
       ),
     );
@@ -184,6 +195,8 @@ export class App {
     const today = dailyKey();
     const solved = !!this.progress.level(dailyId(today));
     const streak = this.progress.streak(today, dailyId, previousKey);
+    // Have it ready by the time it is opened.
+    if (!solved) void loadDaily(today);
     const status = solved ? t('dailySolved') : t('dailyNew');
     const b = h(
       'button',
@@ -464,7 +477,8 @@ export class App {
   }
 
   private daily(key: string): Screen {
-    const puzzle = generateDaily(key);
+    const puzzle = readyDaily(key);
+    if (!puzzle) return this.waitForDaily(key);
     // The day's tip explains its piece: show it at once to players who haven't met that piece yet.
     const campaign = this.campaign();
     const met = new Set<string>(openPages(WORLDS, (w) => campaign.worldOpen(w)).map((p) => p.piece));
@@ -475,7 +489,7 @@ export class App {
     return this.play({
       level,
       kicker: t('daily'),
-      winCard: () => ({ text: t(past ? 'dailyPastDone' : 'dailyDone'), nextLabel: t(past ? 'dailyArchive' : 'back'), next: leave }),
+      winCard: () => ({ text: t(past ? 'dailyPastDone' : 'dailyDone'), nextLabel: t(past ? 'dailyArchive' : 'back'), next: leave, share: (stars) => this.dailyResult(key, stars) }),
       // A puzzle begun on its day still counts for that day when it is solved after midnight.
       onFirstSolve: (session) => {
         if (dailyKey(new Date(session.stats.startedAt)) !== key) this.progress.markLate(key);
@@ -483,6 +497,40 @@ export class App {
       onExit: leave,
       replay: { name: 'daily', key },
     });
+  }
+
+  /** While a day's puzzle is being made (a moment, mostly too short to see). */
+  private waitForDaily(key: string): Screen {
+    const back = () => this.go({ name: key === dailyKey() ? 'menu' : 'archive' });
+    const screen: Screen = {
+      el: h(
+        'section',
+        { class: 'screen waiting-screen' },
+        h('header', { class: 'page-header' }, iconButton('back', t('back'), back), h('h1', {}, dayName(key, language()), h('small', {}, t('daily')))),
+        h('p', { role: 'status' }, t('dailyLoading')),
+      ),
+    };
+    void loadDaily(key).then(() => {
+      if (this.current === screen) this.go(this.route, false);
+    });
+    return screen;
+  }
+
+  /** What a player can pass on about a daily puzzle; the streak only if the day belongs to it. */
+  private dailyResult(key: string, stars: number): string {
+    const late = this.progress.data.dailyLate.includes(key);
+    return shareText(key, stars, late ? 0 : this.progress.streak(key, dailyId, previousKey), location.href.split(/[?#]/)[0]);
+  }
+
+  private statistics(): Screen {
+    const campaign = this.campaign();
+    const el = statisticsScreen({
+      campaign,
+      stats: statistics(this.progress, campaign, { today: dailyKey(), idOf: dailyId, previous: previousKey }),
+      onBack: () => this.go({ name: 'menu' }),
+      onSettings: () => this.openSettings(),
+    });
+    return { el };
   }
 
   /** The game screen for a level; `replay` is the route that starts it afresh. */
