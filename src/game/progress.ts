@@ -95,16 +95,10 @@ function readSettings(raw: Record<string, unknown>): Partial<Settings> {
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 
-/** The parts of a stored save that can be used, over the defaults; `whole` is false if anything had to be left out. */
-function readSave(raw: string): { data: SaveData; whole: boolean } {
+/** The parts of a stored save that can be used, over the defaults; `whole` is false if anything had to be left out, `readable` if everything had. */
+export function readSave(parsed: unknown): { data: SaveData; whole: boolean; readable: boolean } {
   const data = defaults();
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(raw);
-  } catch {
-    return { data, whole: false };
-  }
-  if (!isRecord(parsed) || parsed.version !== 1) return { data, whole: false };
+  if (!isRecord(parsed) || parsed.version !== 1) return { data, whole: false, readable: false };
   let whole = true;
   /** The entries of a stored table that pass `ok`. */
   const table = <T>(value: unknown, ok: (v: Record<string, unknown>) => boolean): Record<string, T> => {
@@ -129,7 +123,7 @@ function readSave(raw: string): { data: SaveData; whole: boolean } {
   if (typeof parsed.playsFrom === 'string' && Number.isFinite(Date.parse(parsed.playsFrom))) data.playsFrom = parsed.playsFrom;
   if (isRecord(parsed.settings)) Object.assign(data.settings, readSettings(parsed.settings));
   else if (parsed.settings !== undefined) whole = false;
-  return { data, whole };
+  return { data, whole, readable: true };
 }
 
 export class Progress {
@@ -140,7 +134,13 @@ export class Progress {
       this.data = defaults();
       return;
     }
-    const { data, whole } = readSave(raw);
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(raw);
+    } catch {
+      /* Damaged as a whole: kept below. */
+    }
+    const { data, whole } = readSave(parsed);
     this.data = data;
     // The next change writes over the save: keep what could not be read.
     if (!whole) kv.set(BACKUP_KEY, raw);
@@ -214,6 +214,40 @@ export class Progress {
 
   updateSettings(patch: Partial<Settings>): void {
     this.data.settings = { ...this.data.settings, ...patch };
+    this.save();
+  }
+
+  /**
+   * Add another save to this one, keeping the better of the two in everything. Its settings come along only
+   * if nothing has been solved here yet. `dailyId`: the level id of a day's puzzle.
+   */
+  merge(other: SaveData, dailyId: (day: string) => string): void {
+    const mine = this.data;
+    const levels = new Map(Object.entries(mine.levels));
+    for (const [id, l] of Object.entries(other.levels)) {
+      const m = levels.get(id);
+      levels.set(id, m ? { stars: Math.max(m.stars, l.stars), bestPieces: Math.min(m.bestPieces, l.bestPieces) } : l);
+    }
+    const ratings = new Map(Object.entries(mine.ratings));
+    for (const [id, r] of Object.entries(other.ratings)) if (!(String(ratings.get(id)?.at ?? '') >= String(r.at))) ratings.set(id, r);
+    const plays = new Map([...mine.plays, ...other.plays].map((p) => [`${p.level} ${p.at}`, p]));
+    // A day solved on the day itself on either device counts as that.
+    const onTime = (s: SaveData, day: string) => dailyId(day) in s.levels && !s.dailyLate.includes(day);
+    const late = [...new Set([...mine.dailyLate, ...other.dailyLate])].filter((day) => !onTime(mine, day) && !onTime(other, day));
+    // The statistics reach back as far as those of either save that has anything to show.
+    const froms = [mine, other].filter((s) => Object.keys(s.levels).length).map((s) => s.playsFrom);
+    const from = froms.length ? (froms.includes(undefined) ? undefined : froms.sort()[0]) : mine.playsFrom;
+    const { playsFrom: _, ...rest } = mine;
+    this.data = {
+      ...rest,
+      ...(Object.keys(mine.levels).length ? {} : { settings: { ...other.settings } }),
+      levels: Object.fromEntries(levels),
+      ratings: Object.fromEntries(ratings),
+      notebookSeen: [...new Set([...mine.notebookSeen, ...other.notebookSeen])],
+      dailyLate: late,
+      plays: [...plays.values()].sort((a, b) => (Date.parse(a.at) || 0) - (Date.parse(b.at) || 0)).slice(-MAX_PLAYS),
+      ...(from ? { playsFrom: from } : {}),
+    };
     this.save();
   }
 

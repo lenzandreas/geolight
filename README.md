@@ -7,6 +7,7 @@ A calm, glowing puzzle game about light. Place and turn mirrors, lenses, prisms 
 - **A daily puzzle**, the same for everyone, with a streak counter. Every weekday has its piece, from mirrors on Monday to prisms on Saturday and a mix on Sunday; earlier days stay playable.
 - **A level editor**: build a solved board, and the game turns it into your own puzzle and looks for shortcuts in it. Share it with friends as a code.
 - **Statistics**: stars per galaxy, solve times and daily streaks.
+- **Backup**: everything in one file, to keep or to take to another device.
 - **Light as music:** every lit ring holds a soft note, so a solved level sounds like a chord.
 - **A notebook** with the real physics behind each piece, and what makes each galaxy different.
 - **Colour symbols** for colour-blind players, in the settings.

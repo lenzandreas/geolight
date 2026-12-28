@@ -106,7 +106,7 @@ So the testing for this galaxy is:
    - describes the reference solution's **plan**: how much light of which colour crosses which doorway, which way. Two solutions with the same plan differ only inside rooms;
    - **shortcuts**: a room-by-room search with a growing piece limit (1, 2, 3, … pieces), as long as time allows. "No win" is proof under its rules: at most 3 pieces per room, each room decided once, and no placed piece throwing light into a wall or off the board (light that a piece turns must end on a ring, a solar cell, a gate or another piece);
    - **other plans**: a beam search that adds one piece at a time and keeps the most promising boards, at most a few per plan so that different strategies survive. Every win it lists is real; it proves nothing.
-3. **Playtests** are the real measure: the export (Settings → Playtest data) has each solve's active time and board changes, which ranked levels like ratings at 0.84.
+3. **Playtests** are the real measure: the export (Settings → Backup) has each solve's active time and board changes, which ranked levels like ratings at 0.84.
 
 What to aim for in a level: **one plan at par** (other layouts with the same plan are fine: they are geometry inside a room, not another strategy), no shortcut, and a tempting plan that fails (check it with `show --place`).
 
