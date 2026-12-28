@@ -1,5 +1,6 @@
 /** Helpers for the browser tests: open a level, find cells on screen, and read the session behind it. */
 import { expect, type CDPSession, type Locator, type Page } from '@playwright/test';
+import type { Settings } from '../../src/game/progress';
 import type { Session } from '../../src/game/session';
 import type { View } from '../../src/render/view';
 
@@ -22,6 +23,8 @@ export interface OpenOptions {
   query?: string;
   /** Animations on (off by default, so nothing has to be waited for). */
   motion?: boolean;
+  /** More settings to start with. */
+  settings?: Partial<Settings>;
 }
 
 export class Play {
@@ -46,10 +49,10 @@ export class Play {
     this.winCard = page.locator('.win-card');
   }
 
-  async open(level: string, { query = '', motion = false }: OpenOptions = {}): Promise<void> {
-    await this.page.addInitScript((reducedMotion) => {
-      if (!localStorage.getItem('geolight.save')) localStorage.setItem('geolight.save', JSON.stringify({ version: 1, settings: { lang: 'en', sound: false, reducedMotion } }));
-    }, !motion);
+  async open(level: string, { query = '', motion = false, settings = {} }: OpenOptions = {}): Promise<void> {
+    await this.page.addInitScript((more) => {
+      if (!localStorage.getItem('geolight.save')) localStorage.setItem('geolight.save', JSON.stringify({ version: 1, settings: { lang: 'en', sound: false, ...more } }));
+    }, { reducedMotion: !motion, ...settings });
     await this.page.goto(`/?${query}#/level/${level}`);
     await this.ready();
   }

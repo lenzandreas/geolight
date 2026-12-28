@@ -8,6 +8,7 @@ import { centre, regularPolygon, rotatedRect } from '../core/entities/shapes';
 import { getType } from '../core/registry';
 import type { TargetStatus } from '../core/targets';
 import { param, type Entity } from '../core/types';
+import { drawColourMark } from './colourMarks';
 import { lightColor, maskColor, rgba, type Theme } from './theme';
 
 export interface DrawContext {
@@ -258,7 +259,8 @@ registerDrawer('slit', (e, { ctx, theme }) => {
 /* ---------- Sources ---------- */
 
 registerDrawer('laser', (e, { ctx, theme, off }) => {
-  const col = lightColor(theme, resolveColor(param(e, getType('laser'), 'color')));
+  const mask = resolveColor(param(e, getType('laser'), 'color'));
+  const col = lightColor(theme, mask);
   local(e, ctx, () => {
     roundRect(ctx, -0.31, -0.21, 0.62, 0.42, 0.12);
     const g = ctx.createLinearGradient(0, -0.21, 0, 0.21);
@@ -274,6 +276,7 @@ registerDrawer('laser', (e, { ctx, theme, off }) => {
     ctx.beginPath();
     ctx.arc(-0.14, 0, 0.045, 0, Math.PI * 2);
     ctx.fill();
+    drawColourMark(ctx, -0.14, 0, 0.24, mask);
     roundRect(ctx, 0.22, -0.09, 0.14, 0.18, 0.05);
     ctx.fillStyle = theme.metalDark;
     ctx.fill();
@@ -287,7 +290,8 @@ registerDrawer('laser', (e, { ctx, theme, off }) => {
 });
 
 registerDrawer('bulb', (e, { ctx, theme, time }) => {
-  const col = lightColor(theme, resolveColor(param(e, getType('bulb'), 'color')));
+  const mask = resolveColor(param(e, getType('bulb'), 'color'));
+  const col = lightColor(theme, mask);
   const c = centre(e);
   const pulse = 1 + Math.sin(time() * 1.6) * 0.04;
   softGlow(ctx, c.x, c.y, 0.75 * pulse, col, 0.35);
@@ -299,11 +303,13 @@ registerDrawer('bulb', (e, { ctx, theme, time }) => {
   ctx.strokeStyle = 'rgba(255,255,255,0.7)';
   ctx.lineWidth = 0.025;
   ctx.stroke();
+  drawColourMark(ctx, c.x, c.y, 0.28, mask);
 });
 
 registerDrawer('sun', (e, { ctx, theme }) => {
   const w = param<number>(e, getType('sun'), 'width');
-  const col = lightColor(theme, resolveColor(param(e, getType('sun'), 'color')));
+  const mask = resolveColor(param(e, getType('sun'), 'color'));
+  const col = lightColor(theme, mask);
   local(e, ctx, () => {
     const g = ctx.createLinearGradient(-0.2, 0, 0.4, 0);
     g.addColorStop(0, rgba(theme.warm, 0));
@@ -314,6 +320,7 @@ registerDrawer('sun', (e, { ctx, theme }) => {
     roundRect(ctx, -0.22, -w / 2 - 0.08, 0.12, w + 0.16, 0.05);
     ctx.fillStyle = theme.metal;
     ctx.fill();
+    drawColourMark(ctx, -0.16, 0, 0.28, mask);
   });
 });
 
@@ -370,6 +377,7 @@ registerDrawer('screen', (e, { ctx, theme, time, status }) => {
     ctx.stroke();
     ctx.setLineDash([]);
     // A coloured pixel shows its colour as a dot until the right light covers it.
+    if (wantsLight && drawColourMark(ctx, px, py, 0.26, want)) continue;
     if (wantsLight && !(want[0] && want[1] && want[2]) && !p?.ok) {
       ctx.beginPath();
       ctx.arc(px, py, 0.06, 0, Math.PI * 2);
@@ -450,7 +458,9 @@ registerDrawer('sink', (e, { ctx, theme, time, status, demand }) => {
     ctx.arc(c.x, c.y, r + 0.09, 0, Math.PI * 2);
     ctx.stroke();
   }
-  if (tinted) {
+  // A small ring has no room for its colour's mark: that goes beside it.
+  const beside = r < 0.2 ? r + 0.12 : 0;
+  if (!drawColourMark(ctx, c.x + beside, c.y - beside, 0.3, mask, !!parts) && tinted) {
     ctx.beginPath();
     ctx.arc(c.x, c.y, r * 0.28, 0, Math.PI * 2);
     ctx.fillStyle = rgba(col, 0.9);
@@ -516,6 +526,8 @@ registerDrawer('sensor', (e, { ctx, theme, time, status }) => {
 /* ---------- Optics ---------- */
 
 const H = THIN_LEN / 2;
+/** Where along a flat piece its colour's mark sits (cells from its middle): near the end, clear of the beam. */
+const MARK_AT = -H + 0.12;
 
 registerDrawer('mirror', (e, { ctx, theme }) => {
   local(e, ctx, () => {
@@ -552,7 +564,8 @@ registerDrawer('splitter', (e, { ctx, theme }) => {
 });
 
 registerDrawer('filter', (e, { ctx, theme }) => {
-  const col = lightColor(theme, resolveColor(param(e, getType('filter'), 'color')));
+  const mask = resolveColor(param(e, getType('filter'), 'color'));
+  const col = lightColor(theme, mask);
   local(e, ctx, () => {
     roundRect(ctx, -0.06, -H, 0.12, THIN_LEN, 0.05);
     ctx.fillStyle = rgba(col, 0.38);
@@ -560,12 +573,14 @@ registerDrawer('filter', (e, { ctx, theme }) => {
     ctx.strokeStyle = rgba(col, 0.9);
     ctx.lineWidth = 0.022;
     ctx.stroke();
+    drawColourMark(ctx, 0, MARK_AT, 0.24, mask);
   });
 });
 
 registerDrawer('dichroic', (e, { ctx, theme }) => {
   // Clear glass with a shiny coating of its colour down the middle: it mirrors that colour only.
-  const col = lightColor(theme, resolveColor(param(e, getType('dichroic'), 'color')));
+  const mask = resolveColor(param(e, getType('dichroic'), 'color'));
+  const col = lightColor(theme, mask);
   local(e, ctx, () => {
     roundRect(ctx, -0.05, -H, 0.1, THIN_LEN, 0.045);
     ctx.fillStyle = theme.glass;
@@ -583,6 +598,7 @@ registerDrawer('dichroic', (e, { ctx, theme }) => {
     ctx.fillStyle = 'rgba(255,255,255,0.55)';
     roundRect(ctx, -0.008, -H + 0.06, 0.016, THIN_LEN * 0.35, 0.008);
     ctx.fill();
+    drawColourMark(ctx, 0, MARK_AT, 0.24, mask);
   });
 });
 
@@ -634,7 +650,8 @@ registerDrawer('diffuser', (e, { ctx, theme }) => {
 registerDrawer('phosphor', (e, { ctx, theme, time, caught }) => {
   // A rounded pebble of luminous stone in its glow colour, with a pale core: it reads as a light
   // that is off until something shines on it. The light it gives out is drawn as glow by the renderer.
-  const col = lightColor(theme, resolveColor(param(e, getType('phosphor'), 'color')));
+  const mask = resolveColor(param(e, getType('phosphor'), 'color'));
+  const col = lightColor(theme, mask);
   const c = centre(e);
   const type = getType('phosphor');
   const lit = caught && type.glowFrom ? type.glowFrom(e, [caught[0], caught[1], caught[2]]) : null;
@@ -656,6 +673,7 @@ registerDrawer('phosphor', (e, { ctx, theme, time, caught }) => {
   ctx.arc(c.x - 0.04, c.y - 0.04, 0.08, 0, Math.PI * 2);
   ctx.fillStyle = `rgba(255, 255, 255, ${0.25 + 0.4 * on})`;
   ctx.fill();
+  drawColourMark(ctx, c.x, c.y, 0.28, mask);
 });
 
 registerDrawer('moonstone', (e, { ctx, theme, time, caught }) => {
@@ -689,6 +707,7 @@ registerDrawer('moonstone', (e, { ctx, theme, time, caught }) => {
     ctx.closePath();
     ctx.fillStyle = rgba(on > 0 ? col : theme.moon, 0.95);
     ctx.fill();
+    if (held > 0) drawColourMark(ctx, -0.06, 0, 0.26, caught!);
   });
 });
 

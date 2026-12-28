@@ -81,7 +81,7 @@ describe('notebook', () => {
     kv.set('geolight.save', JSON.stringify({ version: 1, levels: { a: { stars: 3, bestPieces: 1 } }, settings: { lang: 'de', sound: false, reducedMotion: false, quality: 'high' } }));
     const p = new Progress(kv);
     expect(p.pageSeen('mirror')).toBe(false);
-    expect(p.data.settings.music).toBe(true);
+    expect(p.data.settings.notesVolume).toBe(70);
     expect(p.data.settings.sound).toBe(false);
     expect(p.level('a')?.stars).toBe(3);
   });

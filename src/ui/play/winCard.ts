@@ -1,5 +1,5 @@
 import { sound } from '../../audio/sound';
-import { ASK_DIFFICULTY, DIFFICULTY_SCALE } from '../../game/playtest';
+import { DIFFICULTY_SCALE } from '../../game/playtest';
 import type { Progress } from '../../game/progress';
 import type { Session } from '../../game/session';
 import { t } from '../../i18n';
@@ -22,10 +22,12 @@ export interface WinCardOptions {
   moon: boolean;
   info: WinCard;
   onReplay(): void;
+  /** Put the card away to look at the solved board. */
+  onView(): void;
 }
 
 /** The card shown once a level is solved, and its button to go on (to be focused). */
-export function winCard({ session, progress, stars, moon, info, onReplay }: WinCardOptions): { card: HTMLElement; next: HTMLButtonElement } {
+export function winCard({ session, progress, stars, moon, info, onReplay, onView }: WinCardOptions): { card: HTMLElement; next: HTMLButtonElement } {
   const starRow = h('div', { class: 'stars', 'aria-label': moon ? t('moonEarned') : `${stars} / 3` });
   if (moon) starRow.append(h('span', { class: 'star on moon', style: 'animation-delay:0.15s' }, icon('moon', true)));
   for (let i = 0; i < 3 && !moon; i++) starRow.append(h('span', { class: `star ${i < stars ? 'on' : ''}`, style: `animation-delay:${0.15 + i * 0.15}s` }, icon('star', i < stars)));
@@ -41,8 +43,9 @@ export function winCard({ session, progress, stars, moon, info, onReplay }: WinC
     h('p', {}, info.text),
     parNote ? h('p', { class: 'win-par' }, parNote) : null,
     info.news ? h('p', { class: 'win-news' }, info.news) : null,
-    ASK_DIFFICULTY ? ratingRow(session.level.id, progress) : null,
+    progress.data.settings.askDifficulty ? ratingRow(session.level.id, progress) : null,
     h('div', { class: 'card-actions' }, h('button', { class: 'btn', type: 'button', onclick: () => onReplay() }, t('replay')), next),
+    h('button', { class: 'text-btn', type: 'button', onclick: () => onView() }, t('viewBoard')),
   );
   return { card, next };
 }

@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { Play } from './play';
 
 let g: Play;
@@ -93,7 +93,7 @@ test.describe('winning', () => {
   });
 
   test('takes a rating, and another one instead', async ({ page }) => {
-    await g.open('around-the-corner', { query: 'solve' });
+    await g.open('around-the-corner', { query: 'solve', settings: { askDifficulty: true } });
     const rating = () => page.evaluate(() => JSON.parse(localStorage.getItem('geolight.save')!).ratings?.['around-the-corner']?.rating);
     const answers = g.winCard.getByRole('radio');
     await expect(answers).toHaveCount(5);
@@ -104,6 +104,48 @@ test.describe('winning', () => {
     expect(await rating()).toBe(4);
     await expect(answers.nth(1)).toHaveAttribute('aria-checked', 'false');
     await expect(answers.nth(3)).toHaveAttribute('aria-checked', 'true');
+  });
+
+  test('asks for no rating unless switched on', async () => {
+    await g.open('around-the-corner', { query: 'solve' });
+    await expect(g.winCard).toBeVisible();
+    await expect(g.winCard.locator('.rate')).toHaveCount(0);
+  });
+
+  test('the card can be put away to look at the board, and comes back', async ({ page }) => {
+    await g.open('around-the-corner');
+    await solve();
+    const back = page.locator('.win-back');
+    await expect(g.winCard).toBeVisible();
+    await expect(back).toBeHidden();
+    const putAway = [
+      () => g.winCard.getByRole('button', { name: 'Look at the board' }).click(),
+      () => page.keyboard.press('Escape'),
+      () => page.mouse.click(20, 400),
+    ];
+    for (const how of putAway) {
+      await how();
+      await expect(g.winCard).toHaveCount(0);
+      await expect(back).toBeFocused();
+      // Nothing on the board changes any more.
+      await g.dragCell([7, 4], [6, 4]);
+      await page.keyboard.press('Control+z');
+      await g.expectPieces('mirror@1,4:45', 'mirror@7,4:45');
+      await back.click();
+      await expect(g.winCard.getByRole('button', { name: 'Next' })).toBeFocused();
+      await expect(back).toBeHidden();
+    }
+    await page.keyboard.press('Escape');
+    await page.getByRole('button', { name: 'Reset' }).click();
+    await g.expectPieces();
+    await expect(g.winCard).toHaveCount(0);
+  });
+
+  test('a solved level opened again shows the card, ready to go on', async ({ page }) => {
+    await g.open('around-the-corner', { query: 'solve' });
+    await expect(g.winCard.getByRole('button', { name: 'Next' })).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.win-back')).toBeFocused();
   });
 
   test('replay starts the level afresh', async () => {
@@ -175,5 +217,42 @@ test.describe('day and night', () => {
     await expect(other).toHaveAttribute('aria-pressed', 'true');
     await other.click();
     await expect(other).toHaveAttribute('aria-pressed', 'false');
+  });
+});
+
+test.describe('settings', () => {
+  const pictures = (page: Page) => page.evaluate(() => [...document.querySelectorAll<HTMLCanvasElement>('.board-canvas, .board-layer, .tray-item canvas')].map((c) => c.toDataURL()));
+
+  test('colour symbols appear on the board and in the tray, and go again', async ({ page }) => {
+    await g.open('red-light');
+    const plain = await pictures(page);
+    const flip = async () => {
+      await page.getByRole('button', { name: 'Settings' }).click();
+      await page.locator('.setting', { hasText: 'Colour symbols' }).getByRole('switch').click();
+      await page.keyboard.press('Escape');
+      await expect(page.locator('.settings-card')).toHaveCount(0);
+      await page.waitForTimeout(400);
+    };
+    await flip();
+    const marked = await pictures(page);
+    expect(marked).toHaveLength(plain.length);
+    // The ring's layer, and both filters in the tray.
+    expect(marked.filter((p, i) => p !== plain[i]).length).toBeGreaterThanOrEqual(3);
+    await expect(g.tray.first()).toHaveAttribute('aria-label', 'Colour filter, red');
+    await flip();
+    expect(await pictures(page)).toEqual(plain);
+  });
+
+  test('volumes are kept, and rest while the sound is off', async ({ page }) => {
+    await g.open('around-the-corner', { settings: { sound: true } });
+    await page.getByRole('button', { name: 'Settings' }).click();
+    const effects = page.getByRole('slider', { name: 'Effects' });
+    await expect(effects).toHaveValue('70');
+    await effects.fill('25');
+    await page.getByRole('slider', { name: 'Notes of lit rings' }).fill('0');
+    const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('geolight.save')!).settings);
+    expect(await saved()).toMatchObject({ effectsVolume: 25, notesVolume: 0 });
+    await page.locator('.setting', { hasText: 'Sound' }).getByRole('switch').click();
+    await expect(effects).toBeDisabled();
   });
 });

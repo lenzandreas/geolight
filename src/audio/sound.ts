@@ -16,6 +16,11 @@ const REST_AFTER_MS = 45000;
 /** A silent held note is torn down after this long (it may be wanted again while a piece is dragged). */
 const DROP_AFTER_MS = 4000;
 
+/** The volume (0 to 100) at which sounds play as they were mixed. */
+const USUAL_VOLUME = 70;
+/** Gain for a volume: squared, as loudness is heard roughly that way. */
+const gainOf = (volume: number) => (volume / USUAL_VOLUME) ** 2;
+
 interface Held {
   oscs: OscillatorNode[];
   gain: GainNode;
@@ -26,9 +31,11 @@ interface Held {
 class SoundEngine {
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
+  /** The two parts of the mix, each with its own volume, feeding `master`: short cues, and the notes rings hold. */
+  private effects: GainNode | null = null;
+  private notes: GainNode | null = null;
+  private volumes = { effects: USUAL_VOLUME, notes: USUAL_VOLUME };
   enabled = true;
-  /** Rings hold a note while they are lit. */
-  music = true;
   private lastRotate = 0;
   private wanted: Voice[] = [];
   /** Notes being held, by ring id and pitch. */
@@ -48,6 +55,12 @@ class SoundEngine {
       this.ctx = new AC();
       this.master = this.ctx.createGain();
       this.master.gain.value = 0.22;
+      this.effects = this.ctx.createGain();
+      this.effects.gain.value = gainOf(this.volumes.effects);
+      this.effects.connect(this.master);
+      this.notes = this.ctx.createGain();
+      this.notes.gain.value = gainOf(this.volumes.notes);
+      this.notes.connect(this.master);
       // A short feedback delay gives a gentle sense of space.
       const delay = this.ctx.createDelay(1);
       delay.delayTime.value = 0.18;
@@ -65,6 +78,15 @@ class SoundEngine {
     }
     if (this.ctx.state === 'suspended') void this.ctx.resume();
     return this.ctx;
+  }
+
+  /** Set how loud the cues and the rings' notes are, 0 (off) to 100. */
+  setVolumes(effects: number, notes: number): void {
+    this.volumes = { effects, notes };
+    if (!this.ctx) return;
+    this.effects!.gain.setTargetAtTime(gainOf(effects), this.ctx.currentTime, 0.02);
+    this.notes!.gain.setTargetAtTime(gainOf(notes), this.ctx.currentTime, 0.02);
+    this.applyHeld();
   }
 
   /** Call from a user gesture to unlock audio on iOS/Safari. */
@@ -97,8 +119,8 @@ class SoundEngine {
   applyHeld(): void {
     const ctx = this.ctx;
     // Never create the context here: it has to wait for a user gesture.
-    if (!ctx || !this.master) return;
-    const audible = this.enabled && this.music && !this.resting && !document.hidden;
+    if (!ctx || !this.notes) return;
+    const audible = this.enabled && this.volumes.notes > 0 && !this.resting && !document.hidden;
     const voices = audible ? this.wanted : [];
     // Share the headroom, so a chord of six is not six times as loud as one note.
     const share = HELD_GAIN / Math.sqrt(Math.max(1, voices.filter((v) => v.level > 0.5).length));
@@ -114,7 +136,7 @@ class SoundEngine {
       if (!h) {
         const gain = ctx.createGain();
         gain.gain.value = 0;
-        gain.connect(this.master);
+        gain.connect(this.notes);
         // Two sines a few cents apart shimmer slowly; a quiet octave adds a little air.
         const oscs = ([[1, -4, 0.5], [1, 4, 0.5], [2, 0, 0.16]] as const).map(([mult, cents, amp]) => {
           const osc = ctx.createOscillator();
@@ -149,7 +171,7 @@ class SoundEngine {
     }, DROP_AFTER_MS);
   }
 
-  private tone(freq: number, start: number, dur: number, vol: number, type: OscillatorType = 'sine'): void {
+  private tone(freq: number, start: number, dur: number, vol: number, type: OscillatorType = 'sine', bus = this.effects!): void {
     const ctx = this.ctx!;
     const osc = ctx.createOscillator();
     const g = ctx.createGain();
@@ -160,9 +182,14 @@ class SoundEngine {
     g.gain.exponentialRampToValueAtTime(vol, t + 0.012);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     osc.connect(g);
-    g.connect(this.master!);
+    g.connect(bus);
     osc.start(t);
     osc.stop(t + dur + 0.05);
+  }
+
+  /** Play one note as loud as a ring holds it, to judge the volume by. */
+  sampleNote(): void {
+    if (this.ensure()) this.tone(NOTES[0] / 2, 0, 0.9, HELD_GAIN, 'sine', this.notes!);
   }
 
   play(cue: Cue, variant = 0): void {

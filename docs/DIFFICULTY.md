@@ -63,7 +63,7 @@ Of the 20 levels rated 4 or more, 12 meet the bar; so do 6 of the 79 rated 2 or 
 
 ## Collecting ratings in the app
 
-After a solve the win card asks "How hard did that feel?", with answers 1 (trivial) to 5 (very hard); tapping another answer later changes it. Every solve is also logged: active playing time, board changes, undos, resets, hints, pieces and stars. The time (`seconds`) runs only while the level is on screen and the page is visible, and a stretch without any input counts as at most two minutes, so breaks and a minimized browser don't count; `wallSeconds` is the plain clock time from first opening the level. Everything is kept in the browser's local storage (`geolight.save`), not in cookies, and is never sent anywhere. Resetting progress keeps it.
+With **Settings → Ask how hard levels feel** on (it is off by default), the win card asks "How hard did that feel?" after a solve, with answers 1 (trivial) to 5 (very hard); tapping another answer later changes it. Every solve is logged either way: active playing time, board changes, undos, resets, hints, pieces and stars. The time (`seconds`) runs only while the level is on screen and the page is visible, and a stretch without any input counts as at most two minutes, so breaks and a minimized browser don't count; `wallSeconds` is the plain clock time from first opening the level. Everything is kept in the browser's local storage (`geolight.save`), not in cookies, and is never sent anywhere. Resetting progress keeps it.
 
 To get the data out, open Settings → Playtest data → **Export**, which saves `geolight-player-data-<date>.json`; **Copy** puts the same JSON on the clipboard instead. The file explains itself (`about`): `save.ratings`, `save.plays`, `save.levels` (best results), and `levels`, which says which world each level is in and where.
 
@@ -73,7 +73,7 @@ To compare an export with the model:
 npm run ratings -- geolight-player-data-<date>.json
 ```
 
-It stores nothing. It prints each rated campaign level, sorted by rating, with the first solve's active time, board changes and hints next to the effort and grade, then how well the effort ranks the levels like the ratings and like the times (Spearman). A level rated easy but solved slowly, or the other way round, is worth a question to the player; a level whose rating and effort disagree shows where the model is wrong. The question is switched by `ASK_DIFFICULTY` in `src/game/playtest.ts`; set it to `false` once there are enough ratings.
+It stores nothing. It prints each rated campaign level, sorted by rating, with the first solve's active time, board changes and hints next to the effort and grade, then how well the effort ranks the levels like the ratings and like the times (Spearman). A level rated easy but solved slowly, or the other way round, is worth a question to the player; a level whose rating and effort disagree shows where the model is wrong.
 
 ## Improving it
 

@@ -206,11 +206,11 @@ export class Gestures {
       if (this.fingers.size === 2 && this.startPinch()) return;
       if (this.fingers.size > 1) return;
     }
-    if (control.won) return;
     this.parts.onPress();
     const w = camera.toBoard(ev.clientX, ev.clientY);
-    const turned = this.handleAt(w);
-    const p = turned ?? this.pickPiece(w);
+    // A solved board can be looked at (moved and zoomed), but nothing on it changes any more.
+    const turned = control.won ? null : this.handleAt(w);
+    const p = control.won ? null : (turned ?? this.pickPiece(w));
     if (turned) this.gesture = { kind: 'rotate', id: turned.id, pointerId: ev.pointerId, angle: turned.angle };
     else if (p) this.gesture = { kind: 'piece', id: p.id, pointerId: ev.pointerId, sx: ev.clientX, sy: ev.clientY, moved: false, button: ev.button };
     else {

@@ -39,6 +39,17 @@ describe('progress', () => {
     expect(p.streak('12', id, prev)).toBe(0);
   });
 
+  it('leaves days solved later out of the streak', () => {
+    const kv = memoryStore();
+    const p = new Progress(kv);
+    const id = (k: string) => `daily-${k}`;
+    const prev = (k: string) => String(Number(k) - 1);
+    for (const k of ['7', '8', '9', '10']) p.complete(id(k), 3, 1);
+    p.markLate('8');
+    expect(p.streak('10', id, prev)).toBe(2);
+    expect(new Progress(kv).streak('10', id, prev)).toBe(2);
+  });
+
   it('survives a corrupt save', () => {
     const kv = memoryStore();
     kv.set('geolight.save', '{not json');
@@ -68,6 +79,19 @@ describe('progress', () => {
     const p = new Progress(partly);
     expect(p.data.levels).toEqual({ a: { stars: 2, bestPieces: 3 } });
     expect(p.data.settings.sound).toBe(false);
+  });
+
+  it("takes over the old switch for the rings' notes, and drops volumes it can't use", () => {
+    const settings = (raw: object) => {
+      const kv = memoryStore();
+      kv.set('geolight.save', JSON.stringify({ version: 1, settings: raw }));
+      return new Progress(kv).data.settings;
+    };
+    expect(settings({ music: false })).toMatchObject({ notesVolume: 0, effectsVolume: 70, colourMarks: false, askDifficulty: false });
+    expect(settings({ music: true }).notesVolume).toBe(70);
+    expect(settings({ music: false })).not.toHaveProperty('music');
+    expect(settings({ notesVolume: 30, effectsVolume: 0 })).toMatchObject({ notesVolume: 30, effectsVolume: 0 });
+    expect(settings({ notesVolume: 'loud', effectsVolume: 900 })).toMatchObject({ notesVolume: 70, effectsVolume: 70 });
   });
 
   it('makes no backup of a good save', () => {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { registerBuiltins } from '../src/core/entities';
 import { Session, starsFor } from '../src/game/session';
-import { dailyKey, generateDaily, previousKey } from '../src/level/daily';
+import { dailyKey, FIRST_DAY, generateDaily, isPlayableDay, previousKey, WEEK, weekdayOf } from '../src/level/daily';
 import { parseLevel } from '../src/level/validate';
 
 registerBuiltins();
@@ -25,6 +25,23 @@ describe('daily puzzle', () => {
     expect(JSON.stringify(generateDaily('2026-10-24'))).toBe(a);
     expect(JSON.stringify(generateDaily('2026-10-25'))).not.toBe(a);
   });
+
+  it('opens the days from the first one to today', () => {
+    expect(isPlayableDay(FIRST_DAY, '2026-12-28')).toBe(true);
+    expect(isPlayableDay('2026-12-28', '2026-12-28')).toBe(true);
+    expect(isPlayableDay('2026-12-29', '2026-12-28')).toBe(false);
+    expect(isPlayableDay(previousKey(FIRST_DAY), '2026-12-28')).toBe(false);
+    expect(isPlayableDay('2026-02-30', '2026-12-28')).toBe(false);
+  });
+
+  it('gives every weekday its piece', () => {
+    expect(weekdayOf('2026-12-28')).toBe(0);
+    for (const key of days('2027-01-03', 7)) {
+      const { piece } = WEEK[weekdayOf(key)];
+      const level = generateDaily(key);
+      if (piece) expect([...level.entities, ...level.inventory].map((p) => p.type), key).toContain(piece);
+    }
+  }, 20000);
 
   it('finds a puzzle on days when hundreds of boards in a row are no good', () => {
     for (const key of ['2027-03-08', '2028-06-10', '2028-11-04']) {
