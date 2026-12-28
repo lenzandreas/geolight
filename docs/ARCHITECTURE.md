@@ -31,7 +31,7 @@ Versioned JSON (`schema: 1`, format in `LEVELS.md`), validated by `parseLevel`; 
 - **Shared search parts** (`search.ts`): the trace and time budget, trying a piece on a set of cells, and following light from placed pieces; used by the solver and the rooms search (`rooms.ts`).
 - **Design tools** (`design.ts`, `npm run level`): text picture of a board and a `check` that rates a level (`LEVEL-DESIGN.md`).
 - **Effort** (`effort.ts`): a simulated player's tries (`DIFFICULTY.md`).
-- **Daily** (`daily.ts`): a date-seeded generator; every candidate is verified with the solver, and the search goes on until a day has a good puzzle.
+- **Daily** (`daily.ts`): a date-seeded generator. It builds the solved board by following the traced light, piece by piece, and takes it apart again. Each weekday has its piece and a target difficulty (`WEEK`); every candidate is verified with the solver, and of a few good ones the day keeps the one whose player effort fits best. Changing the generator changes the puzzles of past days too, which players can open from the archive (`ui/archiveScreen.ts`, from `FIRST_DAY` on). A puzzle solved after its day is noted in the save (`dailyLate`) and doesn't count towards the streak.
 
 ## Game (`src/game`)
 
@@ -71,4 +71,4 @@ The build writes the service worker's file list and a version hashed from the fi
 
 ## Roadmap ideas
 
-Timed mirrors, a level editor with share codes, richer daily puzzles, a light theme, tracing in a Web Worker, a full WebGL renderer.
+Timed mirrors, a level editor with share codes, a light theme, tracing in a Web Worker, a full WebGL renderer.

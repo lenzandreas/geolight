@@ -177,6 +177,90 @@ button {
 .daily-btn.solved small {
   color: var(--warm);
 }
+.menu-actions .text-btn {
+  margin-top: 0;
+}
+
+/* ---------- Earlier daily puzzles ---------- */
+
+.archive-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 4px 12px 24px;
+  width: min(560px, 100%);
+  margin: 0 auto;
+}
+.month-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.month-bar h2 {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 400;
+}
+.calendar {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+.calendar-head {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-size: 0.8rem;
+  color: var(--text-dim);
+}
+.calendar-head > svg,
+.calendar-head > canvas {
+  width: 28px;
+  height: 28px;
+}
+.calendar-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  height: 54px;
+  padding: 0;
+  border: 1px solid rgba(150, 160, 255, 0.22);
+  border-radius: 12px;
+  background: rgba(150, 160, 255, 0.08);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+.calendar-day:hover:not(:disabled) {
+  background: rgba(150, 160, 255, 0.18);
+}
+.calendar-day:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.calendar-day.today {
+  border-color: var(--accent-strong);
+}
+.calendar-day.solved {
+  border-color: rgba(255, 216, 143, 0.45);
+}
+.calendar-day .mini-stars {
+  height: 14px;
+  line-height: 14px;
+}
+.calendar-day .mini-stars span {
+  margin: 0;
+  font-size: 0.72rem;
+}
+.archive-note {
+  margin: 14px 4px 0;
+  font-size: 0.88rem;
+  color: var(--text-dim);
+}
 
 /* A light beam entering a prism and fanning out: pure CSS. */
 .logo {

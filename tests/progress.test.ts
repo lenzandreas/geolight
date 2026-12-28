@@ -39,6 +39,17 @@ describe('progress', () => {
     expect(p.streak('12', id, prev)).toBe(0);
   });
 
+  it('leaves days solved later out of the streak', () => {
+    const kv = memoryStore();
+    const p = new Progress(kv);
+    const id = (k: string) => `daily-${k}`;
+    const prev = (k: string) => String(Number(k) - 1);
+    for (const k of ['7', '8', '9', '10']) p.complete(id(k), 3, 1);
+    p.markLate('8');
+    expect(p.streak('10', id, prev)).toBe(2);
+    expect(new Progress(kv).streak('10', id, prev)).toBe(2);
+  });
+
   it('survives a corrupt save', () => {
     const kv = memoryStore();
     kv.set('geolight.save', '{not json');

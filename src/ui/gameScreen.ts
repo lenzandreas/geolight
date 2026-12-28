@@ -38,6 +38,8 @@ export interface GameScreenOptions {
   progress: Progress;
   /** Win card contents, asked for after the solve has been recorded (so unlocks are known). */
   winCard(): WinCard;
+  /** The level was solved for the first time (already recorded). */
+  onFirstSolve?(session: Session): void;
   onExit(): void;
   onReplay(): void;
   onSettings(): void;
@@ -327,6 +329,7 @@ export class GameScreen implements BoardControl {
     const first = !progress.level(session.level.id);
     progress.complete(session.level.id, starsFor(session), session.placedCount);
     progress.logPlay(playRecord(session, first));
+    if (first) this.opts.onFirstSolve?.(session);
     setTimeout(() => sound.play('win'), 250);
     this.winTimer = window.setTimeout(() => this.showWinCard(), this.reducedMotion ? 300 : 1300);
   }

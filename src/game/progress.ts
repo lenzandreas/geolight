@@ -57,6 +57,8 @@ export interface SaveData {
   notebookSeen: string[];
   settings: Settings;
   ratings: Record<string, DifficultyRating>;
+  /** Days whose daily puzzle was solved later, from the archive: they don't count towards the streak. */
+  dailyLate: string[];
   /** Most recent solves, oldest first (at most MAX_PLAYS). */
   plays: PlayRecord[];
 }
@@ -74,6 +76,7 @@ function defaults(): SaveData {
     levels: {},
     notebookSeen: [],
     ratings: {},
+    dailyLate: [],
     plays: [],
     settings: { lang: null, sound: true, effectsVolume: 70, notesVolume: 70, reducedMotion: prefersReduced, quality: 'high', colourMarks: false, askDifficulty: false },
   };
@@ -119,6 +122,7 @@ function readSave(raw: string): { data: SaveData; whole: boolean } {
   data.levels = table(parsed.levels, (v) => Number.isFinite(v.stars) && Number.isFinite(v.bestPieces));
   data.ratings = table(parsed.ratings, (v) => Number.isFinite(v.rating));
   data.notebookSeen = list(parsed.notebookSeen, (v) => typeof v === 'string');
+  data.dailyLate = list(parsed.dailyLate, (v) => typeof v === 'string');
   data.plays = list(parsed.plays, isRecord);
   if (isRecord(parsed.settings)) Object.assign(data.settings, readSettings(parsed.settings));
   else if (parsed.settings !== undefined) whole = false;
@@ -161,11 +165,19 @@ export class Progress {
     return ids.reduce((n, id) => n + (this.level(id)?.stars ?? 0), 0);
   }
 
-  /** Consecutive solved days ending today (or yesterday, if today is still open). */
+  /** The puzzle of a day that is over was solved for the first time. */
+  markLate(day: string): void {
+    if (this.data.dailyLate.includes(day)) return;
+    this.data.dailyLate.push(day);
+    this.save();
+  }
+
+  /** Consecutive days solved on the day itself, ending today (or yesterday, if today is still open). */
   streak(today: string, idOf: (key: string) => string, previous: (key: string) => string): number {
-    let key = this.level(idOf(today)) ? today : previous(today);
+    const solved = (key: string) => !!this.level(idOf(key)) && !this.data.dailyLate.includes(key);
+    let key = solved(today) ? today : previous(today);
     let n = 0;
-    while (this.level(idOf(key))) {
+    while (solved(key)) {
       n++;
       key = previous(key);
     }
@@ -205,6 +217,7 @@ export class Progress {
   resetLevels(): void {
     this.data.levels = {};
     this.data.notebookSeen = [];
+    this.data.dailyLate = [];
     this.save();
   }
 }

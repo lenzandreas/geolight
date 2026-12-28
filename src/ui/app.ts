@@ -5,10 +5,12 @@ import { Session } from '../game/session';
 import { BoardSaves } from '../game/boardSaves';
 import { isRoomsLevel } from '../level/rooms';
 import { detectLanguage, isLanguage, loc, onLanguageChange, setLanguage, t } from '../i18n';
-import { dailyId, dailyKey, generateDaily, previousKey } from '../level/daily';
+import { openPages } from '../notebook/pages';
+import { dailyId, dailyKey, generateDaily, isPlayableDay, previousKey } from '../level/daily';
 import type { LevelDef } from '../level/schema';
 import { colourMarks } from '../render/colourMarks';
 import { GALAXIES, LEVELS, WORLDS } from '../levels';
+import { archiveScreen, monthOf } from './archiveScreen';
 import { h, overlay } from './dom';
 import { GameScreen, type GameScreenOptions } from './gameScreen';
 import { worldScreen } from './mapScreens';
@@ -24,7 +26,8 @@ type Route =
   | { name: 'notebook' }
   | { name: 'world'; id: string }
   | { name: 'game'; id: string }
-  | { name: 'daily'; key: string };
+  | { name: 'daily'; key: string }
+  | { name: 'archive' };
 
 type Screen = {
   el: HTMLElement;
@@ -47,6 +50,8 @@ export class App {
   private lastWorld: string | undefined;
   /** The notebook's tab shown last, to come back to. */
   private notebookTab: NotebookTab = 'pieces';
+  /** The month the archive of daily puzzles shows (YYYY-MM). */
+  private archiveMonth = monthOf(dailyKey());
   private modalRoot = h('div', { class: 'modal-root' });
 
   constructor(private root: HTMLElement) {
@@ -88,9 +93,10 @@ export class App {
     if (galaxy && this.campaign().galaxy(galaxy[1])) return { name: 'map', galaxy: galaxy[1] };
     if (hash === '#/notebook') return { name: 'notebook' };
     if (hash === '#/daily') return { name: 'daily', key: dailyKey() };
-    // Dev builds can open any day's puzzle.
+    if (hash === '#/daily/archive') return { name: 'archive' };
+    // Dev builds can open any day's puzzle, also those to come.
     const d = hash.match(/^#\/daily\/(\d{4}-\d{2}-\d{2})$/);
-    if (d && import.meta.env.DEV) return { name: 'daily', key: d[1] };
+    if (d && (import.meta.env.DEV || isPlayableDay(d[1]))) return { name: 'daily', key: d[1] };
     return { name: 'menu' };
   }
 
@@ -107,7 +113,9 @@ export class App {
       case 'game':
         return `#/level/${route.id}`;
       case 'daily':
-        return '#/daily';
+        return route.key === dailyKey() ? '#/daily' : `#/daily/${route.key}`;
+      case 'archive':
+        return '#/daily/archive';
       default:
         return '#/';
     }
@@ -133,7 +141,9 @@ export class App {
             ? this.game(route.id)
             : route.name === 'daily'
               ? this.daily(route.key)
-              : this.menu();
+              : route.name === 'archive'
+                ? this.archive()
+                : this.menu();
     this.current = screen;
     this.root.insertBefore(screen.el, this.modalRoot);
     const focusable = screen.el.querySelector<HTMLElement>('[autofocus], .btn.primary:not([hidden])');
@@ -162,6 +172,7 @@ export class App {
         { class: 'menu-actions' },
         play,
         this.dailyButton(),
+        h('button', { class: 'text-btn', type: 'button', onclick: () => this.go({ name: 'archive' }) }, t('dailyArchive')),
         h('button', { class: 'btn', type: 'button', onclick: () => this.go({ name: 'map' }) }, t('starMap')),
         h('button', { class: 'btn', type: 'button', onclick: () => this.openSettings() }, t('settings')),
       ),
@@ -183,10 +194,43 @@ export class App {
     b.addEventListener('click', () => {
       sound.unlock();
       sound.play('click');
-      if (this.live?.id === dailyId(today) && this.live.session.won) this.dropLive();
-      this.go({ name: 'daily', key: today });
+      this.openDay(today);
     });
     return b;
+  }
+
+  /** Play a day's puzzle; one that is solved starts afresh. */
+  private openDay(key: string): void {
+    if (this.live?.id === dailyId(key) && this.live.session.won) this.dropLive();
+    this.go({ name: 'daily', key });
+  }
+
+  private archive(): Screen {
+    const build = () =>
+      archiveScreen({
+        progress: this.progress,
+        today: dailyKey(),
+        month: this.archiveMonth,
+        onMonth: (month) => {
+          const forward = month > this.archiveMonth;
+          this.archiveMonth = month;
+          const fresh = build();
+          screen.el.replaceWith(fresh);
+          screen.el = fresh;
+          // Keep the keyboard on the arrow that was used, or on the other one at the end of the road.
+          const arrows = [...fresh.querySelectorAll<HTMLButtonElement>('.month-bar button')];
+          (forward ? arrows.reverse() : arrows).find((b) => !b.disabled)?.focus();
+        },
+        onDay: (key) => {
+          sound.unlock();
+          sound.play('click');
+          this.openDay(key);
+        },
+        onBack: () => this.go({ name: 'menu' }),
+        onSettings: () => this.openSettings(),
+      });
+    const screen: Screen = { el: build() };
+    return screen;
   }
 
   /**
@@ -420,18 +464,29 @@ export class App {
   }
 
   private daily(key: string): Screen {
-    const level = generateDaily(key);
+    const puzzle = generateDaily(key);
+    // The day's tip explains its piece: show it at once to players who haven't met that piece yet.
+    const campaign = this.campaign();
+    const met = new Set<string>(openPages(WORLDS, (w) => campaign.worldOpen(w)).map((p) => p.piece));
+    const level = { ...puzzle, introOnStart: (puzzle.solution ?? []).some((s) => s.type && !met.has(s.type)) };
+    const past = key !== dailyKey();
+    const leave = () => this.go({ name: past ? 'archive' : 'menu' });
+    if (past) this.archiveMonth = monthOf(key);
     return this.play({
       level,
       kicker: t('daily'),
-      winCard: () => ({ text: t('dailyDone'), nextLabel: t('back'), next: () => this.go({ name: 'menu' }) }),
-      onExit: () => this.go({ name: 'menu' }),
+      winCard: () => ({ text: t(past ? 'dailyPastDone' : 'dailyDone'), nextLabel: t(past ? 'dailyArchive' : 'back'), next: leave }),
+      // A puzzle begun on its day still counts for that day when it is solved after midnight.
+      onFirstSolve: (session) => {
+        if (dailyKey(new Date(session.stats.startedAt)) !== key) this.progress.markLate(key);
+      },
+      onExit: leave,
       replay: { name: 'daily', key },
     });
   }
 
   /** The game screen for a level; `replay` is the route that starts it afresh. */
-  private play({ replay, ...opts }: Pick<GameScreenOptions, 'level' | 'kicker' | 'winCard' | 'onExit'> & Partial<Pick<GameScreenOptions, 'moon'>> & { replay: Route }): Screen {
+  private play({ replay, ...opts }: Pick<GameScreenOptions, 'level' | 'kicker' | 'winCard' | 'onExit'> & Partial<Pick<GameScreenOptions, 'moon' | 'onFirstSolve'>> & { replay: Route }): Screen {
     const screen = new GameScreen({
       ...opts,
       session: this.sessionFor(opts.level),
