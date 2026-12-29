@@ -1,0 +1,161 @@
+{
+  "schema": 1,
+  "id": "change-partners",
+  "name": {
+    "en": "Change Partners",
+    "de": "Partnertausch"
+  },
+  "intro": {
+    "en": "Hardly any ring lies in front of the right laser, and there is only one pane of glass. Then the beams will have to change places.",
+    "de": "Kaum ein Ring liegt vor dem richtigen Laser, und es gibt nur eine Scheibe. Dann müssen eben die Strahlen die Plätze tauschen."
+  },
+  "grid": {
+    "w": 9,
+    "h": 9
+  },
+  "rotationStep": 45,
+  "par": 3,
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 2,
+      "angle": 0,
+      "params": {
+        "color": "blue"
+      }
+    },
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 4,
+      "angle": 0,
+      "params": {
+        "color": "yellow"
+      }
+    },
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 6,
+      "angle": 0,
+      "params": {
+        "color": "blue"
+      }
+    },
+    {
+      "type": "laser",
+      "x": 2,
+      "y": 8,
+      "angle": 270
+    },
+    {
+      "type": "laser",
+      "x": 4,
+      "y": 8,
+      "angle": 270,
+      "params": {
+        "color": "red"
+      }
+    },
+    {
+      "type": "laser",
+      "x": 6,
+      "y": 8,
+      "angle": 270
+    },
+    {
+      "type": "sink",
+      "x": 8,
+      "y": 2,
+      "params": {
+        "color": "white",
+        "strict": true,
+        "each": true,
+        "required": 0.93
+      }
+    },
+    {
+      "type": "sink",
+      "x": 8,
+      "y": 4,
+      "params": {
+        "color": "red",
+        "strict": true,
+        "required": 0.46
+      }
+    },
+    {
+      "type": "sink",
+      "x": 8,
+      "y": 6,
+      "params": {
+        "color": "white",
+        "strict": true,
+        "each": true,
+        "required": 0.93
+      }
+    },
+    {
+      "type": "sink",
+      "x": 2,
+      "y": 0,
+      "params": {
+        "color": "blue",
+        "strict": true,
+        "required": 0.93
+      }
+    },
+    {
+      "type": "sink",
+      "x": 4,
+      "y": 0,
+      "params": {
+        "color": "red",
+        "strict": true,
+        "required": 0.93
+      }
+    },
+    {
+      "type": "sensor",
+      "x": 6,
+      "y": 0
+    }
+  ],
+  "inventory": [
+    {
+      "type": "mirror",
+      "count": 2
+    },
+    {
+      "type": "filter",
+      "params": {
+        "color": "red"
+      },
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "mirror",
+      "x": 2,
+      "y": 2,
+      "angle": 45
+    },
+    {
+      "type": "mirror",
+      "x": 6,
+      "y": 6,
+      "angle": 45
+    },
+    {
+      "type": "filter",
+      "params": {
+        "color": "red"
+      },
+      "x": 6,
+      "y": 4,
+      "angle": 45
+    }
+  ]
+}

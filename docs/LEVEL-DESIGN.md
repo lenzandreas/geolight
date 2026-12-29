@@ -46,7 +46,9 @@ Patterns that work:
 
 - **The sequel that breaks:** the board of the level before with one change in the amounts, so the remembered answer fails.
 - **Odd angles twice:** a prism or grating feeding a black hole, or a lens after a grating.
-- **One grating, many angles:** par 1 on an open board is enough.
+- **Crossing beams:** a grid of beams with their rings at the far ends, and a piece on a crossing (pane, mirror, colour mirror) that changes both. With one piece fewer than there are wrong rings it is hard and can still be reasoned out.
+- **One grating, many angles:** par 1 on an open board has a high effort, but it is a sweep: give it an idea of its own.
+- **The rainbow in plain view:** bolt the grating or prism down, so its light is there from the start, and put one piece where two colours, or two rainbows, need it. Odd angles then stay readable.
 - **Glass sums on an open board:** two or three panes whose shifts add up.
 
 Also know:
@@ -98,6 +100,8 @@ It spoils the fun when sweeping cells and angles beats thinking, when a right an
 "N or more" layouts is a lower bound: try `--deep`. "(hunt)" with a plain number is a finished count.
 
 **The bar:** `check --deep` prints `BAR: MET`: a `PASS`, a player effort of at least **120 tries** and **one to three** layouts, fully counted. It is necessary, not sufficient; the effort is a rough model ([DIFFICULTY.md](DIFFICULTY.md)). Worlds built on amounts, planning or memory (Rooms, Eclipse, 45° worlds) stay below it on purpose.
+
+**Reasoning before trying.** A level that can be worked out and scores below the bar is better than one that has to be swept. When `check` puts most of the effort into one move that "has to be tried to be seen" among hundreds, the player turns one piece through every cell and angle: that is random trying, whatever the grade. Use light nobody can picture only where the idea needs it.
 
 **When to stop:**
 

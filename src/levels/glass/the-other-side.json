@@ -1,0 +1,144 @@
+{
+  "schema": 1,
+  "id": "the-other-side",
+  "name": {
+    "en": "The Other Side",
+    "de": "Auf der anderen Seite"
+  },
+  "intro": {
+    "en": "One opening sits a little too low, the other a little too high, and there is only one pane of glass. Watch which way a mirror throws the shift.",
+    "de": "Eine Öffnung liegt etwas zu tief, die andere etwas zu hoch, und es gibt nur eine Glasscheibe. Achte darauf, wohin ein Spiegel den Versatz wirft."
+  },
+  "grid": {
+    "w": 12,
+    "h": 9
+  },
+  "par": 3,
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 5,
+      "angle": 0
+    },
+    {
+      "type": "splitter",
+      "x": 2,
+      "y": 5,
+      "angle": 45
+    },
+    {
+      "type": "wall",
+      "x": 9,
+      "y": 0,
+      "params": {
+        "w": 2,
+        "h": 5
+      }
+    },
+    {
+      "type": "wall",
+      "x": 9,
+      "y": 6,
+      "params": {
+        "w": 2,
+        "h": 1
+      }
+    },
+    {
+      "type": "wall",
+      "x": 9,
+      "y": 8,
+      "params": {
+        "w": 2,
+        "h": 1
+      }
+    },
+    {
+      "type": "slit",
+      "x": 9,
+      "y": 5,
+      "angle": 0,
+      "params": {
+        "gap": 0.1,
+        "offset": 0.155
+      }
+    },
+    {
+      "type": "slit",
+      "x": 10,
+      "y": 5,
+      "angle": 0,
+      "params": {
+        "gap": 0.1,
+        "offset": 0.155
+      }
+    },
+    {
+      "type": "sink",
+      "x": 11,
+      "y": 5,
+      "params": {
+        "required": 0.46
+      }
+    },
+    {
+      "type": "slit",
+      "x": 9,
+      "y": 7,
+      "angle": 0,
+      "params": {
+        "gap": 0.1,
+        "offset": -0.155
+      }
+    },
+    {
+      "type": "slit",
+      "x": 10,
+      "y": 7,
+      "angle": 0,
+      "params": {
+        "gap": 0.1,
+        "offset": -0.155
+      }
+    },
+    {
+      "type": "sink",
+      "x": 11,
+      "y": 7,
+      "params": {
+        "required": 0.46
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "block",
+      "count": 1
+    },
+    {
+      "type": "mirror",
+      "count": 2
+    }
+  ],
+  "solution": [
+    {
+      "type": "block",
+      "x": 1,
+      "y": 5,
+      "angle": 30
+    },
+    {
+      "type": "mirror",
+      "x": 2,
+      "y": 0,
+      "angle": 75
+    },
+    {
+      "type": "mirror",
+      "x": 6,
+      "y": 7,
+      "angle": 120
+    }
+  ]
+}

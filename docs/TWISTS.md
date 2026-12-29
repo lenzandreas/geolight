@@ -15,6 +15,8 @@ What each level is about, so that changes to it keep the idea. For looking up si
 
 - `two-panes-three-openings`: A pane before the fork moves all three arms; the second pane adds to it for the two far openings, which no single pane reaches. Trap: A pane in the near arm: that ring is full, and the last pane is not enough for the far ones.
 - `two-beams-one-keyhole`: Both beams pass one opening on different slants, and glass nudges the one that misses. Trap: A mirror for each beam: red gets through, blue hits the wall beside the opening.
+- `the-other-side`: A pane before the fork shifts both arms, and an odd number of bounces turns one shift over. Trap: Lead the second arm with two mirrors at 45°: it hits the wall a hair beside the opening.
+- `one-pane-two-lanes`: Glass and a narrow opening sort colours: red and blue cross once before the fork, and one pane there puts them on different lines behind it. Trap: The pane behind the fork moves both colours together, and the ring is spoiled.
 
 ## Mirage (`mirage`)
 
@@ -24,16 +26,24 @@ What each level is about, so that changes to it keep the idea. For looking up si
 
 - `window-or-wall`: The same pane is a window for one beam and a wall for the one that crosses it. Trap: Pick the panes for the rings only: the eye is still lit.
 - `yellow-without-yellow`: Red and green light meet in the ring, each from its own beam, and every pane stands on a crossing where it also colours a second beam. Trap: Red and green glass in one beam: black. Or the right two panes the wrong way round: the yellow ring is full and the others are spoiled.
+- `back-to-the-fork`: Two mirrors send both halves straight back, and the fork passes a share of each on to the ring behind it. The red pane stands where the return path crosses a second beam. Trap: Lead one half round to the ring: that takes three mirrors, and the way in is only as wide as the beam.
+- `no-black-glass`: Red and cyan glass one behind the other let nothing through, and each also colours a beam that crosses. Trap: Green glass darkens the eye alone, but a ring then goes without its colour.
+- `change-partners`: A mirror on a crossing swaps two beams; the one pane stops blue on its way to the eye and turns yellow into red. Trap: Look for a pane that fixes the ring straight ahead.
+- `blue-detour`: The mirror sends blue up in place of green; the red pane is a wall for green and a filter for yellow. Trap: Blue glass above the green laser: dark.
 
 ## Colour Mirrors (`dichroic`)
 
 - `all-the-red`: Two red mirrors take the red out of both arms and send it to one ring. Trap: One red mirror: the red ring gets exactly half.
 - `red-takes-a-lap`: The thrown-out red goes round and rejoins the beam at the mirror that threw it out. Trap: Send the red straight to the ring: it can't get in from the side.
+- `shunting-yard`: Each mirror stands on a crossing and changes both beams: white turns up into blue's track, blue throws itself out, and cyan glass splits yellow. Trap: Mend one track at a time; every mirror also changes the one that crosses.
 
 ## Polarity (`polarizer`)
 
 - `in-step`: Every bounce flips the swing, so a disc before the fork and one more bounce make both arms agree. Trap: The one disc in one arm: the other ring gets light without a swing.
 - `crossed-not-closed`: A third bounce flips the swing, and the crossed disc lets everything through. Trap: Lead the light to the disc with the two bolted mirrors, or add the third disc: dark, or too little.
+- `no-way-back`: A disc at 45° lets light out and not back in, because the mirror turns the swing over; on the crossing it stops both echoes. Trap: The disc in front of the ring or in one arm: the other echo still spoils it.
+- `one-disc-two-colours`: The fork turns the swing of whatever it mirrors, so red and blue leave it crossed; one disc where the arms meet again passes red one way and blue the other. Trap: A disc for each arm: a disc short.
+- `two-staircases`: The two lights climb the same two discs in opposite order. Trap: One disc for each light: ¼ instead of 0.42.
 
 ## Event Horizon (`gravity`)
 
@@ -334,3 +344,19 @@ What each level is about, so that changes to it keep the idea. For looking up si
 - `no-rainbow-today`: The prism halves the white beam without a rainbow, and the cube under it throws one half back up. Trap: The prism at 15°: two rings are full, the one for half the beam stops at 70 %.
 - `tradesmens-entrance`: The colour mirror sends red into the grating from behind, and the cube sorts white on one face and red on the other. Trap: The cube at 60° does the same for red as at 150°, but throws white onto the red ring: all four rings full, one spoiled.
 - `shadow-sorting`: Two dimmed rows join in the cube and make one bright point; the blue that is thrown out takes over the row they left. Trap: Mirror and cube alone: the ceiling is right, but only one of the three points on the wall is.
+
+## Shimmer (`shimmer`)
+
+- `almost-free`: A mirror turns the swing by twice its distance from level, for nothing; two discs a small step each do the rest, and warm air makes room for the bounce. Trap: Climb the quarter turn with three discs: 0.42 of the light. Or one disc and the mirror: ¾.
+
+## Hall of Mirrors (`funhouse`)
+
+- `half-is-missing`: The grating sends the same two colours out on its other side as well, and one mirror folds both up onto the rings the first two already reach. Trap: One cell further left the green ring is full and the red one stays half full.
+- `both-sides-count`: One mirror in the corner of two ways: red meets its front straight from the prism, green its back after a bounce. Trap: Right beside the prism the mirror fills either ring, never both.
+- `everything-twice`: The mirror turns white away with one side and sends red up with the other; the splitter feeds one ring at once and the other with its echo. Trap: Without the polarizer the white light turned away wakes the sensor.
+
+## Infinity Room (`infinity`)
+
+- `twice-through`: A lens against the mirrored wall works twice, like a dish of half the focal length, and pictures the pane right beside it, upside down. Trap: The lens between the pane and the ring, or at its usual distance: a dim ring.
+- `rainbow-come-back`: A lens reunites the rainbow, and the distance to the ring counts along the path, by way of the far wall. Trap: The lens between the grating and the ring, where hardly any light passes.
+- `crossed-rainbows`: Two rainbows cross in one cell, and a lens there turns both white again. Trap: One cell beside the crossing, one ring is full and the other half full.

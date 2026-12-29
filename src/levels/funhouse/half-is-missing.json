@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "id": "half-is-missing",
+  "name": {
+    "en": "Half Is Missing",
+    "de": "Da fehlt die Hälfte"
+  },
+  "intro": {
+    "en": "Both rings already glow in the right colour, and both are only half full.",
+    "de": "Beide Ringe leuchten schon in der richtigen Farbe, und beide sind nur halb voll."
+  },
+  "grid": {
+    "w": 8,
+    "h": 8
+  },
+  "edges": "mirror",
+  "par": 1,
+  "entities": [
+    {
+      "type": "laser",
+      "x": 7,
+      "y": 4,
+      "angle": 180,
+      "params": {
+        "color": "yellow"
+      }
+    },
+    {
+      "type": "grating",
+      "x": 4,
+      "y": 4,
+      "angle": 0,
+      "params": {
+        "spacing": 1000
+      }
+    },
+    {
+      "type": "sink",
+      "x": 1,
+      "y": 2,
+      "params": {
+        "color": "green",
+        "strict": true,
+        "required": 0.313
+      }
+    },
+    {
+      "type": "sink",
+      "x": 2,
+      "y": 2,
+      "params": {
+        "color": "red",
+        "strict": true,
+        "required": 0.313
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "mirror",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "mirror",
+      "x": 3,
+      "y": 5,
+      "angle": 105
+    }
+  ]
+}

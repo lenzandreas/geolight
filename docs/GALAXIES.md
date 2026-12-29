@@ -20,7 +20,8 @@ Decisions that hold everywhere:
 ## Beams: pieces in unexpected roles
 
 - A **prism** at 15° or 105° turns a level white beam by exactly 90° without a rainbow, about 0.39 cells beside its middle. At 0° it forks a beam through its middle into two white halves, 60° up and 60° down; shifted a little, all of it goes to one side.
-- **Glass** is a mirror near its edge: light entering beside a corner is reflected inside. On a crossing it shifts both beams; after an odd number of mirrors a shift is turned over.
+- **Glass** is a mirror near its edge: light entering beside a corner is reflected inside. On a crossing it shifts both beams; after an odd number of mirrors a shift is turned over. At 45° its corner splits a beam from a cell's centre in two: use 15°, 30°, 60° or 75°.
+- A **mirror** turns the swing α into −α for nothing: that parts two colours at a splitter, turns 45° into 135° without loss, and makes a disc at 45° in front of it a one-way street.
 - **Colour mirror and polarizing cube** each join two beams without loss if they differ in colour or in swing. Lying flat they send their part back the way it came. Both work on both faces.
 
 ## Glow

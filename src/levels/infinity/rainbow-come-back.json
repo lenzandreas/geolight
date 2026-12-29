@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "id": "rainbow-come-back",
+  "name": {
+    "en": "Rainbow, Come Back",
+    "de": "Komm zurück, Regenbogen"
+  },
+  "intro": {
+    "en": "The ring wants all three colours at once. A lens can put a rainbow back together, but no rainbow flies toward the ring.",
+    "de": "Der Ring will alle drei Farben auf einmal. Eine Linse kann einen Regenbogen wieder zusammensetzen, aber keiner fliegt zum Ring."
+  },
+  "grid": {
+    "w": 8,
+    "h": 8
+  },
+  "edges": "mirror",
+  "par": 1,
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 6,
+      "angle": 0
+    },
+    {
+      "type": "grating",
+      "x": 4,
+      "y": 6,
+      "angle": 0,
+      "params": {
+        "spacing": 1300
+      }
+    },
+    {
+      "type": "sink",
+      "x": 3,
+      "y": 2,
+      "params": {
+        "color": "white",
+        "each": true,
+        "required": 0.155
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "lens",
+      "params": {
+        "f": 1.5
+      },
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "lens",
+      "params": {
+        "f": 1.5
+      },
+      "x": 6,
+      "y": 5,
+      "angle": 0
+    }
+  ]
+}

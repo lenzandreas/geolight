@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "id": "twice-through",
+  "name": {
+    "en": "Twice Through",
+    "de": "Zweimal hindurch"
+  },
+  "intro": {
+    "en": "The ring sits right beside the frosted pane, far too close for a lens to gather light onto it. Unless the light goes through the lens twice.",
+    "de": "Der Ring sitzt gleich neben der Mattscheibe, viel zu nah, als dass eine Linse Licht auf ihm sammeln könnte. Es sei denn, das Licht geht zweimal durch die Linse."
+  },
+  "grid": {
+    "w": 10,
+    "h": 8
+  },
+  "edges": "mirror",
+  "par": 1,
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 4,
+      "angle": 0
+    },
+    {
+      "type": "diffuser",
+      "x": 7,
+      "y": 4,
+      "angle": 330,
+      "params": {
+        "spread": 15
+      }
+    },
+    {
+      "type": "sink",
+      "x": 7,
+      "y": 2,
+      "params": {
+        "radius": 0.15,
+        "required": 0.155
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "lens",
+      "params": {
+        "f": 2
+      },
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "lens",
+      "params": {
+        "f": 2
+      },
+      "x": 9,
+      "y": 3,
+      "angle": 0
+    }
+  ]
+}

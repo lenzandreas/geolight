@@ -1,0 +1,172 @@
+{
+  "schema": 1,
+  "id": "shunting-yard",
+  "name": {
+    "en": "Shunting Yard",
+    "de": "Rangierbahnhof"
+  },
+  "intro": {
+    "en": "Six tracks, six colours, and most trains end up at the wrong platform. A colour mirror only shunts its own colour, but it does so for both tracks.",
+    "de": "Sechs Gleise, sechs Farben, und die meisten Züge landen am falschen Bahnsteig. Ein Farbspiegel rangiert nur seine eigene Farbe, die aber auf beiden Gleisen."
+  },
+  "grid": {
+    "w": 9,
+    "h": 9
+  },
+  "rotationStep": 45,
+  "par": 3,
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 2,
+      "angle": 0
+    },
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 4,
+      "angle": 0
+    },
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 6,
+      "angle": 0,
+      "params": {
+        "color": "red"
+      }
+    },
+    {
+      "type": "laser",
+      "x": 2,
+      "y": 8,
+      "angle": 270,
+      "params": {
+        "color": "cyan"
+      }
+    },
+    {
+      "type": "laser",
+      "x": 4,
+      "y": 8,
+      "angle": 270,
+      "params": {
+        "color": "blue"
+      }
+    },
+    {
+      "type": "laser",
+      "x": 6,
+      "y": 8,
+      "angle": 270,
+      "params": {
+        "color": "yellow"
+      }
+    },
+    {
+      "type": "sensor",
+      "x": 8,
+      "y": 2
+    },
+    {
+      "type": "sink",
+      "x": 8,
+      "y": 4,
+      "params": {
+        "color": "yellow",
+        "strict": true,
+        "each": true,
+        "required": 0.62
+      }
+    },
+    {
+      "type": "sink",
+      "x": 8,
+      "y": 6,
+      "params": {
+        "color": "yellow",
+        "strict": true,
+        "each": true,
+        "required": 0.93
+      }
+    },
+    {
+      "type": "sink",
+      "x": 2,
+      "y": 0,
+      "params": {
+        "color": "cyan",
+        "strict": true,
+        "each": true,
+        "required": 0.93
+      }
+    },
+    {
+      "type": "sink",
+      "x": 4,
+      "y": 0,
+      "params": {
+        "color": "white",
+        "each": true,
+        "required": 0.93
+      }
+    },
+    {
+      "type": "sink",
+      "x": 6,
+      "y": 0,
+      "params": {
+        "color": "red",
+        "strict": true,
+        "required": 0.46
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "mirror",
+      "count": 1
+    },
+    {
+      "type": "dichroic",
+      "params": {
+        "color": "blue"
+      },
+      "count": 1
+    },
+    {
+      "type": "dichroic",
+      "params": {
+        "color": "cyan"
+      },
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "mirror",
+      "x": 4,
+      "y": 2,
+      "angle": 45
+    },
+    {
+      "type": "dichroic",
+      "params": {
+        "color": "blue"
+      },
+      "x": 4,
+      "y": 4,
+      "angle": 135
+    },
+    {
+      "type": "dichroic",
+      "params": {
+        "color": "cyan"
+      },
+      "x": 6,
+      "y": 6,
+      "angle": 45
+    }
+  ]
+}
