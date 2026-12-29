@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "id": "overtime",
+  "name": { "en": "Overtime", "de": "Überstunden" },
+  "intro": { "en": "Six pieces, and every one of them works both shifts. If one is idle at night, it is in the wrong place.", "de": "Sechs Teile, und jedes arbeitet in beiden Schichten. Ist eines nachts untätig, steht es falsch." },
+  "dayNight": true,
+  "rotationStep": 45,
+  "grid": { "w": 9, "h": 7 },
+  "par": 6,
+  "entities": [
+    { "id": "laser1", "type": "laser", "x": 2, "y": 6, "angle": 270, "params": { "pol": 135 } },
+    { "id": "moon1", "type": "moonstone", "x": 5, "y": 3, "angle": 180 },
+    { "id": "sensor1", "type": "sensor", "x": 2, "y": 2, "phase": "day" },
+    { "id": "ring1", "type": "sink", "x": 3, "y": 5, "phase": "day", "params": { "required": 0.465 } },
+    { "id": "ring2", "type": "sink", "x": 1, "y": 2, "phase": "day", "params": { "required": 0.116 } },
+    { "id": "ring3", "type": "sink", "x": 4, "y": 5, "phase": "night", "params": { "required": 0.029 } },
+    { "id": "sensor2", "type": "sensor", "x": 0, "y": 4, "phase": "day" }
+  ],
+  "inventory": [
+    { "type": "mirror", "count": 1 },
+    { "type": "splitter", "count": 4 },
+    { "type": "polarizer", "count": 1 }
+  ],
+  "solution": [
+    { "type": "polarizer", "x": 2, "y": 3, "angle": 45 },
+    { "type": "splitter", "x": 2, "y": 4, "angle": 135 },
+    { "type": "mirror", "x": 1, "y": 4, "angle": 135 },
+    { "type": "splitter", "x": 1, "y": 3, "angle": 45 },
+    { "type": "splitter", "x": 2, "y": 5, "angle": 45 },
+    { "type": "splitter", "x": 4, "y": 3, "angle": 45 }
+  ]
+}

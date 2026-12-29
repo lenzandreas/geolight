@@ -50,7 +50,7 @@ Levels are `src/levels/<world>/<id>.json`; the order and the world tree are in `
 | `block` | Glass. `n` (1.5), `size` (0.8) |
 | `diffuser` | Frosted glass. `rays` (24), `spread` (40): light leaves the far side as an unpolarized fan of ±`spread` degrees round the way the pane faces, whatever its angle on the way in |
 | `polarizer` | Its axis is `angle` (mod 180°). Unpolarized light loses half, polarized light keeps cos² of the difference; it leaves polarized along the axis. A reflection turns an axis α into −α |
-| `polCube` | Polarizing cube, faces `angle` like a mirror: 0° light passes, 90° light is mirrored, other polarized light divides (cos² through, sin² mirrored), unpolarized light half and half; nothing is lost. Boards with one show marks along polarized beams |
+| `polCube` | Polarizing cube, faces `angle` like a mirror: 0° light passes, 90° light is mirrored, other polarized light divides (cos² through, sin² mirrored), unpolarized light half and half; nothing is lost. Boards with one, and day/night boards with a polarizer, show marks along polarized beams |
 | `blackHole` | `rs` (0.2), `reach` (2): light passing at distance b turns by 2·rs/b (more up close); within 2.6·rs it is swallowed. Can't be turned |
 | `grating` | `spacing` (1000 nm): a third straight on, a third to each side at sin θ = sin θᵢ ± λ/spacing (red 650, green 530, blue 450 nm). A side beam that can't exist gives its share to the straight one |
 | `heater` | Hot plate facing `angle`: a full pass through the cell in front of it turns light 15° away from the plate. A plate on the other side undoes the turn. The plate absorbs. Turns by 90° only |

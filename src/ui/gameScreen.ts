@@ -48,7 +48,7 @@ export class GameScreen extends BoardScreen<Session> {
   private readonly hintBtn: HTMLButtonElement;
   /** Day/night boards: the switch between the halves. */
   private readonly phaseSwitch: PhaseSwitch | null;
-  /** The level has a polarizing cube, so beams show which way they swing. */
+  /** Beams show which way they swing: with a polarizing cube, and by day and night with a polarizer, where all hangs on it. */
   private readonly swings: boolean;
 
   private hint: Hint | null = null;
@@ -66,7 +66,8 @@ export class GameScreen extends BoardScreen<Session> {
     const { level, progress } = opts;
     super(opts.session ?? new Session(level), { label: loc(level.name), theme: level.dayNight ? DAY : NIGHT, settings: () => progress.data.settings });
     this.phase = level.dayNight ? 'day' : null;
-    this.swings = piecesUsed(level).has('polCube');
+    const used = piecesUsed(level);
+    this.swings = used.has('polCube') || (!!level.dayNight && used.has('polarizer'));
     this.winBack = h('button', { class: 'btn primary win-back', type: 'button', hidden: true, onclick: () => this.showWinCard() }, t('continue'));
     this.hintBtn = iconButton('hint', t('hint'), () => this.showHint());
     const header = gameHeader(opts, loc(level.name), [this.undoBtn, this.redoBtn, iconButton('reset', t('reset'), () => this.reset()), this.hintBtn]);

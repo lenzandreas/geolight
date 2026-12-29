@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "id": "sleepless",
+  "name": { "en": "Sleepless", "de": "Schlaflos" },
+  "intro": { "en": "Almost everything here almost works. The night lets nothing pass that the day got wrong.", "de": "Fast alles geht hier fast. Was der Tag falsch macht, verzeiht die Nacht nicht." },
+  "dayNight": true,
+  "rotationStep": 45,
+  "grid": { "w": 9, "h": 7 },
+  "par": 6,
+  "entities": [
+    { "id": "laser1", "type": "laser", "x": 0, "y": 3, "angle": 0, "params": { "pol": 135 } },
+    { "id": "moon1", "type": "moonstone", "x": 1, "y": 5, "angle": 0 },
+    { "id": "ring1", "type": "sink", "x": 7, "y": 6, "phase": "day", "params": { "required": 0.232 } },
+    { "id": "ring2", "type": "sink", "x": 5, "y": 6, "phase": "day", "params": { "required": 0.116 } },
+    { "id": "sensor1", "type": "sensor", "x": 5, "y": 1, "phase": "night" },
+    { "id": "ring3", "type": "sink", "x": 8, "y": 4, "phase": "day", "params": { "required": 0.465 } },
+    { "id": "ring4", "type": "sink", "x": 8, "y": 6, "phase": "night", "params": { "required": 0.029 } }
+  ],
+  "inventory": [
+    { "type": "mirror", "count": 2 },
+    { "type": "splitter", "count": 2 },
+    { "type": "polCube", "count": 1 },
+    { "type": "polarizer", "count": 1 }
+  ],
+  "solution": [
+    { "type": "mirror", "x": 7, "y": 3, "angle": 135 },
+    { "type": "splitter", "x": 7, "y": 5, "angle": 45 },
+    { "type": "polCube", "x": 5, "y": 5, "angle": 45 },
+    { "type": "polarizer", "x": 2, "y": 5, "angle": 0 },
+    { "type": "splitter", "x": 7, "y": 4, "angle": 135 },
+    { "type": "mirror", "x": 8, "y": 5, "angle": 135 }
+  ]
+}

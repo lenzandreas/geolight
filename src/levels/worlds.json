@@ -464,6 +464,18 @@
     "shadow": "shadow-moonlight"
   },
   {
+    "id": "blinds",
+    "galaxy": "eclipse",
+    "map": {"x": -2.6, "y": 0.9},
+    "name": {"en": "Blinds", "de": "Jalousien"},
+    "about": {"en": "The laser's light swings one way, the moonstone's every way. So the same polarizer is clear or shut by day and half open by night, and at a slant it makes light swing the way a cube needs it.", "de": "Das Licht des Lasers schwingt in eine Richtung, das des Mondsteins in alle. Darum ist derselbe Polarisator am Tag durchsichtig oder zu und in der Nacht halb offen, und schräg gestellt bringt er das Licht so zum Schwingen, wie ein Würfel es braucht."},
+    "object": "polarizer",
+    "parents": ["moonlight"],
+    "levels": ["blinds-down", "half-asleep", "short-memory", "leaning-in", "behind-its-back", "one-disc-two-beams", "wrong-diagonal", "double-shift"],
+    "bonus": ["sleepless", "overtime"],
+    "shadow": "shadow-blinds"
+  },
+  {
     "id": "tides",
     "galaxy": "eclipse",
     "map": {"x": -1.3, "y": -0.2},
