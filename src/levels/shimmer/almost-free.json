@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "id": "almost-free",
+  "name": {
+    "en": "Almost Free",
+    "de": "Fast geschenkt"
+  },
+  "intro": {
+    "en": "The light already falls on the ring, a quarter turn off. Every disc costs light, and the ring wants nearly all of it. What turns a swing for nothing?",
+    "de": "Das Licht fällt schon auf den Ring, nur um eine Vierteldrehung verkehrt. Jede Scheibe kostet Licht, und der Ring will fast alles. Was dreht eine Schwingung umsonst?"
+  },
+  "grid": {
+    "w": 11,
+    "h": 7
+  },
+  "par": 3,
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 4,
+      "angle": 0,
+      "params": {
+        "pol": 30
+      }
+    },
+    {
+      "id": "h1",
+      "type": "heater",
+      "x": 2,
+      "y": 5,
+      "angle": 90,
+      "lock": "rotate"
+    },
+    {
+      "type": "sink",
+      "x": 10,
+      "y": 4,
+      "params": {
+        "pol": 120,
+        "strict": true,
+        "required": 0.8
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "mirror",
+      "count": 1
+    },
+    {
+      "type": "polarizer",
+      "count": 3
+    }
+  ],
+  "solution": [
+    {
+      "id": "h1",
+      "x": 2,
+      "y": 5,
+      "angle": 270
+    },
+    {
+      "type": "polarizer",
+      "x": 3,
+      "y": 4,
+      "angle": 45
+    },
+    {
+      "type": "mirror",
+      "x": 6,
+      "y": 3,
+      "angle": 90
+    },
+    {
+      "type": "polarizer",
+      "x": 9,
+      "y": 4,
+      "angle": 120
+    }
+  ]
+}

@@ -1,0 +1,149 @@
+{
+  "schema": 1,
+  "id": "one-pane-two-lanes",
+  "name": {
+    "en": "One Pane, Two Lanes",
+    "de": "Eine Scheibe, zwei Spuren"
+  },
+  "intro": {
+    "en": "Red and blue leave the fork together, on the same line, and no filter will part them. But the openings are narrow.",
+    "de": "Rot und Blau verlassen die Gabelung gemeinsam auf derselben Linie, und kein Filter trennt sie. Aber die Öffnungen sind schmal."
+  },
+  "grid": {
+    "w": 11,
+    "h": 7
+  },
+  "par": 3,
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 2,
+      "angle": 0,
+      "params": {
+        "color": "red"
+      }
+    },
+    {
+      "type": "laser",
+      "x": 3,
+      "y": 6,
+      "angle": 270,
+      "params": {
+        "color": "blue"
+      }
+    },
+    {
+      "type": "splitter",
+      "x": 6,
+      "y": 2,
+      "angle": 135
+    },
+    {
+      "type": "wall",
+      "x": 9,
+      "y": 0,
+      "params": {
+        "w": 2,
+        "h": 2
+      }
+    },
+    {
+      "type": "wall",
+      "x": 9,
+      "y": 3,
+      "params": {
+        "w": 2,
+        "h": 4
+      }
+    },
+    {
+      "type": "slit",
+      "x": 9,
+      "y": 2,
+      "angle": 0,
+      "params": {
+        "gap": 0.1,
+        "offset": 0.155
+      }
+    },
+    {
+      "type": "sink",
+      "x": 10,
+      "y": 2,
+      "params": {
+        "color": "red",
+        "strict": true,
+        "required": 0.46
+      }
+    },
+    {
+      "type": "wall",
+      "x": 5,
+      "y": 5,
+      "params": {
+        "w": 1,
+        "h": 2
+      }
+    },
+    {
+      "type": "wall",
+      "x": 7,
+      "y": 5,
+      "params": {
+        "w": 1,
+        "h": 2
+      }
+    },
+    {
+      "type": "slit",
+      "x": 6,
+      "y": 5,
+      "angle": 90,
+      "params": {
+        "gap": 0.1,
+        "offset": 0.155
+      }
+    },
+    {
+      "type": "sink",
+      "x": 6,
+      "y": 6,
+      "params": {
+        "color": "blue",
+        "strict": true,
+        "required": 0.46
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "block",
+      "count": 1
+    },
+    {
+      "type": "mirror",
+      "count": 2
+    }
+  ],
+  "solution": [
+    {
+      "type": "block",
+      "x": 3,
+      "y": 2,
+      "angle": 30
+    },
+    {
+      "type": "mirror",
+      "x": 3,
+      "y": 0,
+      "angle": 45
+    },
+    {
+      "type": "mirror",
+      "x": 6,
+      "y": 0,
+      "angle": 135
+    }
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "id": "no-way-back",
+  "name": {
+    "en": "No Way Back",
+    "de": "Kein Zurück"
+  },
+  "intro": {
+    "en": "The blue light goes out clean and comes back to spoil the ring, along two ways at once. There is one disc. What does a mirror do to a swing?",
+    "de": "Das blaue Licht geht sauber hinaus und verdirbt auf dem Rückweg den Ring, auf zwei Wegen zugleich. Es gibt nur eine Scheibe. Was macht ein Spiegel mit einer Schwingung?"
+  },
+  "grid": {
+    "w": 10,
+    "h": 8
+  },
+  "par": 1,
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 4,
+      "angle": 0,
+      "params": {
+        "color": "blue",
+        "pol": 0
+      }
+    },
+    {
+      "type": "splitter",
+      "x": 2,
+      "y": 4,
+      "angle": 45
+    },
+    {
+      "type": "mirror",
+      "x": 9,
+      "y": 4,
+      "angle": 0
+    },
+    {
+      "type": "mirror",
+      "x": 2,
+      "y": 1,
+      "angle": 45
+    },
+    {
+      "type": "mirror",
+      "x": 6,
+      "y": 1,
+      "angle": 135
+    },
+    {
+      "type": "mirror",
+      "x": 6,
+      "y": 7,
+      "angle": 90
+    },
+    {
+      "type": "laser",
+      "x": 9,
+      "y": 6,
+      "angle": 180,
+      "params": {
+        "color": "red"
+      }
+    },
+    {
+      "type": "sink",
+      "x": 2,
+      "y": 6,
+      "params": {
+        "color": "red",
+        "strict": true,
+        "required": 0.93
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "polarizer",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "polarizer",
+      "x": 6,
+      "y": 4,
+      "angle": 45
+    }
+  ]
+}

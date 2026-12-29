@@ -1,0 +1,109 @@
+{
+  "schema": 1,
+  "id": "two-staircases",
+  "name": {
+    "en": "Two Staircases",
+    "de": "Zwei Treppen"
+  },
+  "intro": {
+    "en": "Both lights need a quarter turn in small steps, one up, one down. That takes two discs each, and there are only two in the box.",
+    "de": "Beide Lichter brauchen eine Vierteldrehung in kleinen Schritten, eines hinauf, eines hinunter. Das macht zwei Scheiben für jedes, und es gibt nur zwei."
+  },
+  "grid": {
+    "w": 11,
+    "h": 8
+  },
+  "par": 4,
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 2,
+      "angle": 0,
+      "params": {
+        "pol": 0,
+        "color": "red"
+      }
+    },
+    {
+      "type": "laser",
+      "x": 7,
+      "y": 7,
+      "angle": 270,
+      "params": {
+        "pol": 90,
+        "color": "blue"
+      }
+    },
+    {
+      "type": "polarizer",
+      "x": 9,
+      "y": 2,
+      "angle": 90
+    },
+    {
+      "type": "sink",
+      "x": 10,
+      "y": 2,
+      "params": {
+        "color": "red",
+        "strict": true,
+        "pol": 90,
+        "required": 0.39
+      }
+    },
+    {
+      "type": "polarizer",
+      "x": 3,
+      "y": 5,
+      "angle": 0
+    },
+    {
+      "type": "sink",
+      "x": 3,
+      "y": 7,
+      "params": {
+        "color": "blue",
+        "strict": true,
+        "pol": 0,
+        "required": 0.39
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "polarizer",
+      "count": 2
+    },
+    {
+      "type": "mirror",
+      "count": 2
+    }
+  ],
+  "solution": [
+    {
+      "type": "polarizer",
+      "x": 3,
+      "y": 2,
+      "angle": 30
+    },
+    {
+      "type": "polarizer",
+      "x": 7,
+      "y": 2,
+      "angle": 60
+    },
+    {
+      "type": "mirror",
+      "x": 7,
+      "y": 0,
+      "angle": 135
+    },
+    {
+      "type": "mirror",
+      "x": 3,
+      "y": 0,
+      "angle": 45
+    }
+  ]
+}

@@ -1,0 +1,122 @@
+{
+  "schema": 1,
+  "id": "one-disc-two-colours",
+  "name": {
+    "en": "One Disc, Two Colours",
+    "de": "Eine Scheibe, zwei Farben"
+  },
+  "intro": {
+    "en": "Behind the fork, red and blue run mixed, and there is no filter in the box. But do they still swing the same way?",
+    "de": "Hinter der Gabelung laufen Rot und Blau gemischt, und einen Filter gibt es nicht. Aber schwingen sie noch gleich?"
+  },
+  "grid": {
+    "w": 9,
+    "h": 6
+  },
+  "par": 3,
+  "entities": [
+    {
+      "type": "laser",
+      "x": 0,
+      "y": 2,
+      "angle": 0,
+      "params": {
+        "color": "red",
+        "pol": 45
+      }
+    },
+    {
+      "type": "laser",
+      "x": 1,
+      "y": 3,
+      "angle": 270,
+      "params": {
+        "color": "blue",
+        "pol": 45
+      }
+    },
+    {
+      "type": "splitter",
+      "x": 1,
+      "y": 2,
+      "angle": 45
+    },
+    {
+      "type": "sink",
+      "x": 8,
+      "y": 2,
+      "params": {
+        "color": "red",
+        "strict": true,
+        "required": 0.46
+      }
+    },
+    {
+      "type": "wall",
+      "x": 4,
+      "y": 4,
+      "params": {
+        "w": 1,
+        "h": 2
+      }
+    },
+    {
+      "type": "wall",
+      "x": 6,
+      "y": 4,
+      "params": {
+        "w": 1,
+        "h": 2
+      }
+    },
+    {
+      "type": "slit",
+      "x": 5,
+      "y": 4,
+      "angle": 90,
+      "params": {
+        "gap": 0.2
+      }
+    },
+    {
+      "type": "sink",
+      "x": 5,
+      "y": 5,
+      "params": {
+        "color": "blue",
+        "strict": true,
+        "required": 0.46
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "polarizer",
+      "count": 1
+    },
+    {
+      "type": "mirror",
+      "count": 2
+    }
+  ],
+  "solution": [
+    {
+      "type": "mirror",
+      "x": 1,
+      "y": 0,
+      "angle": 45
+    },
+    {
+      "type": "mirror",
+      "x": 5,
+      "y": 0,
+      "angle": 135
+    },
+    {
+      "type": "polarizer",
+      "x": 5,
+      "y": 2,
+      "angle": 45
+    }
+  ]
+}
