@@ -48,6 +48,7 @@ Patterns that work:
 - **Odd angles twice:** a prism or grating feeding a black hole, or a lens after a grating.
 - **Crossing beams:** a grid of beams with their rings at the far ends, and a piece on a crossing (pane, mirror, colour mirror) that changes both. With one piece fewer than there are wrong rings it is hard and can still be reasoned out.
 - **One grating, many angles:** par 1 on an open board has a high effort, but it is a sweep: give it an idea of its own.
+- **The rainbow in plain view:** bolt the grating or prism down, so its light is there from the start, and put one piece where two colours, or two rainbows, need it. Odd angles then stay readable.
 - **Glass sums on an open board:** two or three panes whose shifts add up.
 
 Also know:

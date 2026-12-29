@@ -228,7 +228,7 @@
     "about": {"en": "Mirrored edges meet prisms, gratings, black holes, glass and polarized light.", "de": "Spiegelnde Ränder treffen auf Prismen, Gitter, Schwarze Löcher, Glas und polarisiertes Licht."},
     "extra": "blackHole",
     "parents": ["mirrorbox", "kaleidoscope"],
-    "levels": ["gravity-well", "swing-home", "scattered-rainbow", "red-returns", "prism-turn", "yellow-apart", "window-light", "rainbow-rebound", "second-window", "blue-glass", "polar-lights"],
+    "levels": ["gravity-well", "swing-home", "scattered-rainbow", "red-returns", "yellow-apart", "half-is-missing", "prism-turn", "rainbow-rebound", "both-sides-count", "blue-glass", "everything-twice"],
     "shadow": "shadow-funhouse"
   },
   {
@@ -238,7 +238,7 @@
     "name": {"en": "Infinity Room", "de": "Unendlicher Raum"},
     "about": {"en": "Mirrored edges meet lenses and curved mirrors, behind prisms, gratings and black holes.", "de": "Spiegelnde Ränder treffen auf Linsen und Hohlspiegel, hinter Prismen, Gittern und Schwarzen Löchern."},
     "parents": ["funhouse", "haze"],
-    "levels": ["off-centre", "twice-through", "event-horizon", "spread-thin", "colour-dish", "blue-ceiling", "green-pull", "second-focus"],
+    "levels": ["off-centre", "twice-through", "event-horizon", "spread-thin", "rainbow-come-back", "blue-ceiling", "crossed-rainbows", "green-pull"],
     "shadow": "shadow-infinity"
   },
   {

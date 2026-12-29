@@ -349,6 +349,14 @@ What each level is about, so that changes to it keep the idea. For looking up si
 
 - `almost-free`: A mirror turns the swing by twice its distance from level, for nothing; two discs a small step each do the rest, and warm air makes room for the bounce. Trap: Climb the quarter turn with three discs: 0.42 of the light. Or one disc and the mirror: ¾.
 
+## Hall of Mirrors (`funhouse`)
+
+- `half-is-missing`: The grating sends the same two colours out on its other side as well, and one mirror folds both up onto the rings the first two already reach. Trap: One cell further left the green ring is full and the red one stays half full.
+- `both-sides-count`: One mirror in the corner of two ways: red meets its front straight from the prism, green its back after a bounce. Trap: Right beside the prism the mirror fills either ring, never both.
+- `everything-twice`: The mirror turns white away with one side and sends red up with the other; the splitter feeds one ring at once and the other with its echo. Trap: Without the polarizer the white light turned away wakes the sensor.
+
 ## Infinity Room (`infinity`)
 
 - `twice-through`: A lens against the mirrored wall works twice, like a dish of half the focal length, and pictures the pane right beside it, upside down. Trap: The lens between the pane and the ring, or at its usual distance: a dim ring.
+- `rainbow-come-back`: A lens reunites the rainbow, and the distance to the ring counts along the path, by way of the far wall. Trap: The lens between the grating and the ring, where hardly any light passes.
+- `crossed-rainbows`: Two rainbows cross in one cell, and a lens there turns both white again. Trap: One cell beside the crossing, one ring is full and the other half full.

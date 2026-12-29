@@ -1,0 +1,90 @@
+{
+  "schema": 1,
+  "id": "crossed-rainbows",
+  "name": {
+    "en": "Crossed Rainbows",
+    "de": "Gekreuzte Regenbögen"
+  },
+  "intro": {
+    "en": "Two rainbows, two white rings, one lens.",
+    "de": "Zwei Regenbögen, zwei weiße Ringe, eine Linse."
+  },
+  "grid": {
+    "w": 10,
+    "h": 6
+  },
+  "edges": "mirror",
+  "par": 1,
+  "entities": [
+    {
+      "type": "laser",
+      "x": 9,
+      "y": 1,
+      "angle": 180
+    },
+    {
+      "type": "grating",
+      "x": 6,
+      "y": 1,
+      "angle": 0,
+      "params": {
+        "spacing": 1000
+      }
+    },
+    {
+      "type": "laser",
+      "x": 9,
+      "y": 4,
+      "angle": 180
+    },
+    {
+      "type": "grating",
+      "x": 7,
+      "y": 4,
+      "angle": 0,
+      "params": {
+        "spacing": 1300
+      }
+    },
+    {
+      "type": "sink",
+      "x": 5,
+      "y": 0,
+      "params": {
+        "color": "white",
+        "each": true,
+        "required": 0.155
+      }
+    },
+    {
+      "type": "sink",
+      "x": 2,
+      "y": 5,
+      "params": {
+        "color": "white",
+        "each": true,
+        "required": 0.164
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "lens",
+      "params": {
+        "f": 2
+      },
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "lens",
+      "params": {
+        "f": 2
+      },
+      "x": 4,
+      "y": 3,
+      "angle": 15
+    }
+  ]
+}

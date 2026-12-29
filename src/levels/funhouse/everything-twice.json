@@ -1,0 +1,99 @@
+{
+  "schema": 1,
+  "id": "everything-twice",
+  "name": {
+    "en": "Everything Twice",
+    "de": "Alles doppelt"
+  },
+  "intro": {
+    "en": "The upper ring wants pure red, and white light runs straight into it. And there is only one red laser for two rings.",
+    "de": "Der obere Ring will reines Rot, und weißes Licht läuft genau hinein. Und für zwei Ringe gibt es nur einen roten Laser."
+  },
+  "grid": {
+    "w": 9,
+    "h": 7
+  },
+  "edges": "mirror",
+  "rotationStep": 45,
+  "par": 3,
+  "entities": [
+    {
+      "type": "sensor",
+      "x": 0,
+      "y": 4
+    },
+    {
+      "type": "sink",
+      "x": 8,
+      "y": 4,
+      "params": {
+        "color": "red",
+        "strict": true,
+        "required": 0.47
+      }
+    },
+    {
+      "type": "sink",
+      "x": 4,
+      "y": 0,
+      "params": {
+        "color": "red",
+        "strict": true,
+        "required": 0.11
+      }
+    },
+    {
+      "type": "laser",
+      "x": 4,
+      "y": 6,
+      "angle": 270,
+      "params": {
+        "pol": 0
+      }
+    },
+    {
+      "type": "laser",
+      "x": 6,
+      "y": 0,
+      "angle": 90,
+      "params": {
+        "color": "red",
+        "pol": 45
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "polarizer",
+      "count": 1
+    },
+    {
+      "type": "mirror",
+      "count": 1
+    },
+    {
+      "type": "splitter",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "polarizer",
+      "x": 3,
+      "y": 4,
+      "angle": 90
+    },
+    {
+      "type": "mirror",
+      "x": 4,
+      "y": 4,
+      "angle": 135
+    },
+    {
+      "type": "splitter",
+      "x": 6,
+      "y": 4,
+      "angle": 135
+    }
+  ]
+}
