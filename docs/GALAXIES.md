@@ -65,3 +65,4 @@ One layout has to solve a day and a night. Lasers shine by day only; fixed moons
 - **The day must charge the night.** With a laser for each half, a level is two small puzzles on one board.
 - Let day pieces stand in the night's way. Check that the day can be solved in ways that leave the night dark; drop a level whose natural day is most of the solution.
 - What the stones make possible: light runs backwards and leaves splitters on their fourth side; the way into a stone may block its way out; a stone adds beams up and forgets their polarization; each half has to pay for its own doors, and a shut door is a free wall.
+- A polarizer tells the halves apart: along the laser's swing it is clear by day, across it shut, and by night it is half open either way.

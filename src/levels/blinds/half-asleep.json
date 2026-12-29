@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "id": "half-asleep",
+  "name": { "en": "Half Asleep", "de": "Halb im Schlaf" },
+  "intro": { "en": "The door should be wide awake by day and nod off at night. It needs less than you think to stay awake.", "de": "Die Tür soll am Tag hellwach sein und nachts einnicken. Zum Wachbleiben braucht sie weniger, als man denkt." },
+  "dayNight": true,
+  "rotationStep": 45,
+  "grid": { "w": 9, "h": 7 },
+  "par": 3,
+  "entities": [
+    { "id": "laser1", "type": "laser", "x": 0, "y": 2, "angle": 0, "params": { "pol": 0, "power": 2 } },
+    { "id": "moon1", "type": "moonstone", "x": 4, "y": 0, "angle": 90 },
+    { "id": "splitter1", "type": "splitter", "x": 7, "y": 2, "angle": 45 },
+    { "id": "mirror1", "type": "mirror", "x": 7, "y": 0, "angle": 135 },
+    { "id": "key1", "type": "photocell", "x": 4, "y": 6, "params": { "required": 0.1 } },
+    { "id": "gate1", "type": "gate", "x": 6, "y": 2, "params": { "w": 1, "h": 1, "by": "key1" } },
+    { "id": "ring1", "type": "sink", "x": 8, "y": 2, "phase": "day", "params": { "required": 0.46 } },
+    { "id": "sensor1", "type": "sensor", "x": 8, "y": 2, "phase": "night" },
+    { "id": "ring2", "type": "sink", "x": 6, "y": 1, "phase": "night", "params": { "required": 0.23 } }
+  ],
+  "inventory": [
+    { "type": "splitter", "count": 2 },
+    { "type": "polarizer", "count": 1 }
+  ],
+  "solution": [
+    { "type": "splitter", "x": 4, "y": 2, "angle": 135 },
+    { "type": "splitter", "x": 4, "y": 1, "angle": 135 },
+    { "type": "polarizer", "x": 4, "y": 5, "angle": 0 }
+  ]
+}

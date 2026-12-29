@@ -246,6 +246,20 @@ What each level is about, so that changes to it keep the idea. For looking up si
 - `that-way-round`: The same board and the same pieces with the laser's swing turned: what was a window is now a mirror, and every piece needs a new job. Trap: The solution of *This Way Round*: the day is still done, the night ring is black.
 - `round-the-clock`: Light passes all five pieces by day and by night, so no piece can be moved for one half alone. Trap: The same picture one cell higher, past the cube's row: everything is full but the night ring (86 %).
 
+## Blinds (`blinds`)
+
+- `blinds-down`: The disc is a wall by day and a window at night. Trap: Without it, or turned along the laser's swing, both rings are full and the day's alarm goes off.
+- `half-asleep`: A disc that does nothing by day halves the night's light, and the door shuts. Trap: Without it both rings are full, the door stays open and the night's alarm goes off.
+- `short-memory`: In front of the stone, one disc gives the light of both night rings its swing back. Trap: Between the splitters: one ring is full, the other spoiled.
+- `leaning-in`: The slanted disc makes the cube divide the laser's light, as it divides the stone's anyway. Trap: Cube and splitter alone: the night is perfect, one day ring dark.
+- `behind-its-back`: The sequel that breaks. The disc belongs between cube and stone, where the day doesn't notice it and the night no longer divides. Trap: In front of the cube as before: the day is done, the alarm goes off and the night ring stops at 54 %.
+- `one-disc-two-beams`: Where two day beams cross, one has bounced once more: the disc lets it through and stops the other. Trap: A splitter on the crossing, or no disc: all three rings are full, the alarm is on.
+- `wrong-diagonal`: A third disc opens the crossed pair, on either diagonal; but the laser crosses there too, and only one diagonal lets it through. Trap: Without the disc only one night ring is dark. On the other diagonal everything is.
+- `double-shift`: One disc opens the crossed pair for the day on its way in and for the night on its way out, and its slant makes the cube divide. Trap: Without it one day ring is full and the stone gets nothing.
+- `sleepless` (bonus): The big ring's half has to be taken before the cube, and the disc hides from the day between cube and stone. Trap: The cube further up the road: all is right but one ring, which stops at 53 %. Without the disc in its place all rings are full and the alarm is on.
+- `overtime` (bonus): Two beams run round the loop of *One Disc, Two Beams* in opposite directions, and all six pieces work in both halves. Trap: Mirror and splitter swapped in the loop: all rings are full, an alarm is on. With the mirror on the crossing one ring stops at 53 %.
+- `shadow-blinds`: The disc keeps the lower light dark by day only. Trap: Without it the night is right and the day has a light too many.
+
 ## Tides (`tides`)
 
 - `opening-hours`: The door is paid for by day, so that the stone is filled from below and its road is clear at night. Trap: Round the door along the top row: the stone is full, but the splitter that fed it stands in its beam (54 %).

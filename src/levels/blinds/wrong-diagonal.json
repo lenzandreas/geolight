@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "id": "wrong-diagonal",
+  "name": { "en": "Wrong Diagonal", "de": "Falsche Diagonale" },
+  "intro": { "en": "For the night, one slant is as good as the other. Ask the day.", "de": "Der Nacht ist jede Schräge recht. Frag den Tag." },
+  "dayNight": true,
+  "rotationStep": 45,
+  "grid": { "w": 9, "h": 7 },
+  "par": 4,
+  "entities": [
+    { "id": "laser1", "type": "laser", "x": 8, "y": 3, "angle": 180, "params": { "pol": 135 } },
+    { "id": "moon1", "type": "moonstone", "x": 7, "y": 0, "angle": 90 },
+    { "id": "disc1", "type": "polarizer", "x": 7, "y": 2, "angle": 0 },
+    { "id": "disc2", "type": "polarizer", "x": 7, "y": 4, "angle": 90 },
+    { "id": "ring1", "type": "sink", "x": 8, "y": 1, "phase": "day", "params": { "required": 0.232 } },
+    { "id": "ring2", "type": "sink", "x": 3, "y": 0, "phase": "day", "params": { "required": 0.465 } },
+    { "id": "ring3", "type": "sink", "x": 1, "y": 1, "phase": "night", "params": { "required": 0.058 } },
+    { "id": "ring4", "type": "sink", "x": 7, "y": 6, "phase": "night", "params": { "required": 0.029 } }
+  ],
+  "inventory": [
+    { "type": "mirror", "count": 1 },
+    { "type": "splitter", "count": 1 },
+    { "type": "polCube", "count": 1 },
+    { "type": "polarizer", "count": 1 }
+  ],
+  "solution": [
+    { "type": "mirror", "x": 3, "y": 3, "angle": 135 },
+    { "type": "splitter", "x": 3, "y": 1, "angle": 45 },
+    { "type": "polCube", "x": 7, "y": 1, "angle": 45 },
+    { "type": "polarizer", "x": 7, "y": 3, "angle": 135 }
+  ]
+}

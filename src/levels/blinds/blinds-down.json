@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "id": "blinds-down",
+  "name": { "en": "Blinds Down", "de": "Jalousie runter" },
+  "intro": { "en": "One ring wants its light only when the sun is down. By day, somebody has to draw the blinds.", "de": "Ein Ring will sein Licht erst nach Sonnenuntergang. Am Tag muss jemand die Jalousie herunterlassen." },
+  "dayNight": true,
+  "rotationStep": 45,
+  "grid": { "w": 9, "h": 7 },
+  "par": 2,
+  "entities": [
+    { "id": "laser1", "type": "laser", "x": 0, "y": 3, "angle": 0, "params": { "pol": 0 } },
+    { "id": "splitter1", "type": "splitter", "x": 2, "y": 3, "angle": 45 },
+    { "id": "mirror1", "type": "mirror", "x": 2, "y": 0, "angle": 45 },
+    { "id": "moon1", "type": "moonstone", "x": 5, "y": 0, "angle": 90 },
+    { "id": "ring1", "type": "sink", "x": 5, "y": 6, "phase": "day", "params": { "required": 0.23 } },
+    { "id": "ring2", "type": "sink", "x": 8, "y": 3, "phase": "night", "params": { "required": 0.115 } },
+    { "id": "sensor1", "type": "sensor", "x": 8, "y": 3, "phase": "day" }
+  ],
+  "inventory": [
+    { "type": "splitter", "count": 1 },
+    { "type": "polarizer", "count": 1 }
+  ],
+  "solution": [
+    { "type": "splitter", "x": 5, "y": 3, "angle": 135 },
+    { "type": "polarizer", "x": 7, "y": 3, "angle": 90 }
+  ]
+}
