@@ -22,6 +22,7 @@ import { drawFibreCable, drawLayer, drawWire, getDrawer, roundRect } from './dra
 import { gateInputs } from '../core/entities';
 import { channelsIn, colourMarks, drawColourMark } from './colourMarks';
 import { lightColor, rgba, type Theme } from './theme';
+import { BeamLines } from './beamLines';
 import { View, type CameraRect } from './view';
 import { BandsGL } from './bands-gl';
 
@@ -64,6 +65,8 @@ const STRONG_RAY = 0.02;
 /** How bright a strong band of light is per square root of its power per cell across it, and its halo. */
 const BAND_ALPHA = 0.3;
 const BAND_HALO = 0.35;
+/** The most a beam's drawn brightness can reach (a beam of power 1 has 1): more light than that shows only a little. */
+const MAX_BRIGHT = 1.3;
 
 /** Diffuse light: brightness per unit of power and length. */
 const DIFFUSE_GAIN = 18;
@@ -432,10 +435,11 @@ export class Renderer {
     // Strong beams are batched into a few paths by quantised colour and brightness. Weak rays (hundreds, from diffuse
     // sources) are added up in floating point into one glow image: stroked one by one, their rounding shows as moiré.
     // Which of the two is decided at the source, so a beam keeps its style once filters or splitters dim it.
-    type Bucket = { col: [number, number, number]; a: number; path: Path2D };
+    type Bucket = { col: readonly [number, number, number]; a: number; path: Path2D };
     const buckets = new Map<string, Bucket>();
     const bands = new Map<string, Bucket>();
     const weak: BeamSegment[] = [];
+    const lines = new BeamLines();
     const marks = new Path2D();
     // Where the last marked piece of beam ended, and how far beyond it the next mark is due.
     let markedTo: BeamSegment | null = null;
@@ -485,16 +489,7 @@ export class Renderer {
       }
       const col = lightColor(this.theme, s.c);
       const qc = col.map((v) => Math.round(v / 32) * 32) as [number, number, number];
-      // Perceptual curve, so dim beams stay visible.
-      const qa = Math.max(1, Math.round(Math.min(1, Math.pow(p, 0.35)) * 32));
-      const key = `${qc[0]},${qc[1]},${qc[2]},${qa}`;
-      let b = buckets.get(key);
-      if (!b) {
-        b = { col: qc, a: qa / 32, path: new Path2D() };
-        buckets.set(key, b);
-      }
-      b.path.moveTo(s.a.x, s.a.y);
-      b.path.lineTo(s.b.x, s.b.y);
+      lines.add(s, qc, p);
       // Light on its way through a prism or a glass block ends on the piece it started from.
       const inside = s.hit !== undefined && s.parent !== undefined && trace.segments[s.parent]?.hit === s.hit;
       if (colourMarks.on && !inside && channelsIn(s.c).length < 3) {
@@ -525,12 +520,24 @@ export class Renderer {
         markedTo = s;
       }
     }
+    for (const { s, col, p } of lines.lines) {
+      // Perceptual curve, so dim beams stay visible.
+      const qa = Math.max(1, Math.round(Math.min(MAX_BRIGHT, Math.pow(p, 0.35)) * 32));
+      const key = `${col[0]},${col[1]},${col[2]},${qa}`;
+      let b = buckets.get(key);
+      if (!b) {
+        b = { col, a: qa / 32, path: new Path2D() };
+        buckets.set(key, b);
+      }
+      b.path.moveTo(s.a.x, s.a.y);
+      b.path.lineTo(s.b.x, s.b.y);
+    }
     const stroke = (ctx: CanvasRenderingContext2D, width: number, alpha: number, whiten: number) => {
       ctx.lineWidth = width;
       for (const b of buckets.values()) {
         // Bright cores burn a little towards white; faint beams keep their colour. Kept mild so
         // that a bright yellow beam doesn't look like a white one.
-        const c = b.col.map((v) => v + (255 - v) * whiten * b.a);
+        const c = b.col.map((v) => v + (255 - v) * whiten * Math.min(1, b.a));
         ctx.strokeStyle = rgba(c, Math.min(1, alpha * b.a));
         ctx.stroke(b.path);
       }
