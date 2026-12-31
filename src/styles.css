@@ -1055,16 +1055,23 @@ button {
   border-left-color: var(--c);
   border-right-width: 0;
 }
-.light-zoom {
-  position: absolute;
-  right: 0;
-  top: -15px;
-  padding: 0 4px;
-  border-radius: 5px;
-  background: #2b3270;
+/* The axis: a line with a tick at each end and in the middle, and what the ends stand for. */
+.light-axis {
+  display: flex;
+  justify-content: space-between;
+  justify-self: end;
+  width: 140px;
+  margin-top: -2px;
+  padding-top: 5px;
+  background:
+    linear-gradient(var(--text-dim), var(--text-dim)) 0 0 / 100% 1px,
+    linear-gradient(var(--text-dim), var(--text-dim)) 0 0 / 1px 4px,
+    linear-gradient(var(--text-dim), var(--text-dim)) 50% 0 / 1px 4px,
+    linear-gradient(var(--text-dim), var(--text-dim)) 100% 0 / 1px 4px;
+  background-repeat: no-repeat;
   color: var(--text-dim);
-  font-size: 0.65rem;
-  line-height: 14px;
+  font-size: 0.7rem;
+  line-height: 1;
 }
 
 .toast {

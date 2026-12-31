@@ -46,12 +46,12 @@ describe('light bars', () => {
     expect([piece('screen', 0), piece('mirror', 0), piece('wall', 0)].some(hasBars)).toBe(false);
   });
 
-  it('every need fits on its bar, on one scale for the level', () => {
-    expect(barScale([piece('laser', 0, { power: 0.8 }), piece('sink', 1, { required: 0.45 })])).toEqual({ full: 1, zoom: 1 });
-    expect(barScale([piece('laser', 0), piece('sink', 1, { required: 0.05 })])).toEqual({ full: 1, zoom: 10 });
+  it('every need fits on its bar, on one axis for the level', () => {
+    expect(barScale([piece('laser', 0, { power: 0.8 }), piece('sink', 1, { required: 0.45 })])).toEqual({ source: 1, target: 1 });
+    expect(barScale([piece('laser', 0), piece('sink', 1, { required: 0.05 })])).toEqual({ source: 1, target: 0.1 });
     for (const level of LEVELS) {
-      const { full, zoom } = barScale(new Session(level).pieces);
-      for (const e of level.entities) if (e.type === 'sink') expect((((e.params?.required as number | undefined) ?? 0.9) * zoom) / full, level.id).toBeLessThan(0.95);
+      const { target } = barScale(new Session(level).pieces);
+      for (const e of level.entities) if (e.type === 'sink') expect(((e.params?.required as number | undefined) ?? 0.9) / target, level.id).toBeLessThan(0.95);
     }
   });
 });

@@ -24,6 +24,7 @@ test('a tap shows the light of a ring, which follows the pieces; another tap put
   // Another piece takes its place, also on the solved board.
   await g.clickCell(4, 6);
   await expect(card(page)).toContainText('Laser: gives 20%');
+  await expect(card(page).locator('.light-axis')).toHaveText('0100%');
   await g.clickCell(4, 6);
   await expect(card(page)).toBeHidden();
 });
@@ -40,6 +41,12 @@ test('an empty cell and a beam show nothing, and the pointer tells', async ({ pa
   };
   expect(await cursor(9, 2)).toBe('pointer');
   expect(await cursor(2, 2)).toBe('default');
+});
+
+test('where the rings need little light, their axis is shorter', async ({ page }) => {
+  await g.open('off-the-wall');
+  await g.clickCell(1, 5);
+  await expect(card(page).locator('.light-axis')).toHaveText('020%');
 });
 
 test('pieces can be placed under the card', async ({ page }) => {

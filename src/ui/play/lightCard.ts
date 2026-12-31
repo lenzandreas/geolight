@@ -114,11 +114,11 @@ export class LightCard {
 
   private fill(e: Entity, bars: LightBar[], theme: Theme): void {
     const target = bars.some((b) => b.mark !== undefined);
-    const zoom = target ? this.scale.zoom : 1;
+    const end = target ? this.scale.target : this.scale.source;
     const key = JSON.stringify([e.id, bars, colourMarks.on, theme.palette.white]);
     if (key === this.drawn) return;
     this.drawn = key;
-    const part = (v: number) => Math.min(1, (v * zoom) / this.scale.full) * 100;
+    const part = (v: number) => Math.min(1, v / end) * 100;
     const rows = this.bars.querySelectorAll<HTMLElement>('.light-bar');
     // Bars that are there already are kept, so that they grow and shrink smoothly.
     if (rows.length !== bars.length || this.bars.dataset.of !== `${e.id}${colourMarks.on}`) {
@@ -132,7 +132,7 @@ export class LightCard {
             h('div', { class: 'light-bar' }, h('i', { class: 'got' }), b.mark !== undefined && h('i', { class: 'over' }), b.mark !== undefined && h('i', { class: 'need' })),
           ),
         ),
-        ...(zoom > 1 ? [h('small', { class: 'light-zoom' }, `×${zoom}`)] : []),
+        h('div', { class: 'light-axis' }, h('span', {}, '0'), h('span', {}, percent(end))),
       );
     }
     this.bars.querySelectorAll<HTMLElement>('.light-bar').forEach((bar, i) => {
@@ -141,7 +141,7 @@ export class LightCard {
       bar.style.setProperty('--got', `${part(b.value)}%`);
       if (b.mark !== undefined) bar.style.setProperty('--need', `${part(b.mark)}%`);
       bar.classList.toggle('enough', b.mark === undefined || b.value + 1e-6 >= b.mark);
-      bar.classList.toggle('off-scale', b.value * zoom > this.scale.full * 1.001);
+      bar.classList.toggle('off-scale', b.value > end * 1.001);
     });
     const said = bars.map((b) => this.say(b)).join(', ');
     this.says.textContent = `${pieceName(e.type, e.params ?? {})}: ${said}`;
