@@ -113,7 +113,8 @@ export function universeScreen(o: UniverseOptions): UniverseScreen {
 
   /* ---------- The screen ---------- */
   const canvas = h('canvas', { class: 'universe-canvas', 'aria-hidden': 'true' }) as HTMLCanvasElement;
-  const dpr = Math.min(window.devicePixelRatio || 1, 3);
+  // Capped at 2 like the board: beyond that zooming costs twice as much for text hardly any sharper.
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
   canvas.width = Math.round(size.w * dpr);
   canvas.height = Math.round(size.h * dpr);
   const ctx = canvas.getContext('2d');
