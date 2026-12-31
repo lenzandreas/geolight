@@ -633,6 +633,21 @@ describe('frosted glass', () => {
 });
 
 describe('glow stones', () => {
+  it('light kept from an earlier pass still hangs together', () => {
+    // The stone's rays are traced before the laser's, so the laser's kept segments move back in the list.
+    const laser = ent('laser', 0, 3, 0, { color: 'blue' });
+    const r = trace([laser, ent('splitter', 3, 3, 45), ent('mirror', 3, 6, 45), ent('phosphor', 7, 3, 0, { color: 'green' })], opts);
+    const beam = r.segments.filter((s) => s.root === 0);
+    expect(r.segments.indexOf(beam[0])).toBeGreaterThan(0);
+    const children = beam.filter((s) => s.parent !== undefined);
+    expect(children.length).toBeGreaterThan(1);
+    for (const s of children) {
+      const from = r.segments[s.parent!];
+      expect(from.root).toBe(s.root);
+      expect(Math.hypot(from.b.x - s.a.x, from.b.y - s.a.y)).toBeLessThan(1e-3);
+    }
+  });
+
   const total = (c: number[] | undefined) => (c ?? [0, 0, 0]).reduce((s, v) => s + v, 0);
 
   it('catch a beam and shine its bluer light in their own colour, all round', () => {

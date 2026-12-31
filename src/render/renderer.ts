@@ -10,10 +10,12 @@
  * kept only while zoomed in. (Copying strips of it onto the top canvas is too slow where canvases are drawn on the
  * CPU.)
  *
- * New light is first drawn at half the resolution on dense screens (`DRAFT`), and sharp once it rests.
+ * New light is first drawn at half the resolution on dense screens (`DRAFT`) and its glow from fewer samples, and in
+ * full once it rests.
  */
 import { power, resolveColor, type RGB } from '../core/color';
 import { centre } from '../core/entities/shapes';
+import { hypot } from '../core/math';
 import type { TargetStatus } from '../core/targets';
 import type { BeamSegment, BoardEdges, TraceResult } from '../core/tracer';
 import { footprint, getType } from '../core/registry';
@@ -79,6 +81,9 @@ const SETTLE_MS = 120;
  * least one canvas pixel per CSS pixel: with fewer, thin beams look wider and paler.
  */
 const DRAFT = 0.5;
+/** Samples of diffuse light lie this many glow pixels apart, and further in a draft: the blur over them hides the gaps. */
+const SAMPLE_GAP = 1;
+const SAMPLE_GAP_DRAFT = 1.5;
 /** How long the board and the light must stay the same before the picture of the whole board is redrawn (ms). */
 const WIDE_MS = 150;
 
@@ -430,7 +435,7 @@ export class Renderer {
     ctx.fill();
   }
 
-  /** Draw the light onto its layer, with `dpr` canvas pixels per CSS pixel. */
+  /** Draw the light onto its layer, with `dpr` canvas pixels per CSS pixel (fewer than the board's: a draft). */
   private drawBeams(trace: TraceResult, swings: boolean, dpr = this.dpr): void {
     // Strong beams are batched into a few paths by quantised colour and brightness. Weak rays (hundreds, from diffuse
     // sources) are added up in floating point into one glow image: stroked one by one, their rounding shows as moiré.
@@ -462,7 +467,7 @@ export class Renderer {
         // across it.
         const [a0, a1, b1, b0] = s.quad;
         // Its width square to the light (its ends may lie slanted along a piece).
-        const len = Math.hypot(s.b.x - s.a.x, s.b.y - s.a.y) || 1;
+        const len = hypot(s.b.x - s.a.x, s.b.y - s.a.y) || 1;
         const ux = (s.b.x - s.a.x) / len;
         const uy = (s.b.y - s.a.y) / len;
         const w = (Math.abs((a1.x - a0.x) * uy - (a1.y - a0.y) * ux) + Math.abs((b1.x - b0.x) * uy - (b1.y - b0.y) * ux)) / 2;
@@ -493,8 +498,8 @@ export class Renderer {
       // Light on its way through a prism or a glass block ends on the piece it started from.
       const inside = s.hit !== undefined && s.parent !== undefined && trace.segments[s.parent]?.hit === s.hit;
       if (colourMarks.on && !inside && channelsIn(s.c).length < 3) {
-        const len = Math.hypot(s.b.x - s.a.x, s.b.y - s.a.y);
-        const goesOn = colouredTo && colouredTo.root === s.root && Math.hypot(colouredTo.b.x - s.a.x, colouredTo.b.y - s.a.y) < 1e-6;
+        const len = hypot(s.b.x - s.a.x, s.b.y - s.a.y);
+        const goesOn = colouredTo && colouredTo.root === s.root && hypot(colouredTo.b.x - s.a.x, colouredTo.b.y - s.a.y) < 1e-6;
         // A short stretch between two pieces gets its mark in the middle.
         if (!goesOn || colouredTo!.hit !== undefined) colourDue = len < 0.5 ? COLOUR_GAP / 2 : Math.min(COLOUR_GAP / 2, len / 2);
         for (; colourDue < len; colourDue += COLOUR_GAP) colours.push({ x: s.a.x + ((s.b.x - s.a.x) * colourDue) / len, y: s.a.y + ((s.b.y - s.a.y) * colourDue) / len, c: s.c });
@@ -503,11 +508,11 @@ export class Renderer {
       }
       if (swings && s.pol !== null) {
         // Marks along the swing, as a polarizer's stripes show its axis: parallel to the stripes passes.
-        const len = Math.hypot(s.b.x - s.a.x, s.b.y - s.a.y);
+        const len = hypot(s.b.x - s.a.x, s.b.y - s.a.y);
         const ax = Math.cos((s.pol * Math.PI) / 180) * SWING_MARK;
         const ay = Math.sin((s.pol * Math.PI) / 180) * SWING_MARK;
         // A beam bent by gravity comes in many short pieces: keep the spacing across them.
-        const goesOn = markedTo && markedTo.root === s.root && Math.hypot(markedTo.b.x - s.a.x, markedTo.b.y - s.a.y) < 1e-6;
+        const goesOn = markedTo && markedTo.root === s.root && hypot(markedTo.b.x - s.a.x, markedTo.b.y - s.a.y) < 1e-6;
         if (!goesOn) due = SWING_GAP / 2;
         let d = due;
         for (; d < len; d += SWING_GAP) {
@@ -558,7 +563,7 @@ export class Renderer {
     const g = this.glowCtx;
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.clearRect(0, 0, this.glow.width, this.glow.height);
-    if (weak.length) g.putImageData(this.diffuse(weak), 0, 0);
+    if (weak.length) g.putImageData(this.diffuse(weak, dpr < this.dpr ? SAMPLE_GAP_DRAFT : SAMPLE_GAP), 0, 0);
     prep(g, this.glowScale);
     const { a, b, c, d, e, f } = g.getTransform();
     g.setTransform(a, b, c, d, e + GLOW_MARGIN, f + GLOW_MARGIN);
@@ -684,9 +689,9 @@ export class Renderer {
 
   /**
    * Diffuse light as an image at glow resolution: every ray deposits its power into a float buffer, which is smeared
-   * to the ray width and mapped to pixels by a soft curve, so crowded rays brighten smoothly.
+   * to the ray width and mapped to pixels by a soft curve, so crowded rays brighten smoothly. `gap`: see `SAMPLE_GAP`.
    */
-  private diffuse(segments: BeamSegment[]): ImageData {
+  private diffuse(segments: BeamSegment[], gap: number): ImageData {
     const W = this.glow.width;
     const H = this.glow.height;
     if (this.diffuseBuf.length !== W * H * 3) this.diffuseBuf = new Float32Array(W * H * 3);
@@ -717,7 +722,7 @@ export class Renderer {
       maxX = Math.max(maxX, ax, bx);
       minY = Math.min(minY, ay, by);
       maxY = Math.max(maxY, ay, by);
-      const len = Math.hypot(bx - ax, by - ay);
+      const len = hypot(bx - ax, by - ay);
       // Frosted light stands for a tube of light (see Ray.tube): fill the quad between its edges, so
       // neighbouring tubes join up into one soft glow wherever the light goes.
       const quad = seg.quad?.map((q) => ({
@@ -730,7 +735,7 @@ export class Renderer {
         minY = Math.min(minY, q.y);
         maxY = Math.max(maxY, q.y);
       }
-      const n = Math.max(1, Math.ceil(quad ? Math.max(len, Math.hypot(quad[3].x - quad[0].x, quad[3].y - quad[0].y), Math.hypot(quad[2].x - quad[1].x, quad[2].y - quad[1].y)) : len));
+      const n = Math.max(1, Math.ceil((quad ? Math.max(len, hypot(quad[3].x - quad[0].x, quad[3].y - quad[0].y), hypot(quad[2].x - quad[1].x, quad[2].y - quad[1].y)) : len) / gap));
       const m = (DIFFUSE_GAIN * p * width * len) / n / 255;
       const cr = col[0] * m;
       const cg = col[1] * m;
@@ -743,10 +748,13 @@ export class Renderer {
           const ly = e1a.y + (e1b.y - e1a.y) * f;
           const rx = e2a.x + (e2b.x - e2a.x) * f;
           const ry = e2a.y + (e2b.y - e2a.y) * f;
-          const parts = Math.min(64, Math.max(1, Math.ceil(Math.hypot(rx - lx, ry - ly))));
+          const parts = Math.min(64, Math.max(1, Math.ceil(hypot(rx - lx, ry - ly) / gap)));
+          const pr = cr / parts;
+          const pg = cg / parts;
+          const pb = cb / parts;
           for (let j = 0; j < parts; j++) {
             const k = (j + 0.5) / parts;
-            splat(buf, W, H, lx + (rx - lx) * k, ly + (ry - ly) * k, cr / parts, cg / parts, cb / parts);
+            splat(buf, W, H, lx + (rx - lx) * k, ly + (ry - ly) * k, pr, pg, pb);
           }
         }
         continue;

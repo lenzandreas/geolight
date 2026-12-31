@@ -3,7 +3,7 @@
  * line with their summed power. The drawing brightens dim light, so beams drawn one by one would each be brightened
  * and add up to far more light than there is.
  */
-import type { Vec } from '../core/math';
+import { hypot, type Vec } from '../core/math';
 import type { BeamSegment } from '../core/tracer';
 
 export interface BeamLine {
@@ -24,7 +24,7 @@ const CELL = 0.37;
 function sameLine(s: BeamSegment, t: BeamSegment): boolean {
   const dx = s.b.x - s.a.x;
   const dy = s.b.y - s.a.y;
-  const len = Math.hypot(dx, dy);
+  const len = hypot(dx, dy);
   // Bent light comes in steps shorter than SAME_END: one step must not pass for the next.
   const reach = Math.min(SAME_END, len / 4);
   const near = (p: Vec, q: Vec): boolean => {

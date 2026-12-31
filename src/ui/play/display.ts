@@ -52,6 +52,8 @@ export class Display {
   stepAngles(targetOf: (p: Piece) => number, k: number): boolean {
     let turning = false;
     for (const p of this.session.pieces) {
+      // A piece seen for the first time stands as it is; from then on its turns start from the angle shown.
+      if (!this.angles.has(p.id)) this.snap(p);
       const target = targetOf(p);
       const cur = this.angleOf(p);
       const d = angleDelta(cur, target);

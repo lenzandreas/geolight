@@ -1,6 +1,6 @@
 import { addInto, black, power, scaleRGB, type RGB } from './color';
 import { rayCircle, raySegment, rayShape } from './geometry';
-import { addScaled, dot, normalize, perp, sub, type Vec } from './math';
+import { addScaled, dot, hypot, normalize, perp, sub, type Vec } from './math';
 import { getType } from './registry';
 import { absorb, mirror, surfaceNormal } from './interactions';
 import { inPhase, param, PHASES, type Entity, type Field, type Hit, type Interaction, type Phase, type Ray, type Surface, type TraceContext, type Tube, type WarmField } from './types';
@@ -173,7 +173,7 @@ function collectSurfaces(entities: Entity[], width: number, height: number, open
  *
  * Gates: start with every gate shut and open the powered ones until nothing changes. Opening only adds light, so this
  * ends in the one consistent state (no gate holds itself open). Glow stones: each pass lights them with what they
- * caught in the pass before, until the glow settles.
+ * caught in the pass before, until the glow settles; the light of everything else is kept from pass to pass.
  */
 export function trace(entities: Entity[], opts: TraceOptions): TraceResult {
   if (!opts.dayNight) return traceHalf(entities, opts);
@@ -217,8 +217,9 @@ function traceHalf(entities: Entity[], opts: TraceOptions, dark = false): TraceR
   const byId = switchable.length ? new Map(entities.map((e) => [e.id, e])) : null;
   let scene = entities;
   let glow = new Map<string, RGB>();
+  let known: KnownLight | undefined = glowing.length ? new Map() : undefined;
   for (let pass = 0; ; pass++) {
-    const result = traceOnce(scene, opts, open, dark);
+    const result = traceOnce(scene, opts, open, dark, known);
     result.open = new Set(open);
     let changed = false;
     if (switchable.length) {
@@ -234,6 +235,8 @@ function traceHalf(entities: Entity[], opts: TraceOptions, dark = false): TraceR
           changed = true;
         }
       }
+      // An open gate lets light through that it stopped before.
+      if (changed && known) known = new Map();
     }
     if (glowing.length && pass < MAX_GLOW_PASSES) {
       // Glow stones shine with the light they caught in this pass. Light from one stone can feed
@@ -288,7 +291,7 @@ function fieldStep(ray: Ray, fields: Field[]): { t: number; inside: boolean } | 
       else enter = Math.min(enter, edge);
       continue;
     }
-    const r = Math.hypot(ray.o.x - f.c.x, ray.o.y - f.c.y);
+    const r = hypot(ray.o.x - f.c.x, ray.o.y - f.c.y);
     if (r < f.reach) h = Math.min(h, Math.min(FIELD_STEP_MAX, Math.max(FIELD_STEP_MIN, FIELD_STEP * r)));
     else enter = Math.min(enter, rayCircle(ray.o, ray.d, f.c, f.reach));
   }
@@ -346,7 +349,7 @@ function bendAt(o: Vec, d: Vec, diffuse: boolean, t: number, fields: Field[]): V
     }
     const rx = mx - f.c.x;
     const ry = my - f.c.y;
-    const r = Math.hypot(rx, ry);
+    const r = hypot(rx, ry);
     if (r < 1e-9) continue;
     // Diffuse light counts only the part of the step within reach; a laser counts the whole step if
     // its midpoint is within reach (the rule its puzzles were built with: its paths stay exactly the same).
@@ -358,7 +361,7 @@ function bendAt(o: Vec, d: Vec, diffuse: boolean, t: number, fields: Field[]): V
     dx -= k * (rx - along * d.x);
     dy -= k * (ry - along * d.y);
   }
-  const len = Math.hypot(dx, dy);
+  const len = hypot(dx, dy);
   return { x: dx / len, y: dy / len };
 }
 
@@ -379,7 +382,7 @@ function swallowWithin(o: Vec, d: Vec, t: number, fields: Field[]): number | nul
   for (const f of fields) {
     if (f.kind !== 'gravity') continue;
     const tc = rayCircle(o, d, f.c, f.capture);
-    if (Math.hypot(o.x - f.c.x, o.y - f.c.y) < f.capture) return 0;
+    if (hypot(o.x - f.c.x, o.y - f.c.y) < f.capture) return 0;
     if (tc <= t) at = Math.min(at ?? Infinity, tc);
   }
   return at;
@@ -388,7 +391,7 @@ function swallowWithin(o: Vec, d: Vec, t: number, fields: Field[]): number | nul
 /** Are two points in the same air: on the same side of the edge of every field? */
 function sameAir(fields: Field[], a: Vec, b: Vec): boolean {
   for (const f of fields) {
-    if (f.kind === 'warm' ? inWarm(f, a) !== inWarm(f, b) : Math.hypot(a.x - f.c.x, a.y - f.c.y) < f.reach !== Math.hypot(b.x - f.c.x, b.y - f.c.y) < f.reach) return false;
+    if (f.kind === 'warm' ? inWarm(f, a) !== inWarm(f, b) : hypot(a.x - f.c.x, a.y - f.c.y) < f.reach !== hypot(b.x - f.c.x, b.y - f.c.y) < f.reach) return false;
   }
   return true;
 }
@@ -427,11 +430,6 @@ function splitTube(ray: Ray): Ray[] {
     const n = perp(d);
     return { ...ray, o, d, edges: undefined, c: ray.c.map((v) => v / 2) as RGB, tube: { dp, dd: { x: n.x * dot(dd, perp(ray.d)), y: n.y * dot(dd, perp(ray.d)) }, gap: gap / 2 } };
   });
-}
-
-/** The edge of a tube on side `sign` (±1), as a ray. */
-function tubeEdge(ray: Ray, sign: number): Ray {
-  return { ...ray, ...across(ray, (sign * ray.tube!.gap) / 2) };
 }
 
 /** The same ray shifted a hair across its tube. */
@@ -545,7 +543,7 @@ function catchTube(ray: Ray, t: number, catchers: Surface[], ctx: TraceContext, 
       // spreading tube, ahead of it for one coming to a focus).
       const apex = -p / q;
       const dx = at - apex;
-      const dist = Math.hypot(dx, u);
+      const dist = hypot(dx, u);
       if (dist <= shape.r) share = 1;
       else {
         const edge = half;
@@ -569,7 +567,22 @@ function catchTube(ray: Ray, t: number, catchers: Surface[], ctx: TraceContext, 
   return out;
 }
 
-function traceOnce(entities: Entity[], opts: TraceOptions, open: Set<string>, dark: boolean): TraceResult {
+/** All light that comes from one entity, as traced in an earlier pass. */
+interface OwnLight {
+  entity: Entity;
+  segments: BeamSegment[];
+  /** Index of its first segment and of its first emitted ray, which its segments' `parent` and `root` count from. */
+  first: number;
+  root: number;
+  received: { id: string; c: RGB; pol: number | null }[];
+  touched: Set<string>;
+}
+
+/** Light that stays the same from one pass to the next, by the id of the entity it comes from. */
+type KnownLight = Map<string, OwnLight>;
+
+/** `known`: light of entities that needn't be traced again (as long as nothing else has moved or opened); what is traced is added to it. */
+function traceOnce(entities: Entity[], opts: TraceOptions, open: Set<string>, dark: boolean, known?: KnownLight): TraceResult {
   const maxDepth = opts.maxDepth ?? 48;
   const minPower = opts.minPower ?? 1e-5;
   const maxSegments = opts.maxSegments ?? 40000;
@@ -592,7 +605,7 @@ function traceOnce(entities: Entity[], opts: TraceOptions, open: Set<string>, da
             const c = { x: f.c.x + dx, y: f.c.y + dy };
             const nx = Math.max(0, Math.min(opts.width, c.x));
             const ny = Math.max(0, Math.min(opts.height, c.y));
-            if (Math.hypot(c.x - nx, c.y - ny) >= f.reach) continue;
+            if (hypot(c.x - nx, c.y - ny) >= f.reach) continue;
             fields.push({ ...f, c });
             fieldIds.push(e.id);
           }
@@ -600,24 +613,28 @@ function traceOnce(entities: Entity[], opts: TraceOptions, open: Set<string>, da
       }
     }
   }
-  const touched = new Set<string>();
+  let touched = new Set<string>();
   const segments: BeamSegment[] = [];
   const received = new Map<string, RGB>();
   const receptions = new Map<string, Reception[]>();
   const stack: Ray[] = [];
+  const roots: Ray[] = [];
+  /** The entities that emit light, and where their rays lie in `roots`. */
+  const emitters: { entity: Entity; from: number; to: number }[] = [];
   let emitted = 0;
   let truncated = false;
 
   for (const e of entities) {
     const t = getType(e.type);
     if (!t.emit || (dark && t.category === 'source')) continue;
-    const before = stack.length;
-    t.emit(e, stack);
-    for (let i = before; i < stack.length; i++) emitted += power(stack[i].c);
+    const from = roots.length;
+    t.emit(e, roots);
+    for (let i = from; i < roots.length; i++) emitted += power(roots[i].c);
+    if (roots.length > from) emitters.push({ entity: e, from, to: roots.length });
   }
-  stack.forEach((r, i) => (r.root = i));
-  const rootPower = stack.map((r) => power(r.c));
-  const rootSpreads = stack.map((r) => !!r.tube && (r.tube.dd.x !== 0 || r.tube.dd.y !== 0));
+  roots.forEach((r, i) => (r.root = i));
+  const rootPower = roots.map((r) => power(r.c));
+  const rootSpreads = roots.map((r) => !!r.tube && (r.tube.dd.x !== 0 || r.tube.dd.y !== 0));
 
   // The surface a child ray left from; flat surfaces can never be hit again at t≈0.
   let lastSurface: Surface | null = null;
@@ -628,6 +645,17 @@ function traceOnce(entities: Entity[], opts: TraceOptions, open: Set<string>, da
   let childTubes: (ChildTube | null)[] | null = null;
   let childIndex = 0;
   let tubeAtHit: Vec | null = null;
+
+  const receive = (id: string, c: RGB, pol: number | null): void => {
+    let acc = received.get(id);
+    if (!acc) {
+      acc = black();
+      received.set(id, acc);
+      receptions.set(id, []);
+    }
+    addInto(acc, c);
+    receptions.get(id)!.push({ c, pol });
+  };
 
   const ctx: TraceContext = {
     emit(parent, o, d, c, pol, fanGap) {
@@ -659,14 +687,10 @@ function traceOnce(entities: Entity[], opts: TraceOptions, open: Set<string>, da
       stack.push(ray);
     },
     receive(entity, c, ray) {
-      let acc = received.get(entity.id);
-      if (!acc) {
-        acc = black();
-        received.set(entity.id, acc);
-        receptions.set(entity.id, []);
-      }
-      addInto(acc, c);
-      receptions.get(entity.id)!.push({ c: [...c] as RGB, pol: ray.pol ?? null });
+      const own: RGB = [c[0], c[1], c[2]];
+      const pol = ray.pol ?? null;
+      receive(entity.id, own, pol);
+      tracing?.received.push({ id: entity.id, c: own, pol });
     },
   };
 
@@ -696,24 +720,24 @@ function traceOnce(entities: Entity[], opts: TraceOptions, open: Set<string>, da
       if (!same || kid.fan) return null;
       const dpk = { x: (probed[i].o.x - kid.o.x) / PROBE, y: (probed[i].o.y - kid.o.y) / PROBE };
       const ddk = { x: (probed[i].d.x - kid.d.x) / PROBE, y: (probed[i].d.y - kid.d.y) / PROBE };
-      if (Math.hypot(dpk.x, dpk.y) > PROBE_JUMP || Math.hypot(ddk.x, ddk.y) > PROBE_JUMP) return null;
+      if (hypot(dpk.x, dpk.y) > PROBE_JUMP || hypot(ddk.x, ddk.y) > PROBE_JUMP) return null;
       return { dp: dpk, dd: ddk };
     });
     if (mustHold || gap / 2 < MIN_TUBE) return { at, kids: tubes };
     if (!same || tubes.some((c, i) => !c && !kids[i].fan)) return null;
     if (somethingInside(ray, t, surfaces, skip, best)) return null;
     for (const sign of [-1, 1]) {
-      const edge = tubeEdge(ray, sign);
+      const edge = across(ray, (sign * gap) / 2);
       const near = nearest(edge.o, edge.d, surfaces, skip);
       if (near.s !== best) return null;
-      const eKids = dryRun(best, edge, { point: addScaled(edge.o, edge.d, near.t), t: near.t, surface: best });
+      const eKids = dryRun(best, { ...ray, ...edge }, { point: addScaled(edge.o, edge.d, near.t), t: near.t, surface: best });
       if (eKids.length !== kids.length) return null;
       for (let i = 0; i < kids.length; i++) {
         const c = tubes[i];
         if (!c) continue;
         const g = (sign * gap) / 2;
         const want = addScaled(kids[i].o, c.dp, g);
-        if (Math.hypot(eKids[i].o.x - want.x, eKids[i].o.y - want.y) > EDGE_SHIFT_TOL) return null;
+        if (hypot(eKids[i].o.x - want.x, eKids[i].o.y - want.y) > EDGE_SHIFT_TOL) return null;
         const turn = dot(c.dd, perp(kids[i].d)) * g;
         const got = Math.atan2(kids[i].d.x * eKids[i].d.y - kids[i].d.y * eKids[i].d.x, dot(kids[i].d, eKids[i].d));
         if (Math.abs(got - turn) > EDGE_TURN_TOL) return null;
@@ -722,7 +746,39 @@ function traceOnce(entities: Entity[], opts: TraceOptions, open: Set<string>, da
     return { at, kids: tubes };
   };
 
-  while (stack.length) {
+  /** The entity whose light is being traced, if it is to be kept in `known`. */
+  let tracing: OwnLight | null = null;
+  const allTouched = touched;
+  /** Puts the next emitter's rays on the stack, taking over light already known; false once there are none left. */
+  const nextEmitter = (): boolean => {
+    if (tracing) {
+      tracing.segments = segments.slice(tracing.first);
+      for (const id of touched) allTouched.add(id);
+      if (!truncated) known!.set(tracing.entity.id, tracing);
+      tracing = null;
+    }
+    for (let next = emitters.pop(); next; next = emitters.pop()) {
+      const { entity, from, to } = next;
+      const own = known?.get(entity.id);
+      if (own?.entity === entity && segments.length + own.segments.length < maxSegments) {
+        const shift = segments.length - own.first;
+        const turn = from - own.root;
+        for (const s of own.segments) segments.push(shift || turn ? { ...s, root: s.root + turn, parent: s.parent === undefined ? undefined : s.parent + shift } : s);
+        for (const { id, c, pol } of own.received) receive(id, c, pol);
+        for (const id of own.touched) allTouched.add(id);
+        continue;
+      }
+      if (known) {
+        touched = new Set();
+        tracing = { entity, segments: [], first: segments.length, root: from, received: [], touched };
+      }
+      for (let i = from; i < to; i++) stack.push(roots[i]);
+      return true;
+    }
+    return false;
+  };
+
+  while (stack.length || nextEmitter()) {
     const ray = stack.pop()!;
     if (segments.length >= maxSegments) {
       truncated = true;
@@ -795,7 +851,7 @@ function traceOnce(entities: Entity[], opts: TraceOptions, open: Set<string>, da
           // Near a black hole the pull changes fast across a wide tube: keep tubes narrow next to its distance.
           for (const f of fields) {
             if (f.kind !== 'gravity') continue;
-            const r = Math.hypot(ray.o.x - f.c.x, ray.o.y - f.c.y);
+            const r = hypot(ray.o.x - f.c.x, ray.o.y - f.c.y);
             const wide = Math.max(Math.abs(halfWidth(ray, 0)), Math.abs(halfWidth(ray, t)));
             if (step.inside ? r < f.reach && wide > TUBE_IN_GRAVITY * r : wide > TUBE_INTO_GRAVITY * f.reach) ok = false;
           }
@@ -816,7 +872,7 @@ function traceOnce(entities: Entity[], opts: TraceOptions, open: Set<string>, da
               const g2 = (i ? 1 : -1) * g;
               const want = addScaled(at, next!.dp, g2);
               const got = Math.atan2(d.x * e.d.y - d.y * e.d.x, dot(d, e.d));
-              if (Math.hypot(e.o.x - want.x, e.o.y - want.y) > EDGE_SHIFT_TOL || Math.abs(got - q * g2) > EDGE_TURN_TOL) ok = false;
+              if (hypot(e.o.x - want.x, e.o.y - want.y) > EDGE_SHIFT_TOL || Math.abs(got - q * g2) > EDGE_TURN_TOL) ok = false;
             });
           }
           if (!ok && trySplit(ray, skip)) continue;
@@ -824,7 +880,7 @@ function traceOnce(entities: Entity[], opts: TraceOptions, open: Set<string>, da
         }
         if (step.inside) for (let i = 0; i < fields.length; i++) {
           const f = fields[i];
-          if (f.kind === 'warm' ? inWarm(f, ray.o) : Math.hypot(ray.o.x - f.c.x, ray.o.y - f.c.y) < f.reach) touched.add(fieldIds[i]);
+          if (f.kind === 'warm' ? inWarm(f, ray.o) : hypot(ray.o.x - f.c.x, ray.o.y - f.c.y) < f.reach) touched.add(fieldIds[i]);
         }
         const point = addScaled(ray.o, ray.d, t);
         if (t > 0) path(t, undefined, undefined, swallowed ? undefined : d);
@@ -876,5 +932,6 @@ function traceOnce(entities: Entity[], opts: TraceOptions, open: Set<string>, da
     lastSurface = null;
   }
 
-  return { segments, received, receptions, emitted, rootPower, rootSpreads, truncated, open, touched };
+  if (touched !== allTouched) for (const id of touched) allTouched.add(id);
+  return { segments, received, receptions, emitted, rootPower, rootSpreads, truncated, open, touched: allTouched };
 }

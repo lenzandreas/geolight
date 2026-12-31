@@ -1,4 +1,4 @@
-import { cross, dot, sub, type Vec } from './math';
+import { cross, dot, hypot, sub, type Vec } from './math';
 
 const EPS = 1e-7;
 
@@ -46,7 +46,7 @@ export function pointSegmentDistance(p: Vec, a: Vec, b: Vec): number {
   const ab = sub(b, a);
   const l2 = dot(ab, ab);
   const t = l2 > 0 ? Math.max(0, Math.min(1, dot(sub(p, a), ab) / l2)) : 0;
-  return Math.hypot(p.x - (a.x + ab.x * t), p.y - (a.y + ab.y * t));
+  return hypot(p.x - (a.x + ab.x * t), p.y - (a.y + ab.y * t));
 }
 
 /** Signed area > 0 means clockwise on screen (y down). */

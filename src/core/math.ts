@@ -13,11 +13,13 @@ export const scale = (a: Vec, s: number): Vec => ({ x: a.x * s, y: a.y * s });
 export const addScaled = (a: Vec, b: Vec, s: number): Vec => ({ x: a.x + b.x * s, y: a.y + b.y * s });
 export const dot = (a: Vec, b: Vec): number => a.x * b.x + a.y * b.y;
 export const cross = (a: Vec, b: Vec): number => a.x * b.y - a.y * b.x;
+/** Length of (x, y). Much faster than `Math.hypot`, whose care for huge and tiny numbers a board never needs. */
+export const hypot = (x: number, y: number): number => Math.sqrt(x * x + y * y);
 /** Perpendicular, rotated +90° (clockwise on screen because y points down). */
 export const perp = (a: Vec): Vec => ({ x: -a.y, y: a.x });
 
 export function normalize(a: Vec): Vec {
-  const l = Math.hypot(a.x, a.y);
+  const l = hypot(a.x, a.y);
   return l > 0 ? { x: a.x / l, y: a.y / l } : { x: 0, y: 0 };
 }
 
