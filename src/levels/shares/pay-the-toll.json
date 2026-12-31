@@ -6,9 +6,10 @@
     "de": "Wegzoll"
   },
   "intro": {
-    "en": "The gate stays open only while its solar cell is lit. Pay it with part of the light.",
-    "de": "Das Tor bleibt nur offen, solange seine Solarzelle Licht bekommt. Bezahl sie mit einem Teil des Lichts."
+    "en": "Tap a ring or a laser to see its light. The solar cell holds the gate open: pay it with part of the light.",
+    "de": "Tippe Ringe und Laser an, um ihr Licht zu sehen. Die Solarzelle hält das Tor offen: Bezahl sie mit einem Teil des Lichts."
   },
+  "introOnStart": true,
   "grid": {
     "w": 10,
     "h": 7

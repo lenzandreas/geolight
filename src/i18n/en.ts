@@ -180,6 +180,9 @@ export const en = {
   restore_newer: 'This backup was made with a newer version of Geolight. Update the game first.',
   restored: 'Restored',
   restoredHelp: 'Your progress and own levels are here.',
+  lightGives: 'gives {n}',
+  lightNeeds: 'gets {n}, needs {need}',
+  lightLimit: 'gets {n}, stands at most {need}',
   sensorTripped: 'A sensor sees light!',
   wrongColor: 'Wrong colour in a ring',
   language: 'Language',
@@ -208,6 +211,7 @@ export const en = {
   piece_sun: 'Sunlight',
   piece_sink: 'Ring',
   piece_sensor: 'Sensor',
+  piece_photocell: 'Solar cell',
   piece_wall: 'Wall',
   piece_mirror: 'Mirror',
   piece_splitter: 'Beam splitter',
@@ -246,7 +250,7 @@ export const en = {
   notebookPrevious: 'Previous page',
   notebookNext: 'Next page',
   notebookRead: 'Read about it in the notebook',
-  keyboardHelp: 'Keys: arrows move · Q/E rotate · Del returns · Tab selects · Ctrl+Z undo',
+  keyboardHelp: 'Keys: arrows move · Q/E rotate · Del returns · Tab selects · I shows light · Ctrl+Z undo',
 };
 
 export type Strings = typeof en;

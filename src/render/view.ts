@@ -49,6 +49,11 @@ export class View {
     else ctx.setTransform(s, 0, 0, s, this.ox * dpr, this.oy * dpr);
   }
 
+  toScreen(p: Vec): Vec {
+    const q = this.rotated ? { x: this.gridH - p.y, y: p.x } : p;
+    return { x: this.ox + q.x * this.scale, y: this.oy + q.y * this.scale };
+  }
+
   toWorld(p: Vec): Vec {
     const x = (p.x - this.ox) / this.scale;
     const y = (p.y - this.oy) / this.scale;

@@ -22,6 +22,7 @@ Drag a piece from the tray onto the board, then turn it until the light goes whe
 | Place a piece | drag it from the tray | select it in the tray, Enter |
 | Move | drag | arrow keys |
 | Turn | tap the piece, drag its round handle, or use the scroll wheel | Q / E |
+| See the light a laser gives, or a ring gets and needs | tap it | I |
 | Take back | drag it onto the tray | Delete |
 | Undo / redo | buttons | Ctrl+Z / Ctrl+Shift+Z |
 

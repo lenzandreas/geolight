@@ -50,7 +50,7 @@ export class Gestures {
   private overTray = false;
   /** The dragging pointer (client px), for scrolling at the edge. */
   private dragAt: { x: number; y: number; lift: number } | null = null;
-  /** A press on the empty board: a tap (on a room), or a pan once it moves. */
+  /** A press on the empty board or a fixed piece: a tap (on a room, a laser or a ring), or a pan once it moves. */
   private tap: { pointerId: number; sx: number; sy: number; x: number; y: number; panning: boolean } | null = null;
   /** Fingers on the board, and a pinch while two of them are. */
   private fingers = new Map<number, Vec>();
@@ -215,7 +215,6 @@ export class Gestures {
     else if (p) this.gesture = { kind: 'piece', id: p.id, pointerId: ev.pointerId, sx: ev.clientX, sy: ev.clientY, moved: false, button: ev.button };
     else {
       control.select(null);
-      if (!camera.zoomable) return;
       this.tap = { pointerId: ev.pointerId, sx: ev.clientX, sy: ev.clientY, x: ev.clientX, y: ev.clientY, panning: false };
     }
     // Keep the pointer, so a drag or pan that ends off the board still ends.
@@ -248,7 +247,7 @@ export class Gestures {
     }
     if (tap?.pointerId === ev.pointerId) {
       if (!tap.panning && Math.hypot(ev.clientX - tap.sx, ev.clientY - tap.sy) > dragThreshold(ev)) tap.panning = true;
-      if (tap.panning) {
+      if (tap.panning && camera.zoomable) {
         camera.panBy(ev.clientX - tap.x, ev.clientY - tap.y);
         canvas.style.cursor = camera.zoomed ? 'grabbing' : 'default';
       }
@@ -261,7 +260,7 @@ export class Gestures {
     if (!g) {
       if (ev.pointerType !== 'mouse') return;
       const id = this.pickPiece(w)?.id ?? null;
-      canvas.style.cursor = this.handleAt(w) ? 'grab' : id ? 'pointer' : 'default';
+      canvas.style.cursor = this.handleAt(w) ? 'grab' : id || control.hasLightAt(w) ? 'pointer' : 'default';
       this.hover(id);
       return;
     }
@@ -307,7 +306,10 @@ export class Gestures {
     if (tap?.pointerId === ev.pointerId) {
       this.tap = null;
       canvas.style.cursor = 'default';
-      if (!cancelled && !tap.panning) camera.enterRoom(camera.toBoard(ev.clientX, ev.clientY));
+      if (!cancelled && !tap.panning) {
+        const at = camera.toBoard(ev.clientX, ev.clientY);
+        if (!camera.enterRoom(at)) control.tapped(at);
+      }
     }
     const g = this.gesture;
     if (!g || g.pointerId !== ev.pointerId || g.kind === 'tray') return;
