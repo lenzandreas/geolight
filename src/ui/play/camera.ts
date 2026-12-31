@@ -162,11 +162,13 @@ export class Camera {
     this.glide(null);
   }
 
-  /** On the floor plan of a large rooms level: glide into the room at a board point, if there is one. */
-  enterRoom(at: Vec): void {
-    if (this.view || !this.rooms || this.minScale >= ROOM_FOCUS_CELL) return;
+  /** On the floor plan of a large rooms level: glide into the room at a board point; false if there is none. */
+  enterRoom(at: Vec): boolean {
+    if (this.view || !this.rooms || this.minScale >= ROOM_FOCUS_CELL) return false;
     const room = this.roomAt(this.rooms, at);
-    if (room >= 0) this.glide(this.roomView(this.rooms, room));
+    if (room < 0) return false;
+    this.glide(this.roomView(this.rooms, room));
+    return true;
   }
 
   /** The view of a room with a strip of what is around it. */

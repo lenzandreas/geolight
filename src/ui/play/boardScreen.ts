@@ -1,5 +1,6 @@
 import { sound } from '../../audio/sound';
 import type { TargetStatus } from '../../core/targets';
+import type { Vec } from '../../core/math';
 import type { Entity, Phase } from '../../core/types';
 import type { Settings } from '../../game/progress';
 import type { Session } from '../../game/session';
@@ -180,6 +181,12 @@ export abstract class BoardScreen<S extends Session> implements BoardControl {
   };
 
   /* ---------- Actions ---------- */
+
+  hasLightAt(_at: Vec): boolean {
+    return false;
+  }
+
+  tapped(_at: Vec): void {}
 
   select(id: string | null): void {
     this.selectedId = this.won ? null : id;

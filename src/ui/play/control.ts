@@ -1,3 +1,4 @@
+import type { Vec } from '../../core/math';
 import type { Session } from '../../game/session';
 
 /** What the pointer and the keyboard can do to the play screen. */
@@ -13,6 +14,10 @@ export interface BoardControl {
   place(key: string, x: number, y: number): void;
   /** Place a tray piece on the free cell nearest to the middle of the view. */
   autoPlace(key: string): void;
+  /** Is there a laser, lamp or target here that shows its light when tapped? */
+  hasLightAt(at: Vec): boolean;
+  /** The empty board or a fixed piece was tapped here: show or hide a piece's light. */
+  tapped(at: Vec): void;
   /** What is on the board has changed: look at the light again and draw. */
   touch(): void;
   /** Draw another frame. */

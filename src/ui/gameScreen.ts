@@ -4,6 +4,7 @@
  */
 import { voicesFor } from '../audio/harmony';
 import { sound } from '../audio/sound';
+import type { Vec } from '../core/math';
 import { inPhase, PHASES, type Entity, type Phase } from '../core/types';
 import { playRecord } from '../game/playtest';
 import type { Progress } from '../game/progress';
@@ -15,6 +16,7 @@ import { DAY, NIGHT } from '../render/theme';
 import { h, iconButton, overlay } from './dom';
 import { BoardScreen, type Frame } from './play/boardScreen';
 import { TRAY_PIECE } from './play/gestures';
+import { LightCard } from './play/lightCard';
 import { gameHeader, type HeaderOptions } from './play/header';
 import type { KeyActions } from './play/keys';
 import { PhaseSwitch } from './play/phaseSwitch';
@@ -51,6 +53,9 @@ export class GameScreen extends BoardScreen<Session> {
   /** Beams show which way they swing: with a polarizing cube, and by day and night with a polarizer, where all hangs on it. */
   private readonly swings: boolean;
 
+  /** The light of a tapped laser or target. */
+  private readonly lightCard: LightCard;
+
   private hint: Hint | null = null;
   /** The level's text tip has been shown (it is the first, free hint). */
   private tipShown = false;
@@ -68,6 +73,8 @@ export class GameScreen extends BoardScreen<Session> {
     this.phase = level.dayNight ? 'day' : null;
     const used = piecesUsed(level);
     this.swings = used.has('polCube') || (!!level.dayNight && used.has('polarizer'));
+    this.lightCard = new LightCard(this.session, this.renderer.view, this.board);
+    this.canvas.after(this.lightCard.el);
     this.winBack = h('button', { class: 'btn primary win-back', type: 'button', hidden: true, onclick: () => this.showWinCard() }, t('continue'));
     this.hintBtn = iconButton('hint', t('hint'), () => this.showHint());
     const header = gameHeader(opts, loc(level.name), [this.undoBtn, this.redoBtn, iconButton('reset', t('reset'), () => this.reset()), this.hintBtn]);
@@ -150,8 +157,29 @@ export class GameScreen extends BoardScreen<Session> {
       time: still ? 0 : (now - this.t0) / 1000,
       wonFor: still && wonFor >= 0 ? 0.6 : wonFor,
     });
+    const drop = gestures.dropCell();
+    const sel = this.selectedId ? this.session.get(this.selectedId) : null;
+    const busyAt = drop ?? sel;
+    this.lightCard.update({ optics, statuses: shown, phase, theme: phase === 'day' ? DAY : NIGHT, busyAt: busyAt ? { x: busyAt.x + 0.5, y: busyAt.y + 0.5 } : null });
     // The win and a hint's pulse.
     return !still && ((wonFor >= 0 && wonFor < 4) || (!!this.hint && now < this.hint.until));
+  }
+
+  hasLightAt(at: Vec): boolean {
+    return this.lightCard.at(at, this.phase) !== null;
+  }
+
+  tapped(at: Vec): void {
+    const id = this.lightCard.at(at, this.phase);
+    if (!id) return;
+    this.lightCard.toggle(id);
+    sound.play('click');
+    this.requestFrame();
+  }
+
+  private nextLight(): void {
+    this.lightCard.next(this.phase);
+    this.requestFrame();
   }
 
   /* ---------- Model changes ---------- */
@@ -275,7 +303,7 @@ export class GameScreen extends BoardScreen<Session> {
   }
 
   protected keyActions(): KeyActions {
-    return { hint: () => this.showHint(), remove: () => this.removeSelected(), otherPhase: () => this.flipPhase(), exit: () => this.opts.onExit() };
+    return { hint: () => this.showHint(), remove: () => this.removeSelected(), nextLight: () => this.nextLight(), hideLight: () => this.lightCard.hide(), otherPhase: () => this.flipPhase(), exit: () => this.opts.onExit() };
   }
 }
 

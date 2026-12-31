@@ -6,6 +6,10 @@ export interface KeyActions {
   hint(): void;
   /** Take the selected piece off the board. */
   remove(): void;
+  /** Show the light of the next laser or target; after the last one, none. */
+  nextLight?(): void;
+  /** Put that away; false if there was nothing to put away. */
+  hideLight?(): boolean;
   /** Day/night boards: show the other half. */
   otherPhase(): void;
   exit(): void;
@@ -32,7 +36,7 @@ export function handleKey(ev: KeyboardEvent, control: BoardControl, camera: Came
   const k = ev.key.toLowerCase();
   const mod = ev.ctrlKey || ev.metaKey;
   // Once won, the board stays as it is; it can only be looked at.
-  if (control.won && ev.key !== 'Escape' && k !== 'n') return;
+  if (control.won && ev.key !== 'Escape' && k !== 'n' && k !== 'i') return;
   if (mod && (k === 'z' || k === 'y')) {
     ev.preventDefault();
     if (k === 'y' || ev.shiftKey) session.redo();
@@ -41,11 +45,13 @@ export function handleKey(ev: KeyboardEvent, control: BoardControl, camera: Came
   }
   if (ev.key === 'Escape') {
     if (control.selectedId) control.select(null);
+    else if (on.hideLight?.()) return;
     else if (camera.closeUp) camera.overview();
     else on.exit();
     return;
   }
   if (k === 'h' && !mod) return on.hint();
+  if (k === 'i' && !mod && on.nextLight) return on.nextLight();
   if (k === 'n' && !mod && session.level.dayNight) return on.otherPhase();
   // The remaining keys act on the board when it has focus.
   if (ev.target !== canvas) return;

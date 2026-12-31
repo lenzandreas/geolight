@@ -35,6 +35,7 @@ Each layer uses only those below it. Everything except `ui/`, `render/` and `aud
 
 - An idle board costs nothing: frames run only while something changes or for 2.5 s after it. The board is three stacked canvases (base, light, pieces), each redrawn only when it changes; see `renderer.ts` for why.
 - `ui/play/boardScreen.ts` is the board, tray, input and frame loop; the play screen (`gameScreen.ts`) and the editor (`edit/editorScreen.ts`) extend it. Pointer and keyboard act through `BoardControl`.
+- A tap on a source or target shows bars for its light (`ui/play/lightCard.ts`), with the axis chosen per level (`game/lightBars.ts`). Beams never show their power: working that out is the puzzle.
 - Portrait screens turn the board by 90°; input uses the same view transform.
 - The universe map is one canvas through one camera, because DOM cards are too slow to zoom on phones (`universeScreen.ts`). Other screens are plain DOM and SVG.
 - The service worker's file list and version come from the build (`vite.config.ts`); each build has its own cache, filled completely before it takes over.
