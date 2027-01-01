@@ -517,7 +517,8 @@ export class Renderer {
       }
     }
     joinStrips(sheets);
-    const sliceStep = BandsGL.get() ? SLICE_STEP : SLICE_STEP_CRISP;
+    const crisp = !BandsGL.get();
+    const sliceStep = crisp ? SLICE_STEP_CRISP : SLICE_STEP;
     for (const { s, quad } of sheets) {
       // Filled, as bright as the light is dense across it.
       const len = hypot(s.b.x - s.a.x, s.b.y - s.a.y) || 1;
@@ -527,12 +528,14 @@ export class Renderer {
       // Crisp on the beams layer, with exact coverage per pixel (see `BandsGL`).
       const col = lightColor(this.theme, s.c);
       strips.push({ parts, width, gain, col });
-      // The halo on the glow layer: strips of one ray between the same two pieces are filled as one shape,
-      // everything else is added ('lighter'). Without WebGL the crisp bands are drawn this way too.
+      // The halo on the glow layer: strips between the same two pieces are filled as one shape (hundreds of small fills
+      // are slow), everything else is added ('lighter'). Without WebGL the crisp bands are drawn this way too; there
+      // only strips of one ray are joined, as light that crosses would show too dim.
+      const way = crisp ? s.root : `${s.parent === undefined ? '' : trace.segments[s.parent]?.hit}>${s.hit}`;
       const qc = col.map((v) => Math.round(v / 16) * 16) as [number, number, number];
       for (const part of parts) for (const { quad: [a0, a1, b1, b0], width: w } of slices(part, width, Math.max(gain, 1e-5), sliceStep)) {
         const qa = Math.max(1, Math.round(Math.min(1, Math.sqrt(gain / w)) * 64));
-        const key = `${s.root},${s.depth},${qc[0]},${qc[1]},${qc[2]},${qa}`;
+        const key = `${way},${s.depth},${qc[0]},${qc[1]},${qc[2]},${qa}`;
         let b = bands.get(key);
         if (!b) {
           b = { col: qc, a: qa / 64, path: new Path2D() };
