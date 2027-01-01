@@ -8,11 +8,22 @@ export interface CameraRect {
   h: number;
 }
 
+/** Where a view puts the board: its scale, where the corner of the drawn frame lies (CSS px), and its turn. */
+export interface Place {
+  s: number;
+  tx: number;
+  ty: number;
+  rotated: boolean;
+}
+
 /**
  * Maps world (cell) coordinates to canvas pixels. In portrait viewports a landscape board is turned by 90° so cells
  * stay large. A camera rectangle fits that part of the board to the viewport instead of all of it.
  */
 export class View {
+  /** The viewport (CSS px). */
+  width = 1;
+  height = 1;
   scale = 1;
   ox = 0;
   oy = 0;
@@ -21,6 +32,8 @@ export class View {
   gridH = 1;
 
   fit(width: number, height: number, gridW: number, gridH: number, pad: number, camera: CameraRect | null = null, rotated?: boolean): void {
+    this.width = width;
+    this.height = height;
     this.gridW = gridW;
     this.gridH = gridH;
     const cam = camera ?? { x: 0, y: 0, w: gridW, h: gridH };
@@ -59,4 +72,35 @@ export class View {
     const y = (p.y - this.oy) / this.scale;
     return this.rotated ? { x: y, y: this.gridH - x } : { x, y };
   }
+
+  place(): Place {
+    return { s: this.scale, tx: this.ox + (this.rotated ? this.gridH * this.scale : 0), ty: this.oy, rotated: this.rotated };
+  }
+}
+
+export function samePlace(a: Place | null, b: Place): boolean {
+  return !!a && a.s === b.s && a.tx === b.tx && a.ty === b.ty && a.rotated === b.rotated;
+}
+
+/** Where a picture of the viewport drawn at `at` lies once the board is at `now`: its corner and its scale. */
+export function moved(at: Place, now: Place): { x: number; y: number; k: number } {
+  const k = now.s / at.s;
+  return { x: now.tx - k * at.tx, y: now.ty - k * at.ty, k };
+}
+
+/** Whether a picture drawn at `at` still fills the viewport (width × height) at `now`. */
+export function covers(at: Place, now: Place, width: number, height: number): boolean {
+  const { x, y, k } = moved(at, now);
+  const e = 0.01;
+  return x <= e && y <= e && x + k * width >= width - e && y + k * height >= height - e;
+}
+
+/** Show a canvas drawn at `at` where the board is now: a CSS transform, none if it is there already. */
+export function follow(canvas: HTMLCanvasElement, at: Place | null, now: Place): void {
+  let transform = '';
+  if (at && at.rotated === now.rotated && !samePlace(at, now)) {
+    const { x, y, k } = moved(at, now);
+    transform = `translate(${x}px, ${y}px) scale(${k})`;
+  }
+  if (canvas.style.transform !== transform) canvas.style.transform = transform;
 }

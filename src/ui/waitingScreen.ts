@@ -4,7 +4,8 @@
  */
 import { trace } from '../core/tracer';
 import { t } from '../i18n';
-import { Renderer, type Quality } from '../render/renderer';
+import { Renderer } from '../render/renderer';
+import type { Quality } from '../render/state';
 import { NIGHT } from '../render/theme';
 import { h, iconButton } from './dom';
 import { gameHeader, type HeaderOptions } from './play/header';
@@ -34,22 +35,7 @@ export function waitingScreen(opts: WaitingScreenOptions): { el: HTMLElement; de
   const draw = () => {
     const r = board.getBoundingClientRect();
     renderer.resize(r.width, r.height, grid.w, grid.h);
-    renderer.draw({
-      gridW: grid.w,
-      gridH: grid.h,
-      pieces: [],
-      trace: light,
-      swings: false,
-      statuses: new Map(),
-      lockOf: () => 'fixed',
-      selectedId: null,
-      hoverId: null,
-      floating: null,
-      hint: null,
-      dropCell: null,
-      time: 0,
-      wonFor: -1,
-    });
+    renderer.draw({ pieces: [], trace: light, statuses: new Map() });
   };
   const ro = new ResizeObserver(draw);
   ro.observe(board);

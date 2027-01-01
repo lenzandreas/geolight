@@ -3,14 +3,14 @@
  * physics so a different art style (or a WebGL renderer) can replace it.
  */
 import { resolveColor } from '../core/color';
-import { CUBE_AXIS, FIBRE_SIZE, PHOTOCELL_SIZE, POLARIZER_RADIUS, HEATER_DEPTH, HEATER_LENGTH, SCREEN_DEPTH, SCREEN_PIXEL, screenRun, WARM_FAR, SHADOW_FACTOR, SLIT_THICKNESS, THIN_LEN } from '../core/entities';
+import { gateInputs, CUBE_AXIS, FIBRE_SIZE, PHOTOCELL_SIZE, POLARIZER_RADIUS, HEATER_DEPTH, HEATER_LENGTH, SCREEN_DEPTH, SCREEN_PIXEL, screenRun, WARM_FAR, SHADOW_FACTOR, SLIT_THICKNESS, THIN_LEN } from '../core/entities';
 import { centre, regularPolygon, rotatedRect } from '../core/entities/shapes';
 import { getType } from '../core/registry';
 import type { TargetStatus } from '../core/targets';
 import { param, type Entity } from '../core/types';
 import { drawColourMark } from './colourMarks';
 import { DISH_RIM, dishDepth } from './strips';
-import { lightColor, maskColor, rgba, type Theme } from './theme';
+import { lightColor, rgba, type Theme } from './theme';
 
 interface DrawContext {
   ctx: CanvasRenderingContext2D;
@@ -40,12 +40,22 @@ export type Drawer = (e: Entity, d: DrawContext) => void;
  * Where a piece is drawn on the board: on top of the light (most pieces), or in the base layer under it
  * (walls and gates: large, still and redrawn only when they change; see Renderer).
  */
-export type DrawLayer = 'top' | 'base';
+type DrawLayer = 'top' | 'base';
 
-const drawers = new Map<string, { draw: Drawer; layer: DrawLayer }>();
-export const registerDrawer = (type: string, draw: Drawer, layer: DrawLayer = 'top'): void => void drawers.set(type, { draw, layer });
+/** Something drawn in the base layer, and everything its look depends on: the layer is redrawn when a key changes. */
+export interface BaseItem {
+  key: string;
+  draw(ctx: CanvasRenderingContext2D, theme: Theme): void;
+}
+
+/** What leads from a piece to others on the board (a gate's wires, a fibre's cable), drawn in the base layer. */
+type Links = (e: Entity, pieces: Entity[], statuses: Map<string, TargetStatus>) => BaseItem[];
+
+const drawers = new Map<string, { draw: Drawer; layer: DrawLayer; links?: Links }>();
+const registerDrawer = (type: string, draw: Drawer, layer: DrawLayer = 'top', links?: Links): void => void drawers.set(type, { draw, layer, links });
 export const getDrawer = (type: string): Drawer | undefined => drawers.get(type)?.draw;
 export const drawLayer = (type: string): DrawLayer => drawers.get(type)?.layer ?? 'top';
+export const linksOf: Links = (e, pieces, statuses) => drawers.get(e.type)?.links?.(e, pieces, statuses) ?? [];
 
 function poly(ctx: CanvasRenderingContext2D, pts: { x: number; y: number }[]): void {
   ctx.beginPath();
@@ -55,18 +65,7 @@ function poly(ctx: CanvasRenderingContext2D, pts: { x: number; y: number }[]): v
 
 export function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number): void {
   ctx.beginPath();
-  if (ctx.roundRect) {
-    ctx.roundRect(x, y, w, h, r);
-    return;
-  }
-  // Fallback for older Safari.
-  r = Math.min(r, w / 2, h / 2);
-  ctx.moveTo(x + r, y);
-  ctx.arcTo(x + w, y, x + w, y + h, r);
-  ctx.arcTo(x + w, y + h, x, y + h, r);
-  ctx.arcTo(x, y + h, x, y, r);
-  ctx.arcTo(x, y, x + w, y, r);
-  ctx.closePath();
+  ctx.roundRect(x, y, w, h, r);
 }
 
 /** Run `fn` in the entity's local frame: origin at its centre, +x along its facing. */
@@ -138,12 +137,24 @@ registerDrawer('gate', (e, { ctx, theme, open }) => {
   }
   ctx.stroke();
   ctx.restore();
-}, 'base');
+}, 'base', (gate, pieces, statuses) =>
+  gateInputs(gate).flatMap((id) => {
+    const cell = pieces.find((p) => p.id === id);
+    if (!cell) return [];
+    const from = centre(cell);
+    const to = { x: gate.x + param<number>(gate, getType('gate'), 'w') / 2, y: gate.y + param<number>(gate, getType('gate'), 'h') / 2 };
+    const on = isPowered(statuses.get(id));
+    return [{ key: `wire${from.x},${from.y},${to.x},${to.y},${on}`, draw: (ctx, theme) => drawWire(ctx, from, to, on, theme) }];
+  }),
+);
+
+/** Whether a photocell gets enough light to open its gates. */
+const isPowered = (status: TargetStatus | undefined): boolean => (status?.progress ?? 0) > 0.995;
 
 registerDrawer('photocell', (e, { ctx, theme, status }) => {
   const c = centre(e);
   const s = PHOTOCELL_SIZE;
-  const on = (status?.progress ?? 0) > 0.995;
+  const on = isPowered(status);
   if (on) softGlow(ctx, c.x, c.y, 0.7, theme.power, 0.45);
   local(e, ctx, () => {
     roundRect(ctx, -s / 2, -s / 2, s, s, 0.05);
@@ -187,10 +198,15 @@ registerDrawer('fibre', (e, { ctx, theme }) => {
     ctx.lineWidth = 0.05;
     ctx.stroke();
   });
+}, 'top', (a, pieces) => {
+  // The cable, once per pair.
+  const b = pieces.find((p) => p.type === 'fibre' && p.id === a.params.to);
+  const at = (e: Entity) => `${e.x},${e.y},${e.angle}`;
+  return b && a.id < b.id ? [{ key: `cable${at(a)},${at(b)}`, draw: (ctx, theme) => drawFibreCable(ctx, a, b, theme) }] : [];
 });
 
 /** The cable between two fibre ends: a soft curve leaving each end from its back. */
-export function drawFibreCable(ctx: CanvasRenderingContext2D, a: Entity, b: Entity, theme: Theme): void {
+function drawFibreCable(ctx: CanvasRenderingContext2D, a: Entity, b: Entity, theme: Theme): void {
   const ca = centre(a);
   const cb = centre(b);
   const back = (e: Entity, k: number) => {
@@ -216,7 +232,7 @@ export function drawFibreCable(ctx: CanvasRenderingContext2D, a: Entity, b: Enti
 }
 
 /** Dotted wire from a photocell to the gate it opens. */
-export function drawWire(ctx: CanvasRenderingContext2D, from: { x: number; y: number }, to: { x: number; y: number }, on: boolean, theme: Theme): void {
+function drawWire(ctx: CanvasRenderingContext2D, from: { x: number; y: number }, to: { x: number; y: number }, on: boolean, theme: Theme): void {
   ctx.strokeStyle = rgba(theme.power, on ? 0.45 : 0.16);
   ctx.lineWidth = 0.025;
   ctx.lineCap = 'round';
@@ -372,7 +388,7 @@ registerDrawer('screen', (e, { ctx, theme, time, status }) => {
     }
     ctx.lineWidth = wrong ? 0.045 : 0.03;
     if (wrong) ctx.strokeStyle = theme.sensor;
-    else if (wantsLight) ctx.strokeStyle = rgba(maskColor(theme, want), p?.ok ? 1 : 0.7);
+    else if (wantsLight) ctx.strokeStyle = rgba(lightColor(theme, want), p?.ok ? 1 : 0.7);
     else ctx.strokeStyle = rgba(theme.tile, 0.45);
     if (!wantsLight && !wrong) ctx.setLineDash([0.06, 0.06]);
     ctx.stroke();
@@ -382,18 +398,26 @@ registerDrawer('screen', (e, { ctx, theme, time, status }) => {
     if (wantsLight && !(want[0] && want[1] && want[2]) && !p?.ok) {
       ctx.beginPath();
       ctx.arc(px, py, 0.06, 0, Math.PI * 2);
-      ctx.fillStyle = rgba(maskColor(theme, want), 0.9);
+      ctx.fillStyle = rgba(lightColor(theme, want), 0.9);
       ctx.fill();
     }
   }
 });
+
+/** What each sink needs as a share of the hungriest one on the board; empty when all need the same. */
+export function sinkDemands(pieces: Entity[]): Map<string, number> {
+  const needs = pieces.filter((e) => e.type === 'sink').map((e) => [e.id, param<number>(e, getType('sink'), 'required')] as const);
+  const most = Math.max(0, ...needs.map(([, n]) => n));
+  const varied = needs.some(([, n]) => n < most - 1e-9);
+  return new Map(varied ? needs.map(([id, n]) => [id, n / most]) : []);
+}
 
 registerDrawer('sink', (e, { ctx, theme, time, status, demand }) => {
   const t = getType('sink');
   const c = centre(e);
   const r = param<number>(e, t, 'radius');
   const mask = resolveColor(param(e, t, 'color'));
-  const col = maskColor(theme, mask);
+  const col = lightColor(theme, mask);
   const tinted = !(mask[0] && mask[1] && mask[2]);
   const progress = status?.progress ?? 0;
   const ok = status?.ok ?? false;
@@ -421,7 +445,7 @@ registerDrawer('sink', (e, { ctx, theme, time, status, demand }) => {
     const seg = (Math.PI * 2) / parts.length;
     const gap = Math.min(0.5, (band + 0.07) / rb);
     parts.forEach(({ ch, progress: p }, k) => {
-      const pc = maskColor(theme, [0, 1, 2].map((i) => (i === ch ? 1 : 0)));
+      const pc = lightColor(theme, [0, 1, 2].map((i) => (i === ch ? 1 : 0)));
       const a0 = top + k * seg + gap / 2;
       const span = seg - gap;
       ctx.strokeStyle = rgba(pc, trackAlpha);
@@ -493,6 +517,13 @@ registerDrawer('sink', (e, { ctx, theme, time, status, demand }) => {
   }
 });
 
+/** A sensor's eye as a path round (x, y), `r` from its middle to a corner. */
+export function eyePath(ctx: CanvasRenderingContext2D, x: number, y: number, r: number): void {
+  ctx.moveTo(x - r, y);
+  ctx.quadraticCurveTo(x, y - r, x + r, y);
+  ctx.quadraticCurveTo(x, y + r, x - r, y);
+}
+
 registerDrawer('sensor', (e, { ctx, theme, time, status }) => {
   const c = centre(e);
   const alarm = status ? !status.ok : false;
@@ -500,9 +531,7 @@ registerDrawer('sensor', (e, { ctx, theme, time, status }) => {
   if (alarm) softGlow(ctx, c.x, c.y, 0.8 * (1 + Math.sin(time() * 9) * 0.08), col, 0.5);
   // Almond eye.
   ctx.beginPath();
-  ctx.moveTo(c.x - 0.34, c.y);
-  ctx.quadraticCurveTo(c.x, c.y - 0.34, c.x + 0.34, c.y);
-  ctx.quadraticCurveTo(c.x, c.y + 0.34, c.x - 0.34, c.y);
+  eyePath(ctx, c.x, c.y, 0.34);
   ctx.fillStyle = theme.sinkWell;
   ctx.fill();
   ctx.strokeStyle = alarm ? theme.sensor : theme.sensorCalm;
