@@ -24,7 +24,7 @@ test('a tap shows the light of a ring, which follows the pieces; another tap put
   // Another piece takes its place, also on the solved board.
   await g.clickCell(4, 6);
   await expect(card(page)).toContainText('Laser: gives 20%');
-  await expect(card(page).locator('.light-axis')).toHaveText('0100%');
+  await expect(card(page).locator('.light-axis')).toHaveText('050%100%');
   await g.clickCell(4, 6);
   await expect(card(page)).toBeHidden();
 });
@@ -46,7 +46,21 @@ test('an empty cell and a beam show nothing, and the pointer tells', async ({ pa
 test('where the rings need little light, their axis is shorter', async ({ page }) => {
   await g.open('off-the-wall');
   await g.clickCell(1, 5);
-  await expect(card(page).locator('.light-axis')).toHaveText('020%');
+  await expect(card(page).locator('.light-axis')).toHaveText('010%20%');
+});
+
+test('on an axis beyond a full laser, 100% has its own mark, and no numbers touch', async ({ page }) => {
+  for (const [level, text] of [['all-of-it', '0100%150%'], ['shadow-concave', '0100%500%']]) {
+    await g.open(level);
+    await page.keyboard.press('i');
+    await expect(card(page).locator('.light-axis')).toHaveText(text);
+    await expect(card(page).locator('.light-axis .full')).toHaveText('100%');
+    const gaps = await card(page).locator('.light-axis span').evaluateAll((els) => {
+      const r = els.map((e) => e.getBoundingClientRect());
+      return r.slice(1).map((b, i) => b.left - r[i].right);
+    });
+    expect(Math.min(...gaps)).toBeGreaterThan(2);
+  }
 });
 
 test('pieces can be placed under the card', async ({ page }) => {

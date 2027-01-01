@@ -1055,23 +1055,55 @@ button {
   border-left-color: var(--c);
   border-right-width: 0;
 }
-/* The axis: a line with a tick at each end and in the middle, and what the ends stand for. */
+/* The axis: a line with ticks at round powers, some with a number. One full laser stands out on a longer axis. */
 .light-axis {
-  display: flex;
-  justify-content: space-between;
+  position: relative;
   justify-self: end;
   width: 140px;
+  height: 17px;
   margin-top: -2px;
-  padding-top: 5px;
-  background:
-    linear-gradient(var(--text-dim), var(--text-dim)) 0 0 / 100% 1px,
-    linear-gradient(var(--text-dim), var(--text-dim)) 0 0 / 1px 4px,
-    linear-gradient(var(--text-dim), var(--text-dim)) 50% 0 / 1px 4px,
-    linear-gradient(var(--text-dim), var(--text-dim)) 100% 0 / 1px 4px;
-  background-repeat: no-repeat;
+  border-top: 1px solid var(--text-dim);
   color: var(--text-dim);
   font-size: 0.7rem;
   line-height: 1;
+}
+.light-axis i {
+  position: absolute;
+  top: 0;
+  width: 1px;
+  height: 3px;
+  margin-left: -0.5px;
+  background: currentColor;
+  font-style: normal;
+}
+.light-axis i:first-child {
+  margin-left: 0;
+}
+.light-axis i:last-child {
+  margin-left: -1px;
+}
+.light-axis .full {
+  width: 2px;
+  height: 5px;
+  margin-left: -1px;
+  color: var(--text);
+}
+.light-axis span {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.light-axis i:first-child span {
+  left: 0;
+  transform: none;
+}
+.light-axis i:last-child span {
+  left: auto;
+  /* Into the card's padding, clear of a number shortly before it. */
+  right: -6px;
+  transform: none;
 }
 
 .toast {

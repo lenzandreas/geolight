@@ -31,6 +31,25 @@ const endFor = (power: number): number => ENDS.find((v) => v >= power - 1e-9) ??
 /** On a shorter axis the hungriest target's mark stays within this part: the rest is for what it gets too much. */
 const MARK_ROOM = 0.6;
 
+export interface AxisTick {
+  /** The power it stands for. */
+  at: number;
+  /** Only some have room for a number. */
+  label: boolean;
+  /** One full laser on an axis that goes beyond it. */
+  full: boolean;
+}
+
+/** The ticks of an axis, at round powers. One full laser always has one with a number: players measure by it. */
+export function axisTicks(end: number): AxisTick[] {
+  const step = end <= 1 ? end / 2 : end <= 2 ? 0.5 : 1;
+  const count = Math.round(end / step);
+  return Array.from({ length: count + 1 }, (_, i) => {
+    const at = i === count ? end : i * step;
+    return { at, label: i === 0 || i === count || end <= 1 || at === 1, full: end > 1 && at === 1 };
+  });
+}
+
 const isSource = (e: Entity): boolean => getType(e.type).category === 'source';
 /** Screens show what each pixel gets themselves. */
 const isTarget = (e: Entity): boolean => !!getType(e.type).status && e.type !== 'screen';
