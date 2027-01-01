@@ -12,7 +12,7 @@
   {
     "id": "splitter",
     "galaxy": "beam",
-    "map": {"x": 1.1, "y": 3.3},
+    "map": {"x": 1.2, "y": 3.2},
     "name": {"en": "Forks", "de": "Gabelungen"},
     "object": "splitter",
     "parents": ["mirror"],
@@ -33,7 +33,7 @@
   {
     "id": "lens",
     "galaxy": "glow",
-    "map": {"x": 0, "y": 0.8},
+    "map": {"x": -0.1, "y": 1},
     "name": {"en": "Gathering Light", "de": "Licht sammeln"},
     "object": "lens",
     "parents": ["splitter"],
@@ -43,7 +43,7 @@
   {
     "id": "concave",
     "galaxy": "glow",
-    "map": {"x": 0.8, "y": 2.8},
+    "map": {"x": 0.8, "y": 2.6},
     "name": {"en": "Dishes", "de": "Schalen"},
     "object": "curvedMirror",
     "parents": ["lens"],
@@ -54,7 +54,7 @@
   {
     "id": "diverging",
     "galaxy": "glow",
-    "map": {"x": 1, "y": 1},
+    "map": {"x": 1, "y": 0.9},
     "name": {"en": "Spreading Out", "de": "Zerstreuung"},
     "object": "divergingLens",
     "parents": ["lens"],
@@ -64,7 +64,7 @@
   {
     "id": "glass",
     "galaxy": "beam",
-    "map": {"x": 3.3, "y": 0.6},
+    "map": {"x": 2.6, "y": 2.1},
     "name": {"en": "Through the Glass", "de": "Durch das Glas"},
     "object": "block",
     "parents": ["splitter"],
@@ -74,7 +74,7 @@
   {
     "id": "mirage",
     "galaxy": "beam",
-    "map": {"x": 3.9, "y": -0.6},
+    "map": {"x": 2.6, "y": 3.2},
     "name": {"en": "Mirage", "de": "Fata Morgana"},
     "object": "heater",
     "parents": ["glass"],
@@ -85,7 +85,7 @@
   {
     "id": "filter",
     "galaxy": "beam",
-    "map": {"x": 2.1, "y": 2.6},
+    "map": {"x": 2.7, "y": -0.1},
     "name": {"en": "Colours", "de": "Farben"},
     "object": "filter",
     "parents": ["splitter"],
@@ -95,7 +95,7 @@
   {
     "id": "dichroic",
     "galaxy": "beam",
-    "map": {"x": 2.2, "y": 3.7},
+    "map": {"x": 1.6, "y": -0.4},
     "name": {"en": "Colour Mirrors", "de": "Farbspiegel"},
     "object": "dichroic",
     "parents": ["filter"],
@@ -105,7 +105,7 @@
   {
     "id": "prism",
     "galaxy": "beam",
-    "map": {"x": 3.4, "y": 3},
+    "map": {"x": 4.6, "y": 0},
     "name": {"en": "Rainbows", "de": "Regenbögen"},
     "object": "prism",
     "parents": ["filter"],
@@ -115,7 +115,7 @@
   {
     "id": "polarizer",
     "galaxy": "beam",
-    "map": {"x": 5, "y": 1.1},
+    "map": {"x": 6.1, "y": 1.1},
     "name": {"en": "Polarity", "de": "Polarität"},
     "object": "polarizer",
     "parents": ["prism"],
@@ -125,7 +125,7 @@
   {
     "id": "gravity",
     "galaxy": "beam",
-    "map": {"x": 4.4, "y": 3.5},
+    "map": {"x": 4, "y": 2.9},
     "name": {"en": "Event Horizon", "de": "Ereignishorizont"},
     "object": "blackHole",
     "parents": ["prism"],
@@ -135,7 +135,7 @@
   {
     "id": "grating",
     "galaxy": "beam",
-    "map": {"x": 5.2, "y": 2.3},
+    "map": {"x": 7.4, "y": 0.6},
     "name": {"en": "Spectra", "de": "Spektren"},
     "object": "grating",
     "parents": ["prism"],
@@ -145,7 +145,7 @@
   {
     "id": "stained",
     "galaxy": "beam",
-    "map": {"x": 3.2, "y": 1.7},
+    "map": {"x": 3.1, "y": 1},
     "name": {"en": "Stained Glass", "de": "Buntglas"},
     "parents": ["glass", "filter"],
     "levels": ["crossroads", "two-panes-four-jobs", "night-watch", "two-cells-two-jobs", "green-from-gold", "two-for-one", "four-beams-three-panes", "rose-window", "one-seat-each"],
@@ -154,7 +154,7 @@
   {
     "id": "kaleidoscope",
     "galaxy": "beam",
-    "map": {"x": 6.2, "y": 2.5},
+    "map": {"x": 7.3, "y": 2.6},
     "name": {"en": "Kaleido­scope", "de": "Kaleido­skop"},
     "parents": ["polarizer", "grating"],
     "levels": ["late-turn", "steep-light", "fold-the-rainbow", "golden-turn", "full-circle", "quarter-turn-red"],
@@ -163,7 +163,7 @@
   {
     "id": "curved",
     "galaxy": "beam",
-    "map": {"x": 5.4, "y": 3.6},
+    "map": {"x": 4.4, "y": 4},
     "name": {"en": "Curved Space", "de": "Gekrümmter Raum"},
     "parents": ["mirage", "gravity"],
     "levels": ["close-company", "green-thread", "pry-apart", "two-of-three", "spectral-lines", "straight-ahead", "photon-sphere", "swallowed"],
@@ -172,7 +172,7 @@
   {
     "id": "shimmer",
     "galaxy": "beam",
-    "map": {"x": 6, "y": 1.1},
+    "map": {"x": 5, "y": 1.1},
     "name": {"en": "Shimmer", "de": "Flimmern"},
     "parents": ["mirage", "polarizer"],
     "levels": ["crossing-point", "slow-burn", "sixty-degrees", "side-step", "meeting-halfway", "almost-free", "slow-climb", "heat-shimmer"],
@@ -181,7 +181,7 @@
   {
     "id": "observatory",
     "galaxy": "glow",
-    "map": {"x": 2.1, "y": 0},
+    "map": {"x": 2.3, "y": 0.3},
     "name": {"en": "Observatory", "de": "Sternwarte"},
     "about": {"en": "Lenses and dishes meet everything from the Beams galaxy.", "de": "Linsen und Schalen treffen auf alles aus der Galaxie Strahlen."},
     "extra": "curvedMirror",
@@ -192,7 +192,7 @@
   {
     "id": "frosted",
     "galaxy": "glow",
-    "map": {"x": 3.5, "y": 0.2},
+    "map": {"x": 3.5, "y": 0.3},
     "name": {"en": "Frosted Glass", "de": "Milchglas"},
     "object": "diffuser",
     "parents": ["observatory"],
@@ -202,7 +202,7 @@
   {
     "id": "haze",
     "galaxy": "glow",
-    "map": {"x": 4.6, "y": 0.1},
+    "map": {"x": 4.6, "y": 0.5},
     "name": {"en": "Haze", "de": "Dunst"},
     "about": {"en": "Frosted glass meets hot air and polarizers.", "de": "Milchglas trifft auf heiße Luft und Polarisatoren."},
     "parents": ["frosted"],
@@ -212,7 +212,7 @@
   {
     "id": "mirrorbox",
     "galaxy": "echo",
-    "map": {"x": 0, "y": 0},
+    "map": {"x": 0.2, "y": 0.2},
     "name": {"en": "Mirror Box", "de": "Spiegelkasten"},
     "about": {"en": "The edges of the board are mirrors that keep half the light: mirrors, splitters, glass, filters and polarizers in a closed box.", "de": "Die Ränder des Bretts sind Spiegel, die die Hälfte des Lichts behalten: Spiegel, Strahlteiler, Glas, Filter und Polarisatoren in einem geschlossenen Kasten."},
     "extra": "block",
@@ -223,7 +223,7 @@
   {
     "id": "funhouse",
     "galaxy": "echo",
-    "map": {"x": 0, "y": 1.7},
+    "map": {"x": 0.3, "y": 1.3},
     "name": {"en": "Hall of Mirrors", "de": "Spiegelkabinett"},
     "about": {"en": "Mirrored edges meet prisms, gratings, black holes, glass and polarized light.", "de": "Spiegelnde Ränder treffen auf Prismen, Gitter, Schwarze Löcher, Glas und polarisiertes Licht."},
     "extra": "blackHole",
@@ -234,7 +234,7 @@
   {
     "id": "infinity",
     "galaxy": "echo",
-    "map": {"x": 1.2, "y": 2},
+    "map": {"x": 1, "y": 2.4},
     "name": {"en": "Infinity Room", "de": "Unendlicher Raum"},
     "about": {"en": "Mirrored edges meet lenses and curved mirrors, behind prisms, gratings and black holes.", "de": "Spiegelnde Ränder treffen auf Linsen und Hohlspiegel, hinter Prismen, Gittern und Schwarzen Löchern."},
     "parents": ["funhouse", "haze"],
@@ -244,7 +244,7 @@
   {
     "id": "spectrometer",
     "galaxy": "beam",
-    "map": {"x": 6.8, "y": 3.6},
+    "map": {"x": 7.3, "y": 3.9},
     "name": {"en": "Spectrometer", "de": "Spektrometer"},
     "about": {"en": "Prisms and gratings fan light into its colours; lenses and dishes gather each colour where it belongs.", "de": "Prismen und Gitter fächern Licht in seine Farben auf; Linsen und Schalen sammeln jede Farbe dort, wo sie hingehört."},
     "extra": "dichroic",
@@ -255,7 +255,7 @@
   {
     "id": "colourbox",
     "galaxy": "echo",
-    "map": {"x": 2.4, "y": 2.4},
+    "map": {"x": 2.3, "y": 2.4},
     "name": {"en": "Colour Box", "de": "Farbkasten"},
     "about": {"en": "Colour mirrors in a mirrored box: each colour takes its own way round, and every bounce off the edge halves it.", "de": "Farbspiegel in einem verspiegelten Kasten: Jede Farbe nimmt ihren eigenen Weg, und jeder Abprall vom Rand halbiert sie."},
     "object": "dichroic",
@@ -266,7 +266,7 @@
   {
     "id": "wraparound",
     "galaxy": "loop",
-    "map": {"x": 0, "y": 0},
+    "map": {"x": 0.3, "y": 0},
     "name": {"en": "Wraparound", "de": "Rundherum"},
     "about": {"en": "The board has no end: light that leaves one side comes back in on the other. Mirrors, splitters, filters, glass and prisms on a board that wraps round.", "de": "Das Brett hat kein Ende: Licht, das eine Seite verlässt, kommt auf der anderen wieder herein. Spiegel, Strahlteiler, Filter, Glas und Prismen auf einem Brett, das sich schließt."},
     "extra": "block",
@@ -277,7 +277,7 @@
   {
     "id": "orbit",
     "galaxy": "loop",
-    "map": {"x": 1.3, "y": -0.7},
+    "map": {"x": 1.2, "y": -1.3},
     "name": {"en": "Orbit", "de": "Umlaufbahn"},
     "about": {"en": "Black holes on a board that wraps round: a hole by the edge pulls on both sides of the seam, and a beam comes back on its next lap to be pulled again.", "de": "Schwarze Löcher auf einem Brett, das sich schließt: Ein Loch am Rand zieht auf beiden Seiten der Naht, und ein Strahl kommt auf seiner nächsten Runde wieder, um erneut abgelenkt zu werden."},
     "object": "blackHole",
@@ -288,7 +288,7 @@
   {
     "id": "lattice",
     "galaxy": "loop",
-    "map": {"x": -1.3, "y": -0.7},
+    "map": {"x": -0.8, "y": -0.4},
     "name": {"en": "Lattice", "de": "Gitter"},
     "about": {"en": "Gratings on a board that wraps round: the colours fan out, leave over every edge and come back in, each on its own lap.", "de": "Gitter auf einem Brett, das sich schließt: Die Farben fächern auf, verlassen das Brett über jeden Rand und kommen wieder herein, jede auf ihrer eigenen Runde."},
     "object": "grating",
@@ -299,10 +299,10 @@
   {
     "id": "sunbow",
     "galaxy": "glow",
-    "map": {"x": 3.2, "y": 1.8},
+    "map": {"x": 2.8, "y": 1.7},
     "name": {"en": "Sunbow", "de": "Sonnenbogen"},
     "about": {"en": "Sunlight and lamps meet prisms and gratings: diffuse light fans out into its colours, and mirrors and lenses send each colour where it belongs.", "de": "Sonnenlicht und Lampen treffen auf Prismen und Gitter: Diffuses Licht fächert in seine Farben auf, und Spiegel und Linsen schicken jede Farbe dorthin, wo sie hingehört."},
-    "parents": ["grating", "concave"],
+    "parents": ["observatory"],
     "levels": ["window-rainbow", "prism-window", "rainbow-turned-over", "red-in-the-shade", "fork-in-the-sun", "green-splinters", "last-drop"],
     "bonus": ["two-greens", "yellow-from-both", "drop-without-blue"],
     "shadow": "shadow-sunbow"
@@ -310,7 +310,7 @@
   {
     "id": "afterglow",
     "galaxy": "glow",
-    "map": {"x": 4.2, "y": 2.3},
+    "map": {"x": 3.9, "y": 1.7},
     "name": {"en": "Afterglow", "de": "Nachglühen"},
     "object": "phosphor",
     "parents": ["sunbow"],
@@ -320,7 +320,7 @@
   {
     "id": "beacons",
     "galaxy": "glow",
-    "map": {"x": 4.2, "y": 3.5},
+    "map": {"x": 4.3, "y": 2.9},
     "name": {"en": "Beacons", "de": "Leuchtfeuer"},
     "about": {"en": "Lasers meet glow stones: a grating, a prism, frosted glass or a black hole has to put laser light where a stone turns it into the colour a ring wants, or opens a gate, and the laser light that is left has to do a second job.", "de": "Laser treffen auf Leuchtsteine: Ein Gitter, ein Prisma, Milchglas oder ein Schwarzes Loch muss Laserlicht dorthin bringen, wo ein Stein es in die Farbe verwandelt, die ein Ring will, oder ein Tor öffnet, und das übrige Laserlicht muss eine zweite Aufgabe erfüllen."},
     "parents": ["afterglow", "haze"],
@@ -330,7 +330,7 @@
   {
     "id": "quasar",
     "galaxy": "loop",
-    "map": {"x": 0, "y": -1.5},
+    "map": {"x": 0.1, "y": -1.6},
     "name": {"en": "Quasar", "de": "Quasar"},
     "about": {"en": "Odd angles twice: a grating's side beams fall into the pull of black holes, on a board where every seam brings the light back for another pass.", "de": "Doppelt schiefe Winkel: Die Seitenstrahlen eines Gitters geraten in den Sog Schwarzer Löcher, auf einem Brett, dessen Nähte das Licht immer wieder zurückbringen."},
     "parents": ["orbit", "lattice"],
@@ -340,7 +340,7 @@
   {
     "id": "halls",
     "galaxy": "rooms",
-    "map": {"x": 0, "y": 0},
+    "map": {"x": 0.3, "y": 0.4},
     "name": {"en": "Halls", "de": "Hallen"},
     "about": {"en": "Large houses of rooms and doorways: plan which share of the light each room gets and by which way it comes, with mirrors and splitters; fibres carry light to rooms without a door.", "de": "Große Häuser aus Räumen und Durchgängen: plane, welchen Anteil des Lichts jeder Raum bekommt und auf welchem Weg, mit Spiegeln und Strahlteilern; Glasfasern bringen Licht in Räume ohne Tür."},
     "parents": ["spectrometer"],
@@ -351,7 +351,7 @@
   {
     "id": "lockeddoors",
     "galaxy": "rooms",
-    "map": {"x": 0, "y": 1.6},
+    "map": {"x": 0.2, "y": 1.5},
     "name": {"en": "Locked Doors", "de": "Verschlossene Türen"},
     "about": {"en": "Doors that open only to the right light: gates whose key cells take their share first, and polarizing doors that let through only light that swings their way. The polarizer comes back as the key.", "de": "Türen, die sich nur dem richtigen Licht öffnen: Tore, deren Schlüsselzellen zuerst ihren Anteil nehmen, und polarisierende Türen, die nur Licht durchlassen, das in ihre Richtung schwingt. Der Polarisator kehrt als Schlüssel zurück."},
     "parents": ["halls"],
@@ -361,7 +361,7 @@
   {
     "id": "movinghouse",
     "galaxy": "rooms",
-    "map": {"x": 1.6, "y": 0.8},
+    "map": {"x": 1.4, "y": 1.2},
     "name": {"en": "Moving House", "de": "Umzug"},
     "about": {"en": "The house comes furnished: mirrors, splitters and filters stand in the rooms, and the player carries them where they are needed. The puzzle is the allocation: which room gets the one piece that two rooms want, and which working piece has to give up its job.", "de": "Das Haus ist möbliert: Spiegel, Strahlteiler und Filter stehen in den Zimmern, und man trägt sie dorthin, wo sie gebraucht werden. Das Rätsel ist die Verteilung: Welches Zimmer bekommt das eine Teil, das zwei Zimmer wollen, und welches Teil muss seine Arbeit aufgeben."},
     "parents": ["halls"],
@@ -371,7 +371,7 @@
   {
     "id": "wingsofcolour",
     "galaxy": "rooms",
-    "map": {"x": 1.6, "y": 2.6},
+    "map": {"x": 1.6, "y": 2.4},
     "name": {"en": "Wings of Colour", "de": "Farbige Flügel"},
     "about": {"en": "Each wing of the house wants its own colour. The colour mirror comes back to sort white light by colour without losing any, and filters, polarizing doors, gates and furniture from both parent worlds set the budget: which colour goes where, and how much of it.", "de": "Jeder Flügel des Hauses will seine eigene Farbe. Der Farbspiegel kehrt zurück und sortiert weißes Licht nach Farben, ohne etwas zu verlieren; Filter, polarisierende Türen, Tore und Möbel aus beiden Elternwelten bestimmen das Budget: welche Farbe wohin geht und wie viel davon."},
     "parents": ["lockeddoors", "movinghouse"],
@@ -382,7 +382,7 @@
   {
     "id": "returntosender",
     "galaxy": "echo",
-    "map": {"x": 2.4, "y": 1},
+    "map": {"x": 2.2, "y": 1.2},
     "name": {"en": "Return to Sender", "de": "Zurück an Absender"},
     "about": {"en": "Every answer uses one piece twice: the light leaves it, bounces off the border and comes back to the same piece, which then sends it somewhere nobody expected.", "de": "Jede Lösung braucht ein Teil zweimal: Das Licht verlässt es, prallt vom Rand ab und kommt zum selben Teil zurück, das es dann ganz woandershin schickt."},
     "parents": ["infinity"],
@@ -392,7 +392,7 @@
   {
     "id": "laps",
     "galaxy": "loop",
-    "map": {"x": 0, "y": -2.9},
+    "map": {"x": 0.2, "y": -2.9},
     "name": {"en": "Overlap", "de": "Überlagerung"},
     "about": {"en": "Each ring wants more of its colour than one line brings. Gratings, prisms and second lasers send lines of the same colour round the board, and every seam they cross halves them: bring two or three together on the ring.", "de": "Jeder Ring will mehr von seiner Farbe, als eine Linie bringt. Gitter, Prismen und zweite Laser schicken Linien derselben Farbe um das Brett, und jede Naht halbiert sie: Bring zwei oder drei auf dem Ring zusammen."},
     "parents": ["quasar"],
@@ -403,7 +403,7 @@
   {
     "id": "prismhouse",
     "galaxy": "rooms",
-    "map": {"x": 1.6, "y": 4.2},
+    "map": {"x": 1.6, "y": 3.5},
     "name": {"en": "House of Prisms", "de": "Haus der Prismen"},
     "about": {"en": "The prism comes back: one white beam becomes red, green and blue, and each wing of the house wants its own. A planning puzzle, not an angle puzzle: which colour leaves through which door, and how much of it is left.", "de": "Das Prisma kommt zurück: Aus einem weißen Strahl werden Rot, Grün und Blau, und jeder Flügel des Hauses will seine eigene Farbe. Ein Planungsrätsel, kein Winkelrätsel: Welche Farbe geht durch welche Tür, und wie viel ist noch übrig?"},
     "parents": ["wingsofcolour"],
@@ -413,7 +413,7 @@
   {
     "id": "chainreaction",
     "galaxy": "rooms",
-    "map": {"x": 0, "y": 3.7},
+    "map": {"x": 0.3, "y": 3.2},
     "name": {"en": "Chain Reaction", "de": "Kettenreaktion"},
     "about": {"en": "Every door waits for a key cell, and the light for that cell often waits behind another door. Pieces turn in steps of 45 degrees, so nothing has to be tried: read the chain backwards from the ring, share the light out and find the one order that works.", "de": "Jede Tür wartet auf eine Schlüsselzelle, und das Licht für diese Zelle wartet oft hinter einer anderen Tür. Die Teile drehen sich in Schritten von 45 Grad, man muss also nichts ausprobieren: Lies die Kette vom Ring aus rückwärts, teile das Licht auf und finde die eine Reihenfolge, die aufgeht."},
     "parents": ["wingsofcolour"],
@@ -424,7 +424,7 @@
   {
     "id": "moonstones",
     "galaxy": "eclipse",
-    "map": {"x": 0, "y": 0},
+    "map": {"x": 0.1, "y": 0.2},
     "name": {"en": "Moonstones", "de": "Mondsteine"},
     "about": {"en": "Mirrors and splitters on a board with a day and a night: feed the fixed moonstones by day, and lead their beams by night through the same pieces, which the night light meets from the other side.", "de": "Spiegel und Strahlteiler auf einem Brett mit Tag und Nacht: Füttere die festen Mondsteine am Tag und führe ihre Strahlen nachts durch dieselben Teile, auf die das Nachtlicht von der anderen Seite trifft."},
     "parents": ["filter"],
@@ -445,7 +445,7 @@
   {
     "id": "crystal",
     "galaxy": "beam",
-    "map": {"x": 7.2, "y": 2.6},
+    "map": {"x": 5.7, "y": 3.4},
     "name": {"en": "Crystals", "de": "Kristalle"},
     "object": "polCube",
     "parents": ["kaleidoscope", "gravity"],
@@ -455,7 +455,7 @@
   {
     "id": "moonlight",
     "galaxy": "eclipse",
-    "map": {"x": -1.3, "y": 0.9},
+    "map": {"x": -1.3, "y": 1.2},
     "name": {"en": "Moonlight", "de": "Mondlicht"},
     "about": {"en": "The laser swings one way only, so by day the polarizing cube is a clear window or a plain mirror. A moonstone forgets the swing: by night the same cube, in the same place, splits the light.", "de": "Der Laser schwingt nur in eine Richtung, also ist der Polarisationswürfel am Tag ein klares Fenster oder ein einfacher Spiegel. Ein Mondstein vergisst die Schwingung: In der Nacht teilt derselbe Würfel an derselben Stelle das Licht."},
     "object": "polCube",
@@ -466,7 +466,7 @@
   {
     "id": "blinds",
     "galaxy": "eclipse",
-    "map": {"x": -2.6, "y": 0.9},
+    "map": {"x": -2.5, "y": 1},
     "name": {"en": "Blinds", "de": "Jalousien"},
     "about": {"en": "The laser's light swings one way, the moonstone's every way. So the same polarizer is clear or shut by day and half open by night, and at a slant it makes light swing the way a cube needs it.", "de": "Das Licht des Lasers schwingt in eine Richtung, das des Mondsteins in alle. Darum ist derselbe Polarisator am Tag durchsichtig oder zu und in der Nacht halb offen, und schräg gestellt bringt er das Licht so zum Schwingen, wie ein Würfel es braucht."},
     "object": "polarizer",
@@ -478,7 +478,7 @@
   {
     "id": "tides",
     "galaxy": "eclipse",
-    "map": {"x": -1.3, "y": -0.2},
+    "map": {"x": -1.3, "y": -0.8},
     "name": {"en": "Tides", "de": "Gezeiten"},
     "about": {"en": "Doors with solar cells on a board with a day and a night. Each half has to pay for its own doors, and what is open at noon can be a wall at midnight. The light goes out through a door by day and comes back in through it by night, and sometimes a shut door is just what you want.", "de": "Tore mit Solarzellen auf einem Brett mit Tag und Nacht. Jede Hälfte muss ihre Tore selbst bezahlen, und was mittags offen steht, kann um Mitternacht eine Wand sein. Das Licht geht am Tag durch ein Tor hinaus und kommt nachts durch dasselbe Tor zurück, und manchmal ist ein geschlossenes Tor genau das Richtige."},
     "parents": ["moonstones"],
@@ -488,7 +488,7 @@
   {
     "id": "roundabout",
     "galaxy": "loop",
-    "map": {"x": 2.5, "y": 0},
+    "map": {"x": 1.4, "y": 0},
     "name": {"en": "Roundabout", "de": "Kreisverkehr"},
     "about": {"en": "Colour mirrors on a board that wraps round: what a piece lets past goes round the board and meets the same piece from behind, weaker by half. Each colour takes its own exit after its own number of laps.", "de": "Farbspiegel auf einem Brett, das sich schließt: Was ein Teil durchlässt, fährt um das Brett und trifft dasselbe Teil von hinten, nur noch halb so stark. Jede Farbe nimmt ihre eigene Ausfahrt, nach ihrer eigenen Zahl von Runden."},
     "object": "dichroic",
@@ -500,7 +500,7 @@
   {
     "id": "secretpassages",
     "galaxy": "rooms",
-    "map": {"x": 3.2, "y": 1.8},
+    "map": {"x": 2.7, "y": 2.2},
     "name": {"en": "Secret Passages", "de": "Geheimgänge"},
     "about": {"en": "Fibres are the hidden passages of the house. They start behind the light's back, end where nobody looks, and carry light both ways at once: the way out is also a way in. Pieces turn in steps of 45 degrees, so everything can be thought through.", "de": "Glasfasern sind die Geheimgänge des Hauses. Sie beginnen im Rücken des Lichts, enden, wo niemand hinsieht, und tragen Licht in beide Richtungen zugleich: Der Ausgang ist auch ein Eingang. Die Teile drehen sich in Schritten von 45 Grad, man kann also alles durchdenken."},
     "parents": ["wingsofcolour"],
@@ -510,7 +510,7 @@
   {
     "id": "whispers",
     "galaxy": "echo",
-    "map": {"x": 1.4, "y": 0},
+    "map": {"x": 1.4, "y": -0.4},
     "name": {"en": "Whispers", "de": "Flüstern"},
     "about": {"en": "A polarizer in front of a mirrored edge is a volume knob for the echo: the light comes back swinging the other way, so the polarizer lets all of it, some of it or none of it out again.", "de": "Ein Polarisator vor dem spiegelnden Rand ist ein Lautstärkeregler für das Echo: Das Licht schwingt nach dem Abprall andersherum, also lässt er alles, etwas oder gar nichts wieder heraus."},
     "parents": ["mirrorbox"],
@@ -520,7 +520,7 @@
   {
     "id": "wrongtools",
     "galaxy": "beam",
-    "map": {"x": 6, "y": -0.2},
+    "map": {"x": 5.1, "y": 2.2},
     "name": {"en": "The Wrong Tools", "de": "Falsches Werkzeug"},
     "about": {"en": "The piece you obviously need is never in the box, so another one has to do its job: glass is a mirror, a prism turns white light without a rainbow, a polarizer sorts colours. Every level looks impossible until a piece turns out to do something nobody asked of it.", "de": "Das Teil, das man offensichtlich braucht, liegt nie in der Kiste, also muss ein anderes seine Arbeit machen: Glas ist ein Spiegel, ein Prisma lenkt weißes Licht ohne Regenbogen um, ein Polarisator sortiert Farben. Jedes Level sieht unmöglich aus, bis ein Teil etwas kann, was niemand von ihm erwartet hat."},
     "parents": ["shimmer"],
@@ -531,7 +531,7 @@
   {
     "id": "sorting",
     "galaxy": "beam",
-    "map": {"x": 7.1, "y": 0.9},
+    "map": {"x": 6.2, "y": 2.3},
     "name": {"en": "Sorting Office", "de": "Briefzentrum"},
     "about": {"en": "A colour mirror is a door for one colour, a polarizing cube a door for one swing. The same light can be sorted either way, and often only one of them will do.", "de": "Ein Farbspiegel ist eine Tür für eine Farbe, ein Polarisationswürfel eine Tür für eine Schwingung. Dasselbe Licht lässt sich so oder so sortieren, und oft taugt nur eines von beiden."},
     "parents": ["wrongtools", "crystal"],

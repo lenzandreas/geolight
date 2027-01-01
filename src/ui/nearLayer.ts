@@ -120,7 +120,7 @@ export function nearLayer(o: { campaign: Campaign; progress: Progress; geo: Univ
     return {
       world: w,
       box: r,
-      state: !open ? 'locked' : campaign.solvedCount(w) === campaign.total(w) ? 'complete' : 'open',
+      state: !open ? 'locked' : campaign.complete(w) ? 'complete' : 'open',
       colour: colourOf.get(w.galaxy)!,
       sky: miniSky(w, (id) => !!o.progress.level(id)),
       name: wrap(loc(w.name).replace(/­/g, ''), geo.nodeW - (compact ? 6 : 12)),

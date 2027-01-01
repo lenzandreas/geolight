@@ -81,7 +81,7 @@ Colours are names (`white red green blue yellow cyan magenta`) or `[r, g, b]` ma
 - **`levels`:** at least 6, easy to hard. The last entry may be a split: a list of equal paths that all continue from the level before it (`["a", [["b"], ["c"]]]`).
 - **`bonus`:** extra-hard levels that hang off the constellation near its start and lead nowhere; they count for the world.
 - **`shadow`:** exactly one per world, judged by screens, no rings. It has to use the world's own piece and may use shades. It opens after 4 levels and gives a moon that counts for nothing else.
-- **`map`:** place within the galaxy in units of about one world box, near the parents. If `tests/skymap.test.ts` finds a trail too close to a world, move the world.
+- **`map`:** place within the galaxy in units of about one world box, near the parents and where its trails cross few others. If `tests/skymap.test.ts` finds a trail too close to a world, move the world.
 
 ## Galaxies
 
