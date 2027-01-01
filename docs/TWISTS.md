@@ -378,14 +378,14 @@ What each level is about, so that changes to it keep the idea. For looking up si
 
 - `crossed-shadows`: One shade where the lines from the blue lamp to the yellow ring and from the red lamp to the cyan ring cross. Trap: In front of one of the two rings: the other stays spoiled.
 - `one-for-four`: One shade, the shadows of three lamps, four rings.
-- `seven-against-two`: Two shades against seven wrong colours. Trap: Either shade one cell off: one ring stays spoiled.
-- `window-for-blue`: The blue pane is a shade for red and green that lets one colour through. Trap: The shade in its place: the blue is gone too.
 - `lid-on-red`: The mirror right above the red lamp is its lid, and it also brings blue to the magenta ring, which the red lamp hides from the blue one. Trap: Without it that ring has no blue at all.
-- `red-stays-out`: A cyan pane is a shade for red only; two of them and one real shade keep the rings clean.
 - `robin-hood`: The lens takes red from two rings and gives it to the magenta one. Trap: Without it: two rings spoiled and the third at 51 %.
-- `nine-against-three`: Three shades against nine wrong colours, so each has to stand where shadows cross.
+- `window-for-blue`: The blue pane is a shade for red and green that lets one colour through. Trap: The shade in its place: the blue is gone too.
 - `borrowed-red`: The mirror is a shade for two rings and adds red to the yellow one. Trap: A shade in its place: the yellow ring stops at 91 %.
-- `light-and-shadow`: The lens brings blue to a magenta ring and keeps it from two others; a shade and a cyan pane do the rest. Trap: Without the lens: 64 %.
+- `a-touch-of-red`: The lens brings red to the yellow ring that has none; one shade cleans four rings, the other the red one. Trap: Without the lens that ring stays dark.
+- `green-is-missing`: The mirror brings green to the cyan ring, and its shadow keeps blue from two others. Trap: The mirror aimed at the cyan ring only: two rings keep their blue.
+- `five-complaints`: The lens brings red to the yellow ring, blue to the blue one, and keeps red from it. Trap: Without it the yellow ring has no red at all.
+- `more-blue-less-blue`: Mirror and yellow pane stand side by side: one brings blue to two magenta rings, the other keeps it from a green one. Trap: Without the mirror: 53 and 97 %.
 - `shadow-shades`: Two shades, three lamps, and a picture made of what is left.
 
 ## One Door Only (`onedoor`)
