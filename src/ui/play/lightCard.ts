@@ -7,7 +7,7 @@ import { fromAngle, type Vec } from '../../core/math';
 import type { TargetStatus } from '../../core/targets';
 import { param, type Entity, type Phase } from '../../core/types';
 import { getType } from '../../core/registry';
-import { barScale, hasBars, lightBars, type BarScale, type LightBar } from '../../game/lightBars';
+import { axisTicks, barScale, hasBars, lightBars, type BarScale, type LightBar } from '../../game/lightBars';
 import type { Piece, Session } from '../../game/session';
 import { language, t, type StringKey } from '../../i18n';
 import { colourMarks } from '../../render/colourMarks';
@@ -132,7 +132,13 @@ export class LightCard {
             h('div', { class: 'light-bar' }, h('i', { class: 'got' }), b.mark !== undefined && h('i', { class: 'over' }), b.mark !== undefined && h('i', { class: 'need' })),
           ),
         ),
-        h('div', { class: 'light-axis' }, h('span', {}, '0'), h('span', {}, percent(end))),
+        h(
+          'div',
+          { class: 'light-axis' },
+          ...axisTicks(end).map(({ at, label, full }) =>
+            h('i', { class: full ? 'full' : undefined, style: `left: ${part(at)}%` }, label && h('span', {}, at ? percent(at) : '0')),
+          ),
+        ),
       );
     }
     this.bars.querySelectorAll<HTMLElement>('.light-bar').forEach((bar, i) => {
