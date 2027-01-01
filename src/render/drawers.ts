@@ -9,6 +9,7 @@ import { getType } from '../core/registry';
 import type { TargetStatus } from '../core/targets';
 import { param, type Entity } from '../core/types';
 import { drawColourMark } from './colourMarks';
+import { DISH_RIM, dishDepth } from './strips';
 import { lightColor, maskColor, rgba, type Theme } from './theme';
 
 interface DrawContext {
@@ -316,7 +317,7 @@ registerDrawer('sun', (e, { ctx, theme }) => {
     g.addColorStop(0.4, rgba(theme.warm, 0.5));
     g.addColorStop(1, rgba(col, 0));
     ctx.fillStyle = g;
-    ctx.fillRect(-0.2, -w / 2 - 0.05, 0.6, w + 0.1);
+    ctx.fillRect(-0.2, -w / 2, 0.6, w);
     roundRect(ctx, -0.22, -w / 2 - 0.08, 0.12, w + 0.16, 0.05);
     ctx.fillStyle = theme.metal;
     ctx.fill();
@@ -749,21 +750,20 @@ registerDrawer('lens', (e, { ctx, theme }) => {
 
 registerDrawer('curvedMirror', (e, { ctx, theme }) => {
   const f = param<number>(e, getType('curvedMirror'), 'f');
-  // How far the middle of the mirror sits behind its rim (f 1 → 0.21, f 1.5 → 0.14, f 4 → 0.05).
-  const sag = 0.21 * power1(f);
+  const sag = dishDepth(f);
   local(e, ctx, () => {
     // Front faces +x; the reflective surface curves towards the back.
     ctx.beginPath();
-    ctx.moveTo(0.04, -H);
-    ctx.quadraticCurveTo(0.04 - sag * 2, 0, 0.04, H);
+    ctx.moveTo(DISH_RIM, -H);
+    ctx.quadraticCurveTo(DISH_RIM - sag * 2, 0, DISH_RIM, H);
     ctx.lineTo(-0.06, H);
     ctx.quadraticCurveTo(-0.06 - sag * 2, 0, -0.06, -H);
     ctx.closePath();
     ctx.fillStyle = theme.mirrorBack;
     ctx.fill();
     ctx.beginPath();
-    ctx.moveTo(0.04, -H + 0.02);
-    ctx.quadraticCurveTo(0.04 - sag * 2, 0, 0.04, H - 0.02);
+    ctx.moveTo(DISH_RIM, -H + 0.02);
+    ctx.quadraticCurveTo(DISH_RIM - sag * 2, 0, DISH_RIM, H - 0.02);
     ctx.strokeStyle = theme.mirror;
     ctx.lineWidth = 0.035;
     ctx.lineCap = 'round';

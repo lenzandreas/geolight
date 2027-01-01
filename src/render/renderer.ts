@@ -27,6 +27,7 @@ import { lightColor, rgba, type Theme } from './theme';
 import { BeamLines } from './beamLines';
 import { View, type CameraRect } from './view';
 import { BandsGL } from './bands-gl';
+import { convexParts, joinStrips, reachDishes, slices, widthOf, type Quad, type Width } from './strips';
 
 export interface RenderState {
   gridW: number;
@@ -64,9 +65,20 @@ const GLOW_DOWNSCALE = 5;
 const GLOW_MARGIN = 4;
 /** Paths emitted weaker than this (fractions of a diffuse source) are drawn as glow only. */
 const STRONG_RAY = 0.02;
+/** A strip of a strong band of light: its convex parts, its width, and its brightness squared times that width. */
+interface Strip {
+  parts: Quad[];
+  width: Width;
+  gain: number;
+  col: readonly number[];
+}
+
 /** How bright a strong band of light is per square root of its power per cell across it, and its halo. */
 const BAND_ALPHA = 0.3;
 const BAND_HALO = 0.35;
+/** The halo of a narrowing strip is filled in slices, each at most this much wider than the next (finer if the strip itself is drawn so). */
+const SLICE_STEP = 1.5;
+const SLICE_STEP_CRISP = 1.1;
 /** The most a beam's drawn brightness can reach (a beam of power 1 has 1): more light than that shows only a little. */
 const MAX_BRIGHT = 1.3;
 
@@ -302,7 +314,7 @@ export class Renderer {
     // The board's own picture has done its part, so its canvas serves for the light.
     this.beams = this.bg;
     this.bgAt = null;
-    this.drawBeams(s.trace, s.swings);
+    this.drawBeams(s.trace, s.pieces, s.swings);
     drawOver(canvas, this.beams);
     this.setWide(canvas, this.drawnAt(), content);
     [this.base, this.beams] = [base, beams];
@@ -436,7 +448,7 @@ export class Renderer {
   }
 
   /** Draw the light onto its layer, with `dpr` canvas pixels per CSS pixel (fewer than the board's: a draft). */
-  private drawBeams(trace: TraceResult, swings: boolean, dpr = this.dpr): void {
+  private drawBeams(trace: TraceResult, pieces: Entity[], swings: boolean, dpr = this.dpr): void {
     // Strong beams are batched into a few paths by quantised colour and brightness. Weak rays (hundreds, from diffuse
     // sources) are added up in floating point into one glow image: stroked one by one, their rounding shows as moiré.
     // Which of the two is decided at the source, so a beam keeps its style once filters or splitters dim it.
@@ -453,7 +465,10 @@ export class Renderer {
     const colours: { x: number; y: number; c: RGB }[] = [];
     let colouredTo: BeamSegment | null = null;
     let colourDue = 0;
-    const strips: { quad: NonNullable<BeamSegment['quad']>; col: readonly number[]; a: number }[] = [];
+    const strips: Strip[] = [];
+    const sheets: { s: BeamSegment; quad: Quad; root: number; depth: number }[] = [];
+    const dishes = new Map(pieces.filter((e) => e.type === 'curvedMirror').map((e) => [e.id, e]));
+    const dish = (id: string | undefined) => (id === undefined ? undefined : dishes.get(id));
     for (const s of trace.segments) {
       const p = power(s.c);
       if (p <= 0) continue;
@@ -463,33 +478,9 @@ export class Renderer {
         continue;
       }
       if (s.quad) {
-        // A strip of a strong band of light (sunlight as a floodlight): filled, as bright as the light is dense
-        // across it.
-        const [a0, a1, b1, b0] = s.quad;
-        // Its width square to the light (its ends may lie slanted along a piece).
-        const len = hypot(s.b.x - s.a.x, s.b.y - s.a.y) || 1;
-        const ux = (s.b.x - s.a.x) / len;
-        const uy = (s.b.y - s.a.y) / len;
-        const w = (Math.abs((a1.x - a0.x) * uy - (a1.y - a0.y) * ux) + Math.abs((b1.x - b0.x) * uy - (b1.y - b0.y) * ux)) / 2;
-        const density = p / Math.max(w, 1e-5);
-        // Crisp on the beams layer, with exact coverage per pixel (see `BandsGL`).
-        const col = lightColor(this.theme, s.c);
-        strips.push({ quad: s.quad, col, a: Math.min(1, BAND_ALPHA * Math.sqrt(density)) });
-        // The halo on the glow layer: strips of one ray between the same two pieces are filled as one shape,
-        // everything else is added ('lighter'). Without WebGL the crisp bands are drawn this way too.
-        const qc = col.map((v) => Math.round(v / 16) * 16) as [number, number, number];
-        const qa = Math.max(1, Math.round(Math.min(1, BAND_ALPHA * Math.sqrt(density)) * 64));
-        const key = `${s.root},${s.depth},${qc[0]},${qc[1]},${qc[2]},${qa}`;
-        let b = bands.get(key);
-        if (!b) {
-          b = { col: qc, a: qa / 64, path: new Path2D() };
-          bands.set(key, b);
-        }
-        const cw = (b1.x - a0.x) * (a1.y - b0.y) - (b1.y - a0.y) * (a1.x - b0.x) > 0;
-        const ring = cw ? [a0, a1, b1, b0] : [a0, b0, b1, a1];
-        b.path.moveTo(ring[0].x, ring[0].y);
-        for (let i = 1; i < 4; i++) b.path.lineTo(ring[i].x, ring[i].y);
-        b.path.closePath();
+        // A strip of a strong band of light (sunlight as a floodlight): drawn below, next to its neighbours.
+        const quad: Quad = dishes.size ? reachDishes(s.quad, s.parent === undefined ? undefined : dish(trace.segments[s.parent]?.hit), dish(s.hit)) : [...s.quad];
+        sheets.push({ s, quad, root: s.root, depth: s.depth });
         continue;
       }
       const col = lightColor(this.theme, s.c);
@@ -523,6 +514,38 @@ export class Renderer {
         }
         due = d - len;
         markedTo = s;
+      }
+    }
+    joinStrips(sheets);
+    const crisp = !BandsGL.get();
+    const sliceStep = crisp ? SLICE_STEP_CRISP : SLICE_STEP;
+    for (const { s, quad } of sheets) {
+      // Filled, as bright as the light is dense across it.
+      const len = hypot(s.b.x - s.a.x, s.b.y - s.a.y) || 1;
+      const width = widthOf(quad, { x: (s.b.x - s.a.x) / len, y: (s.b.y - s.a.y) / len });
+      const gain = BAND_ALPHA * BAND_ALPHA * power(s.c);
+      const parts = convexParts(quad);
+      // Crisp on the beams layer, with exact coverage per pixel (see `BandsGL`).
+      const col = lightColor(this.theme, s.c);
+      strips.push({ parts, width, gain, col });
+      // The halo on the glow layer: strips between the same two pieces are filled as one shape (hundreds of small fills
+      // are slow), everything else is added ('lighter'). Without WebGL the crisp bands are drawn this way too; there
+      // only strips of one ray are joined, as light that crosses would show too dim.
+      const way = crisp ? s.root : `${s.parent === undefined ? '' : trace.segments[s.parent]?.hit}>${s.hit}`;
+      const qc = col.map((v) => Math.round(v / 16) * 16) as [number, number, number];
+      for (const part of parts) for (const { quad: [a0, a1, b1, b0], width: w } of slices(part, width, Math.max(gain, 1e-5), sliceStep)) {
+        const qa = Math.max(1, Math.round(Math.min(1, Math.sqrt(gain / w)) * 64));
+        const key = `${way},${s.depth},${qc[0]},${qc[1]},${qc[2]},${qa}`;
+        let b = bands.get(key);
+        if (!b) {
+          b = { col: qc, a: qa / 64, path: new Path2D() };
+          bands.set(key, b);
+        }
+        const cw = (b1.x - a0.x) * (a1.y - b0.y) - (b1.y - a0.y) * (a1.x - b0.x) > 0;
+        const ring = cw ? [a0, a1, b1, b0] : [a0, b0, b1, a1];
+        b.path.moveTo(ring[0].x, ring[0].y);
+        for (let i = 1; i < 4; i++) b.path.lineTo(ring[i].x, ring[i].y);
+        b.path.closePath();
       }
     }
     for (const { s, col, p } of lines.lines) {
@@ -606,22 +629,25 @@ export class Renderer {
   }
 
   /** Draw the strips of strong bands of light onto the beams layer on the GPU; false if it can't. */
-  private drawBands(ctx: CanvasRenderingContext2D, strips: { quad: NonNullable<BeamSegment['quad']>; col: readonly number[]; a: number }[], dpr: number): boolean {
+  private drawBands(ctx: CanvasRenderingContext2D, strips: Strip[], dpr: number): boolean {
     const gl = BandsGL.get();
     if (!gl) return false;
     this.view.apply(ctx, dpr);
     const m = ctx.getTransform();
+    const inv = m.inverse();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     const xs = [0, 0, 0, 0];
     const ys = [0, 0, 0, 0];
     gl.begin();
-    for (const { quad, col, a } of strips) {
-      for (let i = 0; i < 4; i++) {
-        xs[i] = m.a * quad[i].x + m.c * quad[i].y + m.e;
-        ys[i] = m.b * quad[i].x + m.d * quad[i].y + m.f;
+    for (const { parts, width: [wx, wy, w], col, gain } of strips) {
+      const width = [wx * inv.a + wy * inv.b, wx * inv.c + wy * inv.d, wx * inv.e + wy * inv.f + w] as const;
+      for (const quad of parts) {
+        for (let i = 0; i < 4; i++) {
+          xs[i] = m.a * quad[i].x + m.c * quad[i].y + m.e;
+          ys[i] = m.b * quad[i].x + m.d * quad[i].y + m.f;
+        }
+        gl.quad(xs, ys, col[0] / 255, col[1] / 255, col[2] / 255, gain, width);
       }
-      const k = a / 255;
-      gl.quad(xs, ys, col[0] * k, col[1] * k, col[2] * k, a);
     }
     return gl.drawOnto(ctx, this.beams.width, this.beams.height);
   }
@@ -823,7 +849,7 @@ export class Renderer {
     if (this.beamsFor !== s.trace || (this.beamsDraft && steady && !this.movedAt)) {
       const draft = Math.max(1, this.dpr * DRAFT);
       this.beamsDraft = this.layered && !!this.beamsAt && !steady && draft < this.dpr;
-      this.drawBeams(s.trace, s.swings, this.beamsDraft ? draft : this.dpr);
+      this.drawBeams(s.trace, s.pieces, s.swings, this.beamsDraft ? draft : this.dpr);
       this.beamsFor = s.trace;
       this.beamsAt = this.drawnAt();
     }
