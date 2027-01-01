@@ -1,12 +1,10 @@
 /** Day/night boards: what the half that is not on screen has on the board. */
-import { resolveColor, type RGB } from '../core/color';
 import { footprint } from '../core/registry';
 import type { Entity, Phase } from '../core/types';
-import { drawColourMark } from './colourMarks';
-import { eyePath, roundRect } from './drawers';
+import { getSymbol } from './drawers';
 import { isGlow } from './light';
 import type { RenderState } from './state';
-import { lightColor, rgba, type Theme } from './theme';
+import { rgba, type Theme } from './theme';
 
 /**
  * Flat outline symbols in the other half's colour (a faded picture of the piece would be taken for a real one) and its
@@ -33,50 +31,18 @@ export function drawOther(ctx: CanvasRenderingContext2D, o: NonNullable<RenderSt
   }
   const taken = new Set(pieces.flatMap((e) => footprint(e).map(([x, y]) => `${x},${y}`)));
   for (const e of o.entities) {
-    const cells = footprint(e);
-    if (e.type === 'screen') {
-      // Screens: the outline of their cells.
-      for (const [x, y] of cells) {
-        roundRect(ctx, x + 0.1, y + 0.1, 0.8, 0.8, 0.12);
-        ctx.strokeStyle = rgba(tint, 0.6);
-        ctx.lineWidth = 0.03;
-        ctx.setLineDash([0.08, 0.08]);
-        ctx.stroke();
-        ctx.setLineDash([]);
-      }
-      drawBadge(ctx, e.x + 0.8, e.y + 0.2, 0.1, o.phase, rgba(tint, 0.95));
-      continue;
-    }
-    const small = taken.has(`${cells[0][0]},${cells[0][1]}`);
+    const symbol = getSymbol(e.type);
+    if (!symbol) continue;
+    const small = !symbol.wide && taken.has(`${e.x},${e.y}`);
     ctx.save();
     ctx.translate(e.x + (small ? 0.86 : 0.5), e.y + (small ? 0.14 : 0.5));
     if (small) ctx.scale(0.62, 0.62);
-    const colour = e.type === 'sink' ? resolveColor((e.params.color as string | undefined) ?? 'white') : null;
-    drawSymbol(ctx, e, rgba(tint, 0.85), colour && colour.some((v) => v === 0) ? rgba(lightColor(theme, colour), 0.9) : null, colour);
-    drawBadge(ctx, 0.27, -0.27, 0.1, o.phase, rgba(tint, 0.95));
+    symbol.draw(e, { ctx, theme, tint });
+    const corner = symbol.wide ? 0.3 : 0.27;
+    drawBadge(ctx, corner, -corner, 0.1, o.phase, rgba(tint, 0.95));
     ctx.restore();
   }
   ctx.restore();
-}
-
-/** A flat symbol for a target, drawn round the origin: a ring, or a sensor's eye. `light`: its colour, if not white. */
-function drawSymbol(ctx: CanvasRenderingContext2D, e: Entity, line: string, light: string | null, mask: RGB | null): void {
-  ctx.strokeStyle = line;
-  ctx.lineWidth = 0.045;
-  ctx.beginPath();
-  if (e.type === 'sink') ctx.arc(0, 0, 0.2, 0, Math.PI * 2);
-  else {
-    eyePath(ctx, 0, 0, 0.24);
-    ctx.moveTo(0.05, 0);
-    ctx.arc(0, 0, 0.05, 0, Math.PI * 2);
-  }
-  ctx.stroke();
-  if (light && !drawColourMark(ctx, 0, 0, 0.24, mask!)) {
-    ctx.beginPath();
-    ctx.arc(0, 0, 0.065, 0, Math.PI * 2);
-    ctx.fillStyle = light;
-    ctx.fill();
-  }
 }
 
 /** A tiny sun or crescent moon, `r` in cells. */

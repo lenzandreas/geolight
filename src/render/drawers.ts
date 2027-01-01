@@ -5,7 +5,7 @@
 import { resolveColor } from '../core/color';
 import { gateInputs, CUBE_AXIS, FIBRE_SIZE, PHOTOCELL_SIZE, POLARIZER_RADIUS, HEATER_DEPTH, HEATER_LENGTH, SCREEN_DEPTH, SCREEN_PIXEL, screenRun, WARM_FAR, SHADOW_FACTOR, SLIT_THICKNESS, THIN_LEN } from '../core/entities';
 import { centre, regularPolygon, rotatedRect } from '../core/entities/shapes';
-import { getType } from '../core/registry';
+import { footprint, getType } from '../core/registry';
 import type { TargetStatus } from '../core/targets';
 import { param, type Entity } from '../core/types';
 import { drawColourMark } from './colourMarks';
@@ -56,6 +56,26 @@ const registerDrawer = (type: string, draw: Drawer, layer: DrawLayer = 'top', li
 export const getDrawer = (type: string): Drawer | undefined => drawers.get(type)?.draw;
 export const drawLayer = (type: string): DrawLayer => drawers.get(type)?.layer ?? 'top';
 export const linksOf: Links = (e, pieces, statuses) => drawers.get(e.type)?.links?.(e, pieces, statuses) ?? [];
+
+/**
+ * A target of the half of a day/night board that is not on screen, as a flat outline round the origin (the middle of
+ * its cell), in a tint of that half. `wide`: it outlines all its cells, so it is never shrunk into a corner.
+ */
+interface TargetSymbol {
+  draw(e: Entity, d: { ctx: CanvasRenderingContext2D; theme: Theme; tint: readonly number[] }): void;
+  wide?: boolean;
+}
+
+const symbols = new Map<string, TargetSymbol>();
+const registerSymbol = (type: string, draw: TargetSymbol['draw'], wide = false): void => void symbols.set(type, { draw, wide });
+export const getSymbol = (type: string): TargetSymbol | undefined => symbols.get(type);
+
+/** Stroke the current path as a symbol's outline. */
+function strokeSymbol(ctx: CanvasRenderingContext2D, tint: readonly number[]): void {
+  ctx.strokeStyle = rgba(tint, 0.85);
+  ctx.lineWidth = 0.045;
+  ctx.stroke();
+}
 
 function poly(ctx: CanvasRenderingContext2D, pts: { x: number; y: number }[]): void {
   ctx.beginPath();
@@ -404,6 +424,17 @@ registerDrawer('screen', (e, { ctx, theme, time, status }) => {
   }
 });
 
+registerSymbol('screen', (e, { ctx, tint }) => {
+  ctx.strokeStyle = rgba(tint, 0.6);
+  ctx.lineWidth = 0.03;
+  ctx.setLineDash([0.08, 0.08]);
+  for (const [x, y] of footprint(e)) {
+    roundRect(ctx, x - e.x - 0.4, y - e.y - 0.4, 0.8, 0.8, 0.12);
+    ctx.stroke();
+  }
+  ctx.setLineDash([]);
+}, true);
+
 /** What each sink needs as a share of the hungriest one on the board; empty when all need the same. */
 export function sinkDemands(pieces: Entity[]): Map<string, number> {
   const needs = pieces.filter((e) => e.type === 'sink').map((e) => [e.id, param<number>(e, getType('sink'), 'required')] as const);
@@ -517,8 +548,20 @@ registerDrawer('sink', (e, { ctx, theme, time, status, demand }) => {
   }
 });
 
+registerSymbol('sink', (e, { ctx, theme, tint }) => {
+  ctx.beginPath();
+  ctx.arc(0, 0, 0.2, 0, Math.PI * 2);
+  strokeSymbol(ctx, tint);
+  const mask = resolveColor(param(e, getType('sink'), 'color'));
+  if (mask.every((v) => v > 0) || drawColourMark(ctx, 0, 0, 0.24, mask)) return;
+  ctx.beginPath();
+  ctx.arc(0, 0, 0.065, 0, Math.PI * 2);
+  ctx.fillStyle = rgba(lightColor(theme, mask), 0.9);
+  ctx.fill();
+});
+
 /** A sensor's eye as a path round (x, y), `r` from its middle to a corner. */
-export function eyePath(ctx: CanvasRenderingContext2D, x: number, y: number, r: number): void {
+function eyePath(ctx: CanvasRenderingContext2D, x: number, y: number, r: number): void {
   ctx.moveTo(x - r, y);
   ctx.quadraticCurveTo(x, y - r, x + r, y);
   ctx.quadraticCurveTo(x, y + r, x - r, y);
@@ -551,6 +594,14 @@ registerDrawer('sensor', (e, { ctx, theme, time, status }) => {
     ctx.lineWidth = 0.03;
     ctx.stroke();
   }
+});
+
+registerSymbol('sensor', (_e, { ctx, tint }) => {
+  ctx.beginPath();
+  eyePath(ctx, 0, 0, 0.24);
+  ctx.moveTo(0.05, 0);
+  ctx.arc(0, 0, 0.05, 0, Math.PI * 2);
+  strokeSymbol(ctx, tint);
 });
 
 /* ---------- Optics ---------- */

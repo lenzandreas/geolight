@@ -47,7 +47,7 @@ Each layer uses only those below it. Everything except `ui/`, `render/` and `aud
 | To add… | Do this |
 | --- | --- |
 | a piece | an `EntityType` in `core/entities`, a drawer in `render/drawers.ts` (call `drawColourMark` if it has a colour), a name in `i18n`; for the tray also `PIECES` in `level/worlds.ts` |
-| a target kind | give its type a `status` (`core/targets.ts`) |
+| a target kind | give its type a `status` (`core/targets.ts`), and a symbol in `render/drawers.ts` for the other half of a day/night board |
 | new physics | an `Interaction` in `core/interactions.ts` |
 | a win condition | `registerGoal('name', rule)`, then `"goal": { "type": "name" }` in a level |
 | a level or world | [LEVELS.md](LEVELS.md), [LEVEL-DESIGN.md](LEVEL-DESIGN.md) |
