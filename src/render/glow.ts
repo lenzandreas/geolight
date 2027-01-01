@@ -4,7 +4,7 @@
  * upscale shows no creases: a canvas `filter` blur at full size takes about 50 ms at 1920×1080.
  */
 import { power } from '../core/color';
-import { hypot } from '../core/math';
+import { hypot, type Vec } from '../core/math';
 import type { BeamSegment } from '../core/tracer';
 import { boxBlur, soften } from './blur';
 import { lightColor, type Theme } from './theme';
@@ -130,13 +130,12 @@ export class Glow {
     if (!this.diffuseImg || this.diffuseImg.width !== W || this.diffuseImg.height !== H) this.diffuseImg = new ImageData(W, H);
     const buf = this.diffuseBuf;
     buf.fill(0);
-    const k = 1 / DOWNSCALE;
-    const s = view.scale * k;
-    const ox = view.ox * k + MARGIN;
-    const oy = view.oy * k + MARGIN;
-    const rot = view.rotated;
-    const gh = view.gridH;
-    const width = DIFFUSE_WIDTH * s;
+    /** In glow pixels (their centres at whole numbers). */
+    const toGlow = (p: Vec): Vec => {
+      const { x, y } = view.toScreen(p);
+      return { x: x / DOWNSCALE + MARGIN - 0.5, y: y / DOWNSCALE + MARGIN - 0.5 };
+    };
+    const width = (DIFFUSE_WIDTH * view.scale) / DOWNSCALE;
     // Only the touched area is blurred and converted.
     let minX = W;
     let minY = H;
@@ -145,11 +144,8 @@ export class Glow {
     for (const seg of segments) {
       const p = power(seg.c);
       const col = lightColor(theme, seg.c);
-      // Glow-pixel coordinates of both ends (pixel centres at +0.5).
-      const ax = (rot ? ox + (gh - seg.a.y) * s : ox + seg.a.x * s) - 0.5;
-      const ay = (rot ? oy + seg.a.x * s : oy + seg.a.y * s) - 0.5;
-      const bx = (rot ? ox + (gh - seg.b.y) * s : ox + seg.b.x * s) - 0.5;
-      const by = (rot ? oy + seg.b.x * s : oy + seg.b.y * s) - 0.5;
+      const { x: ax, y: ay } = toGlow(seg.a);
+      const { x: bx, y: by } = toGlow(seg.b);
       minX = Math.min(minX, ax, bx);
       maxX = Math.max(maxX, ax, bx);
       minY = Math.min(minY, ay, by);
@@ -157,10 +153,7 @@ export class Glow {
       const len = hypot(bx - ax, by - ay);
       // Frosted light stands for a tube of light (see Ray.tube): fill the quad between its edges, so
       // neighbouring tubes join up into one soft glow wherever the light goes.
-      const quad = seg.quad?.map((q) => ({
-        x: (rot ? ox + (gh - q.y) * s : ox + q.x * s) - 0.5,
-        y: (rot ? oy + q.x * s : oy + q.y * s) - 0.5,
-      }));
+      const quad = seg.quad?.map(toGlow);
       if (quad) for (const q of quad) {
         minX = Math.min(minX, q.x);
         maxX = Math.max(maxX, q.x);
