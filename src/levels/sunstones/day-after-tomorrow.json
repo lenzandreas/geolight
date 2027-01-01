@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "id": "day-after-tomorrow",
+  "name": { "en": "The Day After Tomorrow", "de": "Übermorgen" },
+  "intro": { "en": "Two moonstones, two sunstones. The light is in no hurry.", "de": "Zwei Mondsteine, zwei Sonnensteine. Das Licht hat es nicht eilig." },
+  "dayNight": true,
+  "rotationStep": 45,
+  "grid": { "w": 7, "h": 6 },
+  "par": 4,
+  "entities": [
+    { "id": "laser1", "type": "laser", "x": 5, "y": 2, "angle": 90 },
+    { "id": "moon1", "type": "moonstone", "x": 3, "y": 0, "angle": 180 },
+    { "id": "moon2", "type": "moonstone", "x": 0, "y": 2, "angle": 0 },
+    { "id": "sun1", "type": "sunstone", "x": 2, "y": 5, "angle": 90 },
+    { "id": "sun2", "type": "sunstone", "x": 3, "y": 2, "angle": 270 },
+    { "id": "ring1", "type": "sink", "x": 2, "y": 0, "phase": "day", "params": { "required": 0.231 } },
+    { "id": "ring2", "type": "sink", "x": 0, "y": 0, "phase": "night", "params": { "required": 0.173 } },
+    { "id": "ring3", "type": "sink", "x": 4, "y": 3, "phase": "night", "params": { "required": 0.173 } }
+  ],
+  "inventory": [
+    { "type": "mirror", "count": 2 },
+    { "type": "splitter", "count": 2 }
+  ],
+  "solution": [
+    { "type": "mirror", "x": 5, "y": 3, "angle": 45 },
+    { "type": "splitter", "x": 2, "y": 3, "angle": 135 },
+    { "type": "splitter", "x": 2, "y": 2, "angle": 135 },
+    { "type": "mirror", "x": 0, "y": 3, "angle": 135 }
+  ]
+}

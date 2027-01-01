@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "id": "homing-blue",
+  "name": { "en": "Homing Blue", "de": "Blau findet heim" },
+  "intro": { "en": "The blue ring is never quite full. Who could bring it a little more blue?", "de": "Dem blauen Ring fehlt immer ein wenig. Wer könnte ihm noch etwas Blau bringen?" },
+  "dayNight": true,
+  "rotationStep": 45,
+  "grid": { "w": 7, "h": 5 },
+  "par": 4,
+  "entities": [
+    { "id": "laser1", "type": "laser", "x": 1, "y": 4, "angle": 270 },
+    { "id": "moon1", "type": "moonstone", "x": 1, "y": 2, "angle": 0 },
+    { "id": "sun1", "type": "sunstone", "x": 0, "y": 3, "angle": 0 },
+    { "id": "ring1", "type": "sink", "x": 3, "y": 0, "phase": "day", "params": { "color": "blue", "strict": true, "required": 0.09 } },
+    { "id": "ring2", "type": "sink", "x": 4, "y": 4, "phase": "night", "params": { "color": "yellow", "strict": true, "required": 0.077 } },
+    { "id": "ring3", "type": "sink", "x": 6, "y": 3, "phase": "day", "params": { "color": "yellow", "strict": true, "required": 0.308 } }
+  ],
+  "inventory": [
+    { "type": "splitter", "count": 3 },
+    { "type": "dichroic", "count": 1, "params": { "color": "blue" } }
+  ],
+  "solution": [
+    { "type": "splitter", "x": 1, "y": 3, "angle": 45 },
+    { "type": "splitter", "x": 3, "y": 2, "angle": 135 },
+    { "type": "dichroic", "params": { "color": "blue" }, "x": 3, "y": 3, "angle": 45 },
+    { "type": "splitter", "x": 3, "y": 4, "angle": 135 }
+  ]
+}

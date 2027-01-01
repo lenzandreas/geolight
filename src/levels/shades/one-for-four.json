@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "one-for-four",
+  "name": { "en": "One for Four", "de": "Einer für vier" },
+  "intro": { "en": "Four rings, one shade. It casts as many shadows as there are lamps.", "de": "Vier Ringe, ein Schattenstein. Er wirft so viele Schatten, wie es Lampen gibt." },
+  "rotationStep": 90,
+  "grid": { "w": 9, "h": 6 },
+  "par": 1,
+  "entities": [
+    { "id": "lamp1", "type": "bulb", "x": 2, "y": 5, "params": { "color": "red", "power": 3 } },
+    { "id": "lamp2", "type": "bulb", "x": 8, "y": 5, "params": { "color": "green", "power": 3 } },
+    { "id": "lamp3", "type": "bulb", "x": 6, "y": 5, "params": { "color": "blue", "power": 3 } },
+    { "id": "ring1", "type": "sink", "x": 3, "y": 3, "params": { "color": "red", "strict": true, "required": 0.098 } },
+    { "id": "ring2", "type": "sink", "x": 3, "y": 1, "params": { "color": "yellow", "strict": true, "each": true, "required": 0.068 } },
+    { "id": "ring3", "type": "sink", "x": 0, "y": 3, "params": { "color": "magenta", "strict": true, "each": true, "required": 0.068 } },
+    { "id": "ring4", "type": "sink", "x": 7, "y": 3, "params": { "color": "cyan", "strict": true, "each": true, "required": 0.196 } }
+  ],
+  "inventory": [
+    { "type": "blocker", "count": 1 }
+  ],
+  "solution": [
+    { "type": "blocker", "x": 5, "y": 4, "angle": 0 }
+  ]
+}

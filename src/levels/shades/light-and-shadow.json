@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "id": "light-and-shadow",
+  "name": { "en": "Light and Shadow", "de": "Licht und Schatten" },
+  "intro": { "en": "Three pieces, and all of them cast shadows. One of them does the opposite as well.", "de": "Drei Teile, und alle werfen Schatten. Eines macht auch das Gegenteil." },
+  "rotationStep": 45,
+  "grid": { "w": 8, "h": 7 },
+  "par": 3,
+  "entities": [
+    { "id": "lamp1", "type": "bulb", "x": 3, "y": 6, "params": { "color": "red", "power": 3 } },
+    { "id": "lamp2", "type": "bulb", "x": 4, "y": 0, "params": { "color": "green", "power": 3 } },
+    { "id": "lamp3", "type": "bulb", "x": 7, "y": 1, "params": { "color": "blue", "power": 3 } },
+    { "id": "ring1", "type": "sink", "x": 2, "y": 2, "params": { "color": "magenta", "strict": true, "each": true, "required": 0.078 } },
+    { "id": "ring2", "type": "sink", "x": 1, "y": 4, "params": { "color": "magenta", "strict": true, "each": true, "required": 0.142 } },
+    { "id": "ring3", "type": "sink", "x": 0, "y": 6, "params": { "color": "red", "strict": true, "required": 0.067 } },
+    { "id": "ring4", "type": "sink", "x": 7, "y": 4, "params": { "color": "cyan", "strict": true, "each": true, "required": 0.08 } },
+    { "id": "ring5", "type": "sink", "x": 0, "y": 1, "params": { "color": "yellow", "strict": true, "each": true, "required": 0.068 } }
+  ],
+  "inventory": [
+    { "type": "lens", "count": 1 },
+    { "type": "blocker", "count": 1 },
+    { "type": "filter", "count": 1, "params": { "color": "cyan" } }
+  ],
+  "solution": [
+    { "type": "lens", "x": 5, "y": 2, "angle": 135 },
+    { "type": "blocker", "x": 3, "y": 1, "angle": 0 },
+    { "type": "filter", "params": { "color": "cyan" }, "x": 5, "y": 5, "angle": 45 }
+  ]
+}

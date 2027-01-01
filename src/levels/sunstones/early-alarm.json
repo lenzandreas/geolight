@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "id": "early-alarm",
+  "name": { "en": "Early Alarm", "de": "Früher Wecker" },
+  "intro": { "en": "The sunstone looks straight at the alarm.", "de": "Der Sonnenstein schaut genau auf den Wecker." },
+  "dayNight": true,
+  "rotationStep": 45,
+  "grid": { "w": 8, "h": 6 },
+  "par": 4,
+  "entities": [
+    { "id": "laser1", "type": "laser", "x": 2, "y": 2, "angle": 0 },
+    { "id": "moon1", "type": "moonstone", "x": 4, "y": 2, "angle": 270 },
+    { "id": "sun1", "type": "sunstone", "x": 3, "y": 0, "angle": 0 },
+    { "id": "ring1", "type": "sink", "x": 7, "y": 1, "phase": "day", "params": { "required": 0.198 } },
+    { "id": "ring2", "type": "sink", "x": 1, "y": 1, "phase": "night", "params": { "required": 0.165 } },
+    { "id": "ring3", "type": "sink", "x": 3, "y": 4, "phase": "night", "params": { "required": 0.082 } },
+    { "id": "alarm1", "type": "sensor", "x": 5, "y": 0, "phase": "day" }
+  ],
+  "inventory": [
+    { "type": "splitter", "count": 3 },
+    { "type": "mirror", "count": 1 }
+  ],
+  "solution": [
+    { "type": "splitter", "x": 3, "y": 2, "angle": 45 },
+    { "type": "splitter", "x": 3, "y": 1, "angle": 45 },
+    { "type": "mirror", "x": 4, "y": 0, "angle": 135 },
+    { "type": "splitter", "x": 4, "y": 1, "angle": 135 }
+  ]
+}

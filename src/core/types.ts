@@ -3,7 +3,7 @@ import type { Shape } from './geometry';
 import type { Vec } from './math';
 import type { Light, TargetStatus } from './targets';
 
-/** The two halves of a day/night board. Lasers and lamps shine by day only; the night's light is what moonstones caught by day. */
+/** The two halves of a day/night board. Lasers and lamps shine by day only; the night's light is what moonstones caught by day, and sunstones give some of it back to the next day. */
 export type Phase = 'day' | 'night';
 export const PHASES: readonly Phase[] = ['day', 'night'];
 
@@ -163,10 +163,11 @@ export interface EntityType {
    */
   glowFrom?(e: Entity, caught: RGB): RGB;
   /**
-   * Pieces that keep the day's light for the night (moonstones), on boards with a day and a night: they
-   * shine by night with the light they caught by day, passed back in as the `glow` parameter (see `trace`).
+   * Stones that keep the light of one half for the other, on boards with a day and a night: the half they catch
+   * light in (moonstones: the day, sunstones: the night). They shine in the other half with what they caught,
+   * passed back in as the `glow` parameter (see `trace`).
    */
-  keepsLight?: boolean;
+  keepsLight?: Phase;
   /** Targets (rings, sensors, screens, solar cells): what the received light amounts to. */
   status?(e: Entity, light: Light): TargetStatus;
 }

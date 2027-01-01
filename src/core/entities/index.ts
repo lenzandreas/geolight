@@ -514,15 +514,33 @@ const Moonstone: EntityType = {
   id: 'moonstone',
   category: 'structure',
   defaults: { glow: null },
-  keepsLight: true,
+  keepsLight: 'day',
   surfaces(e, out) {
     out.push({ shape: { kind: 'circle', c: centre(e), r: MOONSTONE_RADIUS }, entity: e, interact: receiver(e), catches: true });
   },
   emit(e, out) {
-    const glow = param<RGB | null>(e, Moonstone, 'glow');
-    if (!glow || glow[0] + glow[1] + glow[2] <= 0) return;
-    const d = fromAngle(e.angle);
-    out.push({ o: add(centre(e), scale(d, MOONSTONE_RADIUS + 0.01)), d, c: [...glow] as RGB, depth: 0, source: e.id });
+    stoneBeam(e, 1, out);
+  },
+};
+
+/** A stone's beam: `share` of the light it holds. */
+function stoneBeam(e: Entity, share: number, out: Ray[]): void {
+  const glow = param<RGB | null>(e, Moonstone, 'glow');
+  if (!glow || glow[0] + glow[1] + glow[2] <= 0) return;
+  const d = fromAngle(e.angle);
+  out.push({ o: add(centre(e), scale(d, MOONSTONE_RADIUS + 0.01)), d, c: [glow[0] * share, glow[1] * share, glow[2] * share], depth: 0, source: e.id });
+}
+
+/**
+ * A sunstone, the moonstone's opposite: it catches light by night and sends it out by day. Only half of it, so that
+ * light going round from day to night to day fades.
+ */
+const Sunstone: EntityType = {
+  ...Moonstone,
+  id: 'sunstone',
+  keepsLight: 'night',
+  emit(e, out) {
+    stoneBeam(e, 0.5, out);
   },
 };
 
@@ -563,7 +581,7 @@ const Fibre: EntityType = {
   },
 };
 
-export const BUILTIN_TYPES: EntityType[] = [Laser, Bulb, Sun, Sink, Sensor, Mirror, Splitter, Filter, Dichroic, Lens, CurvedMirror, Prism, GlassBlock, Blocker, Wall, Slit, Polarizer, PolCube, BlackHole, Photocell, Gate, Grating, Screen, Heater, Diffuser, Phosphor, Moonstone, Fibre];
+export const BUILTIN_TYPES: EntityType[] = [Laser, Bulb, Sun, Sink, Sensor, Mirror, Splitter, Filter, Dichroic, Lens, CurvedMirror, Prism, GlassBlock, Blocker, Wall, Slit, Polarizer, PolCube, BlackHole, Photocell, Gate, Grating, Screen, Heater, Diffuser, Phosphor, Moonstone, Sunstone, Fibre];
 
 let registered = false;
 /** Idempotent registration of the built-in types. */

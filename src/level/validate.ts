@@ -33,13 +33,13 @@ export function parseLevel(raw: unknown): LevelDef {
     }
   });
   for (const item of l.inventory) if (!hasType(item.type)) fail(`unknown inventory type ${item.type}`);
-  // Moonstones are part of the board, not pieces: the level sets where they stand and which way they shine.
+  // Moonstones and sunstones are part of the board, not pieces: the level sets where they stand and which way they shine.
   for (const e of l.entities) {
     if (!getType(e.type).keepsLight) continue;
-    if (!l.dayNight) fail('a moonstone needs "dayNight": true');
-    if (e.lock && e.lock !== 'fixed') fail('a moonstone is fixed');
+    if (!l.dayNight) fail(`a ${e.type} needs "dayNight": true`);
+    if (e.lock && e.lock !== 'fixed') fail(`a ${e.type} is fixed`);
   }
-  if (l.inventory.some((i) => getType(i.type).keepsLight)) fail('moonstones are placed by the level, not the tray');
+  if (l.inventory.some((i) => getType(i.type).keepsLight)) fail('moonstones and sunstones are placed by the level, not the tray');
   // Fibre ends come in pairs that name each other.
   for (const e of l.entities) {
     if (e.type !== 'fibre') continue;

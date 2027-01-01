@@ -230,6 +230,7 @@ export const en = {
   piece_diffuser: 'Frosted glass',
   piece_phosphor: 'Glow stone',
   piece_moonstone: 'Moonstone',
+  piece_sunstone: 'Sunstone',
   piece_fibre: 'Fibre',
   piece_slit: 'Slit',
   shadowLevel: 'Shadow level',

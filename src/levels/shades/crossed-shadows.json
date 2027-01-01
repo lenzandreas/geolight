@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "crossed-shadows",
+  "name": { "en": "Crossed Shadows", "de": "Gekreuzte Schatten" },
+  "intro": { "en": "Full of light, and all of it the wrong colour. Yellow is where blue does not reach.", "de": "Alles ist hell und doch falsch gefärbt. Gelb ist es dort, wo kein Blau hinkommt." },
+  "rotationStep": 90,
+  "grid": { "w": 9, "h": 6 },
+  "par": 1,
+  "entities": [
+    { "id": "lamp1", "type": "bulb", "x": 0, "y": 5, "params": { "color": "red", "power": 3 } },
+    { "id": "lamp2", "type": "bulb", "x": 4, "y": 5, "params": { "color": "green", "power": 3 } },
+    { "id": "lamp3", "type": "bulb", "x": 8, "y": 5, "params": { "color": "blue", "power": 3 } },
+    { "id": "ring1", "type": "sink", "x": 3, "y": 0, "params": { "color": "yellow", "strict": true, "each": true, "required": 0.07 } },
+    { "id": "ring2", "type": "sink", "x": 5, "y": 0, "params": { "color": "cyan", "strict": true, "each": true, "required": 0.07 } }
+  ],
+  "inventory": [
+    { "type": "blocker", "count": 1 }
+  ],
+  "solution": [
+    { "type": "blocker", "x": 4, "y": 1, "angle": 0 }
+  ]
+}

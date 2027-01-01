@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "id": "red-stays-out",
+  "name": { "en": "Red Stays Out", "de": "Rot bleibt draußen" },
+  "intro": { "en": "Cyan glass stops red and nothing else.", "de": "Cyanfarbenes Glas hält Rot auf und sonst nichts." },
+  "rotationStep": 90,
+  "grid": { "w": 10, "h": 6 },
+  "par": 3,
+  "entities": [
+    { "id": "lamp1", "type": "bulb", "x": 3, "y": 5, "params": { "color": "red", "power": 3 } },
+    { "id": "lamp2", "type": "bulb", "x": 8, "y": 5, "params": { "color": "green", "power": 3 } },
+    { "id": "lamp3", "type": "bulb", "x": 9, "y": 0, "params": { "color": "blue", "power": 3 } },
+    { "id": "ring1", "type": "sink", "x": 6, "y": 0, "params": { "color": "green", "strict": true, "required": 0.037 } },
+    { "id": "ring2", "type": "sink", "x": 6, "y": 2, "params": { "color": "cyan", "strict": true, "each": true, "required": 0.112 } },
+    { "id": "ring3", "type": "sink", "x": 8, "y": 3, "params": { "color": "cyan", "strict": true, "each": true, "required": 0.126 } },
+    { "id": "ring4", "type": "sink", "x": 3, "y": 2, "params": { "color": "yellow", "strict": true, "each": true, "required": 0.068 } },
+    { "id": "ring5", "type": "sink", "x": 9, "y": 2, "params": { "color": "cyan", "strict": true, "each": true, "required": 0.126 } }
+  ],
+  "inventory": [
+    { "type": "blocker", "count": 1 },
+    { "type": "filter", "count": 2, "params": { "color": "cyan" } }
+  ],
+  "solution": [
+    { "type": "blocker", "x": 8, "y": 0, "angle": 0 },
+    { "type": "filter", "params": { "color": "cyan" }, "x": 4, "y": 4, "angle": 90 },
+    { "type": "filter", "params": { "color": "cyan" }, "x": 5, "y": 4, "angle": 0 }
+  ]
+}

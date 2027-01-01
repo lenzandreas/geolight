@@ -61,7 +61,7 @@ export interface TraceResult {
    * both together, so a search for where light goes covers both; targets are judged per half (`evaluate`).
    */
   phases?: Record<Phase, TraceResult>;
-  /** Day/night boards, on each half: the light every moonstone caught by day and shines with by night. */
+  /** Day/night boards, on each half: the light every moonstone caught by day and every sunstone by night. */
   kept?: Map<string, RGB>;
 }
 
@@ -75,7 +75,7 @@ export interface TraceOptions {
   /** Rays below this power are dropped. */
   minPower?: number;
   maxSegments?: number;
-  /** The board has a day and a night: trace the day, then the night with the light the moonstones kept. */
+  /** The board has a day and a night: trace the day, then the night with the light the moonstones kept (and round again while sunstones feed the day). */
   dayNight?: boolean;
 }
 
@@ -177,13 +177,35 @@ function collectSurfaces(entities: Entity[], width: number, height: number, open
  */
 export function trace(entities: Entity[], opts: TraceOptions): TraceResult {
   if (!opts.dayNight) return traceHalf(entities, opts);
-  const day = traceHalf(inPhase(entities, 'day'), opts);
-  const kept = new Map<string, RGB>();
-  for (const e of entities) if (getType(e.type).keepsLight) kept.set(e.id, day.received.get(e.id) ?? black());
-  const lit = inPhase(entities, 'night').map((e) => (kept.has(e.id) ? { ...e, params: { ...e.params, glow: kept.get(e.id) } } : e));
-  const phases = { day: { ...day, kept }, night: { ...traceHalf(lit, opts, true), kept } };
-  return { ...mergePhases(phases), phases };
+  const halves = { day: inPhase(entities, 'day'), night: inPhase(entities, 'night') };
+  const stones = entities.filter((e) => getType(e.type).keepsLight);
+  const kept = new Map<string, RGB>(stones.map((e) => [e.id, black()]));
+  // Keep what the stones caught in one half, for the other; says whether anything changed.
+  const keep = (phase: Phase, light: TraceResult): boolean => {
+    let moved = false;
+    for (const e of stones) {
+      if (getType(e.type).keepsLight !== phase) continue;
+      const now = light.received.get(e.id) ?? black();
+      if (kept.get(e.id)!.some((v, i) => Math.abs(v - now[i]) > GLOW_SETTLED)) moved = true;
+      kept.set(e.id, now);
+    }
+    return moved;
+  };
+  // Sunstones are dark on the first morning. Day follows day until a morning is like the one before.
+  for (let days = 1; ; days++) {
+    const light = (phase: Phase) =>
+      traceHalf(halves[phase].map((e) => (kept.has(e.id) && getType(e.type).keepsLight !== phase ? { ...e, params: { ...e.params, glow: kept.get(e.id) } } : e)), opts, phase === 'night');
+    const day = light('day');
+    keep('day', day);
+    const night = light('night');
+    if (keep('night', night) && days < MAX_DAYS) continue;
+    const phases = { day: { ...day, kept }, night: { ...night, kept } };
+    return { ...mergePhases(phases), phases };
+  }
 }
+
+/** Light going round from day to night to day fades by at least half a lap, so this many days settle it. */
+const MAX_DAYS = 24;
 
 /** The light of both halves of a day/night board as one trace. */
 function mergePhases(phases: Record<Phase, TraceResult>): TraceResult {

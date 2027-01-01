@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "id": "shadow-sunstones",
+  "name": { "en": "Two at Breakfast", "de": "Zwei zum Frühstück" },
+  "intro": { "en": "One light on the ceiling at night, two on the wall the morning after.", "de": "Nachts ein Licht an der Decke, am Morgen danach zwei an der Wand." },
+  "dayNight": true,
+  "rotationStep": 45,
+  "grid": { "w": 8, "h": 6 },
+  "entities": [
+    { "type": "laser", "x": 0, "y": 4, "angle": 0 },
+    { "type": "moonstone", "x": 2, "y": 4, "angle": 270 },
+    { "type": "sunstone", "x": 5, "y": 1, "angle": 90 },
+    { "type": "screen", "x": 1, "y": 0, "angle": 90, "phase": "night", "params": { "pattern": ".w..", "need": 0.46 } },
+    { "type": "screen", "x": 7, "y": 1, "angle": 180, "phase": "day", "params": { "pattern": ".w.w", "need": 0.115 } }
+  ],
+  "inventory": [
+    { "type": "splitter", "count": 2 },
+    { "type": "mirror", "count": 1 }
+  ],
+  "solution": [
+    { "type": "splitter", "x": 2, "y": 1, "angle": 45 },
+    { "type": "splitter", "x": 5, "y": 2, "angle": 135 },
+    { "type": "mirror", "x": 5, "y": 4, "angle": 135 }
+  ]
+}
