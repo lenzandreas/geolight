@@ -37,6 +37,22 @@ What each level is about, so that changes to it keep the idea. For looking up si
 - `red-takes-a-lap`: The thrown-out red goes round and rejoins the beam at the mirror that threw it out. Trap: Send the red straight to the ring: it can't get in from the side.
 - `shunting-yard`: Each mirror stands on a crossing and changes both beams: white turns up into blue's track, blue throws itself out, and cyan glass splits yellow. Trap: Mend one track at a time; every mirror also changes the one that crosses.
 
+## Exchange (`exchange`)
+
+Grids of beams; every piece stands on a crossing and changes both beams.
+
+- `twice-the-gold`: The ring that wants two lasers' worth of yellow gets it from pure red and pure green, and the yellow laser fills another ring. Trap: Throw the green out to shut the eye: the big ring then has red only.
+- `blue-has-to-go`: The blue that trips the eye is what the cyan ring lacks. Trap: A magenta mirror that throws the blue out on the spot: one piece, and all but one ring are right.
+- `borrowed-green`: A full green ring gives its light to a splitter and gets another green from the row above. Trap: Look for another way for the last cyan ring, because the second splitter spoils the green ring, which was right.
+- `one-drain-for-two`: One colour mirror, turned outwards, takes cyan out of two beams from its two sides. Trap: The mirror that brings magenta up turned the other way: the ring gets the cyan.
+- `built-in-mixer`: The bolted splitter doesn't care from which side red and blue come, but the rings behind it do; the green pane is a window for green and a wall for red. Trap: Blue into the splitter from below: both magenta rings are full, and the other two can't be put right any more.
+- `six-times-white`: Two whites that swap look the same, so one beam loses a colour first, and then the swap matters. Trap: The cyan mirror one column further right fills the red ring just as well, and then the two rings above can't both be put right.
+- `blue-from-all-sides`: Yellow light is led back into the lasers, and a mirror in the middle sends blue down. Trap: The yellow mirrors on each other's row: all rings are right, the eye sees yellow.
+- `three-in-the-mixer`: Red joins blue below the bolted splitter, green comes from the side, and the pane takes green out of one half only. Trap: The mirror at the top left puts two targets right, but then red enters the splitter in green's place and the white ring has no green.
+- `twice-round-the-corner`: Blue goes up, right and up again, and the colour mirror it meets also lifts red out of its row. Trap: The blue mirror turned round: everything is right but the blue ring, which is dark.
+- `sixteen-crossings`: Two rings want more than one laser has, so each takes a beam from a row and a column. Trap: The yellow mirror turned round, or beside its crossing: the magenta ring has blue only.
+- `four-hands`: The splitter at the corner fills two yellow rings, one of them by way of a second mirror; the last crossing adds blue to green. Trap: The yellow mirror turned round: all but one ring are right, and that one lacks its green.
+
 ## Polarity (`polarizer`)
 
 - `in-step`: Every bounce flips the swing, so a disc before the fork and one more bounce make both arms agree. Trap: The one disc in one arm: the other ring gets light without a swing.

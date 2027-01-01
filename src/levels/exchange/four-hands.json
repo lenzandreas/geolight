@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "id": "four-hands",
+  "name": {"en": "Four Hands", "de": "Vierhändig"},
+  "intro": {
+    "en": "Hardly any light stays in its own row or column. Ask of each ring which lasers its light can come from at all.",
+    "de": "Kaum ein Licht bleibt in seiner Reihe oder Spalte. Frag bei jedem Ring, aus welchen Lasern sein Licht überhaupt stammen kann."
+  },
+  "grid": {"w": 9, "h": 9},
+  "rotationStep": 45,
+  "par": 4,
+  "entities": [
+    {"type": "laser", "x": 0, "y": 2, "angle": 0, "params": {"color": "green"}},
+    {"type": "laser", "x": 0, "y": 4, "angle": 0, "params": {"color": "red"}},
+    {"type": "laser", "x": 0, "y": 6, "angle": 0, "params": {"color": "blue"}},
+    {"type": "laser", "x": 2, "y": 8, "angle": 270, "params": {"color": "red"}},
+    {"type": "laser", "x": 4, "y": 8, "angle": 270, "params": {"color": "green"}},
+    {"type": "laser", "x": 6, "y": 8, "angle": 270, "params": {"color": "blue"}},
+    {"type": "sink", "x": 8, "y": 2, "params": {"color": "blue", "strict": true, "required": 0.93}},
+    {"type": "sink", "x": 8, "y": 4, "params": {"color": "red", "strict": true, "required": 0.93}},
+    {"type": "sensor", "x": 8, "y": 6},
+    {"type": "sink", "x": 2, "y": 0, "params": {"color": "yellow", "strict": true, "each": true, "required": 0.93}},
+    {"type": "sink", "x": 4, "y": 0, "params": {"color": "yellow", "strict": true, "each": true, "required": 0.93}},
+    {"type": "sink", "x": 6, "y": 0, "params": {"color": "cyan", "strict": true, "each": true, "required": 1.86}}
+  ],
+  "inventory": [
+    {"type": "dichroic", "count": 1, "params": {"color": "yellow"}},
+    {"type": "mirror", "count": 2},
+    {"type": "splitter", "count": 1}
+  ],
+  "solution": [
+    {"type": "splitter", "x": 2, "y": 2, "angle": 45},
+    {"type": "mirror", "x": 4, "y": 6, "angle": 45},
+    {"type": "mirror", "x": 4, "y": 2, "angle": 45},
+    {"type": "dichroic", "params": {"color": "yellow"}, "x": 6, "y": 6, "angle": 45}
+  ]
+}

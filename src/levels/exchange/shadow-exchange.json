@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "id": "shadow-exchange",
+  "name": {"en": "Nine Crossings", "de": "Neun Kreuzungen"},
+  "intro": {
+    "en": "Yellow comes from the left, blue from below. Every piece of light a screen square lacks has gone to the other screen.",
+    "de": "Gelb kommt von links, Blau von unten. Was einem Feld an Licht fehlt, ist auf dem anderen Schirm gelandet."
+  },
+  "grid": {"w": 7, "h": 7},
+  "rotationStep": 45,
+  "par": 3,
+  "entities": [
+    {"type": "sun", "x": 0, "y": 3, "angle": 0, "params": {"width": 3, "power": 3, "rays": 45, "color": "yellow"}},
+    {"type": "sun", "x": 3, "y": 6, "angle": 270, "params": {"width": 3, "power": 3, "rays": 45, "color": "blue"}},
+    {"type": "screen", "x": 6, "y": 2, "angle": 180, "params": {"pattern": "cmy"}},
+    {"type": "screen", "x": 2, "y": 0, "angle": 90, "params": {"pattern": "yb."}}
+  ],
+  "inventory": [
+    {"type": "mirror", "count": 1},
+    {"type": "dichroic", "count": 1, "params": {"color": "cyan"}},
+    {"type": "dichroic", "count": 1, "params": {"color": "yellow"}}
+  ],
+  "solution": [
+    {"type": "mirror", "x": 2, "y": 2, "angle": 45},
+    {"type": "dichroic", "params": {"color": "cyan"}, "x": 4, "y": 3, "angle": 45},
+    {"type": "dichroic", "params": {"color": "yellow"}, "x": 4, "y": 2, "angle": 45}
+  ]
+}

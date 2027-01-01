@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "id": "blue-from-all-sides",
+  "name": {"en": "Blue from All Sides", "de": "Blau von allen Seiten"},
+  "intro": {
+    "en": "Almost every ring wants nothing but blue. Whatever else there is has to leave the board, and the way in is also a way out.",
+    "de": "Fast jeder Ring will nichts als Blau. Alles andere muss vom Brett, und wo Licht hereinkommt, kann es auch hinaus."
+  },
+  "grid": {"w": 9, "h": 9},
+  "rotationStep": 45,
+  "par": 3,
+  "entities": [
+    {"type": "laser", "x": 8, "y": 2, "angle": 180, "params": {"color": "magenta"}},
+    {"type": "laser", "x": 8, "y": 4, "angle": 180, "params": {"color": "blue"}},
+    {"type": "laser", "x": 8, "y": 6, "angle": 180, "params": {"color": "green"}},
+    {"type": "laser", "x": 2, "y": 8, "angle": 270, "params": {"color": "cyan"}},
+    {"type": "laser", "x": 4, "y": 0, "angle": 90, "params": {"color": "yellow"}},
+    {"type": "laser", "x": 6, "y": 8, "angle": 270},
+    {"type": "sink", "x": 0, "y": 2, "params": {"color": "blue", "strict": true, "required": 0.46}},
+    {"type": "sensor", "x": 0, "y": 4},
+    {"type": "sink", "x": 0, "y": 6, "params": {"color": "green", "strict": true, "required": 0.93}},
+    {"type": "sink", "x": 2, "y": 0, "params": {"color": "blue", "strict": true, "required": 0.46}},
+    {"type": "sink", "x": 4, "y": 8, "params": {"color": "blue", "strict": true, "required": 0.93}},
+    {"type": "sink", "x": 6, "y": 0, "params": {"color": "blue", "strict": true, "required": 0.31}}
+  ],
+  "inventory": [
+    {"type": "dichroic", "count": 2, "params": {"color": "yellow"}},
+    {"type": "mirror", "count": 1}
+  ],
+  "solution": [
+    {"type": "mirror", "x": 4, "y": 4, "angle": 45},
+    {"type": "dichroic", "params": {"color": "yellow"}, "x": 2, "y": 4, "angle": 45},
+    {"type": "dichroic", "params": {"color": "yellow"}, "x": 6, "y": 2, "angle": 45}
+  ]
+}
