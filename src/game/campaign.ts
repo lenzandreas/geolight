@@ -79,6 +79,11 @@ export class Campaign {
     return worldLevels(world).length;
   }
 
+  /** Are all of a world's regular levels solved (the shadow level doesn't count)? */
+  complete(world: WorldDef): boolean {
+    return this.solvedCount(world) === this.total(world);
+  }
+
   /** How many solved levels a world needs before its children open. */
   needed(world: WorldDef): number {
     return Math.min(UNLOCK_AFTER, this.total(world));

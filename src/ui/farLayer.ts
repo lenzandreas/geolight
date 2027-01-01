@@ -9,7 +9,7 @@ import { PATHS } from './dom';
 export type FarItem =
   | { kind: 'haze'; cx: number; cy: number; rx: number; ry: number; colour: string; alpha: number }
   | { kind: 'line'; path: string; colour: string }
-  | { kind: 'dot'; x: number; y: number; state: 'lit' | 'open' | 'locked' }
+  | { kind: 'dot'; x: number; y: number; state: 'complete' | 'lit' | 'open' | 'locked' }
   | { kind: 'label'; x: number; y: number; w: number; name: string; colour: string; stars: { got: number; all: number } | null };
 
 /** The far drawing: what to paint, `k` screen pixels per map pixel and `fo` where the map's corner lies on screen. */
@@ -27,12 +27,21 @@ interface FarCamera {
   b: Point;
 }
 
-/** A dot's radius (screen pixels at rest), fill and glow (as in the far view's CSS). */
-const DOTS = {
+/** A dot's radius (screen pixels at rest), fill and glow; a world with every level solved is a star with rays. */
+const DOTS: Record<Extract<FarItem, { kind: 'dot' }>['state'], DotStyle> = {
+  complete: { r: 5, fill: '#fff3d6', glow: 'rgba(255, 206, 120, 1)', blur: 6, rays: 13 },
   lit: { r: 5, fill: '#ffd88f', glow: 'rgba(255, 216, 143, 0.95)', blur: 4 },
   open: { r: 4, fill: '#dfe4ff', glow: 'rgba(170, 185, 255, 0.9)', blur: 3 },
   locked: { r: 4, fill: 'rgba(200, 210, 255, 0.35)', glow: '', blur: 0 },
-} as const;
+};
+interface DotStyle {
+  r: number;
+  fill: string;
+  glow: string;
+  blur: number;
+  /** How far its four rays reach from its middle. */
+  rays?: number;
+}
 /** How much finer than the screen the dot pictures are drawn, so they stay smooth while zooming in. */
 const DOT_DETAIL = 4;
 /** The same for the labels, drawn once as their text shadow is slow. Coarser: they fade out as the camera nears. */
@@ -106,8 +115,8 @@ interface DotPicture {
 }
 
 /** A dot and its glow, drawn once at `scale` canvas pixels a screen pixel. */
-function dotPicture(d: { r: number; fill: string; glow: string; blur: number }, scale: number): DotPicture {
-  const half = d.r + 3 * d.blur + 1;
+function dotPicture(d: DotStyle, scale: number): DotPicture {
+  const half = Math.max(d.r, d.rays ?? 0) + 3 * d.blur + 1;
   const image = document.createElement('canvas');
   image.width = image.height = Math.ceil(2 * half * scale);
   const c = image.getContext('2d');
@@ -121,6 +130,11 @@ function dotPicture(d: { r: number; fill: string; glow: string; blur: number }, 
     }
     c.beginPath();
     c.arc(half, half, d.r, 0, 2 * Math.PI);
+    if (d.rays) {
+      // Four thin rays, curved in towards the middle, in one shape with the dot so that they glow together.
+      c.moveTo(half, half - d.rays);
+      for (const [x, y] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) c.quadraticCurveTo(half, half, half + x * d.rays, half + y * d.rays);
+    }
     c.fill();
   }
   return { image, half };

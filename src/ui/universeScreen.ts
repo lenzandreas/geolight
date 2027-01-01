@@ -611,7 +611,7 @@ function farDrawing(campaign: Campaign, progress: Progress, geo: Universe, k: nu
     }
     for (const w of worlds) {
       const p = geo.centres.get(w.id)!;
-      items.push({ kind: 'dot', x: p.x, y: p.y, state: campaign.lit(w) ? 'lit' : campaign.worldOpen(w) ? 'open' : 'locked' });
+      items.push({ kind: 'dot', x: p.x, y: p.y, state: !campaign.worldOpen(w) ? 'locked' : campaign.complete(w) ? 'complete' : campaign.lit(w) ? 'lit' : 'open' });
     }
     const name = loc(g.name).toUpperCase();
     const nameW = textWidth(name, type.name) + type.spacing * name.length;
