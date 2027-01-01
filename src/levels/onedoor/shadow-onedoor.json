@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "id": "shadow-onedoor",
+  "name": { "en": "Attic and Cellar", "de": "Dachboden und Keller" },
+  "intro": { "en": "One lit window in the ceiling, one right below it in the floor.", "de": "Ein helles Fenster in der Decke und genau darunter eines im Boden." },
+  "grid": { "w": 17, "h": 11 },
+  "par": 3,
+  "entities": [
+    { "type": "laser", "x": 3, "y": 0, "angle": 90 },
+    { "type": "wall", "x": 7, "y": 0, "params": { "w": 1, "h": 6 } },
+    { "type": "wall", "x": 7, "y": 7, "params": { "w": 1, "h": 4 } },
+    { "type": "screen", "x": 9, "y": 0, "angle": 90, "params": { "pattern": ".....w.." } },
+    { "type": "screen", "x": 9, "y": 10, "angle": 270, "params": { "pattern": ".....w.." } }
+  ],
+  "inventory": [
+    { "type": "prism", "count": 1 },
+    { "type": "block", "count": 1 },
+    { "type": "splitter", "count": 1 }
+  ],
+  "solution": [
+    { "type": "prism", "x": 3, "y": 6, "angle": 75 },
+    { "type": "block", "x": 10, "y": 6, "angle": 60 },
+    { "type": "splitter", "x": 11, "y": 5, "angle": 90 }
+  ]
+}

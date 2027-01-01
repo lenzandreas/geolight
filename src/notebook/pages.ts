@@ -369,6 +369,27 @@ export const PAGES: NotebookPage[] = [
       ],
     },
   },
+  {
+    piece: 'blocker',
+    law: { en: 'A shadow has the colour of the other lamps', de: 'Ein Schatten hat die Farbe der anderen Lampen' },
+    text: {
+      en: 'A shade swallows all light that meets it, and it throws one shadow for every lamp. Where red, green and blue lamps shine together everything looks white. In the shadow of the blue lamp only red and green arrive, so that shadow is yellow. To make a colour, take the other one away. Every other piece throws a shadow too.',
+      de: 'Der Schatten aus der Kiste schluckt alles Licht, das ihn trifft, und wirft für jede Lampe einen eigenen Schatten. Wo rote, grüne und blaue Lampen zusammen leuchten, sieht alles weiß aus. Im Schatten der blauen Lampe kommen nur Rot und Grün an, also ist dieser Schatten gelb. Wer eine Farbe will, nimmt die andere weg. Auch jedes andere Teil wirft Schatten.',
+    },
+    wild: {
+      en: 'Look at the shadows on a stage lit in several colours: each dancer has one for every lamp, and each shadow has a different colour.',
+      de: 'Auf einer bunt beleuchteten Bühne hat jeder Tänzer so viele Schatten wie Lampen, und jeder Schatten hat eine andere Farbe.',
+    },
+    scene: {
+      w: 8,
+      h: 5,
+      entities: [
+        { type: 'bulb', x: 1, y: 4, params: { color: 'red', power: 3 } },
+        { type: 'bulb', x: 6, y: 4, params: { color: 'blue', power: 3 } },
+        { type: 'blocker', x: 4, y: 2 },
+      ],
+    },
+  },
 ];
 
 /** A page becomes readable when a world that brings in its piece (as its own or as an extra) opens. */

@@ -552,12 +552,22 @@
   {
     "id": "shades",
     "galaxy": "glow",
-    "map": {"x": 5.4, "y": 2.2},
+    "map": {"x": 3.2, "y": 3},
     "name": {"en": "Coloured Shadows", "de": "Bunte Schatten"},
     "about": {"en": "Red, green and blue lamps light the whole board, so every ring is bright from the start and nearly all of them in the wrong colour. The answer is to take light away: where blue's shadow falls it is yellow. Every piece casts shadows, and a pane casts them for some colours only.", "de": "Rote, grüne und blaue Lampen beleuchten das ganze Brett. Jeder Ring ist von Anfang an hell, aber fast alle in der falschen Farbe. Die Lösung ist, Licht wegzunehmen: Wo der Schatten von Blau hinfällt, ist es gelb. Jedes Teil wirft Schatten, und eine Scheibe wirft sie nur für manche Farben."},
     "object": "blocker",
     "parents": ["beacons"],
     "levels": ["crossed-shadows", "one-for-four", "seven-against-two", "window-for-blue", "lid-on-red", "red-stays-out", "robin-hood", "nine-against-three", "borrowed-red", "light-and-shadow"],
     "shadow": "shadow-shades"
+  },
+  {
+    "id": "onedoor",
+    "galaxy": "rooms",
+    "map": {"x": 2.8, "y": 3.5},
+    "name": {"en": "One Door Only", "de": "Nur eine Tür"},
+    "about": {"en": "Between two rooms there is only one opening, so the way is clear. How to get through each room is not: the box has glass, prisms and hot plates where you would want mirrors, and every room asks for a different one. Some rooms have no second door, and the light has to come out the way it went in.", "de": "Zwischen zwei Räumen gibt es nur eine Öffnung, der Weg ist also klar. Wie man durch jeden Raum kommt, ist es nicht: In der Kiste liegen Glas, Prismen und Heizplatten, wo man Spiegel bräuchte, und jeder Raum verlangt ein anderes Teil. Manche Räume haben keine zweite Tür, und das Licht muss wieder hinaus, wo es hereinkam."},
+    "parents": ["prismhouse"],
+    "levels": ["three-in-a-row", "no-mirror-in-the-house", "warm-rooms", "cul-de-sac", "lamp-in-the-doorway", "half-will-do", "crooked-house", "one-tool-each", "the-long-way-out"],
+    "shadow": "shadow-onedoor"
   }
 ]
