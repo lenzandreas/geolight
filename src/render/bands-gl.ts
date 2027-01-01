@@ -77,10 +77,12 @@ export class BandsGL {
 
   private static shared: BandsGL | null | undefined;
 
-  /** The shared instance, or null where WebGL (with full float precision for pixels) isn't available. */
+  /**
+   * The shared instance, or null where WebGL (with full float precision for pixels) isn't available. A browser may take
+   * the context away (an app in the background, a graphics driver reset): then it is made anew.
+   */
   static get(): BandsGL | null {
-    if (BandsGL.shared === undefined) BandsGL.shared = BandsGL.create();
-    if (BandsGL.shared?.gl.isContextLost()) return null;
+    if (BandsGL.shared === undefined || BandsGL.shared?.gl.isContextLost()) BandsGL.shared = BandsGL.create();
     return BandsGL.shared;
   }
 
