@@ -21,21 +21,11 @@ export function scenePicture(scene: SceneDef, cssW: number, label: string): HTML
     Object.assign(canvas.style, { maxWidth: '100%', height: 'auto' });
     const other = phase === 'day' ? 'night' : 'day';
     renderer.draw({
-      gridW: scene.w,
-      gridH: scene.h,
       pieces: phase ? inPhase(entities, phase) : entities,
       ...(phase ? { other: { phase: other, entities: entities.filter((e) => e.phase === other), trace: null } } : {}),
       trace: (phase && light.phases?.[phase]) || light,
       swings: scene.entities.some((e) => e.type === 'polCube'),
       statuses: new Map(((phase && result.phases?.[phase]) || result.targets).map((s) => [s.id, s])),
-      lockOf: () => 'fixed',
-      selectedId: null,
-      hoverId: null,
-      floating: null,
-      hint: null,
-      dropCell: null,
-      time: 0,
-      wonFor: -1,
     });
     return canvas;
   };

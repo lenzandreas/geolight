@@ -128,8 +128,3 @@ export function lightColor(theme: Theme, c: readonly number[]): [number, number,
 }
 
 export const rgba = (c: readonly number[], a: number): string => `rgba(${c[0] | 0}, ${c[1] | 0}, ${c[2] | 0}, ${a.toFixed(3)})`;
-
-/** Mask colour (e.g. a red sink) as a display colour. */
-export function maskColor(theme: Theme, mask: readonly number[]): [number, number, number] {
-  return lightColor(theme, mask);
-}

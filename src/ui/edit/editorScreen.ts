@@ -77,11 +77,9 @@ export class EditorScreen extends BoardScreen<EditorSession> {
   /* ---------- Drawing ---------- */
 
   protected draw({ now, optics, floating, shown, busy, still }: Frame): boolean {
-    const { gestures, session } = this;
+    const { gestures } = this;
     sound.sustain(voicesFor(optics, shown));
     this.renderer.draw({
-      gridW: session.level.grid.w,
-      gridH: session.level.grid.h,
       pieces: optics,
       trace: this.display.trace,
       swings: optics.some((e) => e.type === 'polCube'),
@@ -90,12 +88,10 @@ export class EditorScreen extends BoardScreen<EditorSession> {
       selectedId: gestures.draggedId ? null : this.selectedId,
       hoverId: gestures.hoverId,
       floating,
-      hint: null,
       dropCell: gestures.dropCell(),
       carriedId: gestures.carriedId,
       busy,
       time: still ? 0 : (now - this.t0) / 1000,
-      wonFor: -1,
     });
     return false;
   }

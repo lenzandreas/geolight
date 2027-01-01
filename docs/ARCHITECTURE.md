@@ -34,6 +34,8 @@ Each layer uses only those below it. Everything except `ui/`, `render/` and `aud
 ## Rendering and UI
 
 - An idle board costs nothing: frames run only while something changes or for 2.5 s after it. The board is three stacked canvases (base, light, pieces), each redrawn only when it changes; see `renderer.ts` for why.
+- `render/renderer.ts` only decides what to redraw when. `board.ts` draws the base, `light.ts` the light (with `sunlight.ts` and `glow.ts`), `drawers.ts` the pieces, `overlay.ts` what the play screen shows round them.
+- The base is a list of items, each with a key that holds everything its look depends on; a key that changes redraws it.
 - `ui/play/boardScreen.ts` is the board, tray, input and frame loop; the play screen (`gameScreen.ts`) and the editor (`edit/editorScreen.ts`) extend it. Pointer and keyboard act through `BoardControl`.
 - A tap on a source or target shows bars for its light (`ui/play/lightCard.ts`), with the axis chosen per level (`game/lightBars.ts`). Beams never show their power: working that out is the puzzle.
 - Portrait screens turn the board by 90°; input uses the same view transform.
@@ -45,7 +47,7 @@ Each layer uses only those below it. Everything except `ui/`, `render/` and `aud
 | To add… | Do this |
 | --- | --- |
 | a piece | an `EntityType` in `core/entities`, a drawer in `render/drawers.ts` (call `drawColourMark` if it has a colour), a name in `i18n`; for the tray also `PIECES` in `level/worlds.ts` |
-| a target kind | give its type a `status` (`core/targets.ts`) |
+| a target kind | give its type a `status` (`core/targets.ts`), and a symbol in `render/drawers.ts` for the other half of a day/night board |
 | new physics | an `Interaction` in `core/interactions.ts` |
 | a win condition | `registerGoal('name', rule)`, then `"goal": { "type": "name" }` in a level |
 | a level or world | [LEVELS.md](LEVELS.md), [LEVEL-DESIGN.md](LEVEL-DESIGN.md) |

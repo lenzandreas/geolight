@@ -7,7 +7,7 @@ import { centre } from '../../core/entities/shapes';
 import { wrapAngle, type Vec } from '../../core/math';
 import type { Entity } from '../../core/types';
 import type { Piece } from '../../game/session';
-import { Renderer } from '../../render/renderer';
+import { HANDLE_R } from '../../render/overlay';
 import { DEFAULT_ANGLE } from '../pieceIcon';
 import type { Camera } from './camera';
 import type { BoardControl } from './control';
@@ -157,8 +157,8 @@ export class Gestures {
     if (!sel || !control.session.canRotate(sel)) return null;
     const c = centre(sel);
     const a = (display.angleOf(sel) * Math.PI) / 180;
-    const hx = c.x + Math.cos(a) * Renderer.HANDLE_R;
-    const hy = c.y + Math.sin(a) * Renderer.HANDLE_R;
+    const hx = c.x + Math.cos(a) * HANDLE_R;
+    const hy = c.y + Math.sin(a) * HANDLE_R;
     return Math.hypot(w.x - hx, w.y - hy) < 0.3 ? sel : null;
   }
 

@@ -133,14 +133,11 @@ export class GameScreen extends BoardScreen<Session> {
 
   protected draw({ now, optics, floating, shown, busy, still }: Frame): boolean {
     const { phase, display, gestures } = this;
-    const { grid } = this.session.level;
-    const wonFor = this.wonAt === null ? -1 : (now - this.wonAt) / 1000;
+    const wonFor = this.wonAt === null ? null : (now - this.wonAt) / 1000;
     // Each ring holds its note at the level its meter shows, so sweeping a beam across it is heard.
     const pieces = phase ? inPhase(optics, phase) : optics;
     sound.sustain(voicesFor(pieces, shown));
     this.renderer.draw({
-      gridW: grid.w,
-      gridH: grid.h,
       pieces,
       ...(phase ? { other: { phase: otherHalf(phase), entities: optics.filter((e) => e.phase && e.phase !== phase), trace: PhaseSwitch.otherLight ? display.otherTrace : null } } : {}),
       trace: display.trace,
@@ -155,14 +152,14 @@ export class GameScreen extends BoardScreen<Session> {
       carriedId: gestures.carriedId,
       busy,
       time: still ? 0 : (now - this.t0) / 1000,
-      wonFor: still && wonFor >= 0 ? 0.6 : wonFor,
+      wonFor: still && wonFor !== null ? 0.6 : wonFor,
     });
     const drop = gestures.dropCell();
     const sel = this.selectedId ? this.session.get(this.selectedId) : null;
     const busyAt = drop ?? sel;
     this.lightCard.update({ optics, statuses: shown, phase, theme: phase === 'day' ? DAY : NIGHT, busyAt: busyAt ? { x: busyAt.x + 0.5, y: busyAt.y + 0.5 } : null });
     // The win and a hint's pulse.
-    return !still && ((wonFor >= 0 && wonFor < 4) || (!!this.hint && now < this.hint.until));
+    return !still && ((wonFor !== null && wonFor < 4) || (!!this.hint && now < this.hint.until));
   }
 
   hasLightAt(at: Vec): boolean {
