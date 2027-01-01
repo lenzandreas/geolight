@@ -360,3 +360,43 @@ What each level is about, so that changes to it keep the idea. For looking up si
 - `twice-through`: A lens against the mirrored wall works twice, like a dish of half the focal length, and pictures the pane right beside it, upside down. Trap: The lens between the pane and the ring, or at its usual distance: a dim ring.
 - `rainbow-come-back`: A lens reunites the rainbow, and the distance to the ring counts along the path, by way of the far wall. Trap: The lens between the grating and the ring, where hardly any light passes.
 - `crossed-rainbows`: Two rainbows cross in one cell, and a lens there turns both white again. Trap: One cell beside the crossing, one ring is full and the other half full.
+
+## Next Morning (`sunstones`)
+
+- `yesterdays-light`: Only the sunstone reaches the day ring, so the day ring is lit by last night. Trap: All the night's light to the sunstone: the day ring is right, the night ring dark.
+- `spare-mirror`: The last mirror leads the sunstone's light back into the moonstone, and the ring gets a third instead of a quarter. Trap: The two other pieces alone: 81 %.
+- `on-credit`: The day door is paid with last night's light, so it is shut on the first day. Trap: The best try without that loan stops at 83 % of the day ring.
+- `late-riser`: The second moonstone is fed by the sunstone alone and shines from the second night on. Trap: Nearly right twice over: a night ring at 95 %, or the day ring at 54 %.
+- `early-alarm`: The alarm stands in the sunstone's road, so a mirror has to turn its beam away first. Trap: The alarm is quiet, but the day ring stops at 72 or 83 %.
+- `homing-blue`: Only blue finds its way back to the stone, past the colour mirror, and only so the blue ring is full. Trap: Without the return: 93 %.
+- `small-square`: Four pieces in a square of two by two: the light goes round, and the moonstone holds more than the laser gives. Trap: Without the whole round the night ring stops at 88 %.
+- `day-after-tomorrow`: Moonstone, sunstone, moonstone, sunstone: the light is handed on for two days. Trap: 72 % with the chain not yet closed.
+- `perpetual-calendar`: Five pieces, and every one works in both halves.
+- `shadow-sunstones`: The night lights the ceiling and fills the sunstone, which lights the wall twice the next morning.
+
+## Coloured Shadows (`shades`)
+
+- `crossed-shadows`: One shade where the lines from the blue lamp to the yellow ring and from the red lamp to the cyan ring cross. Trap: In front of one of the two rings: the other stays spoiled.
+- `one-for-four`: One shade, the shadows of three lamps, four rings.
+- `lid-on-red`: The mirror right above the red lamp is its lid, and it also brings blue to the magenta ring, which the red lamp hides from the blue one. Trap: Without it that ring has no blue at all.
+- `robin-hood`: The lens takes red from two rings and gives it to the magenta one. Trap: Without it: two rings spoiled and the third at 51 %.
+- `window-for-blue`: The blue pane is a shade for red and green that lets one colour through. Trap: The shade in its place: the blue is gone too.
+- `borrowed-red`: The mirror is a shade for two rings and adds red to the yellow one. Trap: A shade in its place: the yellow ring stops at 91 %.
+- `a-touch-of-red`: The lens brings red to the yellow ring that has none; one shade cleans four rings, the other the red one. Trap: Without the lens that ring stays dark.
+- `green-is-missing`: The mirror brings green to the cyan ring, and its shadow keeps blue from two others. Trap: The mirror aimed at the cyan ring only: two rings keep their blue.
+- `five-complaints`: The lens brings red to the yellow ring, blue to the blue one, and keeps red from it. Trap: Without it the yellow ring has no red at all.
+- `more-blue-less-blue`: Mirror and yellow pane stand side by side: one brings blue to two magenta rings, the other keeps it from a green one. Trap: Without the mirror: 53 and 97 %.
+- `shadow-shades`: Two shades, three lamps, and a picture made of what is left.
+
+## One Door Only (`onedoor`)
+
+- `three-in-a-row`: The prism is the corner, and the pane stands in front of the next door and throws the light up behind it. Trap: The pane beside the ring: one colour misses (74 %).
+- `no-mirror-in-the-house`: The prism leaves the light beside the middle of its cell, just where a pane turns it round the corner. Trap: The last prism further down: one colour misses (74 %).
+- `warm-rooms`: The hot plates take the light slantwise through the first door, so the pane can send it level. Trap: The second plate in the last room: one colour misses (74 %).
+- `cul-de-sac`: The colour mirror of the light's own colour is a plain mirror, and it stands in the room without an exit: the light crosses the middle room twice and meets the pane only on the way back. Trap: Turned in the middle room: a guard wakes.
+- `lamp-in-the-doorway`: Prism and pane turn the light round in two corners; it comes back beside the lamp, on a slant. Trap: The pane square to its corner: the light comes back level, and the second pane sends it past the ring.
+- `half-will-do`: The splitter is the only mirror, so its other half has to end in a wall. Trap: The hot plate below the last door: one colour misses (74 %).
+- `crooked-house`: The hot plate slants the light at once, two panes lead it over the top, and two prisms bring it down and out. Trap: A prism in the first corner: one colour misses (74 %).
+- `one-tool-each`: The colour mirror is a mirror, prism and pane are corners, the hot plate leads past the door post. Trap: A prism in the second corner too: straight down, and the next door is out of reach.
+- `the-long-way-out`: As in `lamp-in-the-doorway`, but the second pane is needed upstairs: the other prism turns the slanted light straight up. Trap: Both panes downstairs: one colour arrives (37 %).
+- `shadow-onedoor`: The pane tilts the light onto a splitter that lies flat: one half goes up, the other down.

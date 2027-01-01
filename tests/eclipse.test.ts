@@ -94,3 +94,31 @@ describe('day/night boards', () => {
     expect(parseLevel(level({ dayNight: true }, { phase: 'day' })).dayNight).toBe(true);
   });
 });
+
+describe('sunstones', () => {
+  it('catch light by night only and send half of it out by day', () => {
+    const sunstone = ent('sunstone', 4, 0, 0);
+    const ring = ent('sink', 8, 0, 0, 'day', { required: 0.49 });
+    const fed = trace([ent('laser', 0, 3), ent('moonstone', 4, 3, 270), sunstone, ring], opts);
+    expect(total(fed.phases!.night.kept!.get(sunstone.id))).toBeCloseTo(1, 6);
+    expect(total(fed.phases!.day.received.get(ring.id))).toBeCloseTo(0.5, 6);
+    // Light that falls on it by day is lost.
+    const byDay = trace([ent('laser', 4, 5, 270), sunstone, ring], opts);
+    expect(total(byDay.phases!.night.kept!.get(sunstone.id))).toBe(0);
+    expect(total(byDay.phases!.day.received.get(ring.id))).toBe(0);
+  });
+
+  it('light that goes round from day to night to day adds up until it settles', () => {
+    // The moonstone's beam feeds the sunstone, whose beam comes back to the moonstone: 1 + 1/2 + 1/4 + ... = 2.
+    const moonstone = ent('moonstone', 4, 3, 0);
+    const t = trace([ent('laser', 0, 3), moonstone, ent('sunstone', 8, 3, 180)], opts);
+    expect(total(t.phases!.day.kept!.get(moonstone.id))).toBeCloseTo(2, 4);
+  });
+
+  it('a night door that only the light behind it could open stays shut', () => {
+    const cell: Entity = { ...ent('photocell', 8, 0, 0, undefined, { required: 0.1 }), id: 'cell' };
+    const scene = [ent('laser', 0, 3), ent('moonstone', 4, 3, 0), ent('gate', 6, 3, 0, undefined, { w: 1, h: 1, by: 'cell' }), ent('sunstone', 8, 3, 270), cell];
+    const t = trace(scene, opts);
+    expect(t.phases!.night.open.size + t.phases!.day.open.size).toBe(0);
+  });
+});

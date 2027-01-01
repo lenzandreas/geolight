@@ -537,5 +537,37 @@
     "parents": ["wrongtools", "crystal"],
     "levels": ["two-clerks", "front-and-back", "delivery-refused", "return-post", "opposite-ways", "one-envelope", "misdelivered", "no-rainbow-today", "tradesmens-entrance"],
     "shadow": "shadow-sorting"
+  },
+  {
+    "id": "sunstones",
+    "galaxy": "eclipse",
+    "map": {"x": -2.5, "y": -0.6},
+    "name": {"en": "Next Morning", "de": "Am nächsten Morgen"},
+    "about": {"en": "Sunstones catch light by night and give half of it back by day, so the night pays for the next morning. The light goes round from day to night to day, and what comes back adds up: a ring can get a third out of two halves.", "de": "Sonnensteine fangen nachts Licht ein und geben am Tag die Hälfte davon zurück, also bezahlt die Nacht den nächsten Morgen. Das Licht läuft vom Tag in die Nacht und wieder in den Tag, und was zurückkommt, zählt dazu: So bekommt ein Ring aus zwei Hälften ein Drittel."},
+    "extra": "dichroic",
+    "parents": ["tides"],
+    "levels": ["yesterdays-light", "spare-mirror", "on-credit", "late-riser", "early-alarm", "homing-blue", "small-square", "day-after-tomorrow", "perpetual-calendar"],
+    "shadow": "shadow-sunstones"
+  },
+  {
+    "id": "shades",
+    "galaxy": "glow",
+    "map": {"x": 3.2, "y": 3},
+    "name": {"en": "Coloured Shadows", "de": "Bunte Schatten"},
+    "about": {"en": "Red, green and blue lamps light the whole board, so every ring is bright from the start and nearly all of them in the wrong colour. The answer is to take light away: where blue's shadow falls it is yellow. Every piece casts shadows, and a pane casts them for some colours only.", "de": "Rote, grüne und blaue Lampen beleuchten das ganze Brett. Jeder Ring ist von Anfang an hell, aber fast alle in der falschen Farbe. Die Lösung ist, Licht wegzunehmen: Wo der Schatten von Blau hinfällt, ist es gelb. Jedes Teil wirft Schatten, und eine Scheibe wirft sie nur für manche Farben."},
+    "object": "blocker",
+    "parents": ["beacons"],
+    "levels": ["crossed-shadows", "one-for-four", "lid-on-red", "robin-hood", "window-for-blue", "borrowed-red", "a-touch-of-red", "green-is-missing", "five-complaints", "more-blue-less-blue"],
+    "shadow": "shadow-shades"
+  },
+  {
+    "id": "onedoor",
+    "galaxy": "rooms",
+    "map": {"x": 2.8, "y": 3.5},
+    "name": {"en": "One Door Only", "de": "Nur eine Tür"},
+    "about": {"en": "Between two rooms there is only one opening, so the way is clear. How to get through each room is not: the box has glass, prisms and hot plates where you would want mirrors, and every room asks for a different one. Some rooms have no second door, and the light has to come out the way it went in.", "de": "Zwischen zwei Räumen gibt es nur eine Öffnung, der Weg ist also klar. Wie man durch jeden Raum kommt, ist es nicht: In der Kiste liegen Glas, Prismen und Heizplatten, wo man Spiegel bräuchte, und jeder Raum verlangt ein anderes Teil. Manche Räume haben keine zweite Tür, und das Licht muss wieder hinaus, wo es hereinkam."},
+    "parents": ["prismhouse"],
+    "levels": ["three-in-a-row", "no-mirror-in-the-house", "warm-rooms", "cul-de-sac", "lamp-in-the-doorway", "half-will-do", "crooked-house", "one-tool-each", "the-long-way-out"],
+    "shadow": "shadow-onedoor"
   }
 ]

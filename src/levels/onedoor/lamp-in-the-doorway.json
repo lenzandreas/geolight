@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "id": "lamp-in-the-doorway",
+  "name": { "en": "Lamp in the Doorway", "de": "Die Lampe in der Tür" },
+  "intro": { "en": "Somebody left the lamp standing in the doorway, and it looks into the wrong room.", "de": "Jemand hat die Lampe in der Tür stehen lassen, und sie schaut in den falschen Raum." },
+  "grid": { "w": 13, "h": 11 },
+  "par": 3,
+  "entities": [
+    { "type": "laser", "x": 6, "y": 6, "angle": 0 },
+    { "type": "wall", "x": 0, "y": 0, "params": { "w": 1, "h": 11 } },
+    { "type": "wall", "x": 6, "y": 0, "params": { "w": 7, "h": 6 } },
+    { "type": "wall", "x": 1, "y": 5, "params": { "w": 2, "h": 1 } },
+    { "type": "wall", "x": 4, "y": 5, "params": { "w": 2, "h": 1 } },
+    { "type": "wall", "x": 6, "y": 9, "params": { "w": 1, "h": 2 } },
+    { "type": "sink", "x": 4, "y": 3, "params": { "required": 0.9 } }
+  ],
+  "inventory": [
+    { "type": "prism", "count": 1 },
+    { "type": "block", "count": 2 }
+  ],
+  "solution": [
+    { "type": "prism", "x": 10, "y": 6, "angle": 15 },
+    { "type": "block", "x": 10, "y": 10, "angle": 60 },
+    { "type": "block", "x": 3, "y": 6, "angle": 75 }
+  ]
+}

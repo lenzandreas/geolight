@@ -19,7 +19,7 @@ Each layer uses only those below it. Everything except `ui/`, `render/` and `aud
 
 - Everything on the board is an **Entity**; what it does comes from its registered **EntityType**. The engine checks no type names.
 - **Light** is power per R/G/B channel plus an optional polarization axis.
-- The **tracer** is a pure function: board in, segments and received light out. Gates and glow stones are solved by tracing again until nothing changes. Day and night are traced apart and merged; `phases` keeps each half.
+- The **tracer** is a pure function: board in, segments and received light out. Gates and glow stones are solved by tracing again until nothing changes. Day and night are traced apart and merged, over and over where a sunstone carries light from the night into the next day; `phases` keeps each half.
 - **Diffuse light** is made of tubes, not lines (`Ray.tube`), so amounts don't depend on the number of rays.
 - **Targets** turn received light into a status, **rules** turn statuses into a win.
 

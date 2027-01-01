@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "id": "robin-hood",
+  "name": { "en": "Robin Hood", "de": "Robin Hood" },
+  "intro": { "en": "Two rings have too much red, one has too little.", "de": "Zwei Ringe haben zu viel Rot, einer hat zu wenig." },
+  "rotationStep": 45,
+  "grid": { "w": 9, "h": 7 },
+  "par": 2,
+  "entities": [
+    { "id": "lamp1", "type": "bulb", "x": 0, "y": 5, "params": { "color": "red", "power": 3 } },
+    { "id": "lamp2", "type": "bulb", "x": 0, "y": 0, "params": { "color": "green", "power": 3 } },
+    { "id": "lamp3", "type": "bulb", "x": 7, "y": 0, "params": { "color": "blue", "power": 3 } },
+    { "id": "ring1", "type": "sink", "x": 8, "y": 2, "params": { "color": "blue", "strict": true, "required": 0.09 } },
+    { "id": "ring2", "type": "sink", "x": 4, "y": 0, "params": { "color": "cyan", "strict": true, "each": true, "required": 0.1 } },
+    { "id": "ring3", "type": "sink", "x": 6, "y": 2, "params": { "color": "magenta", "strict": true, "each": true, "required": 0.18 } },
+    { "id": "ring4", "type": "sink", "x": 0, "y": 2, "params": { "color": "yellow", "strict": true, "each": true, "required": 0.134 } }
+  ],
+  "inventory": [
+    { "type": "lens", "count": 1 },
+    { "type": "blocker", "count": 1 }
+  ],
+  "solution": [
+    { "type": "lens", "x": 2, "y": 4, "angle": 135 },
+    { "type": "blocker", "x": 3, "y": 1, "angle": 0 }
+  ]
+}

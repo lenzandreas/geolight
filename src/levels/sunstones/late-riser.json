@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "id": "late-riser",
+  "name": { "en": "Late Riser", "de": "Spätaufsteher" },
+  "intro": { "en": "One of the moonstones sleeps through the first night.", "de": "Einer der Mondsteine verschläft die erste Nacht." },
+  "dayNight": true,
+  "rotationStep": 45,
+  "grid": { "w": 7, "h": 5 },
+  "par": 4,
+  "entities": [
+    { "id": "laser1", "type": "laser", "x": 2, "y": 4, "angle": 0 },
+    { "id": "moon1", "type": "moonstone", "x": 4, "y": 4, "angle": 270 },
+    { "id": "moon2", "type": "moonstone", "x": 5, "y": 2, "angle": 180 },
+    { "id": "sun1", "type": "sunstone", "x": 6, "y": 0, "angle": 90 },
+    { "id": "ring1", "type": "sink", "x": 3, "y": 0, "phase": "day", "params": { "required": 0.462 } },
+    { "id": "ring2", "type": "sink", "x": 1, "y": 2, "phase": "night", "params": { "required": 0.065 } },
+    { "id": "ring3", "type": "sink", "x": 5, "y": 0, "phase": "night", "params": { "required": 0.264 } }
+  ],
+  "inventory": [
+    { "type": "mirror", "count": 2 },
+    { "type": "splitter", "count": 2 }
+  ],
+  "solution": [
+    { "type": "mirror", "x": 4, "y": 1, "angle": 45 },
+    { "type": "mirror", "x": 6, "y": 1, "angle": 45 },
+    { "type": "splitter", "x": 5, "y": 1, "angle": 45 },
+    { "type": "splitter", "x": 3, "y": 4, "angle": 45 }
+  ]
+}

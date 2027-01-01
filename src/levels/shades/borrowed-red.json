@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "id": "borrowed-red",
+  "name": { "en": "Borrowed Red", "de": "Geliehenes Rot" },
+  "intro": { "en": "Every colour that falls in the wrong place might be missing in another.", "de": "Jede Farbe, die am falschen Ort landet, fehlt vielleicht an einem anderen." },
+  "rotationStep": 45,
+  "grid": { "w": 9, "h": 6 },
+  "par": 3,
+  "entities": [
+    { "id": "lamp1", "type": "bulb", "x": 8, "y": 4, "params": { "color": "red", "power": 3 } },
+    { "id": "lamp2", "type": "bulb", "x": 4, "y": 5, "params": { "color": "green", "power": 3 } },
+    { "id": "lamp3", "type": "bulb", "x": 4, "y": 0, "params": { "color": "blue", "power": 3 } },
+    { "id": "ring1", "type": "sink", "x": 7, "y": 0, "params": { "color": "cyan", "strict": true, "each": true, "required": 0.068 } },
+    { "id": "ring2", "type": "sink", "x": 8, "y": 1, "params": { "color": "cyan", "strict": true, "each": true, "required": 0.07 } },
+    { "id": "ring3", "type": "sink", "x": 2, "y": 5, "params": { "color": "yellow", "strict": true, "each": true, "required": 0.088 } },
+    { "id": "ring4", "type": "sink", "x": 0, "y": 1, "params": { "color": "blue", "strict": true, "required": 0.048 } },
+    { "id": "ring5", "type": "sink", "x": 1, "y": 3, "params": { "color": "cyan", "strict": true, "each": true, "required": 0.078 } }
+  ],
+  "inventory": [
+    { "type": "mirror", "count": 1 },
+    { "type": "blocker", "count": 2 }
+  ],
+  "solution": [
+    { "type": "mirror", "x": 2, "y": 3, "angle": 45 },
+    { "type": "blocker", "x": 3, "y": 2, "angle": 0 },
+    { "type": "blocker", "x": 8, "y": 3, "angle": 0 }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "id": "window-for-blue",
+  "name": { "en": "Window for Blue", "de": "Ein Fenster für Blau" },
+  "intro": { "en": "A blue pane is a shade too, for everyone but blue.", "de": "Auch eine blaue Scheibe wirft Schatten, nur nicht für Blau." },
+  "rotationStep": 45,
+  "grid": { "w": 8, "h": 6 },
+  "par": 2,
+  "entities": [
+    { "id": "lamp1", "type": "bulb", "x": 7, "y": 5, "params": { "color": "red", "power": 3 } },
+    { "id": "lamp2", "type": "bulb", "x": 2, "y": 5, "params": { "color": "green", "power": 3 } },
+    { "id": "lamp3", "type": "bulb", "x": 5, "y": 5, "params": { "color": "blue", "power": 3 } },
+    { "id": "ring1", "type": "sink", "x": 2, "y": 0, "params": { "color": "cyan", "strict": true, "each": true, "required": 0.068 } },
+    { "id": "ring2", "type": "sink", "x": 0, "y": 0, "params": { "color": "green", "strict": true, "required": 0.037 } },
+    { "id": "ring3", "type": "sink", "x": 4, "y": 1, "params": { "color": "blue", "strict": true, "required": 0.048 } },
+    { "id": "ring4", "type": "sink", "x": 5, "y": 0, "params": { "color": "magenta", "strict": true, "each": true, "required": 0.074 } }
+  ],
+  "inventory": [
+    { "type": "blocker", "count": 1 },
+    { "type": "filter", "count": 1, "params": { "color": "blue" } }
+  ],
+  "solution": [
+    { "type": "blocker", "x": 3, "y": 3, "angle": 0 },
+    { "type": "filter", "params": { "color": "blue" }, "x": 6, "y": 4, "angle": 0 }
+  ]
+}

@@ -30,7 +30,7 @@ interface DrawContext {
   open?: boolean;
   /** Lasers on a day/night board: it is night, so they are off. */
   off?: boolean;
-  /** Glow stones and moonstones: the light they caught (moonstones: by day). */
+  /** Stones that hold light: what they caught (moonstones by day, sunstones by night). */
   caught?: readonly number[];
 }
 
@@ -789,6 +789,38 @@ registerDrawer('moonstone', (e, { ctx, theme, time, caught }) => {
     ctx.fillStyle = rgba(on > 0 ? col : theme.moon, 0.95);
     ctx.fill();
     if (held > 0) drawColourMark(ctx, -0.06, 0, 0.26, caught!);
+  });
+});
+
+registerDrawer('sunstone', (e, { ctx, theme, time, caught }) => {
+  // The moonstone's counterpart: amber, angular, a ring of sun rays round its rim instead of the crescent, and the
+  // same arrow tip where its beam will leave.
+  const held = caught ? caught[0] + caught[1] + caught[2] : 0;
+  const col = held > 0 ? lightColor(theme, [caught![0], caught![1], caught![2]]) : theme.sun;
+  const on = Math.min(1, Math.sqrt(held));
+  const c = centre(e);
+  if (on > 0) softGlow(ctx, c.x, c.y, 0.55 * (1 + Math.sin(time() * 1.1) * 0.03), col, 0.45 * on);
+  local(e, ctx, () => {
+    const around = (n: number, r: (i: number) => number) => Array.from({ length: n }, (_, i) => ({ x: Math.cos((i / n) * Math.PI * 2) * r(i), y: Math.sin((i / n) * Math.PI * 2) * r(i) }));
+    poly(ctx, around(8, () => 0.3));
+    ctx.fillStyle = 'rgba(94, 58, 24, 0.95)';
+    ctx.fill();
+    ctx.fillStyle = rgba(col, 0.12 + 0.6 * on);
+    ctx.fill();
+    ctx.strokeStyle = rgba(theme.sun, 0.85);
+    ctx.lineWidth = 0.03;
+    ctx.stroke();
+    poly(ctx, around(16, (i) => (i % 2 ? 0.14 : 0.23)));
+    ctx.fillStyle = on > 0 ? rgba([255, 255, 255], 0.55 + 0.4 * on) : rgba(theme.sun, 0.7);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(0.33, -0.09);
+    ctx.lineTo(0.45, 0);
+    ctx.lineTo(0.33, 0.09);
+    ctx.closePath();
+    ctx.fillStyle = rgba(on > 0 ? col : theme.sun, 0.95);
+    ctx.fill();
+    if (held > 0) drawColourMark(ctx, 0, 0, 0.26, caught!);
   });
 });
 

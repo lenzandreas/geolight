@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "three-in-a-row",
+  "name": { "en": "Three in a Row", "de": "Drei hintereinander" },
+  "intro": { "en": "Three rooms, one door from each to the next. The way is clear. The box is less so.", "de": "Drei Räume, von jedem eine Tür in den nächsten. Der Weg ist klar. Die Kiste weniger." },
+  "grid": { "w": 21, "h": 7 },
+  "par": 2,
+  "entities": [
+    { "type": "laser", "x": 4, "y": 0, "angle": 90 },
+    { "type": "wall", "x": 7, "y": 0, "params": { "w": 1, "h": 5 } },
+    { "type": "wall", "x": 14, "y": 0, "params": { "w": 1, "h": 5 } },
+    { "type": "wall", "x": 7, "y": 6 },
+    { "type": "wall", "x": 14, "y": 6 },
+    { "type": "sink", "x": 17, "y": 3, "params": { "required": 0.9 } }
+  ],
+  "inventory": [
+    { "type": "prism", "count": 1 },
+    { "type": "block", "count": 1 }
+  ],
+  "solution": [
+    { "type": "prism", "x": 4, "y": 5, "angle": 75 },
+    { "type": "block", "x": 13, "y": 5, "angle": 75 }
+  ]
+}

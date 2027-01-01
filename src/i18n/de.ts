@@ -232,6 +232,7 @@ export const de: Strings = {
   piece_diffuser: 'Milchglas',
   piece_phosphor: 'Leuchtstein',
   piece_moonstone: 'Mondstein',
+  piece_sunstone: 'Sonnenstein',
   piece_fibre: 'Glasfaser',
   piece_slit: 'Spalt',
   shadowLevel: 'Schattenlevel',

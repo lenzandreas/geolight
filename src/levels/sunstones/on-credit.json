@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "id": "on-credit",
+  "name": { "en": "On Credit", "de": "Auf Kredit" },
+  "intro": { "en": "On the first day the door stays shut. Nobody has paid for it yet.", "de": "Am ersten Tag bleibt das Tor zu. Noch hat niemand dafür bezahlt." },
+  "dayNight": true,
+  "rotationStep": 45,
+  "grid": { "w": 7, "h": 5 },
+  "par": 4,
+  "entities": [
+    { "id": "laser1", "type": "laser", "x": 1, "y": 4, "angle": 0 },
+    { "id": "moon1", "type": "moonstone", "x": 2, "y": 4, "angle": 270 },
+    { "id": "sun1", "type": "sunstone", "x": 3, "y": 3, "angle": 270 },
+    { "id": "key1", "type": "photocell", "x": 1, "y": 0, "params": { "required": 0.074 } },
+    { "id": "gate1", "type": "gate", "x": 5, "y": 1, "params": { "w": 1, "h": 1, "by": "key1" } },
+    { "id": "ring1", "type": "sink", "x": 6, "y": 1, "phase": "day", "params": { "required": 0.15 } },
+    { "id": "ring2", "type": "sink", "x": 1, "y": 1, "phase": "night", "params": { "required": 0.12 } }
+  ],
+  "inventory": [
+    { "type": "splitter", "count": 3 },
+    { "type": "mirror", "count": 1 }
+  ],
+  "solution": [
+    { "type": "splitter", "x": 2, "y": 0, "angle": 45 },
+    { "type": "mirror", "x": 3, "y": 0, "angle": 135 },
+    { "type": "splitter", "x": 2, "y": 3, "angle": 45 },
+    { "type": "splitter", "x": 3, "y": 1, "angle": 45 }
+  ]
+}

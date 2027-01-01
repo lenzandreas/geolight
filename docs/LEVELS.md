@@ -56,6 +56,7 @@ Levels are `src/levels/<world>/<id>.json`; the order and the world tree are in `
 | `heater` | Hot plate facing `angle`: a full pass through the cell in front of it turns light 15° away from the plate. A plate on the other side undoes the turn. The plate absorbs. Turns by 90° only |
 | `phosphor` | Glow stone. `color` (`green`), `eff` (1), `rays` (90): catches light like a ring and shines all round in its colour with the caught light bluer than that; the rest is lost. Can't be turned |
 | `moonstone` | Day/night boards only: catches all light by day and sends it out by night as one unpolarized beam along `angle`. Always `fixed` |
+| `sunstone` | Day/night boards only: the other way round. Catches light by night and sends half of it out by day; dark on the first morning. Always `fixed` |
 | `fibre` | One end of a glass fibre. `to`: the other end's `id` (each names the other). Light into its mouth (the side `angle` faces) leaves the other end, all of it, as one unpolarized beam; light from behind is lost. Works both ways. A level feature, not for the tray; `"lock": "rotate"` lets the player aim an end |
 | `blocker` | Shade. `size` (0.56) |
 | `photocell` | `required` (0.1): powered once it gets this much light |

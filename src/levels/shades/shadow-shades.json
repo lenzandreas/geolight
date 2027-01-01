@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "shadow-shades",
+  "name": { "en": "Stained Wall", "de": "Bunte Wand" },
+  "intro": { "en": "Where blue is missing the wall turns yellow. Where green is missing as well, it turns red.", "de": "Wo der Wand das Blau fehlt, wird sie gelb. Fehlt auch noch das Grün, wird sie rot." },
+  "rotationStep": 90,
+  "grid": { "w": 11, "h": 7 },
+  "entities": [
+    { "id": "lamp1", "type": "bulb", "x": 2, "y": 6, "params": { "color": "red", "power": 8 } },
+    { "id": "lamp2", "type": "bulb", "x": 5, "y": 6, "params": { "color": "green", "power": 8 } },
+    { "id": "lamp3", "type": "bulb", "x": 8, "y": 6, "params": { "color": "blue", "power": 8 } },
+    { "type": "screen", "x": 0, "y": 0, "angle": 90, "params": { "pattern": "yywwyrywwcb", "need": 0.09 } }
+  ],
+  "inventory": [
+    { "type": "blocker", "count": 2 }
+  ],
+  "solution": [
+    { "type": "blocker", "x": 5, "y": 4, "angle": 0 },
+    { "type": "blocker", "x": 7, "y": 4, "angle": 0 }
+  ]
+}

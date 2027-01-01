@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "id": "perpetual-calendar",
+  "name": { "en": "Perpetual Calendar", "de": "Ewiger Kalender" },
+  "intro": { "en": "Five pieces close together, and none of them ever has time off.", "de": "Fünf Teile dicht beieinander, und keines hat jemals frei." },
+  "dayNight": true,
+  "rotationStep": 45,
+  "grid": { "w": 6, "h": 5 },
+  "par": 5,
+  "entities": [
+    { "id": "laser1", "type": "laser", "x": 4, "y": 0, "angle": 90 },
+    { "id": "moon1", "type": "moonstone", "x": 1, "y": 4, "angle": 180 },
+    { "id": "sun1", "type": "sunstone", "x": 3, "y": 2, "angle": 90 },
+    { "id": "ring1", "type": "sink", "x": 3, "y": 4, "phase": "day", "params": { "required": 0.284 } },
+    { "id": "ring2", "type": "sink", "x": 4, "y": 1, "phase": "night", "params": { "required": 0.071 } },
+    { "id": "ring3", "type": "sink", "x": 5, "y": 2, "phase": "day", "params": { "required": 0.462 } }
+  ],
+  "inventory": [
+    { "type": "mirror", "count": 3 },
+    { "type": "splitter", "count": 2 }
+  ],
+  "solution": [
+    { "type": "mirror", "x": 4, "y": 3, "angle": 45 },
+    { "type": "splitter", "x": 4, "y": 2, "angle": 135 },
+    { "type": "mirror", "x": 0, "y": 3, "angle": 45 },
+    { "type": "splitter", "x": 3, "y": 3, "angle": 45 },
+    { "type": "mirror", "x": 0, "y": 4, "angle": 135 }
+  ]
+}

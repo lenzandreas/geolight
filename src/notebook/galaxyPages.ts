@@ -132,8 +132,8 @@ export const GALAXY_PAGES: GalaxyPage[] = [
     galaxy: 'eclipse',
     law: { en: 'Save light by day, spend it at night', de: 'Tags Licht sparen, nachts ausgeben' },
     text: {
-      en: 'Every board has a day and a night, and one layout has to solve both. Lasers shine by day only. A moonstone gathers the light that falls on it by day and sends it out at night as one beam, the way its tip points.',
-      de: 'Jedes Feld hat einen Tag und eine Nacht, und ein Aufbau muss für beide reichen. Laser leuchten nur am Tag. Ein Mondstein sammelt am Tag das Licht, das auf ihn fällt, und schickt es nachts als einen Strahl hinaus, dorthin, wohin seine Spitze zeigt.',
+      en: 'Every board has a day and a night, and one layout has to solve both. Lasers shine by day only. A moonstone gathers the light that falls on it by day and sends it out at night as one beam, the way its tip points. A sunstone does the opposite: it gathers light at night and gives back half of it the next day.',
+      de: 'Jedes Feld hat einen Tag und eine Nacht, und ein Aufbau muss für beide reichen. Laser leuchten nur am Tag. Ein Mondstein sammelt am Tag das Licht, das auf ihn fällt, und schickt es nachts als einen Strahl hinaus, dorthin, wohin seine Spitze zeigt. Ein Sonnenstein macht es umgekehrt: Er sammelt nachts Licht und gibt am nächsten Tag die Hälfte davon zurück.',
     },
     wild: {
       en: 'The glowing stars on a bedroom ceiling do much the same: they soak up light while the lamp is on and give it back in the dark.',
