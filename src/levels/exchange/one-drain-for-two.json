@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "id": "one-drain-for-two",
+  "name": {"en": "One Drain for Two", "de": "Ein Abfluss für zwei"},
+  "intro": {
+    "en": "Two beams carry more than their places can use, and there is only one colour mirror. It has two sides.",
+    "de": "Zwei Strahlen bringen mehr mit, als an ihren Plätzen gebraucht wird, und es gibt nur einen Farbspiegel. Er hat zwei Seiten."
+  },
+  "grid": {"w": 9, "h": 7},
+  "rotationStep": 45,
+  "par": 3,
+  "entities": [
+    {"type": "laser", "x": 0, "y": 1, "angle": 0, "params": {"color": "magenta"}},
+    {"type": "laser", "x": 0, "y": 3, "angle": 0, "params": {"color": "magenta"}},
+    {"type": "laser", "x": 0, "y": 5, "angle": 0, "params": {"color": "yellow"}},
+    {"type": "laser", "x": 1, "y": 6, "angle": 270, "params": {"color": "yellow"}},
+    {"type": "laser", "x": 3, "y": 6, "angle": 270, "params": {"color": "cyan"}},
+    {"type": "laser", "x": 5, "y": 6, "angle": 270},
+    {"type": "laser", "x": 7, "y": 6, "angle": 270, "params": {"color": "green"}},
+    {"type": "sensor", "x": 8, "y": 1},
+    {"type": "sink", "x": 8, "y": 3, "params": {"color": "magenta", "strict": true, "each": true, "required": 0.93}},
+    {"type": "sink", "x": 8, "y": 5, "params": {"color": "green", "strict": true, "required": 0.93}},
+    {"type": "sink", "x": 1, "y": 0, "params": {"color": "yellow", "strict": true, "each": true, "required": 0.93}},
+    {"type": "sink", "x": 3, "y": 0, "params": {"color": "magenta", "strict": true, "each": true, "required": 0.93}},
+    {"type": "sink", "x": 5, "y": 0, "params": {"color": "red", "strict": true, "required": 0.31}},
+    {"type": "sink", "x": 7, "y": 0, "params": {"color": "yellow", "strict": true, "each": true, "required": 0.93}}
+  ],
+  "inventory": [
+    {"type": "dichroic", "count": 1, "params": {"color": "cyan"}},
+    {"type": "mirror", "count": 2}
+  ],
+  "solution": [
+    {"type": "mirror", "x": 7, "y": 5, "angle": 45},
+    {"type": "mirror", "x": 3, "y": 1, "angle": 45},
+    {"type": "dichroic", "params": {"color": "cyan"}, "x": 5, "y": 1, "angle": 135}
+  ]
+}

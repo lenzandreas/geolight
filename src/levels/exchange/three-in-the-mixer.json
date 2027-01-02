@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "id": "three-in-the-mixer",
+  "name": {"en": "Three in the Mixer", "de": "Drei im Mixer"},
+  "intro": {
+    "en": "The bolted splitter has two ways in, but the big white ring needs three colours from it.",
+    "de": "Der festgeschraubte Strahlteiler hat zwei Eingänge, der große weiße Ring braucht aber drei Farben von ihm."
+  },
+  "grid": {"w": 9, "h": 9},
+  "rotationStep": 45,
+  "par": 3,
+  "entities": [
+    {"type": "laser", "x": 0, "y": 2, "angle": 0, "params": {"color": "green"}},
+    {"type": "laser", "x": 0, "y": 4, "angle": 0, "params": {"color": "green"}},
+    {"type": "laser", "x": 0, "y": 6, "angle": 0, "params": {"color": "blue"}},
+    {"type": "laser", "x": 2, "y": 8, "angle": 270, "params": {"color": "red"}},
+    {"type": "laser", "x": 4, "y": 8, "angle": 270, "params": {"color": "blue"}},
+    {"type": "laser", "x": 6, "y": 8, "angle": 270, "params": {"color": "red"}},
+    {"type": "sink", "x": 8, "y": 2, "params": {"color": "magenta", "strict": true, "each": true, "required": 0.93}},
+    {"type": "sensor", "x": 8, "y": 4},
+    {"type": "sink", "x": 8, "y": 6, "params": {"color": "blue", "strict": true, "required": 0.93}},
+    {"type": "sink", "x": 2, "y": 0, "params": {"color": "green", "strict": true, "required": 0.93}},
+    {"type": "sink", "x": 4, "y": 0, "params": {"color": "white", "each": true, "required": 1.39}},
+    {"type": "sink", "x": 6, "y": 0, "params": {"color": "red", "strict": true, "required": 0.93}},
+    {"type": "splitter", "x": 4, "y": 2, "angle": 45}
+  ],
+  "inventory": [
+    {"type": "dichroic", "count": 1, "params": {"color": "red"}},
+    {"type": "filter", "count": 1, "params": {"color": "magenta"}},
+    {"type": "mirror", "count": 1}
+  ],
+  "solution": [
+    {"type": "mirror", "x": 2, "y": 4, "angle": 45},
+    {"type": "filter", "params": {"color": "magenta"}, "x": 6, "y": 2, "angle": 45},
+    {"type": "dichroic", "params": {"color": "red"}, "x": 4, "y": 4, "angle": 45}
+  ]
+}

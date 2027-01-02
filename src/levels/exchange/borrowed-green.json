@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "id": "borrowed-green",
+  "name": {"en": "Someone Else's Green", "de": "Fremdes Grün"},
+  "intro": {
+    "en": "Two beams that meet at a fork leave it as twins. A ring that is full already may give its light away, if another beam steps in.",
+    "de": "Zwei Strahlen, die sich an einer Gabelung treffen, verlassen sie als Zwillinge. Auch ein voller Ring darf sein Licht hergeben, wenn ein anderer Strahl einspringt."
+  },
+  "grid": {"w": 9, "h": 9},
+  "rotationStep": 45,
+  "par": 3,
+  "entities": [
+    {"type": "laser", "x": 0, "y": 2, "angle": 0, "params": {"color": "green"}},
+    {"type": "laser", "x": 0, "y": 4, "angle": 0, "params": {"color": "red"}},
+    {"type": "laser", "x": 0, "y": 6, "angle": 0, "params": {"color": "blue"}},
+    {"type": "laser", "x": 2, "y": 8, "angle": 270, "params": {"color": "blue"}},
+    {"type": "laser", "x": 4, "y": 8, "angle": 270, "params": {"color": "blue"}},
+    {"type": "laser", "x": 6, "y": 8, "angle": 270, "params": {"color": "green"}},
+    {"type": "sink", "x": 8, "y": 2, "params": {"color": "cyan", "strict": true, "each": true, "required": 0.93}},
+    {"type": "sink", "x": 8, "y": 4, "params": {"color": "magenta", "strict": true, "each": true, "required": 0.93}},
+    {"type": "sink", "x": 8, "y": 6, "params": {"color": "cyan", "strict": true, "each": true, "required": 0.93}},
+    {"type": "sink", "x": 2, "y": 0, "params": {"color": "magenta", "strict": true, "each": true, "required": 0.93}},
+    {"type": "sink", "x": 4, "y": 0, "params": {"color": "blue", "strict": true, "required": 0.93}},
+    {"type": "sink", "x": 6, "y": 0, "params": {"color": "green", "strict": true, "required": 0.93}}
+  ],
+  "inventory": [
+    {"type": "dichroic", "count": 1, "params": {"color": "cyan"}},
+    {"type": "splitter", "count": 2}
+  ],
+  "solution": [
+    {"type": "splitter", "x": 2, "y": 4, "angle": 45},
+    {"type": "splitter", "x": 6, "y": 6, "angle": 45},
+    {"type": "dichroic", "params": {"color": "cyan"}, "x": 6, "y": 2, "angle": 45}
+  ]
+}
