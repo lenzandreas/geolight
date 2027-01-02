@@ -577,7 +577,7 @@
     "name": {"en": "Exchange", "de": "Tauschbörse"},
     "about": {"en": "Beams cross in a grid, and every ring waits at the end of one. Whatever you put on a crossing stands in two beams at once: a mirror swaps them, a colour mirror swaps only its colours, and a splitter mixes them. So no ring can be put right on its own.", "de": "Strahlen kreuzen sich in einem Gitter, und an jedem Ende wartet ein Ring. Was auf einer Kreuzung steht, steht in zwei Strahlen zugleich: Ein Spiegel vertauscht sie, ein Farbspiegel vertauscht nur seine Farben, und ein Strahlteiler mischt sie. Kein Ring lässt sich also für sich allein in Ordnung bringen."},
     "parents": ["dichroic"],
-    "levels": ["twice-the-gold", "blue-has-to-go", "borrowed-green", "one-drain-for-two", "built-in-mixer", "six-times-white", "blue-from-all-sides", "three-in-the-mixer", "twice-round-the-corner"],
+    "levels": ["twice-the-gold", "blue-has-to-go", "borrowed-green", "one-drain-for-two", "built-in-mixer", "six-times-white", "red-lends-a-hand", "clean-separation", "blue-from-all-sides", "sea-of-green", "three-in-the-mixer", "twice-round-the-corner"],
     "bonus": ["sixteen-crossings", "four-hands"],
     "shadow": "shadow-exchange"
   }
